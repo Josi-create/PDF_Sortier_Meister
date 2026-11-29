@@ -48,6 +48,7 @@ from src.core.ordnersuche import anzeigename
 from src.gui.folder_tile import FolderTileWidget
 from src.utils.timing import StepTimer
 from src.gui.folder_widget import FolderWidget, REGENBOGEN_SCHWELLE
+from src.gui.einrasten import LoslassMelder, spalten_breite
 from src.gui.vorschlag_liste import VorschlagListe, VorschlagTeiler, VorschlagZeile
 from src.gui.folder_tree_widget import FolderTreeWidget
 from src.core.sortierung import SORT_OPTIONEN, sortiere_pfade, sortierung_id
@@ -458,6 +459,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         splitter.setSizes([300, 400, 300])
         # Beim Verschieben des Splitters die Raster-Spalten anpassen (Issue #50)
         splitter.splitterMoved.connect(lambda *_: self._grid_relayout_timer.start())
+        # Issue #341: die Linie zwischen links und Mitte rastet beim Loslassen auf ganze Kachelspalten
+        self._links_gezogen = False
+        splitter.splitterMoved.connect(self._linke_linie_bewegt)
+        self._links_loslass_melder = LoslassMelder(splitter.handle(1), self.linke_spalte_einrasten)
 
         self.center_tabs.addTab(preview_container, tr("Sortieren"))  # #385: Hauptseite, keine reine Vorschau
         self.center_tabs.setTabToolTip(
@@ -475,6 +480,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         self.search_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
         self.search_view.suche_fertig.connect(self._on_search_view_result)
+        self.search_view.chat_requested.connect(self._on_suche_zum_chat)  # Issue #351
         self.center_tabs.addTab(self.search_view, tr("Suche"))
         self.center_tabs.setTabToolTip(
             1, tr("Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails")
@@ -596,6 +602,17 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def show_chat_tab(self) -> None:
         """Wechselt in der linken Spalte auf den Chat."""
         self.left_tabs.setCurrentWidget(self.chat_view)
+
+    def _on_suche_zum_chat(self, text: str, senden: bool) -> None:
+        """Reiter „Suche“ → Chat (Issue #351): Vorschau mit dem Chat zeigen, Text übernehmen.
+
+        Eine Frage aus der Suche gilt der ganzen Sammlung, nicht der PDF, die im Reiter
+        „Vorschau“ zufällig ausgewählt ist: der Bezug wird deshalb entfernt.
+        """
+        self.center_tabs.setCurrentIndex(0)
+        self.show_chat_tab()
+        self.chat_view.set_bezug(None)
+        self.chat_view.frage_uebernehmen(text, senden=senden)
 
     def _on_chat_verschieben(self, ordner_pfad: str, quelle: str = "") -> None:
         """Knopf "Nach … verschieben" im Chat: ``quelle`` (Standard: Bezug) in den Ordner verschieben.
@@ -2614,6 +2631,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Hilfe-Menü
         help_menu = menubar.addMenu(tr("Hilfe"))
 
+        # Handbuch im Programm (Issue #365): Markdown aus docs/handbuch, ohne KI und Internet
+        handbuch_action = QAction(tr("Handbuch"), self)
+        handbuch_action.setShortcut("F1")
+        handbuch_action.setToolTip(tr("Zeigt das Handbuch in der Sprache der Oberfläche"))
+        handbuch_action.triggered.connect(self.show_handbuch)
+        help_menu.addAction(handbuch_action)
+
         first_steps_action = QAction(tr("Erste Schritte"), self)
         first_steps_action.setToolTip(tr("Zeigt die Kurzanleitung zum 3-Spalten-Workflow erneut an"))
         first_steps_action.triggered.connect(lambda: self.show_first_steps_hint(force=True))
@@ -2632,6 +2656,18 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         about_action = QAction(tr("Über PDF Sortier Meister"), self)
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
+
+    def show_handbuch(self):
+        """Öffnet das Handbuch (Issue #365) als eigenes Fenster, nicht modal."""
+        from src.gui.handbuch import HandbuchDialog
+
+        dialog = getattr(self, "_handbuch_dialog", None)
+        if dialog is None:
+            dialog = HandbuchDialog(self)
+            self._handbuch_dialog = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
 
     def setup_toolbar(self):
         """Erstellt die Werkzeugleiste."""
@@ -2917,6 +2953,37 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         kachel = self._tile_view.tile_w
         verdeckt = int(kachel * (1 - self.GRID_LETZTE_SPALTE_SICHTBAR))
         return max(1, (frei + abstand + verdeckt) // (kachel + abstand))
+
+    def _linke_linie_bewegt(self, _pos: int, index: int) -> None:
+        if index == 1:  # Griff zwischen linker Spalte und Mitte
+            self._links_gezogen = True
+
+    def linke_spalte_einrasten(self) -> None:
+        """Nach dem Loslassen der Linie links/Mitte (Issue #341): ganze Kachelspalten links.
+
+        Die linke Spalte wird so breit, dass die Kacheln genau in eine ganze Zahl von Spalten
+        passen (keine halbe Kachel, kein leerer Streifen); die Mitte gibt den Unterschied ab
+        oder bekommt ihn. Die Mindestbreiten (links 300 px) bleiben. Nur im Reiter "PDFs".
+        """
+        gezogen, self._links_gezogen = self._links_gezogen, False
+        if not gezogen or self.left_tabs.currentIndex() != 0 or not self.pdf_scroll_area.isVisible():
+            return
+        groessen = self.main_splitter.sizes()
+        if len(groessen) != 3 or min(groessen) <= 0:
+            return
+        links, mitte, rechts = groessen
+        raender = self.pdf_container.layout().contentsMargins()
+        abstand = self.pdf_layout.horizontalSpacing()
+        frei = self._scan_viewport_width() - raender.left() - raender.right()
+        min_links = max(self.left_tabs.minimumWidth(), 1)
+        min_mitte = max(self.detail_panel.minimumWidth(), 1)
+        ziel = spalten_breite(frei, self._tile_view.tile_w, abstand,
+                              unten=frei - (links - min_links), oben=frei + (mitte - min_mitte))
+        if ziel == frei:
+            return
+        unterschied = ziel - frei
+        self.main_splitter.setSizes([links + unterschied, mitte - unterschied, rechts])
+        self._grid_relayout_timer.start()
 
     def _folder_grid_columns(self) -> int:
         """Ordnerzeilen: 2 Spalten ab 2 x 240 px sichtbarer Breite, sonst 1 (Issue #147)."""
@@ -3480,6 +3547,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             if not is_new:
                 # Neuer Ordner: kein Doppelklick-Navigieren (es gibt ihn noch nicht)
                 widget.double_clicked.connect(self.on_folder_double_clicked)
+                self.verbinde_zielkachel(widget)  # Issue #427: "Im Baum zeigen"
             # Drop auf eine Vorschlagskachel verschiebt wie ein Drop auf den Baum; bei einem
             # neuen Ordner legt stapel_verschieben ihn nach der Rueckfrage an (#218)
             widget.pdf_dropped.connect(self.on_pdf_dropped_on_folder)

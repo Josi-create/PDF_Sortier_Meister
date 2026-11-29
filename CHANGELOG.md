@@ -7,11 +7,53 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Handbuch im Programm** (#365, erster Teil): **Hilfe › Handbuch** (oder `F1`) öffnet ein
+  Handbuch in der Sprache der Oberfläche, auf Deutsch und Englisch. Links stehen die Kapitel
+  (Erste Schritte, Ordner, Sortieren, Stapeln und Trennen, Suche und Chat, KI-Anbieter,
+  Einstellungen, Tastenkürzel, häufige Fragen), rechts der Text; das Feld oben sucht im ganzen
+  Handbuch, „Weitersuchen“ springt zur nächsten Fundstelle, auch im nächsten Kapitel. Das geht
+  ohne KI und ohne Internet. Ein Abschnitt erklärt, was mit alten PaperPort-Dateien (`.max`)
+  zu tun ist.
+- **Vorgeschlagenes Ziel im Ordnerbaum zeigen** (#427): Rechtsklick auf eine Kachel unter
+  „Vorgeschlagene Ziele“ bietet „Im Baum zeigen“. Der Ordnerbaum darunter springt zu diesem
+  Ordner, klappt ihn auf und stellt ihn oben ins Bild, auch wenn er tief verschachtelt oder weit
+  unten liegt. So sieht man seine Unterordner und kann das Dokument hineinziehen. Hat der Ordner
+  keine Unterordner, wird er nur markiert.
+- **Vorgeschlagenes Ziel: Unterordner im Rechtsklick-Menü** (#344): Rechtsklick auf eine Kachel
+  unter „Vorgeschlagene Ziele“ zeigt unter „Unterordner“ die Unterordner dieses Ziels. Ein Klick
+  auf einen davon verschiebt die ausgewählte Datei direkt dorthin, wie ein Klick im Ordnerbaum.
+  Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die ausgewählte Datei hinein. Ist
+  links nichts ausgewählt, sind die Unterordner ausgegraut; anlegen geht trotzdem.
+- **Aus der Suche direkt in den Chat** (#351): Neben „Suchen“ im Reiter „Suche“ steht der Knopf
+  „Im Chat fragen“. Er wechselt in den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der
+  Suchtext nach einer Frage aus (Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“,
+  „Welche“ …), erscheint darunter „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich
+  im Chat. Fragen aus der Suche gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
+
 ### Geändert
+- **Trennlinien rasten beim Loslassen ein** (#341): Die Linie zwischen „Vorgeschlagene Ziele“ und
+  dem Ordnerbaum springt nach dem Ziehen auf eine ganze Reihe von Vorschlagskacheln, es bleibt
+  keine halb abgeschnittene Reihe. Wer sie bis unter die letzte Reihe zieht, bekommt genau die
+  passende Höhe für alle Vorschläge ohne leeren Streifen darunter, wie nach einem Doppelklick.
+  Die Linie zwischen der linken Spalte und der Mitte rastet so ein, dass links eine ganze Zahl von
+  Kachelspalten Platz hat: keine halbe Kachel und kein leerer Streifen neben der letzten Spalte.
+  Die kleinste Breite links bleibt 300 px.
 - **Der Hauptreiter heißt jetzt „Sortieren“** (#385): Der erste Reiter im Hauptfenster mit
   Kacheln, Angaben, Vorschau und Zielordnern hieß bisher „Vorschau“ (englisch „Preview“), obwohl
   dort sortiert wird. Er heißt jetzt „Sortieren“ (englisch „Sort“). Die Auswahl der Reihenfolge
   über den Kacheln heißt für Bildschirmleser entsprechend „Reihenfolge“ (englisch „Order“).
+- **„Zuletzt verschoben nach“ zeigt den ganzen Ordnernamen** (#428): Der Hinweis in der
+  Statusleiste nutzt den freien Platz und kürzt erst, wenn das Fenster wirklich zu schmal ist,
+  dann in der Mitte, sodass eine Jahreszahl am Ende sichtbar bleibt. Davor steht der Ordner
+  darüber („Steuer 2025 › Quittungen“), so sind gleichnamige Ordner in verschiedenen Jahren zu
+  unterscheiden. Ändert sich der Hinweis, leuchtet er kurz gelb auf wie mit einem Textmarker und
+  verblasst nach gut zwei Sekunden von selbst.
+- **„Zuletzt verschoben nach“ merkt sich auch ganze Ordner und Kopien** (#312): Wer einen ganzen
+  Ordner verschiebt oder kopiert oder „Hierhin kopieren“ benutzt, findet das Ziel jetzt ebenfalls
+  im Hinweis in der Statusleiste und unter Ansicht › Zuletzt verschoben nach. Ein Klick öffnet
+  den Ordner und markiert die Dateien, die direkt darin liegen. „Rückgängig“ beim Ordner nimmt
+  das Ziel wieder heraus.
 
 ### Verbessert
 - **Man sieht, wo das gezeigte Dokument liegt**: Oben in der Mitte steht unter „Original:“ jetzt
@@ -25,24 +67,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   werden jetzt beim Start im Hintergrund geladen; bis sie da sind, bleiben die Aufklapplisten
   kurz leer, die Felder lassen sich trotzdem sofort ausfüllen. Das Log nennt für einen
   langsamen Klick jetzt die einzelnen Schritte im Detailbereich („Detail … ms“).
+- **Chat nutzt die ganze Breite** (#350): Antworten, Fehlermeldungen und Treffer gehen jetzt über
+  die ganze Breite der Spalte, statt nach etwa der Hälfte umzubrechen. Die eigene Frage bleibt
+  rechts als Blase, darf aber breiter werden; auch die Arbeitsschritte brechen erst am Rand um.
 - **Suchfeld oben und Reiter „Suche“ zeigen denselben Text** (#349): Wer oben in der
   Werkzeugleiste ins Feld „Suche:“ tippt, landet wie bisher im Reiter „Suche“, schreibt aber oben
   weiter; das große Suchfeld im Reiter zeigt Buchstabe für Buchstabe dasselbe. Tippt man stattdessen
   im Reiter weiter oder lädt dort eine gespeicherte Suche, steht derselbe Text auch oben. Bisher blieb
   oben nur der Anfang des Worts stehen.
-
-### Geändert
-- **„Zuletzt verschoben nach“ zeigt den ganzen Ordnernamen** (#428): Der Hinweis in der
-  Statusleiste nutzt den freien Platz und kürzt erst, wenn das Fenster wirklich zu schmal ist,
-  dann in der Mitte, sodass eine Jahreszahl am Ende sichtbar bleibt. Davor steht der Ordner
-  darüber („Steuer 2025 › Quittungen“), so sind gleichnamige Ordner in verschiedenen Jahren zu
-  unterscheiden. Ändert sich der Hinweis, leuchtet er kurz gelb auf wie mit einem Textmarker und
-  verblasst nach gut zwei Sekunden von selbst.
-- **„Zuletzt verschoben nach“ merkt sich auch ganze Ordner und Kopien** (#312): Wer einen ganzen
-  Ordner verschiebt oder kopiert oder „Hierhin kopieren“ benutzt, findet das Ziel jetzt ebenfalls
-  im Hinweis in der Statusleiste und unter Ansicht › Zuletzt verschoben nach. Ein Klick öffnet
-  den Ordner und markiert die Dateien, die direkt darin liegen. „Rückgängig“ beim Ordner nimmt
-  das Ziel wieder heraus.
 
 ### Behoben
 - **Selbst gestartetes Ollama zeigt alle Modelle** (#440): Läuft Ollama noch nicht, startet das
