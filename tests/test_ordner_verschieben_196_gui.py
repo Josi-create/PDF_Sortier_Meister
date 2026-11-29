@@ -667,7 +667,11 @@ def test_ordner_verschieben_traegt_den_ordner_ein_und_rueckgaengig_nimmt_ihn_her
     assert "Steuer 2025 › Versicherungen" in win.zuletzt_verschoben_label.text()
     win.zuletzt_verschoben_oeffnen()
     assert Path(win.config.get_scan_folder()) == neu
-    assert win.selected_pdf == neu / "a.pdf"  # b.pdf liegt im Unterordner "Kfz"
+    # markiert sind die Dateien direkt im Ordner; b.pdf liegt im Unterordner "Kfz".
+    # Welche davon "aktiv" ist, haengt von der Kachel-Reihenfolge ab (Datum, bei
+    # gleicher Aenderungszeit der Name) - unter Windows sind die Zeitstempel oft
+    # gleich, darum hier nicht auf eine bestimmte Datei pruefen.
+    assert sorted(p.name for p in win.selected_pdfs) == ["Brief.docx", "a.pdf"]
 
     win._navigate_to_folder(szene.scan)
     win.undo_last_action()
