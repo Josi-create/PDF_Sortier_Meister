@@ -14,15 +14,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Welche“ …), erscheint darunter „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich
   im Chat. Fragen aus der Suche gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
-### Verbessert
-- **Erster Klick nach dem Start ohne lange Wartezeit**: Beim Start ist die erste Datei gleich
-  ausgewählt. Dabei las das Programm bisher die Aufklapplisten für Schlagwörter und Kategorien
-  aus dem Suchindex und das Fenster hing, bei einem großen Index 10 bis 40 Sekunden. Die Listen
-  werden jetzt beim Start im Hintergrund geladen; bis sie da sind, bleiben die Aufklapplisten
-  kurz leer, die Felder lassen sich trotzdem sofort ausfüllen. Das Log nennt für einen
-  langsamen Klick jetzt die einzelnen Schritte im Detailbereich („Detail … ms“).
-
 ### Geändert
+- **Der Hauptreiter heißt jetzt „Sortieren“** (#385): Der erste Reiter im Hauptfenster mit
+  Kacheln, Angaben, Vorschau und Zielordnern hieß bisher „Vorschau“ (englisch „Preview“), obwohl
+  dort sortiert wird. Er heißt jetzt „Sortieren“ (englisch „Sort“). Die Auswahl der Reihenfolge
+  über den Kacheln heißt für Bildschirmleser entsprechend „Reihenfolge“ (englisch „Order“).
 - **„Zuletzt verschoben nach“ zeigt den ganzen Ordnernamen** (#428): Der Hinweis in der
   Statusleiste nutzt den freien Platz und kürzt erst, wenn das Fenster wirklich zu schmal ist,
   dann in der Mitte, sodass eine Jahreszahl am Ende sichtbar bleibt. Davor steht der Ordner
@@ -34,6 +30,32 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   im Hinweis in der Statusleiste und unter Ansicht › Zuletzt verschoben nach. Ein Klick öffnet
   den Ordner und markiert die Dateien, die direkt darin liegen. „Rückgängig“ beim Ordner nimmt
   das Ziel wieder heraus.
+
+### Verbessert
+- **Man sieht, wo das gezeigte Dokument liegt**: Oben in der Mitte steht unter „Original:“ jetzt
+  auch der Ordner der ausgewählten Datei. Zeigt die Vorschau die Quelle einer Chat-Antwort,
+  nennt die Leiste darüber deren Ordner („Liegt in: …“), ein Knopf 📂 zeigt die Datei im
+  Explorer. Im Chat links steht oben, welches Dokument die Vorschau gerade zeigt und in welchem
+  Ordner es liegt; über 📂 lässt sich der Ordner links unter „PDFs“ oder im Explorer öffnen.
+- **Erster Klick nach dem Start ohne lange Wartezeit**: Beim Start ist die erste Datei gleich
+  ausgewählt. Dabei las das Programm bisher die Aufklapplisten für Schlagwörter und Kategorien
+  aus dem Suchindex und das Fenster hing, bei einem großen Index 10 bis 40 Sekunden. Die Listen
+  werden jetzt beim Start im Hintergrund geladen; bis sie da sind, bleiben die Aufklapplisten
+  kurz leer, die Felder lassen sich trotzdem sofort ausfüllen. Das Log nennt für einen
+  langsamen Klick jetzt die einzelnen Schritte im Detailbereich („Detail … ms“).
+- **Suchfeld oben und Reiter „Suche“ zeigen denselben Text** (#349): Wer oben in der
+  Werkzeugleiste ins Feld „Suche:“ tippt, landet wie bisher im Reiter „Suche“, schreibt aber oben
+  weiter; das große Suchfeld im Reiter zeigt Buchstabe für Buchstabe dasselbe. Tippt man stattdessen
+  im Reiter weiter oder lädt dort eine gespeicherte Suche, steht derselbe Text auch oben. Bisher blieb
+  oben nur der Anfang des Worts stehen.
+
+### Behoben
+- **Selbst gebautes Windows-Paket: Verschlüsselung (SSL) lädt wieder** (#441): Beim Bauen mit
+  `build.bat` konnte eine ältere Verschlüsselungs-Bibliothek aus der mitgelieferten
+  Texterkennung (Tesseract) die des Python ersetzen. Dann startete der MCP-Server der
+  Dokumentensuche nicht, und alles mit Internetverbindung (Cloud-KI, Aktualisierungsprüfung)
+  konnte ausfallen. Der Build nimmt jetzt immer die Bibliothek des Python; der Rauchtest prüft
+  das. Die bei GitHub gebauten Pakete waren nicht betroffen.
 
 ## [0.32.0] - 2026-11-26
 

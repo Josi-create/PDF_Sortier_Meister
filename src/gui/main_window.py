@@ -354,11 +354,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.filter_bar = self._create_filter_bar()
         main_layout.addWidget(self.filter_bar)
 
-        # Center-Bereich: QTabWidget mit Tabs "Vorschau" + "Chat" (Phase 19)
+        # Center-Bereich: QTabWidget mit Tabs "Sortieren" (bis #385 "Vorschau") + "Suche"
         self.center_tabs = QTabWidget()
         main_layout.addWidget(self.center_tabs, 1)
 
-        # Tab "Vorschau": der bisherige 3-Spalten-Splitter
+        # Tab "Sortieren": der bisherige 3-Spalten-Splitter
         preview_container = QWidget()
         preview_layout = QVBoxLayout(preview_container)
         preview_layout.setContentsMargins(0, 0, 0, 0)
@@ -425,6 +425,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.enlarge_preview_requested.connect(self.show_preview_window)
         self.detail_panel.edit_pattern_requested.connect(self.open_filename_settings)
         self.detail_panel.korrespondent_dokumente_requested.connect(self.show_korrespondent)
+        # Chat links oben: Name und Ordner des Dokuments in der Vorschau
+        self.detail_panel.vorschau_dokument_geaendert.connect(self._on_vorschau_dokument_geaendert)
         self.detail_panel.preview.document_loaded.connect(self._on_detail_vorschau_geladen)
         # Aufteilung Details/Vorschau aus der letzten Sitzung wiederherstellen
         saved_sizes = self.config.get("detail_splitter_sizes") or []
@@ -456,7 +458,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Beim Verschieben des Splitters die Raster-Spalten anpassen (Issue #50)
         splitter.splitterMoved.connect(lambda *_: self._grid_relayout_timer.start())
 
-        self.center_tabs.addTab(preview_container, tr("Vorschau"))
+        self.center_tabs.addTab(preview_container, tr("Sortieren"))  # #385: Hauptseite, keine reine Vorschau
         self.center_tabs.setTabToolTip(
             0, tr("3-Spalten-Ansicht: PDF auswählen, Details prüfen, Zielordner anklicken")
         )
@@ -698,7 +700,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             logging.getLogger(__name__).debug(f"Umbenennung aus dem Chat nicht gelernt: {e}")
         if self.detail_panel.get_current_pdf() == pfad:
             self.detail_panel._current_pdf = neu
-            self.detail_panel.header_label.setText(tr("Original: {name}").format(name=neu.name))
+            self.detail_panel.header_setzen(neu)
         self._update_pdf_widget_path(pfad, neu)
         bezug = self.chat_view.bezug
         if bezug is not None and Path(bezug) == pfad:
@@ -845,6 +847,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._chat_quelle_seite = (pfad, seite) if seite else None
         self.detail_panel.chat_quelle_zeigen(pfad)
 
+    def _on_vorschau_dokument_geaendert(self, pfad) -> None:
+        """Der Chat zeigt oben, welches Dokument die Vorschau zeigt und in welchem Ordner es liegt."""
+        chat = getattr(self, "chat_view", None)
+        if chat is not None:
+            chat.set_angezeigt(pfad)
+
     def _on_detail_vorschau_geladen(self, path: Path) -> None:
         """Vorgemerkte Seite der Chat-Quelle (Issue #297) anspringen, sobald die PDF steht."""
         vorgemerkt, self._chat_quelle_seite = self._chat_quelle_seite, None
@@ -980,7 +988,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.sort_combo.view().setMinimumWidth(self.sort_combo.sizeHint().width() + 8)
         self.sort_combo.setToolTip(tr("Reihenfolge der Dateien im Scan-Bereich."))
         self.sort_combo.currentIndexChanged.connect(self._on_sort_combo_changed)
-        self.sort_combo.setAccessibleName(tr("Sortieren:"))
+        self.sort_combo.setAccessibleName(tr("Reihenfolge:"))  # #385: nicht mit dem Reiter verwechseln
         self.sort_combo.setFixedHeight(KOPF_AUSWAHL_HOEHE)
 
         auswahl_layout = QHBoxLayout()
@@ -2619,6 +2627,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_input.setStyleSheet("padding: 3px 6px;")
         self.search_input.returnPressed.connect(self._execute_search)
         self.search_input.textChanged.connect(self._on_search_text_changed)
+        # Issue #349: Tippt man im Reiter „Suche“ weiter, zeigt das Feld oben denselben Text
+        self.search_view.search_edit.textChanged.connect(self._suchtext_nach_oben)
         toolbar.addWidget(self.search_input)
 
         self.search_count_label = QLabel("")
@@ -3938,7 +3948,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     )
                 self.selected_pdf = new_path
                 self.detail_panel._current_pdf = new_path
-                self.detail_panel.header_label.setText(tr("Original: {name}").format(name=new_path.name))
+                self.detail_panel.header_setzen(new_path)
             else:
                 new_path = pdf_path
 
@@ -4125,7 +4135,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     )])
                     if self.detail_panel._current_pdf == pdf_path:
                         self.detail_panel._current_pdf = new_path
-                        self.detail_panel.header_label.setText(tr("Original: {name}").format(name=new_path.name))
+                        self.detail_panel.header_setzen(new_path)
 
                     # Metadaten in PDF schreiben (Phase 16)
                     self._write_pdf_metadata(new_path, new_name, keywords, dialog_metadata)
@@ -6038,6 +6048,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _on_search_text_changed(self, text: str):
         """Live-Suche bei Texteingabe (mit Verzögerung)."""
+        # Issue #349: auch kurze Eingaben (noch ohne Suche) im Reiter „Suche“ mitschreiben
+        edit = self.search_view.search_edit
+        if edit.text() != text:
+            edit.blockSignals(True)
+            edit.setText(text)
+            edit.blockSignals(False)
         if not text.strip():
             if not self._has_active_filters():
                 self._clear_search()
@@ -6096,10 +6112,23 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             schlagwort=schlagwort,
         )
         if self.center_tabs.currentWidget() is not self.search_view:
+            # Issue #349: Wer oben tippt, tippt oben weiter (der Reiter nimmt sonst den Fokus)
+            oben_fokus = self.search_input.hasFocus()
             self.center_tabs.setCurrentWidget(self.search_view)
+            if oben_fokus:
+                self.search_input.setFocus()
+
+    def _suchtext_nach_oben(self, text: str) -> None:
+        """Text des Reiters „Suche“ ins Feld der Werkzeugleiste uebernehmen, ohne neu zu suchen (#349)."""
+        if self.search_input.text() != text:
+            self.search_input.blockSignals(True)
+            self.search_input.setText(text)
+            self.search_input.blockSignals(False)
 
     def _on_search_view_result(self, ergebnis: dict) -> None:
         """Trefferzahl des Reiters „Suche“ in der Werkzeugleiste anzeigen."""
+        # Auch Text, der ohne Signal gesetzt wurde (gespeicherte Suche), oben zeigen (#349)
+        self._suchtext_nach_oben(self.search_view.search_edit.text())
         gesamt = int(ergebnis.get("gesamt") or 0)
         self.search_count_label.setText(tr("{gesamt} Treffer").format(gesamt=gesamt) if gesamt else tr("Keine Treffer"))
 
