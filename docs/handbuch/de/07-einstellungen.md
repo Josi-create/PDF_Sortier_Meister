@@ -1,6 +1,6 @@
 # Einstellungen
 
-**Extras › Einstellungen…** öffnet die Einstellungen. Sie haben fünf Reiter.
+**Extras › Einstellungen...** öffnet die Einstellungen. Sie haben fünf Reiter.
 
 ## KI-Assistent (LLM)
 
@@ -26,7 +26,7 @@ Unter anderem:
 - **Darstellung** der Oberfläche.
 - **Scannen:** Scanprogramm (mit „Durchsuchen…“ und „Vorschläge“), der Ordner „Neue Scans
   landen in:“ und ob nach „Jetzt scannen“ immer automatisch in diesen Ordner gewechselt wird.
-- **Windows-Explorer-Integration:** der Eintrag „PDF Sortier Meister von hier öffnen“ im
+- **Windows-Explorer-Integration:** der Eintrag „PDF Sortier Meister von hier oeffnen“ im
   Rechtsklick-Menü des Explorers.
 - **PDF öffnen** (Doppelklick auf ein Vorschaubild), **Updates**, **Backup-Erinnerung**.
 
@@ -41,8 +41,8 @@ verbessern** (Textebene, Drehung, Schräglage) und **KI-Assistenten (MCP)** mit 
 
 Unter **Extras** gibt es außerdem:
 
-- **Daten sichern (ZIP)…**: Einstellungen und Lerndaten in eine ZIP-Datei sichern.
-- **Daten aus Sicherung wiederherstellen…**: eine solche ZIP-Datei beim nächsten Start einspielen.
+- **Daten sichern (ZIP)...**: Einstellungen und Lerndaten in eine ZIP-Datei sichern.
+- **Daten aus Sicherung wiederherstellen...**: eine solche ZIP-Datei beim nächsten Start einspielen.
 - **Backup-Status prüfen**.
 
 Die Daten liegen unter Windows in `%APPDATA%\PDF_Sortier_Meister`, unter macOS in

@@ -11,11 +11,11 @@ On the Mac, use `Cmd` instead of `Ctrl`.
 | `Ctrl+Z` | Undo |
 | `Ctrl+A` | Select all |
 | `Esc` | Clear selection |
-| `Del` | Move selected files to the Recycle Bin |
+| `Del` (Mac: `Cmd+Backspace`) | Move selected files to the Recycle Bin |
 | `Alt+↑` | Parent folder |
 | `Alt+←` | Back |
-| `Ctrl+F` | Document search (metadata) |
-| `Ctrl+Shift+F` | "Search" tab (full text) |
+| `Ctrl+F` | Cursor into the "Search:" field at the top (leads to the "Search" tab) |
+| `Ctrl+Shift+F` | Open the "Search" tab |
 | `Ctrl+Q` | Quit |
 
 Next: [Frequently asked questions and problems](09-fragen.md)

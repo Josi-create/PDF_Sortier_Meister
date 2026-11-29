@@ -11,11 +11,11 @@ Auf dem Mac steht `Cmd` statt `Strg`.
 | `Strg+Z` | Rückgängig |
 | `Strg+A` | Alle markieren |
 | `Esc` | Auswahl aufheben |
-| `Entf` | Markierte Dateien in den Papierkorb |
+| `Entf` (Mac: `Cmd+Rückschritt`) | Markierte Dateien in den Papierkorb |
 | `Alt+↑` | Übergeordneter Ordner |
 | `Alt+←` | Zurück |
-| `Strg+F` | Dokumentensuche (Metadaten) |
-| `Strg+Umschalt+F` | Reiter „Suche“ (Volltext) |
+| `Strg+F` | Cursor ins Feld „Suche:“ oben (führt in den Reiter „Suche“) |
+| `Strg+Umschalt+F` | Reiter „Suche“ öffnen |
 | `Strg+Q` | Beenden |
 
 Weiter: [Häufige Fragen und Fehler](09-fragen.md)
