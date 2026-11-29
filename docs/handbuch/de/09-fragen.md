@@ -13,12 +13,18 @@ werden die ersten fünf Seiten sofort gelesen, die übrigen im Hintergrund von d
 ## Die erste Analyse mit Ollama dauert lange
 
 Beim ersten Aufruf nach dem Start lädt Ollama das Modell in den Speicher. Das dauert ein bis zwei
-Minuten, danach geht es schneller. Siehe [KI-Anbieter](06-ki.md).
+Minuten, danach geht es schneller. Nach fünf Minuten ohne Anfrage nimmt Ollama das Modell wieder
+aus dem Speicher; der nächste Aufruf dauert dann noch einmal so lange. Siehe
+[KI-Anbieter](06-ki.md).
 
 ## Das Modell fehlt oder Ollama läuft nicht
 
-Doppelklick auf die Statusleiste öffnet das Fenster „Hintergrund-Analyse“. Dort steht, was fehlt,
-mit einem Knopf zum Beheben.
+Ein Doppelklick auf die KI-Anzeige rechts unten in der Statusleiste („LLM: …“) öffnet das Fenster
+„Hintergrund-Analyse“. Dort steht, was fehlt, mit einem Knopf zum Beheben („Ollama starten“ oder
+ein installiertes Modell übernehmen).
+
+Zeigt die Modellauswahl nicht alle installierten Modelle und hast du den Modellordner von Ollama
+verlegt, hilft die Umgebungsvariable `OLLAMA_MODELS`; siehe [KI-Anbieter](06-ki.md).
 
 ## Etwas versehentlich verschoben oder umbenannt
 
@@ -50,5 +56,5 @@ Dateinamen, aber keine Dokumentinhalte und keine API-Schlüssel.
 
 ## Unterstützen
 
-PDF Sortier Meister ist freie Software (GPL-3.0). **Hilfe › Unterstützen …** zeigt, wie du die
+PDF Sortier Meister ist freie Software (GPL-3.0). **Hilfe › Unterstützen ...** zeigt, wie du die
 Arbeit mit einem Kaffee unterstützen kannst. Dadurch wird nichts freigeschaltet.

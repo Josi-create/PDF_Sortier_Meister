@@ -15,15 +15,16 @@ Searched are:
   from Outlook).
 
 The index is refreshed **once a day in the background**, as soon as the computer is idle. If the
-computer was off at the scheduled time, PDFSM catches up later when idle. "Index now" reads new
-files immediately.
+computer was off at the scheduled time, PDFSM catches up later when idle. In the "Search" tab,
+"Index now" reads the priority folders (e.g. freshly scanned PDFs) immediately, "Start full run"
+all configured folders, drives and mailboxes.
 
 ## The "Search" tab
 
-`Ctrl+Shift+F` opens the **"Search"** tab in the middle. Results show the match highlighted and
+`Ctrl+Shift+F` opens the **"Search"** tab next to "Sort". Results show the match highlighted and
 with its page; the preview jumps to the matching page. You can filter by type, folder, period and
-the PDFSM metadata (tax year, category, correspondent, amount). The "Sort by" choice orders by
-relevance, date or the date in the file name.
+the PDFSM metadata (tax year, category, correspondent, tag, amount). The "Sort by:" choice orders
+by relevance, date or the date in the file name.
 
 Search syntax:
 
@@ -35,20 +36,30 @@ Search syntax:
 | `electricity OR gas` | either word |
 | `invoice NOT reminder` | the first without the second |
 
-The German operators `ODER` and `NICHT` work as well.
+The German operators `ODER` and `NICHT` work as well. Umlauts do not matter.
 
-Umlauts do not matter.
+**The search field at the top:** The toolbar has the field "Search:"; `Ctrl+F`
+(**View › Document search...**) puts the cursor into it. If you type there, you land in the
+"Search" tab and keep typing at the top. The field at the top and the large search field in the
+tab always show the same text.
 
-`Ctrl+F` (**View › Document search...**) searches the metadata of sorted PDFs.
+**From search to chat:** Next to "Search" there is the button "Ask in chat". It switches to the
+chat and takes the search text into the input field. If the search text looks like a question (a
+question mark at the end or a whole sentence with "How", "When", "Which" …), "Ask this question
+in the chat" appears below: one click asks the question in the chat right away. Questions from
+the search apply to the whole collection, not to a PDF that happens to be selected.
 
 ## Chat about your own documents
 
-With AI set up, there is a **"Chat"** tab on the left. Ask in plain words, e.g. "How much did I
-pay for electricity in 2025?". The chat searches the same index, cites with page numbers, and the
-sources are clickable.
+The **"Chat"** tab on the left answers questions with the AI you have set up. Ask in plain words,
+e.g. "How much did I pay for electricity in 2025?". The chat searches the same index, cites with
+page numbers, and the sources are clickable.
 
 - The selected PDF is the reference: contract, meter and customer numbers from it bring in linked
   documents (statement, contract, mails).
+- The top of the chat says which document the preview is showing and which folder it is in.
+- If the preview in the middle shows the source of an answer, its folder is given above it
+  ("Located in: …"). "Back to the selected PDF" shows the PDF selected on the left again.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
 - The chat can use a different model than sorting.
@@ -56,7 +67,7 @@ sources are clickable.
 ## Browser interface
 
 Optionally the same search is available in the browser at `http://localhost:18425`. It can only
-be reached from this computer and can start at login.
+be reached from this computer and can start at sign-in.
 
 ## AI assistants (MCP)
 

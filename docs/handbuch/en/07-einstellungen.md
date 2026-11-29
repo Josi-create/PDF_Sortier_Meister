@@ -23,9 +23,10 @@ Among others:
 
 - **Sprache / Language:** German or English.
 - **Display** of the interface.
-- **Scanning:** scanning program (with "Browse..." and "Suggestions"), the folder "New scans are
+- **Scanning:** scanning program (with "Browse…" and "Suggestions"), the folder "New scans are
   saved in:" and whether "Scan now" always switches to this folder automatically.
-- **Windows Explorer integration:** the PDF Sortmeister entry in Explorer's right-click menu.
+- **Windows Explorer integration:** the entry "Open PDF Sortmeister here" in Explorer's
+  right-click menu.
 - **Open PDF** (double-click on a thumbnail), **Updates**, **Backup reminder**.
 
 ## Search
