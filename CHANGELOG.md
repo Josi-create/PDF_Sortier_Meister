@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Handbuch im Programm** (#365, erster Teil): **Hilfe › Handbuch** (oder `F1`) öffnet ein
+  Handbuch in der Sprache der Oberfläche, auf Deutsch und Englisch. Links stehen die Kapitel
+  (Erste Schritte, Ordner, Sortieren, Stapeln und Trennen, Suche und Chat, KI-Anbieter,
+  Einstellungen, Tastenkürzel, häufige Fragen), rechts der Text; das Feld oben sucht im ganzen
+  Handbuch, „Weitersuchen“ springt zur nächsten Fundstelle, auch im nächsten Kapitel. Das geht
+  ohne KI und ohne Internet. Ein Abschnitt erklärt, was mit alten PaperPort-Dateien (`.max`)
+  zu tun ist.
 - **Vorgeschlagenes Ziel im Ordnerbaum zeigen** (#427): Rechtsklick auf eine Kachel unter
   „Vorgeschlagene Ziele“ bietet „Im Baum zeigen“. Der Ordnerbaum darunter springt zu diesem
   Ordner, klappt ihn auf und stellt ihn oben ins Bild, auch wenn er tief verschachtelt oder weit
@@ -18,6 +25,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   auf einen davon verschiebt die ausgewählte Datei direkt dorthin, wie ein Klick im Ordnerbaum.
   Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die ausgewählte Datei hinein. Ist
   links nichts ausgewählt, sind die Unterordner ausgegraut; anlegen geht trotzdem.
+- **Aus der Suche direkt in den Chat** (#351): Neben „Suchen“ im Reiter „Suche“ steht der Knopf
+  „Im Chat fragen“. Er wechselt in den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der
+  Suchtext nach einer Frage aus (Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“,
+  „Welche“ …), erscheint darunter „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich
+  im Chat. Fragen aus der Suche gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ### Geändert
 - **Trennlinien rasten beim Loslassen ein** (#341): Die Linie zwischen „Vorgeschlagene Ziele“ und
@@ -27,11 +39,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Die Linie zwischen der linken Spalte und der Mitte rastet so ein, dass links eine ganze Zahl von
   Kachelspalten Platz hat: keine halbe Kachel und kein leerer Streifen neben der letzten Spalte.
   Die kleinste Breite links bleibt 300 px.
-- **Aus der Suche direkt in den Chat** (#351): Neben „Suchen“ im Reiter „Suche“ steht der Knopf
-  „Im Chat fragen“. Er wechselt in den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der
-  Suchtext nach einer Frage aus (Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“,
-  „Welche“ …), erscheint darunter „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich
-  im Chat. Fragen aus der Suche gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 - **Der Hauptreiter heißt jetzt „Sortieren“** (#385): Der erste Reiter im Hauptfenster mit
   Kacheln, Angaben, Vorschau und Zielordnern hieß bisher „Vorschau“ (englisch „Preview“), obwohl
   dort sortiert wird. Er heißt jetzt „Sortieren“ (englisch „Sort“). Die Auswahl der Reihenfolge
