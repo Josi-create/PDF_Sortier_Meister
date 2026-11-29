@@ -194,6 +194,7 @@ def test_knopf_meldet_laufendes_programm(main_window, fresh_singletons, gestarte
     assert "läuft bereits" in meldung and datei.name in meldung
 
 
+@pytest.mark.echtes_fenster
 @pytest.mark.skipif(sys.platform != "win32", reason="Fenstersuche gibt es nur unter Windows")
 def test_fenster_eines_laufenden_programms_wird_gefunden(tmp_path):
     """Echter Prozess mit sichtbarem Fenster: die Suche findet es ueber den exe-Pfad."""
