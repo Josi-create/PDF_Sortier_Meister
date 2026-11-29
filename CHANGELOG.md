@@ -43,6 +43,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   werden jetzt beim Start im Hintergrund geladen; bis sie da sind, bleiben die Aufklapplisten
   kurz leer, die Felder lassen sich trotzdem sofort ausfüllen. Das Log nennt für einen
   langsamen Klick jetzt die einzelnen Schritte im Detailbereich („Detail … ms“).
+- **Chat nutzt die ganze Breite** (#350): Antworten, Fehlermeldungen und Treffer gehen jetzt über
+  die ganze Breite der Spalte, statt nach etwa der Hälfte umzubrechen. Die eigene Frage bleibt
+  rechts als Blase, darf aber breiter werden; auch die Arbeitsschritte brechen erst am Rand um.
 - **Suchfeld oben und Reiter „Suche“ zeigen denselben Text** (#349): Wer oben in der
   Werkzeugleiste ins Feld „Suche:“ tippt, landet wie bisher im Reiter „Suche“, schreibt aber oben
   weiter; das große Suchfeld im Reiter zeigt Buchstabe für Buchstabe dasselbe. Tippt man stattdessen
