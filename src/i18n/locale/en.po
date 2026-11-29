@@ -1454,7 +1454,6 @@ msgid "Nicht in den Papierkorb gelegt (die Dateien bleiben im Ordner):\n{0}"
 msgstr "Not moved to the Recycle Bin (the files stay in the folder):\n{0}"
 
 #: src/gui/entzerren_dialog.py
-#: src/gui/main_window.py
 #: src/gui/rename_dialog.py
 msgid "Vorschau"
 msgstr "Preview"
@@ -2365,8 +2364,12 @@ msgid "Reihenfolge der Dateien im Scan-Bereich."
 msgstr "Order of the files in the scan area."
 
 #: src/gui/main_window.py
-msgid "Sortieren:"
-msgstr "Sort by:"
+msgid "Reihenfolge:"
+msgstr "Order:"
+
+#: src/gui/main_window.py
+msgid "Sortieren"
+msgstr "Sort"
 
 #: src/gui/main_window.py
 msgid "Klicken zum Suchen nach Ordnern"
@@ -10442,3 +10445,15 @@ msgstr "The preview shows the PDF selected on the left again."
 #: src/gui/detail_panel.py
 msgid "Quelle der Chat-Antwort: {name}"
 msgstr "Source of the chat answer: {name}"
+
+msgid "Ordner des Dokuments öffnen"
+msgstr "Open the document's folder"
+
+msgid "In der Vorschau: {name}"
+msgstr "In the preview: {name}"
+
+msgid "Ordner: {ordner}"
+msgstr "Folder: {ordner}"
+
+msgid "Liegt in: {ordner}"
+msgstr "Located in: {ordner}"
