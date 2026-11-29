@@ -7,11 +7,29 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Aus der Suche direkt in den Chat** (#351): Neben „Suchen“ im Reiter „Suche“ steht der Knopf
+  „Im Chat fragen“. Er wechselt in den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der
+  Suchtext nach einer Frage aus (Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“,
+  „Welche“ …), erscheint darunter „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich
+  im Chat. Fragen aus der Suche gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
+
 ### Geändert
 - **Der Hauptreiter heißt jetzt „Sortieren“** (#385): Der erste Reiter im Hauptfenster mit
   Kacheln, Angaben, Vorschau und Zielordnern hieß bisher „Vorschau“ (englisch „Preview“), obwohl
   dort sortiert wird. Er heißt jetzt „Sortieren“ (englisch „Sort“). Die Auswahl der Reihenfolge
   über den Kacheln heißt für Bildschirmleser entsprechend „Reihenfolge“ (englisch „Order“).
+- **„Zuletzt verschoben nach“ zeigt den ganzen Ordnernamen** (#428): Der Hinweis in der
+  Statusleiste nutzt den freien Platz und kürzt erst, wenn das Fenster wirklich zu schmal ist,
+  dann in der Mitte, sodass eine Jahreszahl am Ende sichtbar bleibt. Davor steht der Ordner
+  darüber („Steuer 2025 › Quittungen“), so sind gleichnamige Ordner in verschiedenen Jahren zu
+  unterscheiden. Ändert sich der Hinweis, leuchtet er kurz gelb auf wie mit einem Textmarker und
+  verblasst nach gut zwei Sekunden von selbst.
+- **„Zuletzt verschoben nach“ merkt sich auch ganze Ordner und Kopien** (#312): Wer einen ganzen
+  Ordner verschiebt oder kopiert oder „Hierhin kopieren“ benutzt, findet das Ziel jetzt ebenfalls
+  im Hinweis in der Statusleiste und unter Ansicht › Zuletzt verschoben nach. Ein Klick öffnet
+  den Ordner und markiert die Dateien, die direkt darin liegen. „Rückgängig“ beim Ordner nimmt
+  das Ziel wieder heraus.
 
 ### Verbessert
 - **Man sieht, wo das gezeigte Dokument liegt**: Oben in der Mitte steht unter „Original:“ jetzt
@@ -30,19 +48,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   weiter; das große Suchfeld im Reiter zeigt Buchstabe für Buchstabe dasselbe. Tippt man stattdessen
   im Reiter weiter oder lädt dort eine gespeicherte Suche, steht derselbe Text auch oben. Bisher blieb
   oben nur der Anfang des Worts stehen.
-
-### Geändert
-- **„Zuletzt verschoben nach“ zeigt den ganzen Ordnernamen** (#428): Der Hinweis in der
-  Statusleiste nutzt den freien Platz und kürzt erst, wenn das Fenster wirklich zu schmal ist,
-  dann in der Mitte, sodass eine Jahreszahl am Ende sichtbar bleibt. Davor steht der Ordner
-  darüber („Steuer 2025 › Quittungen“), so sind gleichnamige Ordner in verschiedenen Jahren zu
-  unterscheiden. Ändert sich der Hinweis, leuchtet er kurz gelb auf wie mit einem Textmarker und
-  verblasst nach gut zwei Sekunden von selbst.
-- **„Zuletzt verschoben nach“ merkt sich auch ganze Ordner und Kopien** (#312): Wer einen ganzen
-  Ordner verschiebt oder kopiert oder „Hierhin kopieren“ benutzt, findet das Ziel jetzt ebenfalls
-  im Hinweis in der Statusleiste und unter Ansicht › Zuletzt verschoben nach. Ein Klick öffnet
-  den Ordner und markiert die Dateien, die direkt darin liegen. „Rückgängig“ beim Ordner nimmt
-  das Ziel wieder heraus.
 
 ### Behoben
 - **Selbst gebautes Windows-Paket: Verschlüsselung (SSL) lädt wieder** (#441): Beim Bauen mit
