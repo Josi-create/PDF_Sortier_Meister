@@ -51,8 +51,11 @@ uninstall; to remove everything, delete this folder afterwards.
 Please report problems and wishes as an issue on GitHub:
 <https://github.com/Josi-create/PDF_Sortier_Meister/issues>
 
-The log file `logs\pdf_sortier_meister.log` in the data folder helps a lot. It contains file
-names, but no document contents and no API keys.
+The log file `logs\pdf_sortier_meister.log` in the data folder helps a lot (see "Where is my
+data?"). The full path is also shown in the "Background analysis" window, in the line "Log
+file:"; it opens with a double-click on the AI indicator at the bottom right of the status bar.
+The last 30 to 50 lines are usually enough. The file contains file names, so have a quick look
+at the lines before you post them publicly.
 
 ## Support
 

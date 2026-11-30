@@ -51,8 +51,11 @@ erhalten; wer alles entfernen möchte, löscht danach diesen Ordner.
 Fehler und Wünsche bitte als Issue auf GitHub melden:
 <https://github.com/Josi-create/PDF_Sortier_Meister/issues>
 
-Sehr hilfreich ist die Protokolldatei `logs\pdf_sortier_meister.log` im Datenordner. Sie enthält
-Dateinamen, aber keine Dokumentinhalte und keine API-Schlüssel.
+Sehr hilfreich ist die Protokolldatei `logs\pdf_sortier_meister.log` im Datenordner (siehe „Wo
+liegen meine Daten?“). Den vollen Pfad zeigt auch das Fenster „Hintergrund-Analyse“ in der Zeile
+„Log-Datei:“; es öffnet sich mit einem Doppelklick auf die KI-Anzeige rechts unten in der
+Statusleiste. Meist reichen die letzten 30 bis 50 Zeilen. Die Datei enthält Dateinamen; sieh die
+Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst.
 
 ## Unterstützen
 

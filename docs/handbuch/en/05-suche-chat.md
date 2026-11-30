@@ -64,6 +64,24 @@ page numbers, and the sources are clickable.
 - Models with tool calls search and read the collection themselves and show their steps.
 - The chat can use a different model than sorting.
 
+## Question about the program
+
+The chat also answers questions about how to use the program, e.g. "How do I split a PDF?". The
+answer is then based on this manual and not on your documents.
+
+1. Choose **Help › Question about the program…**. The chat opens, and above the input field it
+   says "Question about the program: the answer comes from the manual."
+2. Type your question and send it.
+3. Below the answer, "In the manual:" lists the chapter and section it comes from. Clicking it
+   opens the manual at that place.
+4. The ✕ in the line above the input field ends this. After that, questions are about your
+   documents again.
+
+- Without AI set up, the chat shows the matching passage of the manual as text.
+- If the manual has nothing on the question, the chat says so and offers "Open the manual".
+- Each question stands on its own; here the chat does not refer to earlier questions.
+- The selected PDF plays no part in this. It is the reference again once you have ended with ✕.
+
 ## Browser interface
 
 Optionally the same search is available in the browser at `http://localhost:18425`. It can only

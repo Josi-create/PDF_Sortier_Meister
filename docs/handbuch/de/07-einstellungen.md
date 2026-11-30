@@ -10,25 +10,56 @@ Textauszugs. Für den Chat lässt sich ein eigenes Modell wählen. Mehr dazu im 
 
 ## Persönliche Daten
 
-Angaben zu dir (z. B. dein Name), damit PDFSM erkennt, wer Absender und wer Empfänger eines
-Schreibens ist.
+Unter „Ihre Daten“ trägst du ein, wer du bist: Name, Initialen, Namensvarianten, Eigene Firma,
+Adresse und E-Mail-Adressen. So hält PDFSM dich nicht für den Korrespondenten eines Schreibens;
+der Korrespondent ist immer die andere Seite (Firma, Behörde, Person).
+
+- **Namensvarianten:** weitere Schreibweisen deines Namens, mit Komma getrennt, z. B.
+  „M. Mustermann, Mustermann“.
+- **Initialen:** zwei bis drei Großbuchstaben für den Platzhalter `{initialen}` in Dateinamen.
+  Bleibt das Feld leer, leitet PDFSM sie aus dem Namen ab.
 
 ## Dateinamen
 
-Wie die vorgeschlagenen Dateinamen aufgebaut sind, z. B. das Muster mit Platzhaltern wie
-`{datum}_{kontakt}_{betreff}`.
+Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
+
+- **Vorlage:** fertige Muster zur Auswahl. Bleibt das Muster leer, entscheidet die KI selbst,
+  wie sie den Namen aufbaut.
+- **Muster:** Platzhalter in geschweiften Klammern, dazwischen beliebige Trennzeichen, z. B.
+  `{datum}_{kontakt}_{betreff}`. Ein Klick auf einen der Platzhalter-Knöpfe darunter fügt ihn
+  an der Stelle des Cursors ein. „Alle Platzhalter“ erklärt jeden einzelnen.
+- **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
+  ihn für die gerade ausgewählte PDF aus.
+- **„Muster speichern…“** nimmt ein eigenes Muster unter einem Namen in die Vorlagen auf.
+- **Beim Verschieben in einen Ordner:** Auf Wunsch ergänzt PDFSM den Namen beim Verschieben
+  nach einer zweiten Vorlage, z. B. um deine Initialen und die Nummer des Zielordners. Dasselbe
+  schaltet „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
 
 ## Allgemein
 
-Unter anderem:
-
-- **Sprache / Language:** Deutsch oder Englisch.
-- **Darstellung** der Oberfläche.
+- **Sprache / Language:** Automatisch (Sprache des Systems), Deutsch oder Englisch. Eine andere
+  Sprache gilt nach dem Neustart des Programms.
+- **Darstellung:** das Farbschema (Wie das System, Hell, Dunkel), die Höchstzahl der
+  Ordnervorschläge, „Neue Ordner vorschlagen“, „Scan-Ordner beobachten (neue Dateien erscheinen
+  von selbst)“ und „Hinweis bei doppelten Dateien“.
 - **Scannen:** Scanprogramm (mit „Durchsuchen…“ und „Vorschläge“), der Ordner „Neue Scans
   landen in:“ und ob nach „Jetzt scannen“ immer automatisch in diesen Ordner gewechselt wird.
-- **Windows-Explorer-Integration:** der Eintrag „PDF Sortier Meister von hier oeffnen“ im
-  Rechtsklick-Menü des Explorers.
-- **PDF öffnen** (Doppelklick auf ein Vorschaubild), **Updates**, **Backup-Erinnerung**.
+- **PDF-Analyse-Cache:** ob Analysen über das Programmende hinaus gespeichert und KI-Vorschläge
+  im Hintergrund vorgeladen werden; „Cache leeren“.
+- **Windows-Explorer-Integration** (nur Windows): der Eintrag „PDF Sortier Meister von hier
+  oeffnen“ im Rechtsklick-Menü des Explorers.
+- **PDF öffnen (Doppelklick auf ein Thumbnail):** integrierte Vorschau, Standardprogramm des
+  Systems oder ein eigenes Programm.
+- **Fotos entzerren (Rechtsklick auf ein Bild):** die Tonwerte beim Umwandeln fotografierter
+  Dokumente.
+- **Original nach dem Umwandeln und Trennen:** ob das Original jedes Mal erfragt, in den
+  Papierkorb verschoben oder behalten wird.
+- **Updates:** beim Programmstart auf neue Versionen prüfen. Dabei wird nur die Versionsnummer
+  abgerufen; heruntergeladen und installiert wird nichts von selbst.
+- **Backup-Erinnerung:** nach wie vielen Tagen PDFSM fragt, ob ein Backup gemacht wurde (0 =
+  aus).
+- **Unterstützen** und **Debug / Zurücksetzen** („Gelernte Ordnervorschläge löschen“ lässt sich
+  nicht rückgängig machen).
 
 ## Suche
 
@@ -41,7 +72,8 @@ verbessern** (Textebene, Drehung, Schräglage) und **KI-Assistenten (MCP)** mit 
 
 Unter **Extras** gibt es außerdem:
 
-- **Daten sichern (ZIP)...**: Einstellungen und Lerndaten in eine ZIP-Datei sichern.
+- **Daten sichern (ZIP)...**: Einstellungen, Datenbank, Suchindex und KI-Cache in eine ZIP-Datei
+  sichern.
 - **Daten aus Sicherung wiederherstellen...**: eine solche ZIP-Datei beim nächsten Start einspielen.
 - **Backup-Status prüfen**.
 
