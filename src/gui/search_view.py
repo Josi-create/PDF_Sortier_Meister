@@ -826,6 +826,11 @@ class SearchView(QWidget):
                                     "Standardprogramm, Mails als .eml mit dem Mailprogramm"))
         self.open_button.clicked.connect(lambda: self._mit_aktuellem(self._oeffnen))
         aktionen.addWidget(self.open_button)
+        # Issue #387: wie im Rechtsklick-Menue, gleich hinter "Oeffnen"
+        self.folder_button = QPushButton(tr("Im Ordner zeigen"))
+        self.folder_button.setToolTip(tr("Den Ordner dieser Datei links im Programm öffnen und die Datei auswählen"))
+        self.folder_button.clicked.connect(lambda: self._mit_aktuellem(self._im_ordner_anzeigen))
+        aktionen.addWidget(self.folder_button)
         self.show_button = QPushButton(tr("Im {0} zeigen").format(file_manager_name()))
         self.show_button.clicked.connect(lambda: self._mit_aktuellem(self._im_dateimanager_zeigen))
         aktionen.addWidget(self.show_button)
@@ -838,7 +843,7 @@ class SearchView(QWidget):
         aktionen.addWidget(self.eml_button)
         aktionen.addStretch(1)
         lay.addLayout(aktionen)
-        for b in (self.open_button, self.show_button, self.copy_button):
+        for b in (self.open_button, self.folder_button, self.show_button, self.copy_button):
             b.setEnabled(False)
         self.eml_button.setVisible(False)
 
@@ -1366,8 +1371,9 @@ class SearchView(QWidget):
         self.vorschau_stack.setCurrentWidget(self.vorschau_hinweis)
         self.titel_label.setText(tr("Kein Treffer ausgewählt"))
         self.pfad_label.setText("")
-        for b in (self.open_button, self.show_button, self.copy_button):
+        for b in (self.open_button, self.folder_button, self.show_button, self.copy_button):
             b.setEnabled(False)
+        self.folder_button.setVisible(True)
         self.eml_button.setVisible(False)
 
     def _pdf_seite(self, seite: int) -> None:
@@ -1405,6 +1411,10 @@ class SearchView(QWidget):
         self.pfad_label.setText((d.get("ordner") if mbox else d.get("pfad")) or "")
         self.open_button.setEnabled(True)
         self.open_button.setText(tr("Mail öffnen") if mail else tr("Öffnen"))
+        # Issue #387: wie der Menueeintrag - Mails haben keinen Ordner im Programm (Knopf weg),
+        # nicht sortierbare Dateien (z. B. Markdown) zeigen den Knopf ausgegraut
+        self.folder_button.setVisible(not mail)
+        self.folder_button.setEnabled(not mail and ist_sortierbar(Path(d.get("datei") or "")))
         self.show_button.setEnabled(not mbox)
         self.copy_button.setEnabled(True)
         self.eml_button.setVisible(mail)

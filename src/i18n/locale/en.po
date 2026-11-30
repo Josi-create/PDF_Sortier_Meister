@@ -9530,6 +9530,7 @@ msgstr "Show text"
 msgid "Mit Programm öffnen"
 msgstr "Open with program"
 
+#: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Im Ordner zeigen"
 msgstr "Show in folder"
@@ -10101,6 +10102,10 @@ msgstr "The attachments could not be saved: {e}"
 #: src/gui/search_view.py
 msgid "Die Mail enthält keine PDF-Anhänge."
 msgstr "The mail has no PDF attachments."
+
+#: src/gui/search_view.py
+msgid "Den Ordner dieser Datei links im Programm öffnen und die Datei auswählen"
+msgstr "Open this file's folder on the left in the program and select the file"
 
 #: src/gui/search_view.py
 msgid "1 Anhang in den Scan-Ordner gelegt: {name}"

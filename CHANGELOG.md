@@ -7,6 +7,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Suche: Knopf „Im Ordner zeigen“ über dem Treffer** (#387): Die Knopfzeile über der Ansicht
+  eines Treffers hat jetzt dieselben Einträge wie das Rechtsklick-Menü, in derselben
+  Reihenfolge: Öffnen, Im Ordner zeigen, Im Explorer zeigen, Pfad kopieren. „Im Ordner zeigen“
+  öffnet den Ordner des Treffers links im Programm und wählt die Datei aus. Bei Mails gibt es
+  den Knopf nicht, bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist er grau.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu
