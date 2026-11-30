@@ -14,7 +14,7 @@ ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
   auf „Applications“ ziehen.
 - Die Texterkennung (OCR, Tesseract) ist in beiden Fassungen enthalten.
 - **Update:** Die neue Version einfach über die alte installieren. Einstellungen und Lerndaten
-  bleiben erhalten. **Hilfe › Nach Updates suchen…** prüft, ob es eine neuere Version gibt.
+  bleiben erhalten. **Hilfe › Nach Updates suchen...** prüft, ob es eine neuere Version gibt.
 
 ## Der Einrichtungs-Assistent
 
@@ -22,21 +22,24 @@ Beim ersten Start führt ein Assistent durch die Einrichtung:
 
 1. **Scan-Ordner:** der Ordner, in dem neue Scans landen.
 2. **Zielordner:** die Ordner, in die du sortierst (z. B. `Steuer 2026`, `Versicherungen`).
-3. **KI-Anbieter (freiwillig):** Der Assistent prüft die Grafikkarte und empfiehlt ein lokales
+3. **KI-Assistent (freiwillig):** Der Assistent prüft die Grafikkarte und empfiehlt ein lokales
    Modell oder einen Cloud-Anbieter. Ohne KI funktioniert das Sortieren trotzdem.
-4. **Dokumentensuche (freiwillig):** Ordner und Laufwerke, die durchsucht werden sollen.
+4. Je nach Anbieter: **Ollama einrichten** oder den **API-Schlüssel** eingeben.
+5. **Dokumentensuche (freiwillig):** Ordner und Laufwerke, die durchsucht werden sollen.
 
-Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent…** erneut aufrufen.
+Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent...** erneut aufrufen.
 
 ## Das Hauptfenster
 
-Das Fenster hat drei Spalten:
+Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsuche, siehe
+[Suche, Mails und Chat](05-suche-chat.md)). Der Reiter „Sortieren“ hat drei Spalten:
 
 - **Links** die Dateien des Scan-Ordners als Kacheln. Darüber die Reiter **„PDFs“**, **„Chat“**
   und **„Korrespondenten“**.
-- **In der Mitte** die Reiter **„Vorschau“** (die gewählte PDF mit Vorschlägen für Namen und
-  Metadaten) und **„Suche“** (Volltextsuche).
-- **Rechts** die Zielordner. Vorgeschlagene Ordner sind grün hervorgehoben.
+- **In der Mitte** die gewählte PDF: oben ihr Name und der Ordner, in dem sie liegt, dazu der
+  vorgeschlagene Dateiname, die Metadaten und die Vorschau.
+- **Rechts** die Zielordner: oben „Vorgeschlagene Ziele“ als grüne Kacheln, darunter der
+  Ordnerbaum.
 
 **Hilfe › Erste Schritte** zeigt die Kurzanleitung zu diesem Ablauf noch einmal. **Hilfe ›
 Handbuch** (`F1`) öffnet dieses Handbuch.

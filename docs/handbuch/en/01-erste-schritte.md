@@ -22,21 +22,24 @@ On first start, a wizard guides you through the setup:
 
 1. **Scan folder:** the folder where new scans arrive.
 2. **Target folders:** the folders you sort into (e.g. `Taxes 2026`, `Insurance`).
-3. **AI provider (optional):** The wizard checks the graphics card and recommends a local model
+3. **AI assistant (optional):** The wizard checks the graphics card and recommends a local model
    or a cloud provider. Sorting works without AI, too.
-4. **Document search (optional):** folders and drives to be searched.
+4. Depending on the provider: **set up Ollama** or enter the **API key**.
+5. **Document search (optional):** folders and drives to be searched.
 
 You can run the wizard again at any time via **Tools › Setup wizard...**.
 
 ## The main window
 
-The window has three columns:
+At the top there are two tabs: **"Sort"** and **"Search"** (full-text search, see
+[Search, mails and chat](05-suche-chat.md)). The "Sort" tab has three columns:
 
 - **Left:** the files of the scan folder as tiles. Above them the tabs **"PDFs"**, **"Chat"**
   and **"Correspondents"**.
-- **Middle:** the tabs **"Preview"** (the selected PDF with suggestions for name and metadata)
-  and **"Search"** (full-text search).
-- **Right:** the target folders. Suggested folders are highlighted in green.
+- **Middle:** the selected PDF: at the top its name and the folder it is in, plus the suggested
+  file name, the metadata and the preview.
+- **Right:** the target folders: "Suggested targets" as green tiles at the top, the folder tree
+  below.
 
 **Help › Getting started** shows the short guide to this workflow again. **Help › Manual**
 (`F1`) opens this manual.

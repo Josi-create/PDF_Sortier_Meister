@@ -14,12 +14,17 @@ search.
 ## The first analysis with Ollama takes long
 
 On the first call after start, Ollama loads the model into memory. This takes one to two minutes,
-afterwards it is faster. See [AI providers](06-ki.md).
+afterwards it is faster. After five minutes without a request Ollama removes the model from
+memory again; the next call then takes that long once more. See [AI providers](06-ki.md).
 
 ## The model is missing or Ollama is not running
 
-Double-clicking the status bar opens the "Background analysis" window. It says what is missing
-and offers a button to fix it.
+Double-clicking the AI indicator at the bottom right of the status bar ("LLM: …") opens the
+"Background analysis" window. It says what is missing and offers a button to fix it ("Start
+Ollama" or use an installed model).
+
+If the model choice does not list all installed models and you moved Ollama's model folder, the
+environment variable `OLLAMA_MODELS` helps; see [AI providers](06-ki.md).
 
 ## Moved or renamed something by mistake
 

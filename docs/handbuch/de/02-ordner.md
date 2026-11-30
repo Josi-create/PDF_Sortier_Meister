@@ -5,15 +5,15 @@
 Der Scan-Ordner ist der Eingang: Hier legt der Scanner neue PDFs ab. PDFSM zeigt ihn links wie
 einen Dateimanager.
 
-- **Scan-Ordner wechseln:** **Datei › Scan-Ordner öffnen…** (`Strg+O`) oder der Knopf
+- **Scan-Ordner wechseln:** **Datei › Scan-Ordner öffnen...** (`Strg+O`) oder der Knopf
   „Scan-Ordner“ in der Werkzeugleiste.
 - **Unterordner** erscheinen als Kacheln; Doppelklick öffnet sie. Über die Pfadzeile geht es
   zurück, ebenso mit `Alt+↑` (übergeordneter Ordner) und `Alt+←` (zurück).
-- **Kachelgröße:** Klein, Mittel oder Groß wie im Explorer. Kleine Kacheln zeigen beim
-  Überfahren eine große Vorschau.
+- **Kachelgröße:** Klein, Mittel oder Groß wie im Explorer. Kleine und mittlere Kacheln zeigen
+  beim Überfahren eine große Vorschau.
 - **Neue Scans** erscheinen von selbst als Kachel. `F5` aktualisiert die Ansicht von Hand.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
-  „PDF Sortier Meister von hier öffnen“.
+  „PDF Sortier Meister von hier oeffnen“.
 
 ## Jetzt scannen
 
@@ -27,14 +27,37 @@ Gescannt wird im Scanprogramm selbst. Jedes Programm, das PDFs in einen Ordner s
 
 ## Zielordner
 
-Zielordner sind die Ordner, in die du einsortierst. Sie stehen rechts.
+Zielordner sind die Ordner, in die du einsortierst. Sie stehen rechts im Ordnerbaum. Ein Klick
+auf einen Ordner verschiebt die gewählte PDF dorthin.
 
-- **Hinzufügen:** **Datei › Zielordner hinzufügen…** oder der Knopf „+ Zielordner“.
-- **Vorschläge:** PDFSM liest den Inhalt der PDF und hebt passende Zielordner grün hervor. Es
-  lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet es neben z. B.
-  `Steuer 2025/Belege` auch `Steuer 2026/Belege` an.
-- **Zuletzt verschoben nach:** Unter **Ansicht** stehen die Ordner, in die du zuletzt
-  verschoben hast.
+- **Hinzufügen:** **Datei › Zielordner hinzufügen...**, der Knopf „+ Zielordner“ in der
+  Werkzeugleiste oder „+ Hinzufügen“ über dem Ordnerbaum.
+- **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
+  unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
+  dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
+  es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an.
+- **Unterordner eines Vorschlags:** Rechtsklick auf eine Vorschlagskachel › „Unterordner“ zeigt
+  die Unterordner dieses Ziels. Ein Klick auf einen davon verschiebt die gewählte Datei direkt
+  dorthin. Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die gewählte Datei
+  hinein. Ist links nichts ausgewählt, sind die Unterordner ausgegraut; anlegen geht trotzdem.
+- **Vorschlag im Ordnerbaum zeigen:** Rechtsklick auf eine Vorschlagskachel › „Im Baum zeigen“.
+  Der Ordnerbaum springt zu diesem Ordner und klappt ihn auf, auch wenn er tief verschachtelt
+  ist. So siehst du seine Unterordner und kannst die PDF hineinziehen.
+- **Trennlinien:** Die Linie zwischen den Vorschlägen und dem Ordnerbaum lässt sich ziehen. Beim
+  Loslassen rastet sie auf eine ganze Reihe von Kacheln ein. Die Linie zwischen der linken Spalte
+  und der Mitte rastet so ein, dass links ganze Kachelspalten Platz haben.
+
+## Zuletzt verschoben nach
+
+Nach dem Verschieben steht unten in der Statusleiste **„Zuletzt verschoben nach: …“** mit dem
+Zielordner und dem Ordner darüber, z. B. „Steuer 2025 › Quittungen“. Der Hinweis leuchtet kurz
+gelb auf, wenn er sich ändert.
+
+- **Ein Klick** auf den Hinweis öffnet den Ordner links und markiert die verschobenen Dateien.
+- **Frühere Ziele** zeigt ein Rechtsklick auf den Hinweis oder **Ansicht › Zuletzt verschoben
+  nach**.
+- Der Hinweis merkt sich auch Kopien und ganze Ordner, die du verschoben oder kopiert hast.
+- Die Liste gilt, bis du das Programm beendest.
 
 ## Dateien verwalten
 

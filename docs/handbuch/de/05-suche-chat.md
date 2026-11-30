@@ -4,7 +4,7 @@
 
 Die Volltextsuche ist anfangs aus. Einschalten im Einrichtungs-Assistenten oder unter
 **Einstellungen › Suche**. Dort wählst du die Ordner und Laufwerke aus, die durchsucht werden.
-**Extras › Ordner zum Suchindex hinzufügen…** nimmt weitere Ordner auf.
+**Extras › Ordner zum Suchindex hinzufügen...** nimmt weitere Ordner auf.
 
 Durchsucht werden:
 
@@ -16,14 +16,16 @@ Durchsucht werden:
 
 Der Index wird **einmal täglich im Hintergrund** aufgefrischt, sobald der Rechner nicht benutzt
 wird. War der Rechner zur eingestellten Zeit aus, holt PDFSM den Lauf später im Leerlauf nach.
-„Jetzt indizieren“ liest neue Dateien sofort ein.
+Im Reiter „Suche“ liest „Jetzt indizieren“ die Vorrang-Ordner (z. B. frisch gescannte PDFs)
+sofort ein, „Kompletten Lauf starten“ alle eingerichteten Ordner, Laufwerke und Postfächer.
 
 ## Der Reiter „Suche“
 
-`Strg+Umschalt+F` öffnet den Reiter **„Suche“** in der Mitte. Die Treffer zeigen die Fundstelle
-hervorgehoben und mit Seite; die Vorschau springt auf die Trefferseite. Filter gibt es nach Typ,
-Ordner, Zeitraum und den PDFSM-Metadaten (Steuerjahr, Kategorie, Korrespondent, Betrag). Die
-Auswahl „Sortierung“ ordnet nach Relevanz, Datum oder dem Datum im Dateinamen.
+`Strg+Umschalt+F` öffnet den Reiter **„Suche“** neben „Sortieren“. Die Treffer zeigen die
+Fundstelle hervorgehoben und mit Seite; die Vorschau springt auf die Trefferseite. Filter gibt es
+nach Typ, Ordner, Zeitraum und den PDFSM-Metadaten (Steuerjahr, Kategorie, Korrespondent,
+Schlagwort, Betrag). Die Auswahl „Sortierung:“ ordnet nach Relevanz, Datum oder dem Datum im
+Dateinamen.
 
 Suchsyntax:
 
@@ -37,16 +39,28 @@ Suchsyntax:
 
 Umlaute sind dabei egal.
 
-`Strg+F` (**Ansicht › Dokumentensuche…**) sucht in den Metadaten der sortierten PDFs.
+**Das Suchfeld oben:** In der Werkzeugleiste steht das Feld „Suche:“; `Strg+F`
+(**Ansicht › Dokumentensuche...**) setzt den Cursor hinein. Wer dort tippt, landet im Reiter
+„Suche“ und schreibt oben weiter. Das Feld oben und das große Suchfeld im Reiter zeigen immer
+denselben Text.
+
+**Aus der Suche in den Chat:** Neben „Suchen“ steht der Knopf „Im Chat fragen“. Er wechselt in
+den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der Suchtext nach einer Frage aus
+(Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“, „Welche“ …), erscheint darunter
+„Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich im Chat. Fragen aus der Suche
+gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ## Chat über die eigenen Dokumente
 
-Mit eingerichteter KI gibt es links den Reiter **„Chat“**. Frag in normalen Worten, z. B. „Was
-habe ich 2025 für Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit Seitenangabe, und
-die Quellen sind anklickbar.
+Der Reiter **„Chat“** links beantwortet Fragen mit der eingerichteten KI. Frag in normalen
+Worten, z. B. „Was habe ich 2025 für Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit
+Seitenangabe, und die Quellen sind anklickbar.
 
 - Die gewählte PDF ist der Bezug: Vertrags-, Zähler- und Kundennummern daraus holen verknüpfte
   Unterlagen (Abrechnung, Vertrag, Mails) dazu.
+- Oben im Chat steht, welches Dokument die Vorschau gerade zeigt und in welchem Ordner es liegt.
+- Zeigt die Vorschau in der Mitte die Quelle einer Antwort, steht darüber deren Ordner
+  („Liegt in: …“). „Zurück zur ausgewählten PDF“ zeigt wieder die links gewählte PDF.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
