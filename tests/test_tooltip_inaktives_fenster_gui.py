@@ -8,7 +8,8 @@ den echten Weg aus (Mausbewegung -> Qt-Zeitgeber -> QHelpEvent), nicht per showT
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtCore import QPoint, Qt
+from pytestqt.exceptions import TimeoutError as WarteZeitUeberschritten
+from PyQt6.QtCore import QEvent, QObject, QPoint, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QToolTip, QVBoxLayout, QWidget
 
@@ -20,9 +21,22 @@ def test_hauptfenster_zeigt_tooltips_auch_inaktiv(main_window):  # noqa: F811
     assert main_window.testAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
 
 
-def _sichtbare_tooltips() -> list[str]:
-    return [w.text() for w in QApplication.topLevelWidgets()
-            if w.metaObject().className() == "QTipLabel" and w.isVisible()]
+class _TooltipMitschrift(QObject):
+    """Merkt sich den Text jedes Hinweisfelds, das Qt anzeigt.
+
+    Nicht die Sichtbarkeit abfragen: Qt schliesst ein Hinweisfeld bei jedem Fokus- oder
+    Fensterwechsel im Programm sofort wieder, und auf einem echten Desktop wechselt der
+    Vordergrund waehrend der Tests laufend.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.texte: list[str] = []
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Show and obj.metaObject().className() == "QTipLabel":
+            self.texte.append(obj.text())
+        return False
 
 
 @pytest.fixture
@@ -53,13 +67,27 @@ def test_vorschlagskachel_zeigt_tooltip_wenn_anderes_fenster_aktiv(qtbot, tmp_pa
     anderes.show()
     anderes.activateWindow()
     qtbot.waitExposed(anderes)
-    if fenster.isActiveWindow():
-        pytest.skip("Fenstersystem laesst das Testfenster aktiv; Fall 'inaktiv' nicht herstellbar")
+    QTest.qWait(300)  # der Wechsel des aktiven Fensters kommt auf einem echten Desktop verzoegert an
 
-    # Ueber das QWindow: das Widget-mouseMove setzt nur den echten Mauszeiger, und der
-    # landet womoeglich auf dem anderen Fenster
+    mitschrift = _TooltipMitschrift()
+    QApplication.instance().installEventFilter(mitschrift)
+    ziel = str(tmp_path / "Ablage" / "Ziel")
     mitte = zeile.mapTo(fenster, zeile.rect().center())
-    QTest.mouseMove(fenster.windowHandle(), mitte - QPoint(5, 0))
-    QTest.mouseMove(fenster.windowHandle(), mitte)
-    qtbot.waitUntil(lambda: any(str(tmp_path / "Ablage" / "Ziel") in t for t in _sichtbare_tooltips()),
-                    timeout=3000)
+    try:
+        # Mehrere Anlaeufe: Auf einem echten Desktop bricht ein "Maus hat das Fenster verlassen"
+        # vom Fenstersystem (der echte Mauszeiger steht woanders) Qts Zeitgeber fuer den Hinweis ab
+        for _ in range(4):
+            if fenster.isActiveWindow():
+                pytest.skip("Fenstersystem laesst das Testfenster aktiv; Fall 'inaktiv' nicht herstellbar")
+            # Ueber das QWindow: das Widget-mouseMove setzt nur den echten Mauszeiger, und der
+            # landet womoeglich auf dem anderen Fenster
+            QTest.mouseMove(fenster.windowHandle(), mitte - QPoint(5, 0))
+            QTest.mouseMove(fenster.windowHandle(), mitte)
+            try:
+                qtbot.waitUntil(lambda: any(ziel in t for t in mitschrift.texte), timeout=2000)
+                break
+            except WarteZeitUeberschritten:
+                continue
+        assert any(ziel in t for t in mitschrift.texte), mitschrift.texte
+    finally:
+        QApplication.instance().removeEventFilter(mitschrift)
