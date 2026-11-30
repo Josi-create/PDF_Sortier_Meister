@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QToolTip,
 )
 
-from src.gui.farben import stil
+from src.gui.farben import qfarbe, stil
 from src.gui.pfad_aktionen import (
     PFAD_KOPIEREN_TEXT,
     im_dateimanager_zeigen,
@@ -135,6 +135,34 @@ class OcrWarnSymbol(QWidget):
         p.end()
 
 
+class KopieSymbol(QWidget):
+    """Zwei versetzt uebereinanderliegende gelbe Blaetter (Issue #429): Das Dokument gibt es
+    inhaltsgleich schon in einem anderen Ordner.
+
+    Selbst gezeichnet wie das Warndreieck; Mausereignisse gehen an die Kachel durch.
+    """
+
+    SIZE = (20, 20)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(*self.SIZE)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+    def paintEvent(self, event):
+        w, h = self.width(), self.height()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        stift = QPen(qfarbe("kopie_zeichen_rand"))
+        stift.setWidthF(1.2)
+        p.setPen(stift)
+        p.setBrush(qfarbe("kopie_zeichen"))
+        blatt_w, blatt_h = w * 0.58, h * 0.70
+        p.drawRoundedRect(QRectF(w * 0.36, h * 0.06, blatt_w, blatt_h), 1.5, 1.5)  # hinteres Blatt
+        p.drawRoundedRect(QRectF(w * 0.06, h * 0.24, blatt_w, blatt_h), 1.5, 1.5)  # vorderes Blatt
+        p.end()
+
+
 class PDFThumbnailWidget(QFrame):
     """Widget zur Anzeige einer PDF-Miniatur mit Interaktionsmöglichkeiten."""
 
@@ -171,6 +199,7 @@ class PDFThumbnailWidget(QFrame):
     AI_TOOLTIP_SUFFIX = tr("\n\nKI-Vorschlag vorhanden (grün hinterlegt).")
     OCR_TOOLTIP_SUFFIX = tr("\n\nText schlecht erkannt – Rechtsklick für andere Erkennung")
     SCHLOSS_TOOLTIP_SUFFIX = tr("\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)")
+    ANDERSWO_HOECHSTENS = 3  # so viele Orte nennt der Tooltip (Issue #429), der Rest als Zahl
 
     # Wartezeit, bis der Mauszeiger ueber einer kompakten Kachel die grosse
     # Vorschau einblendet (Issue #117)
@@ -185,6 +214,7 @@ class PDFThumbnailWidget(QFrame):
         self._has_ai_suggestion = False  # Issue #81: KI-Vorschlag im Cache
         self._ocr_schlecht = False  # Issue #47: OCR-Text schlecht erkannt (Warndreieck)
         self._geschuetzt = False  # Issue #244: laesst sich nur mit Passwort oeffnen (Schloss)
+        self._anderswo: list[Path] = []  # Issue #429: Dateien gleichen Inhalts in anderen Ordnern
         self._analyzing = False  # Issue #108: Erst-Analyse (OCR) laeuft gerade
         self._lesefehler_tooltip = ""  # Issue #414: warum es kein Bild gibt (leer: es gibt eins)
         self._loader_thread: Optional[ThumbnailLoaderThread] = None
@@ -236,6 +266,11 @@ class PDFThumbnailWidget(QFrame):
         # Warndreieck "Text schlecht erkannt" (Issue #47), oben rechts auf dem Bild
         self._ocr_symbol = OcrWarnSymbol(self.thumbnail_label)
         self._ocr_symbol.hide()
+
+        # Zwei Blaetter "gibt es schon in einem anderen Ordner" (Issue #429), oben links auf dem Bild
+        self._kopie_symbol = KopieSymbol(self.thumbnail_label)
+        self._kopie_symbol.move(3, 3)
+        self._kopie_symbol.hide()
 
         # Schloss statt Vorschaubild bei passwortgeschuetzten PDFs (Issue #244)
         self._schloss_symbol = SchlossSymbol(self.thumbnail_label)
@@ -534,8 +569,33 @@ class PDFThumbnailWidget(QFrame):
             + (self.AI_TOOLTIP_SUFFIX if self._has_ai_suggestion else "")
             + (self.OCR_TOOLTIP_SUFFIX if self._ocr_schlecht else "")
             + (self.SCHLOSS_TOOLTIP_SUFFIX if self._geschuetzt else "")
+            + self._anderswo_tooltip()
             + self._lesefehler_tooltip
         )
+
+    @property
+    def anderswo(self) -> list[Path]:
+        """Dateien mit genau demselben Inhalt in anderen Ordnern (Issue #429); leer: keine bekannt."""
+        return list(self._anderswo)
+
+    def set_anderswo(self, orte):
+        """Zeigt oder entfernt das Zeichen „gibt es schon in einem anderen Ordner“; der Tooltip nennt die Orte."""
+        orte = [Path(o) for o in orte or []]
+        if orte == self._anderswo:
+            return
+        self._anderswo = orte
+        self._kopie_symbol.setVisible(bool(orte))
+        self._update_tooltip()
+
+    def _anderswo_tooltip(self) -> str:
+        if not self._anderswo:
+            return ""
+        text = tr("\n\nGibt es schon in einem anderen Ordner (gleicher Inhalt):\n{orte}").format(
+            orte="\n".join(str(o) for o in self._anderswo[:self.ANDERSWO_HOECHSTENS]))
+        if len(self._anderswo) > self.ANDERSWO_HOECHSTENS:
+            text += tr("\n… und an {anzahl} weiteren Orten").format(
+                anzahl=len(self._anderswo) - self.ANDERSWO_HOECHSTENS)
+        return text
 
     @property
     def geschuetzt(self) -> bool:
