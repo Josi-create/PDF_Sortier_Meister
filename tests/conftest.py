@@ -19,7 +19,35 @@ import sys
 # dem ersten Import eines src-Moduls stehen.
 os.environ["PDFSM_LANGUAGE"] = "de"
 
+# Tests laufen ohne sichtbare Fenster, auch lokal: Qt zeichnet in einen
+# Speicherpuffer statt auf den Bildschirm. Sonst oeffnen und schliessen die
+# GUI-Tests hunderte Fenster und stehlen beim Tippen den Fokus. Die CI setzt
+# dasselbe in test.yml. Unterprozesse erben die Einstellung ueber os.environ.
+# Wer die Fenster sehen will, setzt vor dem Lauf PDFSM_TESTS_SICHTBAR=1.
+_SICHTBAR = os.environ.get("PDFSM_TESTS_SICHTBAR") == "1"
+if not _SICHTBAR:
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
 import pytest
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "echtes_fenster: braucht ein sichtbares Fenster auf dem Bildschirm; laeuft nur in der CI "
+        "oder mit PDFSM_TESTS_SICHTBAR=1",
+    )
+
+
+def pytest_collection_modifyitems(config, items):
+    if _SICHTBAR or os.environ.get("CI"):
+        return
+    ueberspringen = pytest.mark.skip(
+        reason="oeffnet ein echtes Fenster; lokal nur mit PDFSM_TESTS_SICHTBAR=1, sonst in der CI"
+    )
+    for item in items:
+        if "echtes_fenster" in item.keywords:
+            item.add_marker(ueberspringen)
 
 # Module, die Singleton-Fabriken auf Modulebene importieren. Werden vor dem
 # Patchen importiert, damit ihre Referenzen sicher ersetzt werden.
