@@ -7,7 +7,10 @@ Zwei Anlaesse:
   wurde -, tragen beide Kacheln den Streifen „Doppelt: wie …“, und die
   Statusleiste meldet es einmal. Geprueft wird nach dem Laden des Ordners und
   immer dann, wenn die Ordner-Beobachtung (Issue #232) eine Datei bringt,
-  auffrischt oder wegnimmt.
+  auffrischt oder wegnimmt. In demselben Lauf, danach, wird je Kachel im
+  Suchindex nachgesehen, ob es die Datei inhaltsgleich schon in einem anderen
+  Ordner gibt (Issue #429): Solche Kacheln tragen das Zeichen mit den zwei
+  Blaettern, der Tooltip nennt den Ort.
 - **Beim Ablegen** (:class:`DoppelteMixin`): Liegt im Zielordner oder unter den
   Dokumenten des Suchindex schon eine Datei mit genau demselben Inhalt, fragt
   das Programm vor dem Verschieben nach: trotzdem ablegen, in den Papierkorb
@@ -76,7 +79,14 @@ class DoppelteImOrdner(QObject):
         self._gestoppt = True
         self._start.stop()
         self._abholen.stop()
+        self._lauf_abbrechen()
         self._lauf = None
+
+    def _lauf_abbrechen(self):
+        """Die Suche in anderen Ordnern (Issue #429) eines laufenden Durchgangs beenden: Seine
+        Kacheln gibt es nicht mehr, oder das Ergebnis wird nicht mehr gebraucht."""
+        if self._lauf is not None:
+            self._lauf["abbruch"] = True
 
     def eingeschaltet(self) -> bool:
         """Schalter „Hinweis bei doppelten Dateien“ in den Einstellungen (Issue #306)."""
@@ -95,11 +105,14 @@ class DoppelteImOrdner(QObject):
             return
         self._start.stop()
         self._nochmal = False  # eine laufende Pruefung zeigt ihr Ergebnis nicht mehr an
+        self._lauf_abbrechen()
         self.anzeigen([])
+        self.anderswo_anzeigen({})
 
     def neu_geladen(self):
         """Der Scan-Bereich wurde neu aufgebaut: Die Kacheln sind neu und tragen noch keinen Hinweis."""
         self._markiert = {}
+        self._lauf_abbrechen()
         self.anstossen()
 
     def datei_betroffen(self, pfad: Path):
@@ -119,6 +132,11 @@ class DoppelteImOrdner(QObject):
             "ordner": fenster.file_manager.scan_folder,
             "pfade": [w.pdf_path for w in fenster.pdf_widgets],
             "ergebnis": None,
+            # Issue #429: je Kachel die Dateien gleichen Inhalts in anderen Ordnern (Suchindex)
+            "index": getattr(getattr(getattr(fenster, "db", None), "suchindex", None), "gleiche_groesse", None),
+            "anderswo": None,
+            "gezeigt": False,
+            "abbruch": False,
         }
         self._lauf = lauf
         threading.Thread(target=self._rechnen, args=(lauf,), name="doppelte-im-ordner", daemon=True).start()
@@ -133,6 +151,21 @@ class DoppelteImOrdner(QObject):
         except Exception:  # noqa: BLE001 - ohne Hinweis weiter
             logger.exception("Doppelte Dateien: Pruefung fehlgeschlagen")
             lauf["ergebnis"] = []
+        # Issue #429: erst danach, damit der Hinweis im Ordner nicht auf den Suchindex wartet
+        anderswo: dict[Path, list[Path]] = {}
+        try:
+            if lauf["index"] is not None:
+                for pfad in lauf["pfade"]:
+                    if lauf["abbruch"]:
+                        break
+                    # Dateien im selben Ordner kennzeichnet schon der Streifen „Doppelt: wie …“
+                    orte = [o for o in duplikate.gleiche_anderswo(pfad, None, lauf["index"])
+                            if not duplikate.selbe_datei(o.parent, Path(pfad).parent)]
+                    if orte:
+                        anderswo[pfad] = orte
+        except Exception:  # noqa: BLE001 - ohne Zeichen weiter
+            logger.exception("Doppelte Dateien: Suche in anderen Ordnern fehlgeschlagen")
+        lauf["anderswo"] = anderswo
 
     def _ergebnis_holen(self):
         lauf = self._lauf
@@ -141,14 +174,32 @@ class DoppelteImOrdner(QObject):
             return
         if lauf["ergebnis"] is None:
             return  # rechnet noch
+        gilt = (not self._gestoppt and self.eingeschaltet()
+                and lauf["ordner"] == self.fenster.file_manager.scan_folder)
+        if not lauf["gezeigt"]:
+            lauf["gezeigt"] = True
+            if gilt:
+                self.anzeigen(lauf["ergebnis"])
+        if lauf["anderswo"] is None:
+            return  # sucht noch in anderen Ordnern (Issue #429)
         self._abholen.stop()
         self._lauf = None
-        if (not self._gestoppt and self.eingeschaltet()
-                and lauf["ordner"] == self.fenster.file_manager.scan_folder):
-            self.anzeigen(lauf["ergebnis"])
+        if gilt and not lauf["abbruch"]:
+            self.anderswo_anzeigen(lauf["anderswo"], lauf["pfade"])
         if self._nochmal:
             self._nochmal = False
             self.anstossen()
+
+    def anderswo_anzeigen(self, anderswo: dict[Path, list[Path]], geprueft: Optional[list[Path]] = None):
+        """Zeichen „gibt es schon in einem anderen Ordner“ (Issue #429) auf den Kacheln nachfuehren.
+
+        ``geprueft``: nur diese Kacheln anfassen. Eine waehrend der Suche umbenannte oder neu
+        erschienene Kachel behaelt ihren Stand bis zur naechsten Pruefung. Ohne Angabe: alle.
+        """
+        pfade = None if geprueft is None else set(geprueft)
+        for widget in self.fenster.pdf_widgets:
+            if pfade is None or widget.pdf_path in pfade:
+                widget.set_anderswo(anderswo.get(widget.pdf_path, []))
 
     def anzeigen(self, gruppen: list[list[Path]]):
         """Hinweise auf den Kacheln nachfuehren; angefasst werden nur betroffene Kacheln."""

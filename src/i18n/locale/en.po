@@ -4641,6 +4641,10 @@ msgid "\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie o
 msgstr "\n\nPassword-protected – right-click: remove password protection (copy without protection)"
 
 #: src/gui/pdf_thumbnail.py
+msgid "\n\nGibt es schon in einem anderen Ordner (gleicher Inhalt):\n{orte}"
+msgstr "\n\nAlready exists in another folder (same content):\n{orte}"
+
+#: src/gui/pdf_thumbnail.py
 msgid "Laden..."
 msgstr "Loading..."
 
