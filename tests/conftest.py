@@ -110,9 +110,13 @@ def _index_meldungen_aus():
 
     alt = meldungen._quelle
     meldungen.konfigurieren(None)
+    vorher = meldungen.fehler
     yield
     meldungen.warten(5.0)
     meldungen.konfigurieren(alt)
+    if meldungen.fehler != vorher:  # DIAGNOSE #477: welcher Test laesst eine Meldung scheitern?
+        import pytest as _pt
+        _pt.fail(f"DIAGNOSE: Indexmeldung gescheitert ({vorher} -> {meldungen.fehler})", pytrace=False)
 
 
 @pytest.fixture(autouse=True)
