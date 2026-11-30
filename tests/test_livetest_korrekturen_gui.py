@@ -262,6 +262,8 @@ def test_verschieben_aus_dem_reiter_trifft_die_richtige_datei_lernt_und_meldet_d
 
 
 def test_umbenennen_und_speichern_aus_dem_reiter(korr):
+    from src.search.meldungen import meldungen
+
     win, view = korr["win"], korr["view"]
     d1 = korr["docs"][0]
     _markieren(view, "d1.pdf")
