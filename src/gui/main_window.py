@@ -220,6 +220,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def __init__(self):
         super().__init__()
+        # Issue #388: Qt zeigt Tooltips sonst nur, solange das Fenster aktiv ist
+        # (z. B. nicht, wenn gerade ein Aufnahmeprogramm oder ein anderes Fenster vorne ist)
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
         self.config = get_config()
         self.db = get_database()
         # Issue #231: Vorschlagsliste im Detail-Panel und Auswahl fuer die KI kommen aus dem Suchindex

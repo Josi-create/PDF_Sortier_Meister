@@ -91,6 +91,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   oben nur der Anfang des Worts stehen.
 
 ### Behoben
+- **Hinweisfelder auch, wenn das Fenster nicht vorne ist** (#388): Zeigt man mit der Maus auf
+  einen vorgeschlagenen Zielordner, auf den Ordnerbaum oder einen Knopf, erscheint das
+  Hinweisfeld (zum Beispiel mit dem vollen Pfad) jetzt auch dann, wenn gerade ein anderes
+  Programm aktiv ist, etwa ein Aufnahmeprogramm. Bisher kam es nur bei aktivem Fenster.
 - **Selbst gestartetes Ollama zeigt alle Modelle** (#440): Läuft Ollama noch nicht, startet das
   Programm unter Windows und macOS jetzt die Ollama-App (wenn installiert) statt direkt
   `ollama serve`. Die App bringt ihre Einstellungen mit; ein dort verlegter Modellordner gilt
