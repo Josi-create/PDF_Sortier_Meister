@@ -1,4 +1,4 @@
-"""Steuerauswertung: Schreibweise der Betraege in Tabelle und CSV-Datei (#366)."""
+"""Steuerauswertung: Schreibweise der Betraege (#366), Spalte fuer "teilweise" (#367)."""
 import csv
 from pathlib import Path
 
@@ -65,7 +65,7 @@ def test_deutsch_betraege_mit_komma_in_tabelle_und_csv(qtbot, db, monkeypatch, t
     assert zeilen == [{
         "Steuerjahr": "2025", "Kategorie": "Handwerker", "Anzahl": "1",
         "Summe Brutto": "1190,00", "Summe Netto": "1000,00",
-        "Summe absetzbar": "1190,00",
+        "Summe absetzbar": "1190,00", "Summe teilweise absetzbar": "0,00",
     }]
 
 
@@ -87,3 +87,42 @@ def test_leere_auswertung_sperrt_den_export(qtbot, db):
 
     assert dialog.table.rowCount() == 0
     assert not dialog.export_btn.isEnabled()
+
+
+def test_teilweise_absetzbar_steht_in_eigener_spalte(qtbot, db, monkeypatch, tmp_path):
+    """#367: "teilweise" zaehlt nicht in "Summe absetzbar", geht aber nicht unter."""
+    i18n.set_language("de")
+    _beleg(db, "a.pdf", steuerjahr="2026", subject="Versicherung",
+           betrag_brutto="480,00", steuerlich_absetzbar="teilweise")
+    _beleg(db, "b.pdf", steuerjahr="2026", subject="Versicherung",
+           betrag_brutto="100,00", steuerlich_absetzbar="Teilweise ")
+    _beleg(db, "c.pdf", steuerjahr="2026", subject="Versicherung",
+           betrag_brutto="20,50", steuerlich_absetzbar="ja")
+    _beleg(db, "d.pdf", steuerjahr="2026", subject="Versicherung",
+           betrag_brutto="7,00", steuerlich_absetzbar="nein")
+    _beleg(db, "e.pdf", steuerjahr="2026", subject="Versicherung",
+           betrag_brutto="", steuerlich_absetzbar="teilweise")
+
+    (rec,) = db.get_steuerauswertung()
+    assert rec["anzahl"] == 5
+    assert rec["summe_brutto"] == pytest.approx(607.50)
+    assert rec["summe_absetzbar"] == pytest.approx(20.50)
+    assert rec["summe_teilweise"] == pytest.approx(580.00)
+
+    dialog = _dialog(qtbot)
+    spalte = _spalte(dialog, "Summe teilweise absetzbar")
+    assert dialog.table.item(0, spalte).text() == "580,00"
+    assert "teilweise" in dialog.table.horizontalHeaderItem(spalte).toolTip()
+    assert dialog.table.item(0, _spalte(dialog, "Summe absetzbar")).text() == "20,50"
+
+    zeilen = _export(dialog, monkeypatch, tmp_path / "auswertung.csv")
+    assert zeilen[0]["Summe absetzbar"] == "20,50"
+    assert zeilen[0]["Summe teilweise absetzbar"] == "580,00"
+
+
+def test_spalte_teilweise_ist_englisch_uebersetzt(qtbot, db):
+    i18n.set_language("en")
+    dialog = _dialog(qtbot)
+
+    spalte = _spalte(dialog, "Partly deductible total")
+    assert "Deductible total" in dialog.table.horizontalHeaderItem(spalte).toolTip()
