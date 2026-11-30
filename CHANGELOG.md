@@ -7,6 +7,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+- **„Am Dokument notiert“ statt „in PDF gespeichert“** (#459): Die Überschrift über den
+  Metadaten heißt jetzt „Metadaten (werden am Dokument notiert)“, im Detailbereich und im
+  Fenster „Umbenennen“. Die alte Fassung klang, als würde der Inhalt des Dokuments geändert.
+  Tatsächlich legt das Programm Betrag, Kategorie, Steuerjahr, Notiz und die übrigen Angaben
+  nur als Metadaten zur Datei; was auf den Seiten steht, bleibt unverändert. Ebenso umgestellt:
+  die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
+  Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
+  Englisch heißt es „kept with the document“.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu

@@ -416,7 +416,7 @@ class DetailPanel(QWidget):
         self.suggestions_toggle.toggled.connect(self._on_suggestions_toggled)
 
         # Metadaten
-        self.metadata_group = QGroupBox(tr("Metadaten (werden in PDF gespeichert)"))
+        self.metadata_group = QGroupBox(tr("Metadaten (werden am Dokument notiert)"))
         metadata_layout = QVBoxLayout(self.metadata_group)
         metadata_layout.setSpacing(3)
         metadata_layout.setContentsMargins(6, 4, 6, 6)
@@ -477,7 +477,7 @@ class DetailPanel(QWidget):
             "description": tr("Kurze Zusammenfassung des Dokumentinhalts."),
             "notiz": (
                 tr("Eigene Notiz zu diesem Dokument, z. B. „Kopie ans Finanzamt geschickt“.\n"
-                "Speichert sich von selbst in der PDF, sobald Sie das Feld oder das Dokument verlassen,\n"
+                "Wird von selbst am Dokument notiert, sobald Sie das Feld oder das Dokument verlassen,\n"
                 "und wird von der Suche und vom Chat gefunden.")
             ),
         }
@@ -568,7 +568,7 @@ class DetailPanel(QWidget):
 
         self.save_metadata_btn = QPushButton(tr("Metadaten speichern"))
         self.save_metadata_btn.setToolTip(
-            tr("Metadaten in die PDF schreiben, ohne die Datei zu verschieben")
+            tr("Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
         stil(self.save_metadata_btn,
             "QPushButton { background-color: $knopf_blau; color: $weiss_schrift; "
@@ -581,7 +581,7 @@ class DetailPanel(QWidget):
 
         self.rename_and_save_btn = QPushButton(tr("Umbenennen + Metadaten speichern"))
         self.rename_and_save_btn.setToolTip(
-            tr("Dateinamen aktualisieren UND Metadaten in die PDF schreiben, ohne sie zu verschieben")
+            tr("Dateinamen aktualisieren UND Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
         stil(self.rename_and_save_btn,
             "QPushButton { background-color: $knopf_gruen; color: $weiss_schrift; "
@@ -809,9 +809,9 @@ class DetailPanel(QWidget):
 
         # GroupBox-Titel
         if self._has_learned_overrides:
-            self.metadata_group.setTitle(tr("Metadaten (gelernt + werden in PDF gespeichert)"))
+            self.metadata_group.setTitle(tr("Metadaten (gelernt + am Dokument notiert)"))
         else:
-            self.metadata_group.setTitle(tr("Metadaten (werden in PDF gespeichert)"))
+            self.metadata_group.setTitle(tr("Metadaten (werden am Dokument notiert)"))
 
         self._refresh_save_btn()
 
@@ -1115,7 +1115,7 @@ class DetailPanel(QWidget):
             return  # Nutzer hat inzwischen editiert - nicht ueberschreiben
         self._apply_pdf_metadata(pdf_meta)
         if self._saved_metadata_snapshot:
-            self.metadata_group.setTitle(tr("Metadaten (aus PDF gelesen, werden in PDF gespeichert)"))
+            self.metadata_group.setTitle(tr("Metadaten (am Dokument notiert, dort gelesen)"))
             self._populate_suggestions()  # Muster-Vorschlaege mit den PDF-Werten
             if not self.has_user_edits():
                 self._apply_top_suggestion()
