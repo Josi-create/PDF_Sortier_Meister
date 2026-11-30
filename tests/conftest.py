@@ -110,6 +110,7 @@ def _index_meldungen_aus():
 
     alt = meldungen._quelle
     meldungen.konfigurieren(None)
+    meldungen.fehler = 0  # gemeinsamer Zaehler: ein frueherer Test darf spaetere nicht rot machen (#399)
     yield
     meldungen.warten(5.0)
     meldungen.konfigurieren(alt)
