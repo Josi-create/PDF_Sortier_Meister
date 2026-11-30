@@ -17,6 +17,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
   Englisch heißt es „kept with the document“.
 
+### Behoben
+- **Standardknöpfe auf Deutsch** (#410): In der deutschen Oberfläche hießen die Knöpfe vieler
+  Rückfragen „Yes“, „No“, „Cancel“, „Save“ oder „Discard“. Jetzt steht dort „Ja“, „Nein“,
+  „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder
+  („Kopieren“, „Einfügen“ …) ist deutsch, und in den Menüs steht bei den Tastenkürzeln „Strg“
+  statt „Ctrl“. In der englischen Oberfläche bleibt alles englisch.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu

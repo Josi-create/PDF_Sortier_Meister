@@ -12,7 +12,8 @@ Die Testdokumente entstehen synthetisch.
 
 Geprueft wird: unter Windows, dass oben in ``_internal`` die OpenSSL-DLLs des
 Python liegen und nicht die der Tesseract-Laufzeit (Issue #441, sonst scheitert
-``import ssl`` in Oberflaeche und Dienst); ``--version``; ``status`` ohne Datenbank; ein vollstaendiger
+``import ssl`` in Oberflaeche und Dienst); dass die deutsche Qt-Uebersetzung
+``qtbase_de.qm`` im Paket liegt (Issue #410); ``--version``; ``status`` ohne Datenbank; ein vollstaendiger
 Indexlauf mit zwei Arbeitsprozessen (spawn im eingefrorenen Programm) und, wenn
 Tesseract mitgeliefert ist, OCR einer Bildseite; ``suche`` und ``lesen``;
 MCP-Handshake mit den Werkzeugen ``suche``, ``dokument_lesen``,
@@ -164,6 +165,14 @@ class Rauchtest:
                              "(z. B. aus der Tesseract-Laufzeit oder einem Programm im PATH); import ssl scheitert")
         return "OpenSSL-DLLs in _internal passen zu _ssl.pyd"
 
+    def qt_uebersetzung(self) -> str:
+        """Issue #410: ohne ``qtbase_de.qm`` heißen die Standardknöpfe auf Deutsch „Yes“/„No“."""
+        wurzel = self.ordner if sys.platform == "win32" else self.ordner.parent
+        if not any(wurzel.rglob("qtbase_de.qm")):
+            raise Fehlschlag(f"qtbase_de.qm fehlt unter {wurzel} (Qt-Übersetzung für „Ja“/„Nein“/„Abbrechen“; "
+                             "in der .spec als Datei unter PyQt6/Qt6/translations mitliefern)")
+        return "Qt-Übersetzung qtbase_de.qm liegt im Paket"
+
     def version_pruefen(self) -> str:
         aus = self.aufruf("--version")
         if version() not in aus:
@@ -278,7 +287,7 @@ class Rauchtest:
         return "pdfsm-dienstw.exe: Indexlauf und Schätzung ohne Konsole"
 
     def ausfuehren(self) -> int:
-        schritte = [self.programme_da, self.openssl, self.version_pruefen, self.status_leer, self.indexlauf, self.suchen,
+        schritte = [self.programme_da, self.openssl, self.qt_uebersetzung, self.version_pruefen, self.status_leer, self.indexlauf, self.suchen,
                     self.ausrichten, self.mcp, self.web, self.zeitplan, self.fensterlos]
         try:
             for schritt in schritte:
