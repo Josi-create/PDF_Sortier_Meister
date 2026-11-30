@@ -22,7 +22,20 @@ from PyQt6.QtWidgets import (
     QHeaderView,
 )
 from src.gui.farben import stil
-from src.i18n import tr
+from src.i18n import current_language, tr
+
+
+def betrag_text(wert) -> str:
+    """Betrag mit zwei Nachkommastellen in der Schreibweise der Oberflaeche.
+
+    Deutsch mit Komma (``1190,00``), damit ein deutsches Excel die Spalten der
+    CSV-Datei als Zahlen liest (#366); Englisch mit Punkt. Ohne Tausenderpunkt,
+    sonst wird aus der Zahl beim Einlesen wieder Text.
+    """
+    text = f"{float(wert or 0.0):.2f}"
+    if current_language() == "en":
+        return text
+    return text.replace(".", ",")
 
 
 class SteuerauswertungDialog(QDialog):
@@ -118,13 +131,13 @@ class SteuerauswertungDialog(QDialog):
             self.table.setItem(row, 1, item(rec.get("kategorie", "")))
             self.table.setItem(row, 2, item(str(rec.get("anzahl", 0)), right))
             self.table.setItem(
-                row, 3, item(f"{rec.get('summe_brutto', 0.0):.2f}", right)
+                row, 3, item(betrag_text(rec.get("summe_brutto")), right)
             )
             self.table.setItem(
-                row, 4, item(f"{rec.get('summe_netto', 0.0):.2f}", right)
+                row, 4, item(betrag_text(rec.get("summe_netto")), right)
             )
             self.table.setItem(
-                row, 5, item(f"{rec.get('summe_absetzbar', 0.0):.2f}", right)
+                row, 5, item(betrag_text(rec.get("summe_absetzbar")), right)
             )
 
         self.export_btn.setEnabled(bool(self._data))
@@ -152,9 +165,9 @@ class SteuerauswertungDialog(QDialog):
                         rec.get("steuerjahr", ""),
                         rec.get("kategorie", ""),
                         rec.get("anzahl", 0),
-                        f"{rec.get('summe_brutto', 0.0):.2f}",
-                        f"{rec.get('summe_netto', 0.0):.2f}",
-                        f"{rec.get('summe_absetzbar', 0.0):.2f}",
+                        betrag_text(rec.get("summe_brutto")),
+                        betrag_text(rec.get("summe_netto")),
+                        betrag_text(rec.get("summe_absetzbar")),
                     ])
             QMessageBox.information(
                 self, tr("Export erfolgreich"), tr("Datei gespeichert:\n{path}").format(path=path)
