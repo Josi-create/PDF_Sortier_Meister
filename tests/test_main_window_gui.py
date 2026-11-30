@@ -441,6 +441,32 @@ def test_first_steps_hint_force_ignores_dismissed_flag(main_window, monkeypatch)
     assert calls == [True]
 
 
+def test_hilfe_frage_zum_programm_oeffnet_den_chat_im_handbuch_modus(qtbot, main_window):
+    """Issue #365: Hilfe › Frage zum Programm… zeigt den Chat, Antworten kommen aus dem Handbuch."""
+    from PyQt6.QtGui import QAction
+
+    from src.gui.handbuch import HANDBUCH_WURZEL
+
+    main_window.center_tabs.setCurrentIndex(1)
+    aktion = next(a for a in main_window.findChildren(QAction) if a.text() == "Frage zum Programm…")
+    aktion.trigger()
+    assert main_window.center_tabs.currentIndex() == 0
+    assert main_window.left_tabs.currentWidget() is main_window.chat_view
+    assert main_window.chat_view.handbuch_modus
+
+    # Link in einer Antwort: das Handbuch geht mit diesem Kapitel auf
+    datei = HANDBUCH_WURZEL / "de" / "09-fragen.md"
+    main_window.chat_view.handbuch_requested.emit(str(datei), "")
+    dialog = main_window._handbuch_dialog
+    assert dialog.isVisible()
+    assert dialog.kapitel[dialog.aktuelle_zeile()][0].name == "09-fragen.md"
+    dialog.close()
+
+    # Aus der Suche in den Chat (#351): die Frage gilt wieder den Dokumenten
+    main_window._on_suche_zum_chat("Rechnung", False)
+    assert not main_window.chat_view.handbuch_modus
+
+
 # --------------------------------------------------------------------- #
 # Issue #148: Wechsel in den Chat uebergibt die Auswahl als Bezug
 # --------------------------------------------------------------------- #

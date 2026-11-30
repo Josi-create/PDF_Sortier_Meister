@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Frage zum Programm im Chat** (#365, zweiter Teil): **Hilfe › Frage zum Programm…** öffnet
+  den Chat. Über dem Eingabefeld steht dann „Frage zum Programm“, und die Antwort stützt sich
+  auf das Handbuch statt auf die eigenen Dokumente. Unter der Antwort stehen Kapitel und
+  Abschnitt als Quelle; ein Klick darauf öffnet das Handbuch an dieser Stelle. Ohne
+  eingerichtete KI zeigt der Chat die passende Stelle des Handbuchs als Text. Das ✕ in der
+  Zeile beendet das, danach gelten Fragen wieder den Dokumenten.
 - **Kachel zeigt: Das Dokument gibt es schon woanders** (#429): Liegt eine Datei aus der
   PDF-Liste mit genau demselben Inhalt schon in einem anderen Ordner, trägt ihre Kachel oben
   links ein gelbes Zeichen aus zwei versetzten Blättern. Der Tooltip der Kachel nennt den Ort.
