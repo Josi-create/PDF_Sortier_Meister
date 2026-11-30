@@ -14,6 +14,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Abschnitt als Quelle; ein Klick darauf öffnet das Handbuch an dieser Stelle. Ohne
   eingerichtete KI zeigt der Chat die passende Stelle des Handbuchs als Text. Das ✕ in der
   Zeile beendet das, danach gelten Fragen wieder den Dokumenten.
+- **Kachel zeigt: Das Dokument gibt es schon woanders** (#429): Liegt eine Datei aus der
+  PDF-Liste mit genau demselben Inhalt schon in einem anderen Ordner, trägt ihre Kachel oben
+  links ein gelbes Zeichen aus zwei versetzten Blättern. Der Tooltip der Kachel nennt den Ort.
+  So sieht man es, bevor man Ziel und Namen prüft, und nicht erst beim Ablegen im Fenster
+  „Datei schon vorhanden“. Das Programm sieht dafür im Hintergrund im Suchindex nach, der
+  Ordnerwechsel wartet nicht darauf; das Zeichen erscheint kurz nach dem Öffnen des Ordners.
+  Ohne Suchindex gibt es das Zeichen nicht. Wer den „Hinweis bei doppelten Dateien“ in den
+  Einstellungen abgeschaltet hat, bekommt auch dieses Zeichen nicht.
 - **Handbuch im Programm** (#365, erster Teil): **Hilfe › Handbuch** (oder `F1`) öffnet ein
   Handbuch in der Sprache der Oberfläche, auf Deutsch und Englisch. Links stehen die Kapitel
   (Erste Schritte, Ordner, Sortieren, Stapeln und Trennen, Suche und Chat, KI-Anbieter,

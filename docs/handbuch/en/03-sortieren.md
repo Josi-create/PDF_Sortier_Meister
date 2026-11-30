@@ -18,8 +18,11 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 ## Moving
 
 - **One click** on a target folder moves the PDF, renames it and saves the metadata.
-- With the **"Move only"** switch the file name stays as it is.
-- A PDF can also be copied into **several folders**.
+- If **several files** are selected, a confirmation shows the new names first. "Move and rename"
+  gives each file its name, "Move only" leaves the names as they are.
+- **Copy instead of move:** right-click a target folder › "PDF: copy here", or drag the PDF onto
+  the folder while holding `Ctrl` (macOS: Option key). The original stays in the scan folder.
+  This way a PDF can go into several folders.
 
 ## Metadata inside the PDF
 

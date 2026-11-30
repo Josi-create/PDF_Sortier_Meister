@@ -9,11 +9,11 @@ like a file manager.
   button in the toolbar.
 - **Subfolders** appear as tiles; double-click opens them. The path bar takes you back, as do
   `Alt+↑` (parent folder) and `Alt+←` (back).
-- **Tile size:** small, medium or large as in Explorer. Small tiles show a large preview on
-  hover.
+- **Tile size:** Small, Medium or Large as in Explorer. Small and medium tiles show a large
+  preview on hover.
 - **New scans** appear as tiles by themselves. `F5` refreshes the view manually.
-- **Start from Explorer (Windows):** right-click a folder or a PDF and choose the PDF Sortmeister
-  entry to open the program right there.
+- **Start from Explorer (Windows):** right-click a folder or a PDF › "Open PDF Sortmeister
+  here".
 
 ## Scan now
 
@@ -27,13 +27,36 @@ works.
 
 ## Target folders
 
-Target folders are the folders you sort into. They are on the right.
+Target folders are the folders you sort into. They are in the folder tree on the right. Clicking
+a folder moves the selected PDF there.
 
-- **Add:** **File › Add target folder...** or the "+ Target folder" button.
-- **Suggestions:** PDFSM reads the content of the PDF and highlights matching target folders in
-  green. It learns from each of your decisions. If it finds a year in the document, it offers
-  e.g. `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`.
-- **Last moved to:** The **View** menu lists the folders you moved to most recently.
+- **Add:** **File › Add target folder...**, the "+ Target folder" button in the toolbar or
+  "+ Add" above the folder tree.
+- **Suggestions:** PDFSM reads the content of the PDF and shows matching folders above the folder
+  tree under "Suggested targets" as green tiles. Clicking a tile moves the PDF there. PDFSM
+  learns from each of your decisions. If it finds a year in the document, it offers e.g.
+  `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`.
+- **Subfolders of a suggestion:** right-click a suggestion tile › "Subfolders" lists the
+  subfolders of this target. Clicking one of them moves the selected file straight there. At the
+  bottom, "New subfolder…" creates a folder and puts the selected file into it. If nothing is
+  selected on the left, the subfolders are greyed out; creating one still works.
+- **Show a suggestion in the folder tree:** right-click a suggestion tile › "Show in the tree".
+  The folder tree jumps to this folder and expands it, even if it is deeply nested. This way you
+  see its subfolders and can drag the PDF into one of them.
+- **Divider lines:** The line between the suggestions and the folder tree can be dragged. When
+  you release it, it snaps to a whole row of tiles. The line between the left column and the
+  middle snaps so that whole tile columns fit on the left.
+
+## Last moved to
+
+After moving, the status bar at the bottom shows **"Last moved to: …"** with the target folder
+and the folder above it, e.g. "Taxes 2025 › Receipts". The note briefly lights up yellow when it
+changes.
+
+- **One click** on the note opens the folder on the left and selects the moved files.
+- **Earlier targets** are shown by right-clicking the note or under **View › Last moved to**.
+- The note also remembers copies and whole folders that you moved or copied.
+- The list is kept until you quit the program.
 
 ## Managing files
 

@@ -134,6 +134,8 @@ FARBEN: dict[str, tuple[str, str]] = {
     "gelb_rand_kraeftig": ("#ffc107", "#e0a800"),
     "gelb_banner": ("rgba(255, 243, 205, 230)", "rgba(74, 61, 20, 230)"),
     "gelb_banner_text": ("#6b4e00", "#f0d98c"),
+    "kopie_zeichen": ("#f7d154", "#f7d154"),  # Issue #429: liegt auf dem Seitenbild, in beiden Schemata gleich
+    "kopie_zeichen_rand": ("#8a6d1d", "#8a6d1d"),
     "gold_text": ("#b8860b", "#e0b84d"),
     "ordner_flaeche": ("#fff8e7", "#2f2a1c"),
     "zeile_flaeche": ("#fbf8ec", "#2d2a20"),
