@@ -16,6 +16,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Ordnerwechsel wartet nicht darauf; das Zeichen erscheint kurz nach dem Öffnen des Ordners.
   Ohne Suchindex gibt es das Zeichen nicht. Wer den „Hinweis bei doppelten Dateien“ in den
   Einstellungen abgeschaltet hat, bekommt auch dieses Zeichen nicht.
+- **Frage zum Programm im Chat** (#365, zweiter Teil): **Hilfe › Frage zum Programm…** öffnet
+  den Chat. Über dem Eingabefeld steht dann „Frage zum Programm“, und die Antwort stützt sich
+  auf das Handbuch statt auf die eigenen Dokumente. Unter der Antwort stehen Kapitel und
+  Abschnitt als Quelle; ein Klick darauf öffnet das Handbuch an dieser Stelle. Ohne
+  eingerichtete KI zeigt der Chat die passende Stelle des Handbuchs als Text. Das ✕ in der
+  Zeile beendet das, danach gelten Fragen wieder den Dokumenten.
 - **Handbuch im Programm** (#365, erster Teil): **Hilfe › Handbuch** (oder `F1`) öffnet ein
   Handbuch in der Sprache der Oberfläche, auf Deutsch und Englisch. Links stehen die Kapitel
   (Erste Schritte, Ordner, Sortieren, Stapeln und Trennen, Suche und Chat, KI-Anbieter,

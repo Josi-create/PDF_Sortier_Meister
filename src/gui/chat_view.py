@@ -26,6 +26,7 @@ GPL-3.0-or-later - Copyright (c) 2026
 import re
 from html import escape
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Callable, Optional
 
 import time
@@ -54,6 +55,7 @@ from src.gui.chat_worker import ChatWorker
 from src.gui.farben import farbe, stil
 from src.rag.bezug import Bezug, schnellfragen_liste
 from src.rag.citation import CitationParser
+from src.rag.handbuch_frage import HandbuchAntwort, HandbuchController
 from src.rag.rag_controller import ABGEBROCHEN_TEXT, RAGController
 from src.i18n import tr
 
@@ -162,6 +164,8 @@ class ChatView(QWidget):
     # Issue #297: die Quelle, auf die sich die Antwort hauptsaechlich stuetzt
     # (Pfad, Seite 1-basiert oder 0) - das MainWindow zeigt sie in der Vorschau
     beste_quelle = pyqtSignal(str, int)
+    # Issue #365: Stelle im Handbuch zeigen (Kapitel-Datei, Abschnitt); beides leer = nur öffnen
+    handbuch_requested = pyqtSignal(str, str)
 
     def __init__(self, db, hybrid_classifier, chat_config, parent=None, kompakt: bool = False):
         """
@@ -207,6 +211,8 @@ class ChatView(QWidget):
         # Liefert Text, KI-Metadaten und Ordnervorschlaege zum Bezug; setzt das
         # MainWindow (gebundene Methode). Ohne Quelle nur der Pfad.
         self.bezug_daten: Optional[Callable[[Path], Bezug]] = None
+        # „Frage zum Programm“ (Issue #365): Antworten aus dem Handbuch statt aus den Dokumenten
+        self._handbuch_modus = False
 
         # Phase 3 (Issue #166/#167): kompakt = schmale linke Spalte des
         # Vorschau-Reiters (Quellen unter dem Verlauf, Schnellfragen als Menue)
@@ -383,6 +389,26 @@ class ChatView(QWidget):
         self.bezug_box.setVisible(False)
         layout.addWidget(self.bezug_box)
 
+        # „Frage zum Programm“ (Issue #365): Zeile über dem Eingabefeld, solange die Antworten
+        # aus dem Handbuch kommen statt aus den Dokumenten; ✕ stellt wieder um
+        self.handbuch_leiste = QFrame()
+        self.handbuch_leiste.setObjectName("bezugChip")
+        stil(self.handbuch_leiste, _BEZUG_CHIP_STYLE)
+        handbuch_layout = QHBoxLayout(self.handbuch_leiste)
+        handbuch_layout.setContentsMargins(8, 2, 2, 2)
+        handbuch_layout.setSpacing(4)
+        self.handbuch_label = QLabel(tr("Frage zum Programm: Die Antwort kommt aus dem Handbuch."))
+        self.handbuch_label.setWordWrap(True)
+        handbuch_layout.addWidget(self.handbuch_label, 1)
+        self.handbuch_beenden_btn = QToolButton()
+        self.handbuch_beenden_btn.setText("✕")
+        self.handbuch_beenden_btn.setAutoRaise(True)
+        self.handbuch_beenden_btn.setToolTip(tr("Beenden: Fragen gelten wieder den eigenen Dokumenten"))
+        self.handbuch_beenden_btn.clicked.connect(lambda: self.set_handbuch_modus(False))
+        handbuch_layout.addWidget(self.handbuch_beenden_btn)
+        self.handbuch_leiste.setVisible(False)
+        layout.addWidget(self.handbuch_leiste)
+
         # Untere Zeile: Eingabe + Buttons
         input_row = QHBoxLayout()
         self.input_edit = _ChatInput()
@@ -556,9 +582,16 @@ class ChatView(QWidget):
 
         self._add_bubble(question, "user")
 
-        # RAGController lazy erzeugen (llm_provider kann sich aendern)
-        if self._controller is None:
-            self._controller = self._controller_bauen()
+        handbuch = self._handbuch_modus
+        if handbuch:
+            # Issue #365: eigener Controller je Frage (kein Verlauf), der Dokumenten-Chat
+            # behält seinen Controller und seinen Gesprächsverlauf
+            controller = self._handbuch_controller_bauen()
+        else:
+            # RAGController lazy erzeugen (llm_provider kann sich aendern)
+            if self._controller is None:
+                self._controller = self._controller_bauen()
+            controller = self._controller
 
         # UI in den Lade-Zustand versetzen.
         # Busy: Cancel-Button enabled (Label "Abbrechen"), Senden-Logik
@@ -577,7 +610,9 @@ class ChatView(QWidget):
 
         # Thread + Worker aufsetzen (moveToThread-Pattern)
         self._chat_thread = QThread()
-        self._chat_worker = ChatWorker(self._controller, question, bezug=self._bezug_fuer_frage())
+        self._chat_worker = ChatWorker(
+            controller, question, bezug=None if handbuch else self._bezug_fuer_frage()
+        )
         self._chat_worker.moveToThread(self._chat_thread)
 
         self._chat_thread.started.connect(self._chat_worker.run)
@@ -646,6 +681,10 @@ class ChatView(QWidget):
             if roh:
                 zeile.setToolTip(tr("Meldung des Anbieters:\n{roh}").format(roh=roh))
 
+        if isinstance(response, HandbuchAntwort):
+            self._zeige_handbuch_antwort(response)
+            return
+
         if getattr(response, "used_llm", False):
             self._add_bubble(
                 response.answer_text,
@@ -696,6 +735,89 @@ class ChatView(QWidget):
                     self._add_doc_bubble(doc)
 
         self._populate_sources(response.retrieved_docs or [])
+
+    # ------------------------------------------------------------------ #
+    # Frage zum Programm (Issue #365)                                    #
+    # ------------------------------------------------------------------ #
+
+    @property
+    def handbuch_modus(self) -> bool:
+        """True, solange Fragen aus dem Handbuch beantwortet werden."""
+        return self._handbuch_modus
+
+    def set_handbuch_modus(self, an: bool) -> None:
+        """„Frage zum Programm“ ein- oder ausschalten; gilt ab der nächsten Frage.
+
+        Eingeschaltet tritt das Bezugsdokument zurück (Chip und Schnellfragen sind
+        ausgeblendet); nach dem Ausschalten gilt es wieder.
+        """
+        self._handbuch_modus = bool(an)
+        self.handbuch_leiste.setVisible(self._handbuch_modus)
+        self.bezug_box.setVisible(self._bezug is not None and not self._handbuch_modus)
+        self.input_edit.setPlaceholderText(
+            tr("Frage zum Programm eingeben…  (Return = senden, Shift+Return = neue Zeile)")
+            if self._handbuch_modus
+            else tr("Frage eingeben…  (Return = senden, Shift+Return = neue Zeile)")
+        )
+        self.input_edit.setFocus()
+
+    def _handbuch_controller_bauen(self) -> HandbuchController:
+        return HandbuchController(self._llm_provider_fuer_chat(), self.chat_config)
+
+    def _zeige_handbuch_antwort(self, antwort) -> None:
+        """Antwort auf eine Frage zum Programm: Text, darunter die Stellen im Handbuch als Links.
+
+        Mit KI steht ihre Antwort da (``[N]`` springt ins Handbuch), ohne KI die am besten
+        passende Stelle des Handbuchs als Text.
+        """
+        stellen = list(antwort.stellen or [])
+        # Die Quellenliste gehört zu den Dokumenten; eine alte Liste würde hier irreführen
+        self._populate_sources([])
+        if not stellen:
+            self._add_handbuch_bubble(
+                tr("Dazu steht nichts im Handbuch. Bitte anders fragen oder im Handbuch nachsehen:")
+                + f' <a href="handbuch:">{escape(tr("Handbuch öffnen"))}</a>',
+                "system",
+                stellen,
+            )
+            return
+
+        zitate = [SimpleNamespace(index=n, valid=True) for n in range(1, len(stellen) + 1)]
+        if antwort.used_llm:
+            html = _markdown_zu_html(antwort.answer_text, zitate)
+        else:
+            erste = stellen[0]
+            kopf = tr("Die passende Stelle im Handbuch:")
+            html = (
+                f"<p>{escape(kopf)}</p>"
+                + _markdown_zu_html(f"**{erste.titel}**\n\n{erste.text}", ())
+            )
+        self._add_handbuch_bubble(html, "assistant", stellen).setProperty("handbuch_antwort", True)
+
+        # Quelle: Kapitel und Abschnitt, als Link an die Stelle im Handbuch
+        zeilen = [
+            f'<a href="{n}" style="color:{farbe("blau_text")};">'
+            + escape(f"[{n}] {s.titel}" if antwort.used_llm else s.titel)
+            + "</a>"
+            for n, s in enumerate(stellen, start=1)
+        ]
+        self._add_handbuch_bubble(
+            escape(tr("Im Handbuch:")) + "<br>" + "<br>".join(zeilen), "system", stellen
+        ).setProperty("handbuch_quellen", True)
+
+    def _add_handbuch_bubble(self, html: str, role: str, stellen) -> QLabel:
+        """Blase mit fertigem HTML; Links (``N`` = Nummer der Stelle) öffnen das Handbuch dort."""
+        bubble = self._add_bubble("", role)
+        bubble.setText(html)
+        bubble.linkActivated.connect(lambda href, s=list(stellen): self._on_handbuch_link(href, s))
+        return bubble
+
+    def _on_handbuch_link(self, href: str, stellen) -> None:
+        if href.isdigit() and 1 <= int(href) <= len(stellen):
+            stelle = stellen[int(href) - 1]
+            self.handbuch_requested.emit(str(stelle.datei), stelle.abschnitt)
+        else:
+            self.handbuch_requested.emit("", "")
 
     # ------------------------------------------------------------------ #
     # Arbeitsschritte der Werkzeug-Schleife (Issue #166/#167)            #
@@ -957,7 +1079,8 @@ class ChatView(QWidget):
                 "der Sammlung dazu."
             ).format(bezug=self._bezug)
         )
-        self.bezug_box.setVisible(True)
+        # Bei „Frage zum Programm“ (Issue #365) bleibt der Bezug gemerkt, aber ausgeblendet
+        self.bezug_box.setVisible(not self._handbuch_modus)
 
     @property
     def angezeigt(self) -> Optional[Path]:

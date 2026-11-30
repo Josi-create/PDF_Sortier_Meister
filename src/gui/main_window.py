@@ -399,6 +399,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
+        self.chat_view.handbuch_requested.connect(self.show_handbuch_stelle)  # Issue #365
         self._chat_quelle_seite: Optional[tuple[Path, int]] = None
         self.left_tabs = QTabWidget()
         self.left_tabs.addTab(pdf_panel, tr("PDFs"))
@@ -614,8 +615,15 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """
         self.center_tabs.setCurrentIndex(0)
         self.show_chat_tab()
+        self.chat_view.set_handbuch_modus(False)  # die Frage gilt den Dokumenten (Issue #365)
         self.chat_view.set_bezug(None)
         self.chat_view.frage_uebernehmen(text, senden=senden)
+
+    def frage_zum_programm(self) -> None:
+        """Hilfe › Frage zum Programm… (Issue #365): Chat zeigen, Antworten kommen aus dem Handbuch."""
+        self.center_tabs.setCurrentIndex(0)
+        self.show_chat_tab()
+        self.chat_view.set_handbuch_modus(True)
 
     def _on_chat_verschieben(self, ordner_pfad: str, quelle: str = "") -> None:
         """Knopf "Nach … verschieben" im Chat: ``quelle`` (Standard: Bezug) in den Ordner verschieben.
@@ -2641,6 +2649,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         handbuch_action.triggered.connect(self.show_handbuch)
         help_menu.addAction(handbuch_action)
 
+        # Frage zum Programm (Issue #365): der Chat antwortet aus dem Handbuch, ohne KI mit der Stelle
+        frage_action = QAction(tr("Frage zum Programm…"), self)
+        frage_action.setToolTip(
+            tr("Öffnet den Chat; die Antwort stützt sich auf das Handbuch, nicht auf die eigenen Dokumente")
+        )
+        frage_action.triggered.connect(self.frage_zum_programm)
+        help_menu.addAction(frage_action)
+
         first_steps_action = QAction(tr("Erste Schritte"), self)
         first_steps_action.setToolTip(tr("Zeigt die Kurzanleitung zum 3-Spalten-Workflow erneut an"))
         first_steps_action.triggered.connect(lambda: self.show_first_steps_hint(force=True))
@@ -2671,6 +2687,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         dialog.show()
         dialog.raise_()
         dialog.activateWindow()
+        return dialog
+
+    def show_handbuch_stelle(self, datei: str, abschnitt: str) -> None:
+        """Handbuch an einer Stelle öffnen (Link in einer Antwort auf „Frage zum Programm“)."""
+        dialog = self.show_handbuch()
+        if datei:
+            dialog.zeige_stelle(datei, abschnitt)
 
     def setup_toolbar(self):
         """Erstellt die Werkzeugleiste."""
