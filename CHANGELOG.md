@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Suche: Anhänge einer Mail auf einen Blick** (#384): Eine Mail mit PDF-Anhang trägt in der
+  Trefferliste das Zeichen „📎 PDF“. Unter der Ansicht der Mail steht eine Zeile mit Anzahl und
+  Namen aller Anhänge. Hat die Mail PDF-Anhänge, gibt es dort und in der Knopfzeile über der
+  Mail den Knopf **Anhänge im Scan-Ordner speichern**; er macht dasselbe wie der Eintrag im
+  Rechtsklick-Menü, der bleibt. Abgelegt werden wie bisher nur die PDFs, Bilder und andere
+  Anhänge bleiben in der Mail. Ein neuer Lauf des Suchindex ist dafür nicht nötig.
 - **Suche: Knopf „Im Ordner zeigen“ über dem Treffer** (#387): Die Knopfzeile über der Ansicht
   eines Treffers hat jetzt dieselben Einträge wie das Rechtsklick-Menü, in derselben
   Reihenfolge: Öffnen, Im Ordner zeigen, Im Explorer zeigen, Pfad kopieren. „Im Ordner zeigen“

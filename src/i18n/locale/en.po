@@ -10108,6 +10108,26 @@ msgid "Den Ordner dieser Datei links im Programm öffnen und die Datei auswähle
 msgstr "Open this file's folder on the left in the program and select the file"
 
 #: src/gui/search_view.py
+msgid "1 Anhang: {name}"
+msgstr "1 attachment: {name}"
+
+#: src/gui/search_view.py
+msgid "{anzahl} Anhänge: {namen}"
+msgstr "{anzahl} attachments: {namen}"
+
+#: src/gui/search_view.py
+msgid "Diese Mail hat einen PDF-Anhang"
+msgstr "This mail has a PDF attachment"
+
+#: src/gui/search_view.py
+msgid "Anhänge im Scan-Ordner speichern"
+msgstr "Save attachments to scan folder"
+
+#: src/gui/search_view.py
+msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
+msgstr "Copy this mail's PDF attachments into the scan folder; pictures and other attachments stay in the mail"
+
+#: src/gui/search_view.py
 msgid "1 Anhang in den Scan-Ordner gelegt: {name}"
 msgstr "1 attachment put into the scan folder: {name}"
 

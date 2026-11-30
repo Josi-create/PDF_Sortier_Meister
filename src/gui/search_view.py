@@ -50,6 +50,7 @@ from src.core.office_convert import ist_sortierbar
 from src.gui import farben
 from src.gui.farben import css, farbe, stil
 from src.gui.pdf_preview_widget import PdfPreviewWidget
+from src.gui.umbruch_layout import UmbruchLayout
 from src.gui.search_worker import DokumentLaden, StatusAbfrage, SuchAbfrage
 from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
@@ -109,6 +110,10 @@ _FRAGEWOERTER = frozenset((
     "is", "are", "was", "were", "can", "could", "should", "have", "has", "summarize",
 ))
 _SUCHSYNTAX = ('"', "*", "NEAR(", " ODER ", " NICHT ", " OR ", " NOT ", " AND ", " UND ")
+
+
+# Issue #384: Zeichen in der Trefferliste fuer Mails mit PDF-Anhang
+PDF_ANHANG_SYMBOL = "📎" + chr(0xA0) + "PDF"   # geschuetztes Leerzeichen: bricht nicht um
 
 
 def sieht_nach_frage_aus(text: str) -> bool:
@@ -192,6 +197,23 @@ def meta_zeile(d: dict) -> str:
         if d.get("ocr_seiten"):
             teile.append(tr("{ocr_seiten} S. per OCR").format(ocr_seiten=d['ocr_seiten']))
     return " · ".join(t for t in teile if t)
+
+
+def anhang_namen(d: dict) -> list[str]:
+    """Namen der Anhaenge einer Mail, wie sie im Index stehen (Spalte ``mail_anhaenge``, mit " | " getrennt)."""
+    if d.get("typ") != "mail":
+        return []
+    return [n.strip() for n in str(d.get("mail_anhaenge") or "").split(" | ") if n.strip()]
+
+
+def anhang_zeile(d: dict) -> str:
+    """Zeile unter der Mail (Issue #384): Anzahl und Namen der Anhaenge, leer ohne Anhang."""
+    namen = anhang_namen(d)
+    if not namen:
+        return ""
+    if len(namen) == 1:
+        return tr("1 Anhang: {name}").format(name=namen[0])
+    return tr("{anzahl} Anhänge: {namen}").format(anzahl=len(namen), namen=", ".join(namen))
 
 
 def metadaten_zeile(d: dict) -> str:
@@ -413,10 +435,16 @@ class TrefferKarte(QFrame):
             marken.append(tr("Treffer im Namen"))
         if d.get("im_metadaten"):
             marken.append(tr("Treffer in Metadaten"))
-        kopf = (f'<span style="color:{farbe("blau_kraeftig")}; font-weight:bold;">{escape(typ_kuerzel(d))}</span>&nbsp; '
+        # Issue #384: Mail mit PDF-Anhang sofort erkennbar (steht im Index, kein Blick in die Mail)
+        self.hat_pdf_anhang = Suchindex.hat_pdf_anhaenge(d)
+        symbol = (f'&nbsp; <span style="color:{farbe("rost_text")}; font-weight:bold;">{PDF_ANHANG_SYMBOL}</span>'
+                  if self.hat_pdf_anhang else "")
+        kopf = (f'<span style="color:{farbe("blau_kraeftig")}; font-weight:bold;">{escape(typ_kuerzel(d))}</span>{symbol}&nbsp; '
                 f"<b>{escape(titel_von(d))}</b>"
                 + "".join(f'&nbsp; <span style="color:{farbe("rost_text")};">[{escape(m)}]</span>' for m in marken))
         self.kopf_label = self._label(kopf)
+        if self.hat_pdf_anhang:
+            self.kopf_label.setToolTip(tr("Diese Mail hat einen PDF-Anhang"))
         lay.addWidget(self.kopf_label)
 
         self.meta_label = self._label(escape(meta_zeile(d)), "color: $grau_66; font-size: 11px;")
@@ -820,7 +848,10 @@ class SearchView(QWidget):
         self.pfad_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         lay.addWidget(self.pfad_label)
 
-        aktionen = QHBoxLayout()
+        # Issue #384: bei Mails stehen hier bis zu fuenf Knoepfe - die Zeile bricht um, statt die
+        # rechte Seite breit zu druecken
+        aktionen = UmbruchLayout()
+        self.aktionen_layout = aktionen
         self.open_button = QPushButton(tr("Öffnen"))
         self.open_button.setToolTip(tr("PDFs wie in den Einstellungen gewählt, andere Dateien mit dem "
                                     "Standardprogramm, Mails als .eml mit dem Mailprogramm"))
@@ -841,11 +872,14 @@ class SearchView(QWidget):
         self.eml_button.setToolTip(tr("Die Mail als Datei ablegen (z. B. zu den Belegen)"))
         self.eml_button.clicked.connect(lambda: self._mit_aktuellem(self._eml_speichern))
         aktionen.addWidget(self.eml_button)
-        aktionen.addStretch(1)
+        # Issue #384: derselbe Knopf wie in der Anhangszeile unter der Mail
+        self.anhang_button = self._anhang_knopf()
+        aktionen.addWidget(self.anhang_button)
         lay.addLayout(aktionen)
         for b in (self.open_button, self.folder_button, self.show_button, self.copy_button):
             b.setEnabled(False)
         self.eml_button.setVisible(False)
+        self.anhang_button.setVisible(False)
 
         self.meldung_label = QLabel("")
         stil(self.meldung_label, "color: $rost_text;")
@@ -871,7 +905,32 @@ class SearchView(QWidget):
         self.vorschau_stack.addWidget(self.text_vorschau)
         self.vorschau_stack.setCurrentWidget(self.vorschau_hinweis)
         lay.addWidget(self.vorschau_stack, 1)
+
+        # Issue #384: Anhaenge der Mail unter der Ansicht (Anzahl und Namen), daneben der Knopf
+        self.anhang_leiste = QFrame()
+        self.anhang_leiste.setObjectName("anhangLeiste")
+        stil(self.anhang_leiste, "QFrame#anhangLeiste { border-top: 1px solid palette(mid); }")
+        unten = QHBoxLayout(self.anhang_leiste)
+        unten.setContentsMargins(0, 4, 0, 0)
+        self.anhang_label = QLabel("")
+        self.anhang_label.setWordWrap(True)
+        self.anhang_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.anhang_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        unten.addWidget(self.anhang_label, 1)
+        self.anhang_button_unten = self._anhang_knopf()
+        unten.addWidget(self.anhang_button_unten, 0, Qt.AlignmentFlag.AlignTop)
+        self.anhang_button_unten.setVisible(False)
+        self.anhang_leiste.setVisible(False)
+        lay.addWidget(self.anhang_leiste)
         return rechts
+
+    def _anhang_knopf(self) -> QPushButton:
+        """Knopf „Anhänge im Scan-Ordner speichern“ (Issue #384); der Aufrufer blendet ihn ein und aus."""
+        knopf = QPushButton(tr("Anhänge im Scan-Ordner speichern"))
+        knopf.setToolTip(tr("Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; "
+                            "Bilder und andere Anhänge bleiben in der Mail"))
+        knopf.clicked.connect(lambda: self._mit_aktuellem(self._anhaenge_in_scan_ordner))
+        return knopf
 
     def _betrag_feld(self) -> QDoubleSpinBox:
         feld = QDoubleSpinBox()
@@ -1375,6 +1434,9 @@ class SearchView(QWidget):
             b.setEnabled(False)
         self.folder_button.setVisible(True)
         self.eml_button.setVisible(False)
+        self.anhang_button.setVisible(False)
+        self.anhang_button_unten.setVisible(False)
+        self.anhang_leiste.setVisible(False)
 
     def _pdf_seite(self, seite: int) -> None:
         """Auf eine Seite springen; ist die PDF noch nicht geladen, wird die Seite vorgemerkt."""
@@ -1418,6 +1480,12 @@ class SearchView(QWidget):
         self.show_button.setEnabled(not mbox)
         self.copy_button.setEnabled(True)
         self.eml_button.setVisible(mail)
+        # Issue #384: Anhangszeile bei jeder Mail mit Anhang, der Knopf nur bei PDF-Anhaengen
+        pdf_anhang = Suchindex.hat_pdf_anhaenge(d)
+        self.anhang_label.setText(anhang_zeile(d))
+        self.anhang_leiste.setVisible(bool(anhang_zeile(d)))
+        self.anhang_button.setVisible(pdf_anhang)
+        self.anhang_button_unten.setVisible(pdf_anhang)
         self.meldung_label.setVisible(False)
 
     # ------------------------------------------------------------------ Aktionen
