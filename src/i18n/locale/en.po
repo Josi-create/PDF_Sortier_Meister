@@ -10495,6 +10495,50 @@ msgstr "The manual was not found."
 msgid "Nicht gefunden"
 msgstr "Not found"
 
+#: src/gui/main_window.py
+msgid "Frage zum Programm…"
+msgstr "Question about the program…"
+
+#: src/gui/main_window.py
+msgid "Öffnet den Chat; die Antwort stützt sich auf das Handbuch, nicht auf die eigenen Dokumente"
+msgstr "Opens the chat; the answer is based on the manual, not on your own documents"
+
+#: src/gui/chat_view.py
+msgid "Frage zum Programm: Die Antwort kommt aus dem Handbuch."
+msgstr "Question about the program: the answer comes from the manual."
+
+#: src/gui/chat_view.py
+msgid "Beenden: Fragen gelten wieder den eigenen Dokumenten"
+msgstr "Close: questions are about your own documents again"
+
+#: src/gui/chat_view.py
+msgid "Frage zum Programm eingeben…  (Return = senden, Shift+Return = neue Zeile)"
+msgstr "Enter a question about the program…  (Return = send, Shift+Return = new line)"
+
+#: src/gui/chat_view.py
+msgid "Dazu steht nichts im Handbuch. Bitte anders fragen oder im Handbuch nachsehen:"
+msgstr "The manual has nothing on this. Please rephrase the question or look it up in the manual:"
+
+#: src/gui/chat_view.py
+msgid "Handbuch öffnen"
+msgstr "Open the manual"
+
+#: src/gui/chat_view.py
+msgid "Die passende Stelle im Handbuch:"
+msgstr "The matching passage in the manual:"
+
+#: src/gui/chat_view.py
+msgid "Im Handbuch:"
+msgstr "In the manual:"
+
+#: src/rag/handbuch_frage.py
+msgid "Handbuch wird durchsucht…"
+msgstr "Searching the manual…"
+
+#: src/rag/handbuch_frage.py
+msgid "Die KI hat nicht geantwortet. Hier ist die passende Stelle im Handbuch."
+msgstr "The AI did not answer. Here is the matching passage in the manual."
+
 #: src/gui/folder_widget.py
 msgid "🌳 Im Baum zeigen"
 msgstr "🌳 Show in the tree"

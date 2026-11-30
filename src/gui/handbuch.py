@@ -10,6 +10,7 @@ deshalb wird der Ordner relativ zu diesem Modul gesucht.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QUrl
@@ -122,6 +123,38 @@ class HandbuchDialog(QDialog):
     def zeige_kapitel(self, zeile: int) -> None:
         if 0 <= zeile < len(self.kapitel):
             self.liste.setCurrentRow(zeile)
+
+    def zeige_stelle(self, datei, abschnitt: str = "") -> bool:
+        """Kapitel-Datei zeigen und den Abschnitt (Zwischenüberschrift) oben ins Bild stellen.
+
+        False, wenn es das Kapitel nicht gibt; fehlt nur der Abschnitt, steht der Kapitelanfang da.
+        """
+        pfad = Path(datei).resolve()
+        for zeile, (kapitel_datei, _titel) in enumerate(self.kapitel):
+            if kapitel_datei.resolve() == pfad:
+                break
+        else:
+            return False
+        self.zeige_kapitel(zeile)
+        dokument = self.text.document()
+        block = dokument.begin()
+        ziel = None
+        # Im Markdown darf die Überschrift Auszeichnung tragen, im Fenster steht sie ohne
+        gesucht = re.sub(r"[`*_]", "", abschnitt or "").strip()
+        while abschnitt and block.isValid():
+            if block.blockFormat().headingLevel() > 0 and block.text().strip() == gesucht:
+                ziel = block
+                break
+            block = block.next()
+        leiste = self.text.verticalScrollBar()
+        if ziel is None:
+            leiste.setValue(0)
+            return True
+        cursor = self.text.textCursor()
+        cursor.setPosition(ziel.position())
+        self.text.setTextCursor(cursor)
+        leiste.setValue(int(dokument.documentLayout().blockBoundingRect(ziel).top()))
+        return True
 
     def _kapitel_gewaehlt(self, zeile: int) -> None:
         if not 0 <= zeile < len(self.kapitel):
