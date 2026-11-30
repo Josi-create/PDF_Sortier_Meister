@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-11-30
+
 ### Neu
 - **Frage zum Programm im Chat** (#365, zweiter Teil): **Hilfe › Frage zum Programm…** öffnet
   den Chat. Über dem Eingabefeld steht dann „Frage zum Programm“, und die Antwort stützt sich
