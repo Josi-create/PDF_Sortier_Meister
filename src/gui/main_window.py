@@ -3965,7 +3965,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             pass  # Fenster bereits geschlossen
 
     def _on_metadaten_nicht_geschrieben(self, name: str, grund: str) -> None:
-        text = tr("„{name}“: Titel, Datum und übrige Angaben konnten nicht in die PDF geschrieben "
+        text = tr("„{name}“: Titel, Datum und übrige Angaben konnten nicht am Dokument notiert "
                   "werden – {grund}.").format(name=name, grund=grund)
         self.statusbar.showMessage(text, 10000)
         label = self.metadaten_hinweis_label

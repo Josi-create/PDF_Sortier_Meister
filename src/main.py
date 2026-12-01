@@ -151,6 +151,13 @@ def main():
     # Anwendung erstellen
     app = QApplication(sys.argv)
 
+    # Standardknoepfe ("Ja"/"Nein"/"Abbrechen") in der Sprache der Oberflaeche (Issue #410)
+    try:
+        from src.gui.qt_sprache import qt_texte_einrichten
+        qt_texte_einrichten(app)
+    except Exception as e:
+        logger.debug(f"Qt-Uebersetzung konnte nicht geladen werden: {e}")
+
     # App-Icon (Fenster + Taskleiste). Unter Windows zusaetzlich eine eigene
     # AppUserModelID setzen, sonst zeigt die Taskleiste im Dev-Modus das
     # Python-Icon statt unseres.

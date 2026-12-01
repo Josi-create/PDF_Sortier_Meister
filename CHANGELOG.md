@@ -35,8 +35,21 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Empfehlungen bleiben: `gemma4:12b` ab 10 GB, `gpt-oss:20b` ab 16 GB. Wer schon ein Modell
   eingerichtet hat, behält es; das Programm stellt nichts um. Die Zahlen stehen in
   `docs/MODELL_MESSREIHE_465.md`, das Messwerkzeug in `tools/messreihe_465`.
+- **„Am Dokument notiert“ statt „in PDF gespeichert“** (#459): Die Überschrift über den
+  Metadaten heißt jetzt „Metadaten (werden am Dokument notiert)“, im Detailbereich und im
+  Fenster „Umbenennen“. Die alte Fassung klang, als würde der Inhalt des Dokuments geändert.
+  Tatsächlich legt das Programm Betrag, Kategorie, Steuerjahr, Notiz und die übrigen Angaben
+  nur als Metadaten zur Datei; was auf den Seiten steht, bleibt unverändert. Ebenso umgestellt:
+  die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
+  Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
+  Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Standardknöpfe auf Deutsch** (#410): In der deutschen Oberfläche hießen die Knöpfe vieler
+  Rückfragen „Yes“, „No“, „Cancel“, „Save“ oder „Discard“. Jetzt steht dort „Ja“, „Nein“,
+  „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder
+  („Kopieren“, „Einfügen“ …) ist deutsch, und in den Menüs steht bei den Tastenkürzeln „Strg“
+  statt „Ctrl“. In der englischen Oberfläche bleibt alles englisch.
 - **Steuerauswertung: Beträge mit Komma** (#366): Bei deutscher Oberfläche stehen die Beträge in
   der Tabelle und in der CSV-Datei jetzt mit Komma (`1190,00`), damit ein deutsches Excel sie als
   Zahlen liest. Bei englischer Oberfläche bleibt der Punkt.
