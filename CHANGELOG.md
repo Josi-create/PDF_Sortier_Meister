@@ -70,6 +70,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
+- **Build-Protokoll ohne Fehlalarm** (#455): Beim Bauen des Programms stand im Protokoll
+  `ERROR: Hidden import 'sklearn.neighbors._typedefs' not found`, obwohl nichts fehlte. Der
+  veraltete Eintrag ist aus der Bauanleitung gestrichen; am fertigen Programm ändert sich nichts.
 
 ## [0.33.0] - 2026-11-30
 
