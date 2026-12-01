@@ -23,8 +23,8 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 
 ## Verschieben
 
-- **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und speichert die
-  Metadaten.
+- **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
+  Metadaten am Dokument.
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
   „Verschieben und umbenennen“ bekommt jede Datei ihren Namen, mit „Nur verschieben“ bleiben die
   Namen, wie sie sind.
@@ -32,21 +32,22 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
   die PDF mit gedrückter `Strg`-Taste (macOS: Wahltaste) auf den Ordner ziehen. Das Original
   bleibt im Scan-Ordner. So lässt sich eine PDF in mehrere Ordner legen.
 
-## Metadaten in der PDF
+## Metadaten am Dokument
 
 Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
 Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung oder
 Verbrauchsstelle, zu der das Dokument gehört), Schlagwörter, Zusammenfassung und Notiz. PDFSM
-schreibt sie als **XMP-Metadaten in die PDF selbst**. Das ist ein ISO-Standard; die Angaben
-bleiben beim Kopieren und Umziehen erhalten. Zusätzlich landen sie im Suchindex.
+**notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was auf den Seiten
+steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
+landen sie im Suchindex.
 
 - Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
   generieren“ fragt die KI noch einmal.
-- Gespeichert werden die Felder beim Verschieben in einen Zielordner. Soll die PDF bleiben, wo
-  sie ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
-- Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie speichert
-  sich von selbst, sobald du das Feld oder das Dokument verlässt, und wird von der Suche und vom
-  Chat gefunden.
+- Notiert werden die Felder beim Verschieben in einen Zielordner. Soll die PDF bleiben, wo sie
+  ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
+- Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie wird von
+  selbst am Dokument notiert, sobald du das Feld oder das Dokument verlässt, und wird von der
+  Suche und vom Chat gefunden.
 - **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
   „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden.
 
@@ -77,7 +78,14 @@ Damit PDFSM dich selbst nicht für den Korrespondenten hält, trägst du deinen 
 
 **Extras › Steuerauswertung...** zeigt je Steuerjahr und Kategorie die Anzahl der Dokumente und
 die Summen brutto, netto und absetzbar. Grundlage sind alle sortierten Dokumente, bei denen ein
-Steuerjahr gespeichert ist. „Als CSV exportieren“ speichert die Tabelle als CSV-Datei, z. B. für
-die Steuererklärung.
+Steuerjahr gespeichert ist.
+
+- **„Summe absetzbar“** enthält nur Belege, die als absetzbar markiert sind.
+- **„Summe teilweise absetzbar“** nennt den Bruttobetrag der Belege, die als „teilweise“
+  absetzbar markiert sind. Den absetzbaren Anteil kennt PDFSM nicht; deshalb stehen diese Belege
+  nicht in „Summe absetzbar“.
+- **„Als CSV exportieren“** speichert die Tabelle als CSV-Datei, z. B. für die Steuererklärung.
+  Bei deutscher Oberfläche stehen die Beträge mit Komma (`1190,00`), damit ein deutsches Excel
+  sie als Zahlen liest, bei englischer Oberfläche mit Punkt.
 
 Weiter: [Stapeln, Trennen und Seiten](04-stapeln-trennen.md)
