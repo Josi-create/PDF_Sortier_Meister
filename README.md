@@ -175,13 +175,15 @@ Assistenten dieselben Werkzeuge wie dem Chat im Programm:
 | Werkzeug | Was es tut |
 |---|---|
 | `suche` | Volltextsuche mit Filtern (Typ – auch „excel“, „word“, „e-mail“ –, Ordner, Zeitraum, Steuerjahr, Kategorie, Korrespondent); Treffer mit Index-ID |
-| `dokument_lesen` | Volltext eines Treffers, auch seitenweise |
+| `dokument_lesen` | Volltext eines Treffers, auch seitenweise; im Kopf steht die eigene Notiz zum Dokument |
 | `index_status` | Stand des Index (Dokumente, OCR-Fortschritt, letzter Lauf) |
 | `ordner_vorschlag` | In welchen Ordner gehört ein Dokument? Ähnliche, schon einsortierte Dokumente mit Ordner und Jahr, Zielordner, und ob es noch unsortiert im Scan-Eingang liegt |
 | `korrespondent_info` | Was PDFSM über einen Absender gelernt hat: Schreibweisen, Kategorie, MwSt-Satz, Währung |
 | `sql_abfrage` | nur wenn „SQL-Abfragen auf der Suchdatenbank erlauben“ an ist (Einstellungen › Suche › KI-Assistenten oder › Chat, derselbe Schalter): lesende SQL-Auswertungen auf der Suchdatenbank (Summen, Zählungen), mit Zeitlimit |
 
 Alle Werkzeuge sind als *nur lesend* gekennzeichnet; keines verschiebt, benennt um oder ändert etwas.
+Eine Notiz, die Sie einem Dokument im Programm gegeben haben, wird mit durchsucht: `suche` zeigt sie
+gekürzt beim Treffer und sagt dazu, wenn der Suchbegriff nur in der Notiz steht.
 Eine typische Frage an Claude Desktop: „In welchen Ordner gehört die Stadtwerke-Rechnung im
 Scan-Eingang?“ – der Assistent sucht sie, ruft `ordner_vorschlag` auf und begründet seine Antwort.
 

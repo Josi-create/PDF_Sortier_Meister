@@ -23,6 +23,29 @@ def ausschnitt(text: str) -> str:
     return " ".join((text or "").replace("\x02", "«").replace("\x03", "»").split())
 
 
+# Notiz in der Trefferliste: so viele Zeichen, der Rest steht in 'dokument_lesen' (Issue #398)
+NOTIZ_MAX_ZEICHEN = 200
+
+
+def notiz_zeilen(d: dict, fundstelle: str | None = None) -> list[str]:
+    """Zeilen zur Notiz eines Treffers (Issue #398); leer, wenn das Dokument keine Notiz hat.
+
+    ``fundstelle`` ist der markierte Ausschnitt, wenn die Abfrage in der Notiz trifft. Steht die
+    Abfrage weder im Text noch im Namen des Dokuments, sagt eine eigene Zeile das dazu.
+    """
+    if fundstelle:
+        zeilen = [tr("      Notiz: {notiz}").format(notiz=ausschnitt(fundstelle))]
+        if not d.get("stellen") and not d.get("im_namen"):
+            zeilen.append(tr("      (Treffer in der Notiz, nicht im Text des Dokuments)"))
+        return zeilen
+    notiz = " ".join(str(d.get("notiz") or "").split())
+    if not notiz:
+        return []
+    if len(notiz) > NOTIZ_MAX_ZEICHEN:
+        notiz = notiz[:NOTIZ_MAX_ZEICHEN].rstrip() + " …"
+    return [tr("      Notiz: {notiz}").format(notiz=notiz)]
+
+
 def dokument_text(idx, dok_id: int, seiten: str | None = None, max_zeichen: int = 0) -> str:
     """Kopfzeilen und Text eines Dokuments (``seiten``: '3' oder '2-5'), optional gekuerzt."""
     d = idx.dokument(dok_id)
@@ -39,6 +62,9 @@ def dokument_text(idx, dok_id: int, seiten: str | None = None, max_zeichen: int 
         kopf.append(tr("Von: {mail_von}\nAn: {mail_an}\nAnhänge: {0}").format(d['mail_anhaenge'] or '-', mail_von=d['mail_von'], mail_an=d['mail_an']))
     elif d.get("seiten"):
         kopf.append(tr("Seiten: {seiten}  (davon OCR: {ocr_seiten})").format(seiten=d['seiten'], ocr_seiten=d['ocr_seiten']))
+    notiz = str(d.get("notiz") or "").strip()
+    if notiz:  # Issue #398: eigene Notiz des Nutzers (Issue #298) als eigenes Feld
+        kopf.append(tr("Notiz: {notiz}").format(notiz=notiz))
     text = []
     for s in idx.seiten_text(dok_id, von, bis):
         if d["typ"] == "pdf":
@@ -91,12 +117,14 @@ def status_text(idx) -> str:
     return "\n".join(z)
 
 
-def ergebnisse(erg: dict, abfrage: str) -> str:
+def ergebnisse(erg: dict, abfrage: str, idx=None) -> str:
+    """Trefferliste als Text. Mit ``idx`` ist erkennbar, ob die Abfrage in der Notiz trifft (Issue #398)."""
     t = erg["treffer"]
     if not t:
         return tr("Keine Treffer für: {abfrage}  (FTS-Abfrage: {abfrage2})").format(abfrage=abfrage, abfrage2=erg['abfrage'])
     kopf = tr("{gesamt}{0} Dokumente für „{abfrage}“ – {anzahl} angezeigt ({dauer_ms} ms)").format('+' if erg['mehr'] else '', gesamt=erg['gesamt'], abfrage=abfrage, anzahl=len(t), dauer_ms=erg['dauer_ms'])
     zeilen = [kopf, ""]
+    in_notiz = idx.notiz_fundstellen(erg["abfrage"], [d["id"] for d in t if d.get("notiz")]) if idx else {}
     for d in t:
         status = "" if d["textstatus"] in ("text", "ocr") else f" [{d['textstatus']}]"
         if d["typ"] == "mail":
@@ -114,5 +142,6 @@ def ergebnisse(erg: dict, abfrage: str) -> str:
             zeilen.append(f"      {seite}{ausschnitt(s['text'])}")
         if d["treffer_seiten"] > len(d["stellen"]):
             zeilen.append(tr("      … insgesamt {treffer_seiten} Seiten mit Treffern").format(treffer_seiten=d['treffer_seiten']))
+        zeilen.extend(notiz_zeilen(d, in_notiz.get(d["id"])))
         zeilen.append("")
     return "\n".join(zeilen)
