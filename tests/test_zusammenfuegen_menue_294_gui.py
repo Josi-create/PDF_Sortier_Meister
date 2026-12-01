@@ -1,4 +1,8 @@
-"""Issue #294: "PDFs zusammenfügen" zuoberst im Rechtsklick-Menü der Kachel."""
+"""Issue #294: "PDFs zusammenfügen" im Rechtsklick-Menü der Kachel.
+
+Seit Issue #354 steht der Eintrag nicht mehr zuoberst, sondern als erster in der Gruppe,
+die die Seiten der PDF ändert (vor "PDF trennen...").
+"""
 from pathlib import Path
 
 from tests.test_pdf_drehen_150_gui import _texte, thumbnail  # noqa: F401 - Fixture
@@ -11,11 +15,11 @@ def _auswahl(monkeypatch, thumbnail, pfade):  # noqa: F811
     monkeypatch.setattr(thumbnail, "window", lambda: _Fenster())
 
 
-def test_zwei_pdfs_markiert_zusammenfuegen_steht_zuoberst(thumbnail, monkeypatch):  # noqa: F811
+def test_zwei_pdfs_markiert_zusammenfuegen_steht_vor_trennen(thumbnail, monkeypatch):  # noqa: F811
     _auswahl(monkeypatch, thumbnail, ["a.pdf", "b.pdf"])
     texte = _texte(thumbnail._build_context_menu())
-    assert texte[0] == "PDFs zusammenfügen (2)…"
-    assert texte[1] == "PDF öffnen"
+    assert texte[0] == "PDF öffnen"
+    assert texte.index("PDFs zusammenfügen (2)…") == texte.index("PDF trennen...") - 1
     # nur einmal im Menue, der alte Eintrag weiter unten ist weg
     assert sum("zusammenfügen" in t for t in texte) == 1
 
@@ -31,7 +35,7 @@ def test_eintrag_sendet_signal(thumbnail, monkeypatch):  # noqa: F811
 
 def test_bilder_und_office_zaehlen_nicht_mit(thumbnail, monkeypatch):  # noqa: F811
     _auswahl(monkeypatch, thumbnail, ["a.pdf", "Foto.jpg", "Brief.docx", "b.pdf"])
-    assert _texte(thumbnail._build_context_menu())[0] == "PDFs zusammenfügen (2)…"
+    assert "PDFs zusammenfügen (2)…" in _texte(thumbnail._build_context_menu())
 
 
 def test_ohne_zwei_pdfs_kein_eintrag(thumbnail, monkeypatch):  # noqa: F811

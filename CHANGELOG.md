@@ -43,6 +43,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
   Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
   Englisch heißt es „kept with the document“.
+- **Rechtsklick-Menü der Kacheln geordnet** (#354): Die Einträge stehen jetzt in fünf Gruppen,
+  durch Trennlinien getrennt: ansehen (Öffnen, Im Explorer anzeigen, Pfad kopieren), Datei
+  (Umbenennen, Verschieben, Kopie erstellen), Seiten (Zusammenfügen, Trennen,
+  KI-unterstütztes Trennen, Seiten bearbeiten, Drehen), Texterkennung (OCR neu, OCR wiederholen
+  mit …, Handschrift entziffern) und ganz unten Löschen. „PDFs zusammenfügen“ steht damit nicht
+  mehr zuoberst, sondern bei den anderen Einträgen, die die Seiten ändern. Es gibt keine neuen
+  Untermenüs, und kein Eintrag ist entfallen.
 
 ### Behoben
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
