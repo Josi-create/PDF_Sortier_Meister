@@ -52,6 +52,8 @@ def _fragen(monkeypatch, antwort=(True, False)):
     """Ersetzt die Frage; liefert die Liste der gestellten Fragen."""
     gestellt = []
     monkeypatch.setattr(ow, "_frage", lambda parent, text: gestellt.append(text) or antwort)
+    # die Frage ohne Haekchen (Issue #463: nur einzelne Seiten herausgeholt)
+    monkeypatch.setattr(ow, "_frage_ohne_merken", lambda parent, text: bool(gestellt.append(text)) or antwort[0])
     return gestellt
 
 
@@ -436,6 +438,69 @@ def test_trennen_eine_seite_herausgeholt_nennt_zwei_dateien(main_window, scan, m
     assert "PDF getrennt: 1 Datei erstellt" in meldungen
 
 
+class _NurSeite1(_FesterSplitDialog):
+    seiten = [1]
+
+
+def test_herausgeholt_fragt_trotz_gemerktem_ja(main_window, scan, monkeypatch):  # noqa: F811
+    """Issue #463: Gemerktes "Ja" gilt nicht, wenn nur einzelne Seiten herausgeholt wurden."""
+    from src.gui import split_pdf_dialog
+
+    ow.antwort_speichern(main_window.config, "trennen", True)
+    a, b = _pdf(scan / "ä a.pdf", 2), _pdf(scan / "b.pdf", 2)
+    main_window._navigate_to_folder(scan)
+    monkeypatch.setattr(ow, "_frage", lambda *x: pytest.fail("Frage mit Häkchen trotz herausgeholter Seiten"))
+    gestellt = []
+    antworten = [False, True]
+    monkeypatch.setattr(ow, "_frage_ohne_merken", lambda parent, text: gestellt.append(text) or antworten.pop(0))
+    monkeypatch.setattr(split_pdf_dialog, "SplitPDFDialog", _NurSeite1)
+
+    main_window.on_pdf_split(a)  # Antwort Nein: das Original bleibt
+    assert len(gestellt) == 1 and a.exists() and (scan / "ä a_Seite_1.pdf").exists()
+    assert "Die übrigen Seiten liegen dann nur noch im Papierkorb" in gestellt[0]
+
+    main_window.on_pdf_split(b)  # Antwort Ja: Papierkorb, mit Strg+Z zurück
+    assert len(gestellt) == 2 and not b.exists()
+    assert main_window._undo_stack[-1]["type"] == "wegraeumen"
+    assert main_window.config.get("original_wegraeumen")["trennen"] is True  # die Einstellung bleibt
+
+    # alle Seiten getrennt: wie bisher ohne Frage in den Papierkorb
+    monkeypatch.setattr(split_pdf_dialog, "SplitPDFDialog", _FesterSplitDialog)
+    monkeypatch.setattr(ow, "_frage_ohne_merken", lambda *x: pytest.fail("Frage trotz gemerktem Ja"))
+    c = _pdf(scan / "c.pdf", 2)
+    main_window._navigate_to_folder(scan)
+    main_window.on_pdf_split(c)
+    assert not c.exists() and (scan / "c_Seite_2.pdf").exists()
+
+
+def test_herausgeholt_gemerktes_nein_fragt_nicht(main_window, scan, monkeypatch):  # noqa: F811
+    from src.gui import split_pdf_dialog
+
+    ow.antwort_speichern(main_window.config, "trennen", False)
+    a = _pdf(scan / "a.pdf", 2)
+    main_window._navigate_to_folder(scan)
+    monkeypatch.setattr(ow, "_frage", lambda *x: pytest.fail("Frage trotz gemerktem Nein"))
+    monkeypatch.setattr(ow, "_frage_ohne_merken", lambda *x: pytest.fail("Frage trotz gemerktem Nein"))
+    monkeypatch.setattr(split_pdf_dialog, "SplitPDFDialog", _NurSeite1)
+    main_window.on_pdf_split(a)
+    assert a.exists() and (scan / "a_Seite_1.pdf").exists()
+
+
+def test_herausgeholt_frage_hat_kein_haekchen(main_window, scan, monkeypatch):  # noqa: F811
+    """Issue #463: Ohne gemerkte Antwort kommt die Frage ohne "Nicht mehr fragen"; nichts wird gemerkt."""
+    from src.gui import split_pdf_dialog
+
+    a = _pdf(scan / "a.pdf", 3)
+    main_window._navigate_to_folder(scan)
+    monkeypatch.setattr(ow, "_frage", lambda *x: pytest.fail("Frage mit Häkchen"))
+    gestellt = []
+    monkeypatch.setattr(ow, "_frage_ohne_merken", lambda parent, text: bool(gestellt.append(text)) or True)
+    monkeypatch.setattr(split_pdf_dialog, "SplitPDFDialog", _NurSeite1)
+    main_window.on_pdf_split(a)
+    assert len(gestellt) == 1 and not a.exists()
+    assert main_window.config.get("original_wegraeumen")["trennen"] is None
+
+
 def test_trennen_meldung_mehrere_herausgeholt(tmp_path):
     from src.gui.bild_aktionen import trennen_meldung
 
@@ -447,12 +512,26 @@ def test_trennen_meldung_mehrere_herausgeholt(tmp_path):
     assert voll.startswith("'a.pdf' wurde in 3 Dateien getrennt.")
 
 
+def test_seiten_fehlen(tmp_path):
+    """Issue #463: Nur wenn Seiten in keiner neuen Datei stehen, gilt das gemerkte "Ja" nicht."""
+    from src.gui.bild_aktionen import seiten_fehlen
+
+    a = _pdf(tmp_path / "a.pdf", 3)
+    assert seiten_fehlen(a, [_pdf(tmp_path / "t1.pdf", 1), _pdf(tmp_path / "t2.pdf", 1)])
+    assert not seiten_fehlen(a, [_pdf(tmp_path / "t3.pdf", 1), _pdf(tmp_path / "t4.pdf", 2)])
+    assert not seiten_fehlen(a, [_pdf(tmp_path / "alles.pdf", 3)])  # eine Datei mit allen Seiten: nichts geht verloren
+    assert seiten_fehlen(tmp_path / "fehlt.pdf", [a])  # Original nicht lesbar: lieber fragen
+
+
 # --- Dialog und Einstellungen -------------------------------------------------------------
 
 def test_dialog_standard_ja_haekchen_und_hinweis(qtbot):
     dialog = ow.OriginalFragenDialog(None, "Original in den Papierkorb verschieben?")
     qtbot.addWidget(dialog)
     assert dialog.defaultButton() is dialog.button(QMessageBox.StandardButton.Yes)
+    ohne = ow.OriginalFragenDialog(None, "Original in den Papierkorb verschieben?", merkbar=False)
+    qtbot.addWidget(ohne)
+    assert ohne.checkBox() is None and dialog.checkBox() is dialog.nicht_mehr_fragen  # Issue #463
     assert dialog.nicht_mehr_fragen.text() == "Nicht mehr fragen" and not dialog.nicht_mehr_fragen.isChecked()
     assert "Mit Strg+Z holst du es zurück." in dialog.informativeText()
 

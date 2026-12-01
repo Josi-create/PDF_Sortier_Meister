@@ -49,6 +49,12 @@ name contains the word. A field in the search text takes precedence over the sam
 interface; the filter controls themselves do not change. This works wherever you search: in the
 "Search" tab, in the field at the top, in the browser interface, in the chat and for AI assistants.
 
+**The buttons above the result:** Above the view of the selected result there are "Open", "Show
+in folder", "Show in Explorer" (on the Mac "Show in Finder") and "Copy path". Right-clicking a
+result offers the same. "Show in folder" opens the result's folder on the left in the program
+and selects the file. For mails there is no such button; for files that cannot be sorted (e.g.
+Markdown) it is greyed out.
+
 **The search field at the top:** The toolbar has the field "Search:"; `Ctrl+F`
 (**View › Document search...**) puts the cursor into it. If you type there, you land in the
 "Search" tab and keep typing at the top. The field at the top and the large search field in the
@@ -59,6 +65,20 @@ chat and takes the search text into the input field. If the search text looks li
 question mark at the end or a whole sentence with "How", "When", "Which" …), "Ask this question
 in the chat" appears below: one click asks the question in the chat right away. Questions from
 the search apply to the whole collection, not to a PDF that happens to be selected.
+
+## Mails and their attachments
+
+Mails appear in the result list of the "Search" tab as well.
+
+- **"Open mail"** opens the mail in your mail program. **"Save as .eml…"** stores it as a file,
+  e.g. with your receipts.
+- If a mail has a PDF attachment, it carries the sign **"📎 PDF"** in the result list.
+- Below the view of the mail there is a line with the number and names of all attachments.
+- **"Save attachments to scan folder":** If the mail has PDF attachments, this button is in the
+  button row above the mail and next to the line with the attachments. It copies the PDF
+  attachments into the scan folder; there you sort them like a new scan. Pictures and other
+  attachments stay in the mail. "Put PDF attachments into the scan folder" in the right-click
+  menu of the mail does the same.
 
 ## Chat about your own documents
 

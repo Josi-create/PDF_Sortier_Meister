@@ -1246,6 +1246,18 @@ msgid "Wird ersetzt: {0}"
 msgstr "Will be replaced: {0}"
 
 #: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seite {seite}"
+msgstr "Text recognition took too long, suggestions without page {seite}"
+
+#: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seiten {von} bis {bis}"
+msgstr "Text recognition took too long, suggestions without pages {von} to {bis}"
+
+#: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seiten {seiten}"
+msgstr "Text recognition took too long, suggestions without pages {seiten}"
+
+#: src/gui/detail_panel.py
 msgid "KI-Fehler: {text}"
 msgstr "AI error: {text}"
 
@@ -8471,6 +8483,18 @@ msgid "Seiten: {seiten}  (davon OCR: {ocr_seiten})"
 msgstr "Pages: {seiten}  (of which OCR: {ocr_seiten})"
 
 #: src/search/ausgabe.py
+msgid "Notiz: {notiz}"
+msgstr "Note: {notiz}"
+
+#: src/search/ausgabe.py
+msgid "      Notiz: {notiz}"
+msgstr "      Note: {notiz}"
+
+#: src/search/ausgabe.py
+msgid "      (Treffer in der Notiz, nicht im Text des Dokuments)"
+msgstr "      (match in the note, not in the document text)"
+
+#: src/search/ausgabe.py
 msgid "\n--- Seite {seite}{0} ---"
 msgstr "\n--- Page {seite}{0} ---"
 
@@ -10625,3 +10649,55 @@ msgstr "Folder: {ordner}"
 
 msgid "Liegt in: {ordner}"
 msgstr "Located in: {ordner}"
+
+#: src/gui/main_window.py
+msgid "Gelernte Einheiten..."
+msgstr "Learned units..."
+
+#: src/gui/main_window.py
+msgid "Gelernte Zuordnungen von Einheiten (Wohnung, Zähler, Vertragskonto) zu Ordnern ansehen und löschen"
+msgstr "View and delete the learned links between units (flat, meter, contract account) and folders"
+
+#: src/gui/einheiten_dialog.py
+msgid "Gelernte Einheiten"
+msgstr "Learned units"
+
+#: src/gui/einheiten_dialog.py
+msgid "Beim Ablegen merkt sich das Programm, in welchem Ordner Dokumente einer Einheit (Wohnung, Zähler, Vertragskonto) liegen, und schlägt ihn beim nächsten Dokument derselben Einheit oben vor. Stimmt eine Zeile nicht, löschen Sie sie hier. Dokumente und Ordner bleiben dabei unverändert."
+msgstr "When you file a document, the program remembers which folder holds the documents of a unit (flat, meter, contract account) and suggests it first for the next document of the same unit. If a row is wrong, delete it here. Documents and folders stay unchanged."
+
+#: src/gui/einheiten_dialog.py
+msgid "Zähler / Vertragskonto"
+msgstr "Meter / contract account"
+
+#: src/gui/einheiten_dialog.py
+msgid "Abgelegt"
+msgstr "Filed"
+
+#: src/gui/einheiten_dialog.py
+msgid "So viele Dokumente dieser Einheit wurden in diesen Ordner abgelegt"
+msgstr "Number of documents of this unit that were filed into this folder"
+
+#: src/gui/einheiten_dialog.py
+msgid "Noch nichts gelernt. Eine Zeile entsteht, sobald Sie ein Dokument ablegen, bei dem das Feld „Einheit“ gefüllt ist."
+msgstr "Nothing learned yet. A row appears as soon as you file a document whose “Unit” field is filled in."
+
+#: src/gui/einheiten_dialog.py
+msgid "(ohne Bezeichnung)"
+msgstr "(no name)"
+
+#: src/gui/einheiten_dialog.py
+msgid "Diese Zuordnung vergessen - Dokumente und Ordner bleiben unverändert"
+msgstr "Forget this link - documents and folders stay unchanged"
+
+#: src/gui/einheiten_dialog.py
+msgid "Zuordnung löschen"
+msgstr "Delete link"
+
+#: src/gui/einheiten_dialog.py
+msgid "Die gelernte Zuordnung löschen?\n\nEinheit: {einheit}\nOrdner: {ordner}\n\nDer Ordner wird für diese Einheit nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert."
+msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe folder will no longer be suggested for this unit. Documents and folders stay unchanged."
+
+#: src/gui/einheiten_dialog.py
+msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
+msgstr "The link could not be deleted:\n{e}"

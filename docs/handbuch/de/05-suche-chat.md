@@ -49,6 +49,13 @@ deren Namen das Wort vorkommt. Ein Feld im Suchtext geht dem gleichen Filter in 
 die Filter-Knöpfe selbst stellen sich dabei nicht um. Das gilt überall, wo gesucht wird: im Reiter
 „Suche“, im Feld oben, in der Browser-Oberfläche, im Chat und für KI-Assistenten.
 
+**Die Knöpfe über dem Treffer:** Über der Ansicht des gewählten Treffers stehen „Öffnen“, „Im
+Ordner zeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“) und „Pfad kopieren“.
+Dasselbe bietet der Rechtsklick auf einen Treffer. „Im Ordner zeigen“ (im Rechtsklick-Menü „Im
+Ordner anzeigen“) öffnet den Ordner des Treffers links im Programm und wählt die Datei aus. Bei
+Mails gibt es den Knopf nicht; bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist
+er grau.
+
 **Das Suchfeld oben:** In der Werkzeugleiste steht das Feld „Suche:“; `Strg+F`
 (**Ansicht › Dokumentensuche...**) setzt den Cursor hinein. Wer dort tippt, landet im Reiter
 „Suche“ und schreibt oben weiter. Das Feld oben und das große Suchfeld im Reiter zeigen immer
@@ -59,6 +66,20 @@ den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der Suchtext nach ein
 (Fragezeichen am Ende oder ein ganzer Satz mit „Wie“, „Wann“, „Welche“ …), erscheint darunter
 „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich im Chat. Fragen aus der Suche
 gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
+
+## Mails und ihre Anhänge
+
+Auch Mails stehen in der Trefferliste des Reiters „Suche“.
+
+- **„Mail öffnen“** öffnet die Mail im Mailprogramm. **„Als .eml speichern…“** legt sie als
+  Datei ab, z. B. zu den Belegen.
+- Hat eine Mail einen PDF-Anhang, trägt sie in der Trefferliste das Zeichen **„📎 PDF“**.
+- Unter der Ansicht der Mail steht eine Zeile mit Anzahl und Namen aller Anhänge.
+- **„Anhänge im Scan-Ordner speichern“:** Hat die Mail PDF-Anhänge, steht dieser Knopf in der
+  Knopfzeile über der Mail und neben der Zeile mit den Anhängen. Er kopiert die PDF-Anhänge in
+  den Scan-Ordner; dort sortierst du sie wie einen neuen Scan. Bilder und andere Anhänge bleiben
+  in der Mail. Dasselbe macht „PDF-Anhänge in den Scan-Ordner legen“ im Rechtsklick-Menü der
+  Mail.
 
 ## Chat über die eigenen Dokumente
 

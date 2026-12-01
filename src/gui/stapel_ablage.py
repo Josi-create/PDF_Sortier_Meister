@@ -270,7 +270,8 @@ class StapelAblageMixin:
                                   if n.learned_name else n.learned_name),
                 )
         if fehler:
-            logger.info("Namen angleichen: %s", "; ".join(fehler))
+            # Issue #478: nur die Anzahl, der Fehlertext kann die Antwort der KI enthalten
+            logger.info("Namen angleichen: %d KI-Aufruf(e) ohne Ergebnis", len(fehler))
             self.statusbar.showMessage(tr("Namen nicht angeglichen: {0}").format(fehler[0]), 6000)
 
     def _stapel_unterscheiden(self, eintraege: list[StapelEintrag]) -> None:
@@ -312,7 +313,8 @@ class StapelAblageMixin:
                                   if n.learned_name else n.learned_name),
                 )
         if fehler:
-            logger.info("Namen unterscheiden: %s", "; ".join(fehler))
+            # Issue #478: nur die Anzahl, der Fehlertext kann die Antwort der KI enthalten
+            logger.info("Namen unterscheiden: %d KI-Aufruf(e) ohne Ergebnis", len(fehler))
             self.statusbar.showMessage(tr("Gleiche Namen nicht unterschieden: {0}").format(fehler[0]), 6000)
 
     def _stapel_rueckfrage(self, titel: str, frage: str, eintraege: list[StapelEintrag],

@@ -2604,6 +2604,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.doppelte_action.triggered.connect(lambda: self.doppelte_aufraeumen())
         extras_menu.addAction(self.doppelte_action)
 
+        # Issue #313: gelernte Zuordnungen Einheit -> Ordner ansehen und loeschen
+        self.einheiten_action = QAction(tr("Gelernte Einheiten..."), self)
+        self.einheiten_action.setToolTip(
+            tr("Gelernte Zuordnungen von Einheiten (Wohnung, Zähler, Vertragskonto) zu Ordnern ansehen und löschen"))
+        self.einheiten_action.triggered.connect(self._open_einheiten)
+        extras_menu.addAction(self.einheiten_action)
+
         extras_menu.addSeparator()
 
         index_folder_action = QAction(tr("Ordner zum Suchindex hinzufügen..."), self)
@@ -3511,6 +3518,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 keywords=result.keywords,
                 detected_date=detected_date,
             )
+            # Issue #415: sagen, wenn die Texterkennung an der Zeitgrenze abgebrochen wurde
+            self.detail_panel.ocr_zeitgrenze_zeigen(getattr(result, "ocr_ohne_seiten", ()))
 
         except Exception as e:
             print(f"Fehler beim Befüllen des Detail-Panels: {e}")
@@ -6327,6 +6336,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Oeffnet den Steuerauswertungs-Dialog."""
         from src.gui.steuerauswertung_dialog import SteuerauswertungDialog
         dlg = SteuerauswertungDialog(self)
+        dlg.exec()
+
+    def _open_einheiten(self):
+        """Oeffnet die Liste der gelernten Einheiten (Issue #313)."""
+        from src.gui.einheiten_dialog import EinheitenDialog
+        dlg = EinheitenDialog(self.db, self)
         dlg.exec()
 
     def _index_folder_dialog(self):

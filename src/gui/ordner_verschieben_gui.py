@@ -312,7 +312,12 @@ class OrdnerVerschiebenMixin:
         gen = self._ordner_generation
 
         def arbeit(_fortschritt, _abbruch):
-            return ordner_vorschlaege.ki_zielordner(provider, ordner, roots, cache_get=cache.get)
+            try:
+                return ordner_vorschlaege.ki_zielordner(provider, ordner, roots, cache_get=cache.get)
+            except RuntimeError as e:
+                # Issue #478: Meldung fuer den Nutzer, nicht fuers Protokoll - sie kann die
+                # Antwort der KI enthalten (OrdnerFehler wird gemeldet, aber nicht protokolliert)
+                raise ordner_verschieben.OrdnerFehler(str(e)) from None
 
         if self.ordner_ki_btn is not None:
             self.ordner_ki_btn.setEnabled(False)

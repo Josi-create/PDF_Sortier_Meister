@@ -198,7 +198,7 @@ def vorschau_pdf(quelle: Path | str, cache_dir: Path | None = None,
         return ziel
     ziel.unlink(missing_ok=True)
     if ist_bild_datei(quelle):  # Bild (Issue #184): einfach als PDF einbetten, ohne Texterkennung
-        erg = bilder_in_pdf([quelle], ziel, ocr=False)
+        erg = bilder_in_pdf([quelle], ziel, ocr=False, a4=False)  # Vorschau zeigt das Bild ohne A4-Rand
     else:
         erg = umwandeln(quelle, ziel)
     for alt in cache_dir.glob(f"{_cache_praefix(quelle)}_*.pdf"):

@@ -12,6 +12,13 @@ nicht liest (WEBP, HEIC), laufen ueber Pillow (``ImageOps.exif_transpose``),
 das ohnehin ueber pytesseract im Programm ist. Mehrere Bilder werden in der
 uebergebenen Reihenfolge zu *einem* PDF zusammengefuegt.
 
+Seitenformat (Issue #348)
+-------------------------
+Jedes Bild kommt auf eine Seite DIN A4, hoch oder quer je nach Bild, eingepasst
+mit ``RAND_MM`` Rand. Das Bild selbst wird dabei nicht neu gerechnet (alle Pixel
+bleiben), nur anders gross gezeigt. Ist die Bildseite schon A4 (Scan als JPG,
+entzerrtes Foto eines Briefs), bleibt sie ohne Rand, wie sie ist.
+
 Texterkennung
 -------------
 Es gibt keinen neuen OCR-Weg: Je Seite laeuft derselbe Tesseract-Aufruf wie bei
@@ -36,6 +43,10 @@ BILD_ENDUNGEN = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".gif", ".web
 HEIC_ENDUNGEN = (".heic", ".heif")
 _UEBER_PILLOW = (".webp",) + HEIC_ENDUNGEN  # liest pymupdf nicht
 _MEHRSEITIG = (".tif", ".tiff")
+
+A4_PT = (595.276, 841.890)  # 210 x 297 mm in Punkt
+RAND_MM = 10.0  # Rand um ein eingepasstes Bild
+_A4_TOLERANZ_PT = 3.0  # so nah an A4 gilt eine Bildseite als "ist schon A4" (rund 1 mm)
 
 _heif_geprueft: Optional[bool] = None
 
@@ -130,6 +141,32 @@ def _pdf_ueber_pillow(quelle: Path) -> bytes:
         doc.close()
 
 
+def _ist_a4(breite: float, hoehe: float) -> bool:
+    kurz, lang = sorted((breite, hoehe))
+    return abs(kurz - A4_PT[0]) <= _A4_TOLERANZ_PT and abs(lang - A4_PT[1]) <= _A4_TOLERANZ_PT
+
+
+def _auf_a4(doc, seiten) -> None:
+    """Haengt die Bildseiten aus ``seiten`` an ``doc`` an, jede auf einer Seite DIN A4 (Issue #348).
+
+    Hoch- oder Querformat richtet sich nach dem Bild. Das Bild wird mit Rand eingepasst und
+    mittig gesetzt; es wird als Ganzes uebernommen, seine Pixel bleiben unveraendert. Seiten,
+    die schon A4 sind, werden unveraendert uebernommen.
+    """
+    import pymupdf
+
+    rand = RAND_MM / 25.4 * 72.0
+    for nr in range(seiten.page_count):
+        rect = seiten[nr].rect
+        if _ist_a4(rect.width, rect.height) or rect.width <= 0 or rect.height <= 0:
+            doc.insert_pdf(seiten, from_page=nr, to_page=nr)
+            continue
+        quer = rect.width > rect.height
+        breite, hoehe = (A4_PT[1], A4_PT[0]) if quer else A4_PT
+        seite = doc.new_page(width=breite, height=hoehe)
+        seite.show_pdf_page(pymupdf.Rect(rand, rand, breite - rand, hoehe - rand), seiten, nr)
+
+
 def pdf_lesbar(pdf: Path | str, min_seiten: int = 1) -> bool:
     """Existiert die PDF, laesst sie sich oeffnen und hat sie mindestens ``min_seiten`` Seiten?"""
     import pymupdf
@@ -208,8 +245,10 @@ def _entzerrt_pdf_bytes(quelle: Path, auftrag) -> bytes:
 
 
 def bilder_in_pdf(quellen: list[Path | str], ziel: Path | str | None = None, ocr: bool = True,
-                  entzerrung: Optional[dict] = None) -> BildErgebnis:
+                  entzerrung: Optional[dict] = None, a4: bool = True) -> BildErgebnis:
     """Wandelt ein oder mehrere Bilder in *ein* PDF um; die Quellen bleiben unveraendert.
+
+    Jede Seite ist DIN A4, hoch oder quer je nach Bild (Issue #348, siehe Moduldoku).
 
     Args:
         quellen: Bilddateien in der gewuenschten Seitenreihenfolge
@@ -219,6 +258,7 @@ def bilder_in_pdf(quellen: list[Path | str], ziel: Path | str | None = None, ocr
         entzerrung: ``{Bildpfad: Entzerrung}`` (Issue #205): diese Bilder werden vor dem
             Einbetten perspektivisch gerade gezogen (Ecken, Tonwerte); mehrseitige TIFFs nur
             mit der ersten Seite. Andere Bilder laufen wie bisher.
+        a4: False laesst die Seiten so gross wie die Bilder (fuer die Vorschau eines Bildes).
 
     Raises:
         BildFehler: Umwandlung fehlgeschlagen (nichts bleibt liegen)
@@ -245,7 +285,10 @@ def bilder_in_pdf(quellen: list[Path | str], ziel: Path | str | None = None, ocr
                 auftrag = (entzerrung or {}).get(q)
                 data = _entzerrt_pdf_bytes(q, auftrag) if auftrag is not None else _pdf_bytes(q)
                 with pymupdf.open("pdf", data) as seiten:
-                    doc.insert_pdf(seiten)
+                    if a4:
+                        _auf_a4(doc, seiten)
+                    else:
+                        doc.insert_pdf(seiten)
             except BildFehler:
                 raise
             except Exception as e:  # noqa: BLE001
