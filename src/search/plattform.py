@@ -31,6 +31,7 @@ from pathlib import Path
 
 from src.utils.platform_paths import (  # noqa: F401 - Re-Export
     file_manager_name,
+    neutraler_startordner,
     open_with_default_app,
 )
 from src.utils.tesseract import (  # noqa: F401 - Re-Export
@@ -428,9 +429,9 @@ def onedrive_ordner() -> list[str]:
 def im_dateimanager_zeigen(pfad: str) -> None:
     """Datei im Explorer (Windows) bzw. Finder (macOS) markieren; sonst den Ordner oeffnen."""
     if sys.platform == "win32":
-        subprocess.Popen(["explorer", "/select,", os.path.normpath(pfad)])
+        subprocess.Popen(["explorer", "/select,", os.path.normpath(pfad)], cwd=neutraler_startordner())
     elif sys.platform == "darwin":
-        subprocess.Popen(["open", "-R", pfad])
+        subprocess.Popen(["open", "-R", pfad], cwd=neutraler_startordner())
     else:
         open_with_default_app(os.path.dirname(pfad))
 
