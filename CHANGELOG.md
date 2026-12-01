@@ -23,6 +23,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder
   („Kopieren“, „Einfügen“ …) ist deutsch, und in den Menüs steht bei den Tastenkürzeln „Strg“
   statt „Ctrl“. In der englischen Oberfläche bleibt alles englisch.
+- **Gestartete Programme halten den Programmordner nicht mehr fest** (#466): Ollama, das
+  Mail-Programm, der Browser und andere Programme, die PDF Sortier Meister startet, liefen
+  bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
+  Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
+  Benutzerordner.
 
 ## [0.33.0] - 2026-11-30
 

@@ -16,6 +16,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.utils.platform_paths import neutraler_startordner
+
 KONFIG_SCHLUESSEL = "scan_programm"
 
 
@@ -162,7 +164,7 @@ def starten(pfad: str | None) -> bool:
             # Arbeitsordner = Programmordner, wie beim Start ueber das Startmenue
             os.startfile(str(datei), cwd=str(datei.parent))  # noqa: S606 - gewollter Shell-Aufruf
         elif sys.platform == "darwin" and datei.is_dir():
-            subprocess.Popen(["open", str(datei)])  # noqa: S603, S607
+            subprocess.Popen(["open", str(datei)], cwd=neutraler_startordner())  # noqa: S603, S607
         else:
             subprocess.Popen([str(datei)], cwd=str(datei.parent))  # noqa: S603
     except OSError as e:

@@ -13,7 +13,7 @@ from src.gui import support_dialog as sd
 @pytest.fixture
 def urls(monkeypatch):
     geoeffnet = []
-    monkeypatch.setattr(sd.QDesktopServices, "openUrl", lambda url: geoeffnet.append(url.toString()))
+    monkeypatch.setattr(sd, "adresse_oeffnen", lambda url: geoeffnet.append(url))
     return geoeffnet
 
 

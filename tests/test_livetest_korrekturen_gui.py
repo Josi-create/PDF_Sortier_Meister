@@ -262,6 +262,8 @@ def test_verschieben_aus_dem_reiter_trifft_die_richtige_datei_lernt_und_meldet_d
 
 
 def test_umbenennen_und_speichern_aus_dem_reiter(korr):
+    from src.search.meldungen import meldungen
+
     win, view = korr["win"], korr["view"]
     d1 = korr["docs"][0]
     _markieren(view, "d1.pdf")
@@ -274,6 +276,9 @@ def test_umbenennen_und_speichern_aus_dem_reiter(korr):
     assert win.selected_pdf == umbenannt and win.detail_panel.get_current_pdf() == umbenannt
     namen = [d["name"] for d in view.angezeigte_dokumente()]
     assert "2026-01-01_Strom.pdf" in namen and "d1.pdf" not in namen
+    # Erst die Indexmeldungen abwarten: Sonst sucht ``metadaten_setzen`` auf einem langsamen
+    # Rechner die Datei, die das Rueckgaengig gerade wieder zurueckbenannt hat (#399).
+    assert meldungen.warten(10) and meldungen.fehler == 0
     # Rueckgaengig stellt auch die Liste wieder her
     win.undo_last_action()
     assert d1.exists()
