@@ -9538,6 +9538,7 @@ msgstr "Show text"
 msgid "Mit Programm öffnen"
 msgstr "Open with program"
 
+#: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Im Ordner zeigen"
 msgstr "Show in folder"
@@ -10109,6 +10110,30 @@ msgstr "The attachments could not be saved: {e}"
 #: src/gui/search_view.py
 msgid "Die Mail enthält keine PDF-Anhänge."
 msgstr "The mail has no PDF attachments."
+
+#: src/gui/search_view.py
+msgid "Den Ordner dieser Datei links im Programm öffnen und die Datei auswählen"
+msgstr "Open this file's folder on the left in the program and select the file"
+
+#: src/gui/search_view.py
+msgid "1 Anhang: {name}"
+msgstr "1 attachment: {name}"
+
+#: src/gui/search_view.py
+msgid "{anzahl} Anhänge: {namen}"
+msgstr "{anzahl} attachments: {namen}"
+
+#: src/gui/search_view.py
+msgid "Diese Mail hat einen PDF-Anhang"
+msgstr "This mail has a PDF attachment"
+
+#: src/gui/search_view.py
+msgid "Anhänge im Scan-Ordner speichern"
+msgstr "Save attachments to scan folder"
+
+#: src/gui/search_view.py
+msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
+msgstr "Copy this mail's PDF attachments into the scan folder; pictures and other attachments stay in the mail"
 
 #: src/gui/search_view.py
 msgid "1 Anhang in den Scan-Ordner gelegt: {name}"
