@@ -9,8 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -24,6 +23,7 @@ from PyQt6.QtWidgets import (
 from src.core import support
 from src.gui.farben import stil
 from src.i18n import tr
+from src.utils.platform_paths import adresse_oeffnen
 
 
 def tier_text(tier: support.Tier) -> str:
@@ -111,7 +111,7 @@ class SupportDialog(QDialog):
     def _open_donate(self, tier: support.Tier) -> None:
         """Alle Stufen oeffnen dieselbe Zahlungsseite (kein Betrag in der URL)."""
         if support.DONATE_URL:
-            QDesktopServices.openUrl(QUrl(support.DONATE_URL))
+            adresse_oeffnen(support.DONATE_URL)
 
     def _confirm_supported(self) -> None:
         tier_key = self.tier_combo.currentData()

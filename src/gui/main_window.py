@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QAction, QDesktopServices, QKeySequence
+from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QAction, QKeySequence
 from PyQt6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -59,6 +59,7 @@ from src.gui.tile_view import TILE_VIEWS, tile_view
 from src.gui.rename_dialog import RenameDialog, RenameSuggestion, generate_rename_suggestions
 from src.gui.detail_panel import DetailPanel
 from src.utils.update_check import UpdateCheckError, UpdateInfo, check_for_update
+from src.utils.platform_paths import adresse_oeffnen, open_with_default_app
 from src.utils.pdf_open import OPEN_MODE_INTEGRATED, normalize_open_mode, open_pdf_externally
 from src.gui.pdf_preview_window import PdfPreviewWindow
 from src.gui.settings_dialog import SettingsDialog
@@ -1508,7 +1509,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def open_office_file(self, pfad: Path):
         """Oeffnet eine .docx/.xlsx im Standardprogramm."""
-        if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(pfad))):
+        try:
+            open_with_default_app(pfad)
+        except OSError:
             QMessageBox.warning(self, tr("Öffnen"), tr("Datei konnte nicht geöffnet werden:\n{pfad}").format(pfad=pfad))
 
     def on_office_convert(self, pfad: Path, pdfa: bool):
@@ -6859,7 +6862,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         clicked = box.clickedButton()
         if clicked is download_btn:
-            QDesktopServices.openUrl(QUrl(info.page_url))
+            adresse_oeffnen(info.page_url)
         elif clicked is skip_btn:
             self._skip_update(info)
 
