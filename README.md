@@ -124,7 +124,7 @@ Texterkennung (OCR, Tesseract) ist auch hier **enthalten**. Einstellungen und Le
     zusätzlich die Umgebungsvariable `OLLAMA_MODELS` auf diesen Ordner; sonst sieht ein direkt
     gestartetes `ollama serve` nur die Modelle im Standardordner.
 - Der Einrichtungs-Assistent **prüft die Grafikkarte** und empfiehlt danach: ein passendes lokales
-  Modell (gemma3 4b/12b/27b je nach Grafikspeicher) — oder, ohne dedizierte Grafikkarte, Ollama Cloud.
+  Modell (je nach Grafikspeicher gemma4:e2b, gemma4:12b oder gpt-oss:20b) — oder, ohne dedizierte Grafikkarte, Ollama Cloud.
   Er erkennt eine vorhandene Ollama-Installation, zeigt die installierten Modelle und lädt das
   empfohlene Modell per Klick herunter (kein Terminal nötig)
 - Der lokale Klassifikator hat immer Vorrang; die KI wird nur bei niedriger Konfidenz hinzugezogen

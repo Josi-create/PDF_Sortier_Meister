@@ -2584,9 +2584,8 @@ class SettingsDialog(QDialog):
         "ollama": [
             tr("gpt-oss:20b (OpenAI, ab 16 GB Grafikspeicher, empfohlen)"),
             tr("gemma4:12b (Google, ab 10 GB Grafikspeicher)"),
-            tr("gemma3:4b (Google, ab 4 GB Grafikspeicher)"),
+            tr("gemma4:e2b-it-qat (Google, ab 4 GB Grafikspeicher; ohne Grafikkarte langsam)"),
             tr("gemma4:26b (Google, ab 24 GB Grafikspeicher)"),
-            tr("gemma3:1b (Google, ohne Grafikkarte, langsam)"),
             tr("llama3.1 (Meta, ausgewogen)"),
             tr("qwen2.5 (Alibaba, gut bei strukturiertem Output)"),
         ],

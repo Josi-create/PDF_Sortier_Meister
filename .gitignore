@@ -61,3 +61,6 @@ vendor/
 # macOS-Build-Artefakte (scripts/macos/make_icns.sh)
 icon.icns
 icon.iconset/
+
+# Arbeitsordner der Messreihe zu #465 (tools/messreihe_465): PDFs, Profile, Protokolle
+/messreihe_465/
