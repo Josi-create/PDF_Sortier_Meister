@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QLabel, QWidget
 
-from src.gui.ordner_titel import OrdnerTitel
+from src.gui.ordner_titel import KOPF_ZEILEN_HOEHE, OrdnerTitel
 from tests.test_main_window_gui import fresh_singletons, main_window  # noqa: F401
 
 
@@ -110,7 +110,8 @@ def test_ordnername_mit_umlauten(main_window, tmp_path):
 
 
 def test_auswahlfelder_ganz_rechts_anzahl_darueber(main_window, tmp_path):
-    win = _zeige(main_window, _ordner(tmp_path, "Steuer 2026"))
+    # breite Spalte: einzeilig (bei schmaler Spalte zweizeilig, siehe test_kopfzeile_342_gui)
+    win = _zeige(main_window, _ordner(tmp_path, "Steuer 2026"), breite=3000, links_breit=True)
     titel, zahl = win.pdf_header.geometry(), win.pdf_folder_count_label.geometry()
     ansicht, sortieren = win.tile_view_combo.geometry(), win.sort_combo.geometry()
     assert win.pdf_folder_count_label.text() == "0 Dateien · 1 Ordner"
@@ -129,15 +130,16 @@ def test_auswahlfelder_ganz_rechts_anzahl_darueber(main_window, tmp_path):
 
 
 def test_zeile_nicht_hoeher_als_vorher(main_window, tmp_path):
-    """Die Zeile war mindestens so hoch wie die Navigationsknoepfe; hoeher darf der rechte Block nicht sein."""
-    win = _zeige(main_window, _ordner(tmp_path, "Steuer 2026"))
+    """Die Zeile war mindestens so hoch wie die Navigationsknoepfe (28 px, bis #342); hoeher darf der
+    rechte Block nicht sein. Gilt fuer die einzeilige Kopfzeile, also bei breiter Spalte."""
+    win = _zeige(main_window, _ordner(tmp_path, "Steuer 2026"), breite=3000, links_breit=True)
     oben = win.pdf_folder_count_label.geometry().top()
     unten = win.sort_combo.geometry().bottom()
-    assert unten - oben + 1 <= win.navigate_back_btn.height()
+    assert unten - oben + 1 <= KOPF_ZEILEN_HOEHE
     assert win.pdf_header.geometry().top() <= oben
     assert unten <= win.pdf_header.geometry().bottom()
     assert win.pdf_header.height() == max(win.pdf_header.sizeHint().height(),
-                                          win.navigate_back_btn.height())
+                                          KOPF_ZEILEN_HOEHE)
 
 
 def test_langer_ordnername_zeigt_rechten_teil(main_window, tmp_path):
