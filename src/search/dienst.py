@@ -267,7 +267,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.json:
             print(json.dumps(erg, ensure_ascii=False, indent=1, default=str))
         else:
-            print(ausgabe.ergebnisse(erg, abfrage))
+            print(ausgabe.ergebnisse(erg, abfrage, idx))
     elif a.befehl == "lesen":
         print(ausgabe.dokument_text(idx, a.id, a.seiten, a.max))
     elif a.befehl == "status":

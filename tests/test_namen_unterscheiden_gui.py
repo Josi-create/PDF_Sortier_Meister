@@ -96,6 +96,24 @@ def test_ki_fehler_laesst_die_namen_und_weist_darauf_hin(stapel, monkeypatch):
     assert any("nicht unterschieden" in m for m in meldungen)
 
 
+def test_ki_fehlertext_steht_nicht_im_protokoll(stapel, monkeypatch, caplog):
+    """Issue #478: Was wie ein Fehler des Anbieters aussieht, kann die Antwort der KI sein."""
+    win, a, b, ziel = stapel["win"], stapel["a"], stapel["b"], stapel["ziel"]
+    _alle_gleich(stapel)
+    _ki_an(monkeypatch, win, _Provider("[Fehlerhaft: Schreiben der Musterbank an Max Mustermann]"))
+    _markieren(win, a, b)
+    meldungen: list[str] = []
+    zeigen = win.statusbar.showMessage
+    monkeypatch.setattr(win.statusbar, "showMessage", lambda t, *a_: (meldungen.append(t), zeigen(t, *a_)))
+
+    with caplog.at_level("DEBUG"):
+        win.stapel_verschieben([a, b], ziel)
+
+    assert any("Musterbank" in m for m in meldungen)  # der Nutzer sieht den Grund weiterhin
+    assert "Namen unterscheiden: 1 KI-Aufruf(e) ohne Ergebnis" in caplog.text
+    assert "Musterbank" not in caplog.text and "Mustermann" not in caplog.text
+
+
 def test_ohne_ki_kein_aufruf(stapel, monkeypatch):
     win, a, b, ziel = stapel["win"], stapel["a"], stapel["b"], stapel["ziel"]
     _alle_gleich(stapel)
