@@ -45,6 +45,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Ollama: keine aufblitzenden Konsolenfenster mehr** (Windows): Hatte PDF Sortier Meister den
+  Ollama-Server selbst gestartet, öffnete sich bei jedem Laden eines Modells kurz ein
+  Konsolenfenster und nahm dem gerade benutzten Programm den Fokus. Der Server läuft jetzt
+  ganz unsichtbar.
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
   Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab

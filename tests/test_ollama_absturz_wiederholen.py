@@ -77,6 +77,24 @@ def test_selbst_gestarteter_server_schreibt_ein_protokoll(monkeypatch, tmp_path)
     assert (tmp_path / "ollama_server.log").read_bytes() == b"zeile vom server"
 
 
+def test_server_startet_mit_unsichtbarer_konsole_unter_windows(monkeypatch, tmp_path):
+    """Ohne DETACHED_PROCESS erben die llama-server des Servers dessen unsichtbare Konsole.
+
+    Mit DETACHED_PROCESS hatte `ollama serve` keine Konsole, und jeder llama-server
+    oeffnete ein eigenes sichtbares Konsolenfenster.
+    """
+    import src.utils.logging_config as lc
+    monkeypatch.setattr(lc, "get_log_directory", lambda: tmp_path)
+    monkeypatch.setattr(ollama_launcher.sys, "platform", "win32")
+    gesehen = {}
+    monkeypatch.setattr(subprocess, "Popen", lambda befehl, **kw: gesehen.update(kw))
+    assert ollama_launcher._start_server_process("ollama.exe") is True
+    flags = gesehen["creationflags"]
+    assert flags & 0x08000000  # CREATE_NO_WINDOW
+    assert flags & 0x00000200  # CREATE_NEW_PROCESS_GROUP: ueberlebt das Programm
+    assert not flags & 0x00000008  # kein DETACHED_PROCESS
+
+
 def test_ohne_protokoll_startet_der_server_trotzdem(monkeypatch):
     import src.utils.logging_config as lc
 

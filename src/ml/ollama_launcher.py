@@ -271,13 +271,15 @@ def _start_server_process(exe_path: str) -> bool:
     ausgabe = _server_log()
     try:
         if sys.platform == "win32":
-            # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP - der Server
-            # ueberlebt das Beenden von PDF Sortier Meister und blockiert
-            # nicht durch ein offenes Konsolenfenster.
-            DETACHED_PROCESS = 0x00000008
+            # CREATE_NO_WINDOW gibt dem Server eine eigene, unsichtbare Konsole;
+            # CREATE_NEW_PROCESS_GROUP - er ueberlebt das Beenden von PDF
+            # Sortier Meister. Kein DETACHED_PROCESS: damit haette der Server
+            # gar keine Konsole (CREATE_NO_WINDOW wird dann ignoriert), und
+            # jeder llama-server, den er je Modell startet, oeffnete ein
+            # eigenes sichtbares Konsolenfenster (flackert, stiehlt den Fokus).
             CREATE_NEW_PROCESS_GROUP = 0x00000200
             CREATE_NO_WINDOW = 0x08000000
-            flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
+            flags = CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
             subprocess.Popen(
                 [exe_path, "serve"],
                 creationflags=flags,
