@@ -1,0 +1,5 @@
+﻿Stufe;Modell;Messungen;Fehler;Kategorie %;Datum %;Betrag %;Absender %;Dateiname %;Sek. je Dokument (ohne ersten Aufruf);Sek. erster Aufruf;Ladezeit s;Token/s;Speicher GB;davon Grafikkarte GB;ganz auf Grafikkarte;Kontext;Denkstufe
+4;gemma4:e2b-it-qat;36;0;100;100;96;100;94;18.7;18.5;5.7;20.3;3.6;0.0;nein;4096;False
+4;qwen3.5:4b;36;0;100;94;83;94;83;43.2;44.4;4.4;10.0;3.2;0.0;nein;4096;False
+4;gemma3:4b;36;0;86;97;83;44;69;32.7;34.5;4.5;11.7;2.9;0.0;nein;4096;False
+cpu;gemma3:1b;36;0;58;94;33;19;0;12.5;13.9;1.4;39.3;0.9;0.0;nein;4096;False

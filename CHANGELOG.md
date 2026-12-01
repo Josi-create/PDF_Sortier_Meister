@@ -25,6 +25,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
 
 ### Geändert
+- **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
+  empfiehlt der Einrichtungs-Assistent jetzt `gemma4:e2b-it-qat` statt `gemma3:4b` (Download
+  4,3 statt 3,4 GB). In einer eigenen Messreihe mit 18 erfundenen deutschen Dokumenten traf es
+  Kategorie, Absender und Dateiname deutlich öfter, bei gleicher Geschwindigkeit und weniger
+  Grafikspeicher. Dasselbe Modell gilt jetzt auch für Rechner ohne Grafikkarte mit mindestens
+  16 GB Arbeitsspeicher (bisher `gemma3:1b`, das in der Messung keinen brauchbaren Dateinamen
+  lieferte); nur auf dem Prozessor braucht es rund 19 Sekunden je Dokument. Die übrigen
+  Empfehlungen bleiben: `gemma4:12b` ab 10 GB, `gpt-oss:20b` ab 16 GB. Wer schon ein Modell
+  eingerichtet hat, behält es; das Programm stellt nichts um. Die Zahlen stehen in
+  `docs/MODELL_MESSREIHE_465.md`, das Messwerkzeug in `tools/messreihe_465`.
 - **„Am Dokument notiert“ statt „in PDF gespeichert“** (#459): Die Überschrift über den
   Metadaten heißt jetzt „Metadaten (werden am Dokument notiert)“, im Detailbereich und im
   Fenster „Umbenennen“. Die alte Fassung klang, als würde der Inhalt des Dokuments geändert.
