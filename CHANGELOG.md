@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Steuerauswertung: Spalte „Summe teilweise absetzbar“** (#367): Belege, die als „teilweise“
+  absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
+  eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
+  nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+
 ### Behoben
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
@@ -20,6 +26,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Texte, statt einen abgeschnittenen Prompt zu schicken. Lehnt Ollama trotzdem ab, steht im
   Chat, dass die Anfrage zu lang für das Modell ist. Ollama Cloud und die anderen Anbieter
   sind unverändert.
+- **Steuerauswertung: Beträge mit Komma** (#366): Bei deutscher Oberfläche stehen die Beträge in
+  der Tabelle und in der CSV-Datei jetzt mit Komma (`1190,00`), damit ein deutsches Excel sie als
+  Zahlen liest. Bei englischer Oberfläche bleibt der Punkt.
 - **Gestartete Programme halten den Programmordner nicht mehr fest** (#466): Ollama, das
   Mail-Programm, der Browser und andere Programme, die PDF Sortier Meister startet, liefen
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
