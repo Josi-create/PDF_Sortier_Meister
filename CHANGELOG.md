@@ -29,6 +29,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   des Stillstands beendet, steht der Eintrag nach dem nächsten Start im Protokoll. Festgehalten
   werden nur Stellen im Programm (Datei, Zeile, Funktion), keine Namen oder Inhalte von
   Dokumenten. Im normalen Betrieb schreibt der Wächter nichts.
+- **Eine langsame Datei hält die Vorschläge der anderen nicht mehr auf** (#415): Die
+  Texterkennung beim Anklicken hat jetzt eine Zeitgrenze von 3 Minuten je Datei (bisher bis zu
+  10 Minuten je Seite). Danach arbeitet das Programm mit dem bis dahin erkannten Text weiter, und
+  im Detailbereich steht „Texterkennung dauerte zu lange, Vorschläge ohne Seiten 3 bis 5“. Wer
+  eine Datei anklickt, während im Hintergrund gerade eine andere vorab analysiert wird, kommt
+  sofort an die Reihe; die unterbrochene Datei stellt sich wieder an. Die Wartezeit auf die
+  Antwort der KI zählt nicht zu dieser Grenze.
 
 ### Geändert
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB

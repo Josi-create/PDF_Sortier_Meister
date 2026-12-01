@@ -3511,6 +3511,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 keywords=result.keywords,
                 detected_date=detected_date,
             )
+            # Issue #415: sagen, wenn die Texterkennung an der Zeitgrenze abgebrochen wurde
+            self.detail_panel.ocr_zeitgrenze_zeigen(getattr(result, "ocr_ohne_seiten", ()))
 
         except Exception as e:
             print(f"Fehler beim Befüllen des Detail-Panels: {e}")

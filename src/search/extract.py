@@ -324,6 +324,60 @@ def _info_wert(doc, xref: int, schluessel: str, laenge: int = 500) -> str | None
     return s[:laenge] or None
 
 
+class OcrAbbruch(Exception):
+    """Texterkennung vorzeitig beendet (Issue #415): ``grund`` ist ``"zeit"`` oder ``"abbruch"``."""
+
+    def __init__(self, grund: str):
+        super().__init__(grund)
+        self.grund = grund
+
+
+def _abbruchgrund(cfg: dict) -> str | None:
+    """``"abbruch"``, wenn ``cfg["abbrechen"]()`` wahr ist; ``"zeit"``, wenn ``cfg["frist"]`` abgelaufen ist."""
+    abbrechen = cfg.get("abbrechen")
+    if abbrechen is not None and abbrechen():
+        return "abbruch"
+    frist = cfg.get("frist")
+    if frist is not None and time.monotonic() >= frist:
+        return "zeit"
+    return None
+
+
+def _tesseract_lauf(args: list, png: bytes, env: dict, cfg: dict):
+    """Tesseract starten und auf das Ergebnis warten.
+
+    Ohne ``cfg["frist"]`` und ``cfg["abbrechen"]`` wie bisher (hoechstens 600 s
+    je Aufruf). Mit einem der beiden (Analyse beim Klick, Issue #415) wird
+    waehrend des Wartens geprueft, ob die Frist abgelaufen ist oder abgebrochen
+    werden soll; dann wird Tesseract beendet und ``OcrAbbruch`` ausgeloest.
+    """
+    if cfg.get("frist") is None and cfg.get("abbrechen") is None:
+        return subprocess.run(args, input=png, capture_output=True, timeout=600, env=env, **_popen_kwargs())
+    grund = _abbruchgrund(cfg)
+    if grund:
+        raise OcrAbbruch(grund)
+    start = time.monotonic()
+    with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          env=env, **_popen_kwargs()) as p:
+        eingabe = png
+        try:
+            while True:
+                try:
+                    out, err = p.communicate(eingabe, timeout=0.2)
+                    break
+                except subprocess.TimeoutExpired:
+                    eingabe = None  # ist schon unterwegs; ein zweites Mal waere ein Fehler
+                    grund = _abbruchgrund(cfg)
+                    if grund:
+                        raise OcrAbbruch(grund) from None
+                    if time.monotonic() - start >= 600:
+                        raise subprocess.TimeoutExpired(args, 600) from None
+        except BaseException:
+            p.kill()
+            raise
+    return subprocess.CompletedProcess(args, p.returncode, out, err)
+
+
 def pdf_ocr(pfad: str, seiten: list[int], cfg: dict) -> dict:
     """Ausgewaehlte Seiten mit Tesseract erkennen. Liefert ``{'texte': {seite: text}, 'fehler': ...}``.
 
@@ -341,11 +395,18 @@ def pdf_ocr(pfad: str, seiten: list[int], cfg: dict) -> dict:
     ``'lesbarkeit'`` (Issue #47, nur mit ``lage_pruefen``): ``{seite: (alle,
     gut)}`` der gewaehlten Lage (``lesbarkeit``), Grundlage fuer
     ``schlecht_erkannt``.
+
+    Mit ``cfg["frist"]`` (Zeitpunkt nach ``time.monotonic()``) oder
+    ``cfg["abbrechen"]`` (Funktion ohne Argumente) endet die Erkennung
+    vorzeitig (Issue #415): ``'abbruch'`` nennt dann den Grund (``"zeit"`` oder
+    ``"abbruch"``) und ``'nicht_erkannt'`` die Seiten, die deshalb fehlen. Was
+    bis dahin erkannt wurde, steht wie sonst in ``'texte'``.
     """
     import pymupdf
 
     mit_ebene = bool(cfg.get("textebene"))
-    erg: dict = {"texte": {}, "ebenen": {}, "drehungen": {}, "lesbarkeit": {}, "fehler": None}
+    erg: dict = {"texte": {}, "ebenen": {}, "drehungen": {}, "lesbarkeit": {}, "fehler": None,
+                 "abbruch": None, "nicht_erkannt": []}
     try:
         doc = pymupdf.open(pfad)
         if doc.needs_pass:
@@ -354,9 +415,12 @@ def pdf_ocr(pfad: str, seiten: list[int], cfg: dict) -> dict:
         erg["fehler"] = f"Öffnen: {fehlertext(e, pfad)}"
         return erg
     try:
-        for nr in seiten:
-            if nr < 1 or nr > doc.page_count:
-                continue
+        seiten = [nr for nr in seiten if 1 <= nr <= doc.page_count]
+        for i, nr in enumerate(seiten):
+            grund = _abbruchgrund(cfg)
+            if grund:
+                erg["abbruch"], erg["nicht_erkannt"] = grund, list(seiten[i:])
+                break
             seite = doc[nr - 1]
             try:
                 text, ebene, drehung, wert = _seite_erkennen(seite, cfg, ebene=mit_ebene)
@@ -367,6 +431,9 @@ def pdf_ocr(pfad: str, seiten: list[int], cfg: dict) -> dict:
                     erg["ebenen"][nr] = ebene
                 if drehung:
                     erg["drehungen"][nr] = drehung
+            except OcrAbbruch as e:
+                erg["abbruch"], erg["nicht_erkannt"] = e.grund, list(seiten[i:])
+                break
             except Exception as e:
                 erg["fehler"] = f"Seite {nr}: {fehlertext(e, pfad)}"
                 erg["texte"][nr] = None
@@ -422,7 +489,7 @@ def _ocr_seite(seite, cfg: dict, tsv: bool = False) -> tuple[str, str | None]:
     args = [cfg["tesseract"], "stdin", "stdout", "-l", cfg["sprachen"], "--psm", _psm(cfg), "--dpi", str(dpi)]
     if tsv:
         args += ["-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=1"]
-    r = subprocess.run(args, input=png, capture_output=True, timeout=600, env=env, **_popen_kwargs())
+    r = _tesseract_lauf(args, png, env, cfg)
     if r.returncode != 0:
         raise RuntimeError(r.stderr.decode("utf-8", "replace").strip()[-300:])
     ausgabe = r.stdout.decode("utf-8", "replace")
@@ -463,9 +530,9 @@ def _tesseract(seite, cfg: dict, ebene: bool = False, tsv: bool = False) -> tupl
         schalter += ["-c", "tessedit_create_tsv=1"]
     with tempfile.TemporaryDirectory(prefix="pdfsm-ocr-") as tmp:
         basis = os.path.join(tmp, "seite")
-        r = subprocess.run(
+        r = _tesseract_lauf(
             [cfg["tesseract"], "stdin", basis, "-l", cfg["sprachen"], "--psm", _psm(cfg), "--dpi", str(dpi), *schalter],
-            input=png, capture_output=True, timeout=600, env=env, **_popen_kwargs(),
+            png, env, cfg,
         )
         if r.returncode != 0:
             raise RuntimeError(r.stderr.decode("utf-8", "replace").strip()[-300:])

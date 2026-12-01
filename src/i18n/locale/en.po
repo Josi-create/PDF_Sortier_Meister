@@ -1246,6 +1246,18 @@ msgid "Wird ersetzt: {0}"
 msgstr "Will be replaced: {0}"
 
 #: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seite {seite}"
+msgstr "Text recognition took too long, suggestions without page {seite}"
+
+#: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seiten {von} bis {bis}"
+msgstr "Text recognition took too long, suggestions without pages {von} to {bis}"
+
+#: src/gui/detail_panel.py
+msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seiten {seiten}"
+msgstr "Text recognition took too long, suggestions without pages {seiten}"
+
+#: src/gui/detail_panel.py
 msgid "KI-Fehler: {text}"
 msgstr "AI error: {text}"
 
