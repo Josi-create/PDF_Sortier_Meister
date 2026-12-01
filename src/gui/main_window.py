@@ -43,7 +43,13 @@ from src.utils.database import get_database
 from src.gui.pdf_thumbnail import PDFThumbnailWidget
 from src.gui.favoriten_leiste import FavoritenLeiste, aktuellen_ordner_menue
 from src.gui.ordner_suchfeld import OrdnerSuchfeld
-from src.gui.ordner_titel import KOPF_AUSWAHL_HOEHE, KOPF_ZAHL_HOEHE, KOPF_ZAHL_SCHRIFT, OrdnerTitel
+from src.gui.ordner_titel import (
+    KOPF_AUSWAHL_HOEHE,
+    KOPF_ZAHL_HOEHE,
+    KOPF_ZAHL_SCHRIFT,
+    KachelKopf,
+    OrdnerTitel,
+)
 from src.core.ordnersuche import anzeigename
 from src.gui.folder_tile import FolderTileWidget
 from src.utils.timing import StepTimer
@@ -939,23 +945,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         panel = QWidget()
         layout = QVBoxLayout(panel)
 
-        # Header mit Ordnerpfad und Navigation
-        header_layout = QHBoxLayout()
-
-        # Zurück-Button (vorheriger Ordner)
-        self.navigate_back_btn = QPushButton("⬅")
-        self.navigate_back_btn.setFixedSize(28, 28)
-        self.navigate_back_btn.setToolTip(tr("Zurück zum vorherigen Ordner (Alt+Left)"))
-        self.navigate_back_btn.clicked.connect(self.on_navigate_back)
-        self.navigate_back_btn.setEnabled(False)
-        header_layout.addWidget(self.navigate_back_btn)
-
-        # Nach-oben-Button (ein Verzeichnis höher)
-        self.navigate_up_btn = QPushButton("⬆")
-        self.navigate_up_btn.setFixedSize(28, 28)
-        self.navigate_up_btn.setToolTip(tr("Ein Verzeichnis nach oben (Alt+Up)"))
-        self.navigate_up_btn.clicked.connect(self.on_navigate_up)
-        header_layout.addWidget(self.navigate_up_btn)
+        # Kopfzeile mit Ordnername, Anzahl und Auswahlfeldern. Die Knoepfe "Zurück" und
+        # "Nach oben" standen bis Issue #342 links daneben: "Nach oben" ist die Zeile "..",
+        # "Zurück" steht jetzt in dieser Zeile (FolderTileWidget.zurueck_btn). Alt+Links
+        # und Alt+Hoch bleiben (Menue "Ansicht").
 
         # Überschrift mit Ordnerpfad
         # Der Ordnername bekommt den freien Platz; reicht er nicht, bleibt der
@@ -967,7 +960,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         titel_schrift.setBold(True)
         self.pdf_header.setFont(titel_schrift)
         self.pdf_header.setContentsMargins(5, 5, 0, 5)
-        header_layout.addWidget(self.pdf_header, stretch=1)
 
         # Rechts: ganz klein die Anzahl, darunter die beiden Auswahlfelder ohne
         # Beschriftung - zusammen so hoch wie die Zeile vorher (Issue #269)
@@ -1009,20 +1001,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.sort_combo.setAccessibleName(tr("Reihenfolge:"))  # #385: nicht mit dem Reiter verwechseln
         self.sort_combo.setFixedHeight(KOPF_AUSWAHL_HOEHE)
 
-        auswahl_layout = QHBoxLayout()
-        auswahl_layout.setContentsMargins(0, 0, 0, 0)
-        auswahl_layout.setSpacing(4)
-        auswahl_layout.addStretch()
-        auswahl_layout.addWidget(self.tile_view_combo)
-        auswahl_layout.addWidget(self.sort_combo)
-        rechts_layout = QVBoxLayout()
-        rechts_layout.setContentsMargins(0, 0, 0, 0)
-        rechts_layout.setSpacing(0)
-        rechts_layout.addWidget(self.pdf_folder_count_label)
-        rechts_layout.addLayout(auswahl_layout)
-        header_layout.addLayout(rechts_layout)
-
-        layout.addLayout(header_layout)
+        # Ein- oder zweizeilig je nach Breite: bei 300 px bleibt alles lesbar (Issue #342)
+        self.kachel_kopf = KachelKopf(
+            self.pdf_header, self.pdf_folder_count_label, self.tile_view_combo, self.sort_combo
+        )
+        layout.addWidget(self.kachel_kopf)
 
         # Favoriten-Leiste ueber der Pfadzeile (Issue #114)
         self._favoriten_vorbelegen()
@@ -1390,6 +1373,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if is_parent:
             # Die ".."-Zeile wirkt wie eine Schaltflaeche -> Einfachklick (Issue #50)
             tile.clicked.connect(self.on_parent_tile_clicked)
+            # Der Knopf "Zurück" steht in dieser Zeile (Issue #342)
+            tile.zurueck_requested.connect(self.on_navigate_back)
+            tile.setze_zurueck(self._folder_history[-1] if self._folder_history else None)
         tile.pdf_dropped.connect(self.on_pdf_dropped_on_folder)
         self.verbinde_hierhin_kopieren(tile)  # Issue #179
         self.verbinde_ordnerzeile(tile)  # Issue #183
@@ -2604,6 +2590,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.doppelte_action.triggered.connect(lambda: self.doppelte_aufraeumen())
         extras_menu.addAction(self.doppelte_action)
 
+        # Issue #313: gelernte Zuordnungen Einheit -> Ordner ansehen und loeschen
+        self.einheiten_action = QAction(tr("Gelernte Einheiten..."), self)
+        self.einheiten_action.setToolTip(
+            tr("Gelernte Zuordnungen von Einheiten (Wohnung, Zähler, Vertragskonto) zu Ordnern ansehen und löschen"))
+        self.einheiten_action.triggered.connect(self._open_einheiten)
+        extras_menu.addAction(self.einheiten_action)
+
         extras_menu.addSeparator()
 
         index_folder_action = QAction(tr("Ordner zum Suchindex hinzufügen..."), self)
@@ -3511,6 +3504,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 keywords=result.keywords,
                 detected_date=detected_date,
             )
+            # Issue #415: sagen, wenn die Texterkennung an der Zeitgrenze abgebrochen wurde
+            self.detail_panel.ocr_zeitgrenze_zeigen(getattr(result, "ocr_ohne_seiten", ()))
 
         except Exception as e:
             print(f"Fehler beim Befüllen des Detail-Panels: {e}")
@@ -4034,7 +4029,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""
         pdf_path = self.detail_panel.get_current_pdf()
         if not pdf_path or not pdf_path.exists():
-            self.statusbar.showMessage(tr("Keine PDF ausgewaehlt"), 2000)
+            self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
@@ -4072,7 +4067,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.stapel_umbenennen_speichern(list(self.selected_pdfs))
             return
         if not pdf_path or not pdf_path.exists():
-            self.statusbar.showMessage(tr("Keine PDF ausgewaehlt"), 2000)
+            self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
@@ -5700,14 +5695,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.breadcrumb_zeile.setVisible(True)
 
     def _update_navigation_buttons(self):
-        """Aktualisiert den Zustand des Zurück-Buttons."""
-        has_history = len(self._folder_history) > 0
-        self.navigate_back_btn.setEnabled(has_history)
-        if has_history:
-            prev = self._folder_history[-1]
-            self.navigate_back_btn.setToolTip(tr("Zurück zu: {name} (Alt+Left)").format(name=prev.name))
-        else:
-            self.navigate_back_btn.setToolTip(tr("Kein vorheriger Ordner"))
+        """Aktualisiert den Knopf "Zurück" in der ".."-Zeile (Issue #342)."""
+        ziel = self._folder_history[-1] if self._folder_history else None
+        for tile in self.folder_tiles:
+            if tile.is_parent:
+                tile.setze_zurueck(ziel)
 
     def on_navigate_back(self):
         """Navigiert zum vorherigen Scan-Ordner aus der History."""
@@ -6329,6 +6321,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         dlg = SteuerauswertungDialog(self)
         dlg.exec()
 
+    def _open_einheiten(self):
+        """Oeffnet die Liste der gelernten Einheiten (Issue #313)."""
+        from src.gui.einheiten_dialog import EinheitenDialog
+        dlg = EinheitenDialog(self.db, self)
+        dlg.exec()
+
     def _index_folder_dialog(self):
         """Dialog: Ordner zum Suchindex hinzufügen."""
         from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFormLayout
@@ -6646,8 +6644,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         box.setWindowTitle(tr("Erste Schritte"))
         box.setText(tr("So sortieren Sie eine PDF in drei Schritten:"))
         box.setInformativeText(
-            tr("1. Links: Ein PDF anklicken, um es auszuwaehlen.\n"
-            "2. Mitte: Vorgeschlagenen Namen und Metadaten pruefen und bei "
+            tr("1. Links: Ein PDF anklicken, um es auszuwählen.\n"
+            "2. Mitte: Vorgeschlagenen Namen und Metadaten prüfen und bei "
             "Bedarf anpassen.\n"
             "3. Rechts: Auf einen Zielordner klicken - das PDF wird dorthin "
             "verschoben, umbenannt und die Metadaten werden gespeichert.\n\n"
@@ -6709,10 +6707,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         box.setText(tr("PDF Sortier Meister verschiebt, benennt um und schreibt Metadaten "
                     "direkt in Ihre PDF-Dateien."))
         box.setInformativeText(
-            tr("Legen Sie regelmaessig ein Backup Ihres Arbeitsordners an - z.B. per "
+            tr("Legen Sie regelmäßig ein Backup Ihres Arbeitsordners an - z.B. per "
             "Cloud-Sync (OneDrive, Dropbox) oder einem Backup-Programm wie "
             "Macrium Reflect.\n\n"
-            "Rueckgaengig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup.")
+            "Rückgängig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup.")
         )
         dismiss = QCheckBox(tr("Diesen Hinweis nicht mehr anzeigen"))
         dismiss.setChecked(self.config.get("backup_hint_dismissed", False))

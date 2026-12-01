@@ -3,7 +3,8 @@ Retrieval-Service fuer das RAG-Chat-Feature (Phase 19 / M1, Issue #166/#167).
 
 Baut FTS5-OR-Queries auf Basis der Nutzerfrage, extrahiert
 heuristische Filter (Jahr, Betrag, Korrespondent) per Regex,
-und produziert ``RetrievedDoc``-Objekte.
+und produziert ``RetrievedDoc``-Objekte. Diese geratenen Filter sind weich
+(Issue #264, #464): Bleibt das Ergebnis duenn, fuellt die Suche ohne sie auf.
 
 Seit Issue #166/#167:
 
@@ -31,6 +32,7 @@ from typing import Optional, Sequence
 
 from src.rag.bezug import Kennung, gleicher_pfad, kennungs_abfrage
 from src.rag.daten import ChatDaten
+from src.search import suchfelder
 from src.utils.config import ChatConfig
 
 
@@ -90,9 +92,10 @@ TYP_HINWEISE: tuple[tuple[str, frozenset[str]], ...] = (
 # Hoechstens so viele Kandidaten holen, bevor Kopien entfernt und neu sortiert wird
 KANDIDATEN_FAKTOR = 3
 
-# Issue #264: Treffer der Nachsuche ohne den aus der Frage geratenen Absender
-# stehen hinter allen Treffern mit Absender (Aufschlag auf ``_vorrang``).
-OHNE_ABSENDER_NACHRANG = 2
+# Issue #264, #464: Treffer der Nachsuche ohne einen aus der Frage geratenen Filter
+# (Absender, Jahr, Betrag) stehen hinter allen Treffern mit diesem Filter
+# (Aufschlag auf ``_vorrang`` je Stufe).
+OHNE_FILTER_NACHRANG = 2
 
 # Bedeutungssuche (Issue #230): so viele ihrer Treffer stehen vor den Worttreffern.
 # Gemessen (docs/BEDEUTUNGSSUCHE_MESSUNG.md): die Bedeutungssuche hat das richtige
@@ -215,6 +218,11 @@ class RetrievalService:
         if not ((question and question.strip()) or (zusatz and zusatz.strip())):
             return []
 
+        # Issue #442: Felder im Suchtext (steuerjahr:2025) sind ausdrueckliche Filter. Sie gehen
+        # unveraendert an die Suche und bleiben - anders als die geratenen Filter unten - hart.
+        felder = suchfelder.zerlege(question or "")
+        question = felder.rest
+
         typ, hinweis_woerter = self._typ_hinweis(question or "")
         terms = [t for t in self._tokenize(self._strip_stopwords(question or ""))
                  if t.lower() not in hinweis_woerter]
@@ -231,18 +239,22 @@ class RetrievalService:
         fts_query = self._build_fts5_query(terms)
         if not fts_query:
             return []
+        fts_query = " ".join([fts_query, *felder.stuecke])
 
         sinn = self._bedeutung(question, min(BEDEUTUNG_VORAB, k)) if bedeutung else []
         kandidaten = self._kandidaten(fts_query, k, typ, filters)
-        if filters.get("korrespondent") and len(self._ohne_kopien(kandidaten)) < k:
-            # Issue #264: Der Absender ist nur aus einem Wort der Frage geraten
-            # ("Vermieter", "Finanzamt"). Dokumente ohne gespeicherten Absender
-            # fielen damit ganz heraus. Bleibt das Ergebnis leer oder duenn,
-            # fuellt dieselbe Suche ohne den Absender auf - hinter den Treffern
-            # mit Absender.
-            ohne = {name: wert for name, wert in filters.items() if name != "korrespondent"}
-            for r in self._kandidaten(fts_query, k, typ, ohne):
-                r["_vorrang"] = r.get("_vorrang", 1) + OHNE_ABSENDER_NACHRANG
+        # Issue #264, #464: Absender, Jahr und Betrag sind nur aus Woertern der Frage
+        # geraten ("Vermieter", "2024", "49,99 Euro"). Dokumente ohne diese gespeicherte
+        # Angabe - oder mit falsch erkanntem Wert - fielen damit ganz heraus. Bleibt das
+        # Ergebnis leer oder duenn, fuellt dieselbe Suche auf: erst ohne den Absender, dann
+        # auch ohne Jahr und Betrag - jeweils hinter den Treffern mit passendem Filter.
+        nachrang = 0
+        for weicher in self._weichere_filter(filters):
+            if len(self._ohne_kopien(kandidaten)) >= k:
+                break
+            nachrang += OHNE_FILTER_NACHRANG
+            for r in self._kandidaten(fts_query, k, typ, weicher):
+                r["_vorrang"] = r.get("_vorrang", 1) + nachrang
                 kandidaten.append(r)
         if not kandidaten and not sinn:
             return []
@@ -325,6 +337,21 @@ class RetrievalService:
                 r["_vorrang"] = 0
             kandidaten = typ_treffer + kandidaten
         return kandidaten
+
+    @staticmethod
+    def _weichere_filter(filters: dict) -> list[dict]:
+        """Stufen, in denen die geratenen Filter wegfallen (Issue #264, #464).
+
+        Erst ohne den Absender, dann auch ohne Jahr und Betrag. Leer, wenn die
+        Frage keinen Filter ergab.
+        """
+        stufen: list[dict] = []
+        ohne_absender = {name: wert for name, wert in filters.items() if name != "korrespondent"}
+        if len(ohne_absender) < len(filters):
+            stufen.append(ohne_absender)
+        if ohne_absender:
+            stufen.append({})
+        return stufen
 
     def _suche(self, query: str, limit: int, **filters) -> list[dict]:
         """``db.search_documents`` defensiv: unbekannte Filter weglassen, Fehler -> leer."""

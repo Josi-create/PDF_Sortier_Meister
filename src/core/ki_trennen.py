@@ -272,8 +272,10 @@ def _abschnitt_fragen(provider, texte: Sequence[str], von: int, bis: int) -> dic
         if anfaenge is not None:
             return anfaenge
         fehler = tr("Die KI hat keine brauchbare Aufteilung genannt.")
-        logger.warning("KI-Trennen: Antwort fuer Seiten %s-%s nicht lesbar (Versuch %s): %r",
-                       von, bis, versuch, antwort[:500])
+        # Issue #478: nie den Text der Antwort protokollieren, er kann Woerter aus dem Dokument enthalten
+        grund = "JSON ohne lesbare Dokumentliste" if "{" in antwort else "kein JSON"
+        logger.warning("KI-Trennen: Antwort fuer Seiten %s-%s nicht lesbar (Versuch %s): %d Zeichen, %s",
+                       von, bis, versuch, len(antwort), grund)
     raise RuntimeError(fehler)
 
 

@@ -292,6 +292,9 @@ class Database:
             f"sqlite:///{db_path}",
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
+            # Issue #478: Fehlertexte ohne die Werte der Abfrage (Absender, Zusammenfassung ...),
+            # sonst gelangen sie ueber "... fehlgeschlagen: {e}" ins Protokoll
+            hide_parameters=True,
         )
 
         # Tabellen erstellen
@@ -1657,10 +1660,29 @@ class Database:
                 .all()
             )
             return [
-                {"einheit": z.einheit or "", "kennung": z.kennung or "",
+                {"id": z.id, "einheit": z.einheit or "", "kennung": z.kennung or "",
                  "target_folder": z.target_folder, "usage_count": z.usage_count or 0}
                 for z in zeilen
             ]
+        finally:
+            session.close()
+
+    def delete_einheit_zuordnung(self, zuordnung_id: int) -> bool:
+        """Loescht eine gelernte Zuordnung Einheit -> Zielordner (Issue #313).
+
+        ``zuordnung_id`` ist die ``id`` aus :meth:`get_einheit_zuordnungen`.
+        Gibt False zurueck, wenn es die Zeile nicht (mehr) gibt.
+        """
+        if zuordnung_id is None:
+            return False
+        session = self.get_session()
+        try:
+            zeile = session.get(EinheitZuordnung, zuordnung_id)
+            if zeile is None:
+                return False
+            session.delete(zeile)
+            session.commit()
+            return True
         finally:
             session.close()
 
@@ -2024,7 +2046,7 @@ class Database:
             )
             if primary is None:
                 raise ValueError(
-                    tr("Primaerkorrespondent '{primary_name}' existiert nicht").format(primary_name=primary_name)
+                    tr("Primärkorrespondent '{primary_name}' existiert nicht").format(primary_name=primary_name)
                 )
 
             # Bestehende Aliasse des Primaers laden

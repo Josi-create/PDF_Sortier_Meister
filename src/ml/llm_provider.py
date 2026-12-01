@@ -944,7 +944,7 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
         hint = (
             tr(
                 "Token-Limit ({max_tokens}) erreicht. Bitte in den Einstellungen 'Max. "
-                "Tokens' erhoehen oder ein Modell ohne Reasoning waehlen."
+                "Tokens' erhöhen oder ein Modell ohne Reasoning wählen."
             ).format(max_tokens=self.config.max_tokens)
         )
         if not text:

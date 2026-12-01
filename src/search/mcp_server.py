@@ -126,7 +126,7 @@ def werkzeug_suche(idx: Suchindex, abfrage: str, typ: str | None = None, ordner:
                     bis=args.get("bis"), sortierung=args["sortierung"], anzahl=args["anzahl"],
                     steuerjahr=args.get("steuerjahr"), kategorie=args.get("kategorie"),
                     korrespondent=args.get("korrespondent"))
-    return ausgabe.ergebnisse(erg, args["abfrage"])
+    return ausgabe.ergebnisse(erg, args["abfrage"], idx)
 
 
 def werkzeug_dokument_lesen(idx: Suchindex, dok_id: int, seiten: str | None = None, max_zeichen: int = 40000) -> str:
@@ -262,6 +262,8 @@ def erstelle_server(konfig: SearchConfig, umgebung: Umgebung | None = None):
                  z. B. steuerjahr='2024', kategorie='Rechnung', korrespondent='Telekom'
                  (Schreibweise mit korrespondent_info klären)
         Ergebnis: je Dokument [ID], Pfad und Textausschnitte mit «Fundstelle» und Seitenzahl.
+                 Hat der Nutzer dem Dokument eine Notiz gegeben, steht sie gekürzt unter 'Notiz:'
+                 (durchsucht wird sie mit; ganz steht sie in 'dokument_lesen').
         """
         return werkzeug_suche(idx, abfrage, typ, ordner, von, bis, sortierung, anzahl, steuerjahr, kategorie,
                               korrespondent)
@@ -271,6 +273,7 @@ def erstelle_server(konfig: SearchConfig, umgebung: Umgebung | None = None):
         """Volltext eines Dokuments aus dem Index (ID aus 'suche').
 
         seiten: optional '3' oder '2-5' (nur PDFs). Lange Dokumente seitenweise lesen.
+        Im Kopf steht unter 'Notiz:' die eigene Notiz des Nutzers zum Dokument, wenn es eine gibt.
         """
         return werkzeug_dokument_lesen(idx, dok_id, seiten, max_zeichen)
 

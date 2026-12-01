@@ -307,6 +307,13 @@ class DetailPanel(QWidget):
         self.header_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         detail_layout.addWidget(self.header_label)
 
+        # Issue #415: Texterkennung an der Zeitgrenze abgebrochen, Vorschlaege aus einem Teil des Textes
+        self.ocr_zeitgrenze_label = QLabel()
+        stil(self.ocr_zeitgrenze_label, "color: $orange_text_hell; font-size: 11px; padding: 0 4px;")
+        self.ocr_zeitgrenze_label.setWordWrap(True)
+        self.ocr_zeitgrenze_label.hide()
+        detail_layout.addWidget(self.ocr_zeitgrenze_label)
+
         # Neuer Dateiname mit einklappbaren Vorschlaegen (Issue #146).
         # Kopfzeile: Titel links, Pfeil "Vorschläge (n)" rechts. Eingeklappt
         # (Standard) stehen nur Namensfeld, Vorschau und Warnung da; der
@@ -353,7 +360,7 @@ class DetailPanel(QWidget):
         self.folder_naming_checkbox.setToolTip(
             tr("Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\n"
             "aufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\n"
-            "Wirkt sofort, auch fuer den naechsten Verschiebe-Vorgang.")
+            "Wirkt sofort, auch für den nächsten Verschiebe-Vorgang.")
         )
         self.folder_naming_checkbox.toggled.connect(self._on_folder_naming_toggled)
         options_row.addWidget(self.folder_naming_checkbox)
@@ -830,6 +837,23 @@ class DetailPanel(QWidget):
         timer.step("rest")
         timer.done()
 
+    def ocr_zeitgrenze_zeigen(self, seiten) -> None:
+        """Hinweis, dass die Texterkennung zu lange dauerte und ``seiten`` in den Vorschlaegen fehlen (Issue #415)."""
+        seiten = sorted(set(seiten or ()))
+        if not seiten:
+            self.ocr_zeitgrenze_label.hide()
+            return
+        if len(seiten) == 1:
+            text = tr("Texterkennung dauerte zu lange, Vorschläge ohne Seite {seite}").format(seite=seiten[0])
+        elif seiten[-1] - seiten[0] == len(seiten) - 1:
+            text = tr("Texterkennung dauerte zu lange, Vorschläge ohne Seiten {von} bis {bis}").format(
+                von=seiten[0], bis=seiten[-1])
+        else:
+            text = tr("Texterkennung dauerte zu lange, Vorschläge ohne Seiten {seiten}").format(
+                seiten=", ".join(str(nr) for nr in seiten))
+        self.ocr_zeitgrenze_label.setText(text)
+        self.ocr_zeitgrenze_label.show()
+
     def show_search_results(self, results: list[dict]):
         """Zeigt Suchergebnisse an."""
         self.placeholder.hide()
@@ -935,6 +959,7 @@ class DetailPanel(QWidget):
         self._set_suggestion_count(0)
         self.preview_label.clear()
         self.warning_label.hide()
+        self.ocr_zeitgrenze_label.hide()
         self.metadata_status_label.hide()
         for widget in self._metadata_inputs.values():
             if isinstance(widget, QPlainTextEdit):
