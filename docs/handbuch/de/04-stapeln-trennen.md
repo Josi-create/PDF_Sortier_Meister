@@ -6,26 +6,61 @@ Wie in PaperPort: Ziehst du eine PDF auf eine andere, legt PDFSM sie **davor**, 
 auf einen Stapel. Die gezogene PDF wird Seite 1, die Ziel-PDF behält ihren Namen und Ort.
 `Strg+Z` macht das Stapeln rückgängig.
 
+Du kannst auch mehrere PDFs markieren und per **Rechtsklick › „PDFs zusammenfügen (…)…“** zu
+einer neuen Datei verbinden. Den Namen der neuen Datei fragt PDFSM vorher ab.
+
 ## PDF trennen
 
-- **Alle Seiten einzeln** oder einen **Seitenbereich** in eine eigene Datei herausnehmen.
-- **KI-unterstütztes Trennen:** Ein Scan-Stapel mit mehreren Schriftstücken wird an den
-  Dokumentgrenzen zerlegt. Für jedes Dokument gibt es einen Namensvorschlag und eine Vorschau,
-  in der sich die Grenzen anpassen lassen.
+- **Rechtsklick auf eine Kachel › „PDF trennen...“:** Im Fenster wählst du „Alle … Seiten einzeln
+  speichern“ oder „Bestimmte Seiten extrahieren:“ und gibst die Seiten an, mit Komma getrennt
+  oder als Bereich, z. B. `1,3,5-7`. Die neuen Dateien entstehen im selben Ordner.
+- **Rechtsklick › „KI-unterstütztes Trennen...“:** Die KI zerlegt einen Scan-Stapel mit mehreren
+  Schriftstücken an den Dokumentgrenzen. Ein Fenster zeigt den Vorschlag: Jede Zeile wird eine
+  eigene PDF, Seiten und Dateiname lassen sich ändern. „Dokument aufteilen …“ teilt eine Zeile,
+  „Mit dem Dokument davor zusammenlegen“ nimmt eine Grenze wieder heraus. Getrennt wird erst mit
+  „Trennen“.
+- Nach dem Trennen fragt PDFSM, ob das Original in den Papierkorb soll, nach dem Zusammenfügen,
+  ob die einzelnen PDFs dorthin sollen. Die Antwort lässt sich mit „Nicht mehr fragen“ merken
+  und unter **Einstellungen › Allgemein › Original nach dem Umwandeln und Trennen** wieder
+  ändern. `Strg+Z` holt ein weggeräumtes Original zurück.
+
+## Seiten bearbeiten
+
+**Rechtsklick auf eine Kachel › „Seiten bearbeiten…“** zeigt alle Seiten der PDF als kleine
+Bilder. Damit löschst, drehst und sortierst du einzelne Seiten:
+
+1. Eine Seite anklicken, mit `Strg` oder `Umschalt` mehrere.
+2. „Löschen“ (oder `Entf`) merkt die Seiten zum Löschen vor; ein zweiter Klick nimmt das zurück.
+   „90° nach links“ und „90° nach rechts“ drehen sie.
+3. Die Reihenfolge änderst du durch Ziehen oder mit „Nach vorn“ und „Nach hinten“.
+4. „Leere Seiten markieren“ sucht fast weiße Seiten, z. B. leere Rückseiten, und merkt sie zum
+   Löschen vor. Sieh sie dir an, bevor du speicherst.
+5. Erst „Speichern“ ändert die Datei.
+
+Vorher legt PDFSM eine Sicherungskopie an; `Strg+Z` holt den alten Stand zurück.
 
 ## Seiten drehen und gerade ausrichten
 
-- Über das Rechtsklick-Menü einer Kachel lassen sich Seiten **drehen**.
-- **Rechtsklick › Drehen › „Gerade ausrichten“** richtet schief eingezogene Seiten gerade.
-- Bei neuen Scans geschieht beides auf Wunsch von selbst (abschaltbar): Seiten, die auf dem Kopf
-  stehen oder quer liegen, werden richtig herum gespeichert, schiefe Seiten gerade gerückt. Das
-  Scanbild wird dabei nicht neu berechnet; vorher entsteht eine Sicherungskopie.
+- **Rechtsklick auf eine Kachel › „Drehen“** dreht die ganze PDF um 90° nach links, 90° nach
+  rechts oder 180°. Sind mehrere PDFs markiert, gilt es für alle. Einzelne Seiten drehst du
+  unter „Seiten bearbeiten…“.
+- **Rechtsklick › „Drehen“ › „Gerade ausrichten (schief gescannt)“** misst schief eingezogene
+  Seiten und dreht sie gerade.
+- Beides lässt sich mit `Strg+Z` zurücknehmen.
+- Bei neuen Scans geschieht beides auf Wunsch von selbst: Seiten, die auf dem Kopf stehen oder
+  quer liegen, werden richtig herum gespeichert, schiefe Seiten gerade gerückt. Das Scanbild
+  wird dabei nicht neu berechnet; vorher entsteht eine Sicherungskopie. Ein- und ausschalten
+  unter **Einstellungen › Suche › Gescannte PDFs verbessern**.
 
 ## Textebene
 
-Gescannte PDFs ohne Text bekommen auf Wunsch den erkannten Text als **unsichtbare Ebene**
-(abschaltbar). Dann finden auch der Explorer, Acrobat und andere Programme den Text. Das Scanbild
-bleibt unverändert, vorher entsteht eine Sicherungskopie, und jede Änderung lässt sich rückgängig
-machen.
+Gescannte PDFs ohne Text bekommen auf Wunsch den erkannten Text als **unsichtbare Ebene**. Dann
+finden auch der Explorer, Acrobat und andere Programme den Text. Das Scanbild bleibt
+unverändert, und vorher entsteht eine Sicherungskopie. Signierte, verschlüsselte und
+PDF/A-Dateien bleiben unberührt.
+
+Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbessern** bei „Textebene
+schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;
+einzelne Änderungen lassen sich zurücknehmen.
 
 Weiter: [Suche und Chat](05-suche-chat.md)
