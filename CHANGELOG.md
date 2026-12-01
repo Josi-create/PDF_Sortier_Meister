@@ -70,6 +70,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
+- **Englische Oberfläche: Namen der Dateinamen-Vorlagen übersetzt** (#479): Unter
+  Einstellungen › Dateinamen standen die eingebauten Vorlagen („Rechnungen & Belege“, „Akten &
+  Projekte“ …) auch in der englischen Oberfläche auf Deutsch. Jetzt heißen sie dort „Invoices &
+  receipts“, „Case files & projects“ usw., auch in der Begründung hinter einem Namensvorschlag
+  („Pattern: Invoices & receipts“). Selbst gespeicherte Muster behalten ihren Namen, in der
+  deutschen Oberfläche ändert sich nichts.
 
 ## [0.33.0] - 2026-11-30
 

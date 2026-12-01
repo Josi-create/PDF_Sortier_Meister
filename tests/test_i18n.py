@@ -297,6 +297,46 @@ def test_einstellungsdialog_auf_englisch(qtbot, fresh_config, sprache):
     assert dlg.windowTitle() == "Settings"
 
 
+def test_eingebaute_vorlagen_haben_eine_englische_fassung(sprache):
+    """Issue #479: Jeder eingebaute Vorlagenname ist übersetzt, der deutsche bleibt der Schlüssel."""
+    from src.core.filename_placeholders import PRESETS, preset_display_name
+
+    deutsch = [name for name, _muster in PRESETS]
+    assert [preset_display_name(name) for name in deutsch] == deutsch
+    sprache("en")
+    englisch = [preset_display_name(name) for name in deutsch]
+    for de, en in zip(deutsch, englisch):
+        assert en != de, f"Vorlage {de!r} hat keine englische Fassung"
+    assert len(set(englisch)) == len(englisch)
+    assert preset_display_name("Mieter") == "Mieter"
+
+
+def test_vorlagen_auswahl_auf_englisch(qtbot, fresh_config, sprache):
+    """Issue #479: Die Auswahl „Vorlage“ zeigt englische Namen; selbst gespeicherte Muster bleiben."""
+    from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
+    from src.gui.settings_dialog import SettingsDialog
+
+    fresh_config.set(CUSTOM_PATTERNS_KEY, [{"name": "Mieter", "pattern": "{jahr}_{kontakt}_Miete"}])
+    sprache("en")
+    dlg = SettingsDialog()
+    qtbot.addWidget(dlg)
+    combo = dlg.pattern_preset_combo
+    assert [combo.itemText(i) for i in range(combo.count())] == [
+        "Default – AI decides on its own",
+        "Invoices & receipts",
+        "Case files & projects",
+        "Office initials first (JK 2024-03-12-Subject)",
+        "Mieter",
+        "Custom pattern",
+    ]
+    # Auswahl wirkt wie bisher: Vorlage füllt das Muster, eingebaute ist nicht löschbar
+    combo.setCurrentIndex(1)
+    dlg._on_pattern_preset_activated(1)
+    assert dlg.pattern_input.text() == "{datum}_{kategorie}_{kontakt}_{betreff}"
+    assert dlg._selected_custom_pattern() is None
+    assert not dlg.pattern_delete_btn.isEnabled()
+
+
 @pytest.mark.parametrize("kuerzel, reiter", [("de", "Allgemein"), ("en", "General")])
 def test_sprachwahl_steht_zuoberst_im_reiter_allgemein(qtbot, fresh_config, sprache, kuerzel, reiter):
     """Issue #235: die Sprachwahl ist in beiden Sprachen auf den ersten Blick zu finden."""
@@ -322,7 +362,10 @@ def test_begruendung_wird_erst_bei_der_anzeige_uebersetzt(sprache):
     sprache("en")
     assert reason_display("KI-Vorschlag") == "AI suggestion"
     assert reason_display("Gelernt: ähnlich zu brief.pdf") == "Learned: similar to brief.pdf"
-    assert reason_display("Muster: Rechnungen & Belege") == "Pattern: Rechnungen & Belege"
+    assert reason_display("Muster: Rechnungen & Belege") == "Pattern: Invoices & receipts"
+    assert reason_display("Muster: Büro-Kürzel voran") == "Pattern: Office initials first"
+    assert reason_display("Muster: Eigenes Muster") == "Pattern: Custom pattern"
+    assert reason_display("Muster: Mieter") == "Pattern: Mieter"  # selbst gespeichert: Name bleibt
     assert reason_display("etwas anderes") == "etwas anderes"
     assert kind_from_reason("KI-Vorschlag") == KIND_KI
     assert kind_from_reason("Gelernt: ähnlich zu brief.pdf") == KIND_LEARNED

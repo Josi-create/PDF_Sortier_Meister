@@ -159,6 +159,26 @@ msgstr "Invalid page numbers: {invalid_pages}"
 msgid "Ungültige Seitenzahlen: {0}"
 msgstr "Invalid page numbers: {0}"
 
+#: src/core/filename_placeholders.py
+msgid "Standard – KI entscheidet selbst"
+msgstr "Default – AI decides on its own"
+
+#: src/core/filename_placeholders.py
+msgid "Rechnungen & Belege"
+msgstr "Invoices & receipts"
+
+#: src/core/filename_placeholders.py
+msgid "Akten & Projekte"
+msgstr "Case files & projects"
+
+#: src/core/filename_placeholders.py
+msgid "Büro-Kürzel voran (JK 2024-03-12-Betreff)"
+msgstr "Office initials first (JK 2024-03-12-Subject)"
+
+#: src/core/filename_placeholders.py
+msgid "Eigenes Muster"
+msgstr "Custom pattern"
+
 #: src/core/handschrift_ki.py
 msgid "Für „Handschrift mit KI entziffern“ braucht der KI-Assistent ein Modell, das Bilder versteht.\n\nMöglich sind:\n• Ollama mit einem Vision-Modell, z. B. qwen2.5vl, llama3.2-vision oder llava\n• ein Cloud-Anbieter wie Claude, OpenAI oder OpenRouter mit einem Modell, das Bilder versteht\n\nStellen Sie das in den Einstellungen auf der Seite „KI-Assistent (LLM)“ ein."
 msgstr "“Decipher handwriting with AI” requires a model that understands images.\n\nPossible options:\n• Ollama with a vision model, e.g. qwen2.5vl, llama3.2-vision or llava\n• a cloud provider such as Claude, OpenAI or OpenRouter with a model that understands images\n\nSet this in the settings on the “AI assistant (LLM)” page."

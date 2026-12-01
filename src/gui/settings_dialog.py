@@ -795,12 +795,12 @@ class SettingsDialog(QDialog):
 
     def _rebuild_pattern_presets(self):
         """Combo neu befuellen: eingebaute Vorlagen, gespeicherte Muster, "Eigenes"."""
-        from src.core.filename_placeholders import all_presets
+        from src.core.filename_placeholders import all_presets, preset_display_name
         self._pattern_presets = all_presets(self._custom_patterns())
         self.pattern_preset_combo.blockSignals(True)
         self.pattern_preset_combo.clear()
         for name, _pattern in self._pattern_presets:
-            self.pattern_preset_combo.addItem(name)
+            self.pattern_preset_combo.addItem(preset_display_name(name))
         self.pattern_preset_combo.blockSignals(False)
 
     def _selected_custom_pattern(self) -> tuple[str, str] | None:

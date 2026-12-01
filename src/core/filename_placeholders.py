@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from src.i18n import tr
+
 
 @dataclass(frozen=True)
 class Placeholder:
@@ -108,6 +110,29 @@ def load_custom_patterns(raw) -> list[tuple[str, str]]:
 
 def builtin_pattern_names() -> set[str]:
     return {name for name, _p in PRESETS}
+
+
+def preset_display_name(name: str) -> str:
+    """Name einer eingebauten Vorlage in der Sprache der Oberflaeche (Issue #479).
+
+    Der deutsche Name bleibt intern der Schluessel (Vergleiche, gespeicherte
+    Rangfolge); nur die Anzeige wechselt. Selbst gespeicherte Muster behalten
+    ihren Namen.
+    """
+    anzeige = {
+        PRESET_STANDARD: tr("Standard – KI entscheidet selbst"),
+        "Rechnungen & Belege": tr("Rechnungen & Belege"),
+        "Akten & Projekte": tr("Akten & Projekte"),
+        "Büro-Kürzel voran (JK 2024-03-12-Betreff)": tr("Büro-Kürzel voran (JK 2024-03-12-Betreff)"),
+        PRESET_CUSTOM: tr("Eigenes Muster"),
+    }
+    if name in anzeige:
+        return anzeige[name]
+    # Kurzform im Detailbereich: Name ohne den Zusatz in Klammern
+    for deutsch, uebersetzt in anzeige.items():
+        if name == deutsch.split(" (")[0]:
+            return uebersetzt.split(" (")[0]
+    return name
 
 
 def all_presets(custom_patterns=None) -> list[tuple[str, str | None]]:
