@@ -10,8 +10,11 @@ echte Nutzer-Config in %APPDATA% oder gegen die Temp-Config eines frueheren Test
 from __future__ import annotations
 
 import importlib
+import itertools
 import os
 import sys
+
+_ZAEHLER = itertools.count(1)
 
 # Die Tests pruefen deutsche Texte. Die Sprache der Oberflaeche (src/i18n) wird
 # deshalb fest auf Deutsch gestellt, unabhaengig von der Systemsprache des
@@ -27,6 +30,84 @@ os.environ["PDFSM_LANGUAGE"] = "de"
 _SICHTBAR = os.environ.get("PDFSM_TESTS_SICHTBAR") == "1"
 if not _SICHTBAR:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
+
+# Programmdaten (Konfiguration, Datenbanken, Protokoll, launcher.cmd, ...) liegen in Tests nie im
+# echten Datenverzeichnis des Nutzers (Issue #408). Muss vor dem ersten Import eines src-Moduls
+# stehen: Schon der Import haengt das Protokoll an eine Datei. Unterprozesse erben die Variable.
+# Je Test stellt ``programmdaten_im_temp`` (unten) zusaetzlich einen eigenen, leeren Ordner ein.
+import atexit
+import logging
+import shutil
+import tempfile
+from pathlib import Path
+
+from src.utils import platform_paths as _platform_paths
+
+# Diese Datei wird zweimal ausgefuehrt: von pytest als ``conftest`` und ueber
+# ``from tests.conftest import ...`` als ``tests.conftest``. Ordner, Umgebungsvariable und
+# Waechter gibt es trotzdem nur einmal je Prozess; der Stand haengt deshalb an ``sys``.
+_ABSCHOTTUNG = getattr(sys, "_pdfsm_test_abschottung", None)
+_ERSTER_DURCHLAUF = _ABSCHOTTUNG is None
+if _ERSTER_DURCHLAUF:
+    os.environ.pop("PDFSM_DATA_DIR", None)
+    _ABSCHOTTUNG = sys._pdfsm_test_abschottung = {
+        "echt": _platform_paths.get_app_data_dir(create=False),
+        "temp": Path(tempfile.mkdtemp(prefix="pdfsm-tests-")),
+        "verstoesse": [],
+    }
+    os.environ["PDFSM_DATA_DIR"] = str(_ABSCHOTTUNG["temp"] / "sitzung")
+
+    def _test_daten_wegraeumen():
+        logging.shutdown()  # gibt die Protokolldatei frei (Windows)
+        shutil.rmtree(_ABSCHOTTUNG["temp"], ignore_errors=True)
+
+    atexit.register(_test_daten_wegraeumen)
+
+ECHTER_DATENORDNER: Path = _ABSCHOTTUNG["echt"]
+waechter_verstoesse: list[str] = _ABSCHOTTUNG["verstoesse"]
+
+# Waechter (Issue #408): Jeder Zugriff auf das echte Datenverzeichnis und jeder schreibende
+# Zugriff auf die Registry schlaegt fehl - auch aus Hintergrund-Threads. Weil Programmcode
+# Ausnahmen oft abfaengt, merkt sich der Waechter den Verstoss zusaetzlich;
+# ``programmdaten_im_temp`` laesst den Test dann am Ende scheitern.
+_ECHT_TEXT = os.path.normcase(os.path.abspath(str(ECHTER_DATENORDNER)))
+_PFAD_EREIGNISSE = frozenset({
+    "open", "sqlite3.connect", "os.mkdir", "os.remove", "os.rename", "os.rmdir", "os.listdir",
+    "os.scandir", "shutil.copyfile", "shutil.move", "shutil.rmtree",
+})
+_ZWEI_PFADE = frozenset({"os.rename", "shutil.copyfile", "shutil.move"})
+_REGISTRY_EREIGNISSE = frozenset({
+    "winreg.CreateKey", "winreg.DeleteKey", "winreg.DeleteValue", "winreg.SetValue",
+})
+
+
+def _im_echten_ordner(pfad) -> bool:
+    if isinstance(pfad, bytes):
+        pfad = os.fsdecode(pfad)
+    elif isinstance(pfad, os.PathLike):
+        pfad = os.fspath(pfad)
+    if not isinstance(pfad, str) or not pfad:
+        return False
+    text = os.path.normcase(os.path.abspath(pfad))
+    return text == _ECHT_TEXT or text.startswith(_ECHT_TEXT + os.sep)
+
+
+def _waechter(ereignis, args):
+    if ereignis in _PFAD_EREIGNISSE:
+        # shutil.copyfile/move und os.rename nennen Quelle und Ziel
+        for pfad in args[:2] if ereignis in _ZWEI_PFADE else args[:1]:
+            if _im_echten_ordner(pfad):
+                meldung = f"Test greift auf die echten Programmdaten zu ({ereignis}): {pfad}"
+                waechter_verstoesse.append(meldung)
+                raise AssertionError(meldung)
+    elif ereignis in _REGISTRY_EREIGNISSE:
+        meldung = f"Test schreibt in die Registry ({ereignis}): {args[1] if len(args) > 1 else args}"
+        waechter_verstoesse.append(meldung)
+        raise AssertionError(meldung)
+
+
+if _ERSTER_DURCHLAUF:
+    sys.addaudithook(_waechter)
 
 import pytest
 
@@ -99,6 +180,44 @@ def fresh_config(monkeypatch, tmp_path):
     cfg = cfg_mod.Config(config_path=tmp_path / "config.json")
     patch_singletons(monkeypatch, {"get_config": lambda: cfg})
     return cfg
+
+
+@pytest.fixture(autouse=True)
+def programmdaten_im_temp(monkeypatch, tmp_path_factory):
+    """Jeder Test bekommt ein eigenes, leeres Datenverzeichnis (Issue #408).
+
+    Konfiguration, Datenbanken und Zwischenspeicher, die ein Test ueber die Fabriken
+    (``get_config``, ``get_database``, ...) anlegt, liegen dort und gelten nur fuer diesen
+    Test: kein Test sieht die Daten des Nutzers oder die eines frueheren Tests. Das Protokoll
+    bleibt im Ordner der ganzen Sitzung (ein Datei-Handler je Prozess).
+    Greift ein Test doch auf das echte Verzeichnis oder schreibend auf die Registry zu,
+    scheitert er (Waechter oben), auch wenn der Programmcode die Ausnahme abfaengt.
+    """
+    from src.core import pdf_cache
+    from src.ml import classifier, hybrid_classifier
+    from src.utils import config, database
+
+    ordner = tmp_path_factory.getbasetemp() / "programmdaten" / f"{next(_ZAEHLER):05d}"
+    monkeypatch.setenv("PDFSM_DATA_DIR", str(ordner))
+    for modul, name in (
+        (config, "_config_instance"),
+        (database, "_db_instance"),
+        (pdf_cache, "_pdf_cache"),
+        (pdf_cache.PDFCache, "_instance"),
+        (classifier, "_classifier_instance"),
+        (hybrid_classifier, "_hybrid_classifier"),
+    ):
+        monkeypatch.setattr(modul, name, None)
+    yield ordner
+    verstoesse_melden()
+
+
+def verstoesse_melden() -> None:
+    """Laesst den laufenden Test scheitern, wenn der Waechter seit dem letzten Aufruf anschlug."""
+    if waechter_verstoesse:
+        verstoesse = sorted(set(waechter_verstoesse))
+        del waechter_verstoesse[:]
+        pytest.fail("\n".join(verstoesse), pytrace=False)
 
 
 @pytest.fixture(autouse=True)

@@ -71,6 +71,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
 
+### Intern
+- **Tests lassen die eigenen Programmdaten in Ruhe** (#408): Wer die Tests auf einem Rechner
+  laufen ließ, auf dem das Programm auch benutzt wird, bekam tausende Zeilen aus den Tests ins
+  eigene Protokoll, und einige Tests lasen die eigene Konfiguration. Jetzt arbeitet jeder Test
+  in einem eigenen, leeren Datenordner; ein Zugriff auf den echten Ordner oder ein Schreiben in
+  die Registry lässt den Test scheitern. Dafür gibt es die Umgebungsvariable `PDFSM_DATA_DIR`,
+  die den Datenordner des Programms verlegt. Ohne sie ändert sich am Programm nichts.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu
