@@ -291,7 +291,8 @@ def test_einstellungsdialog_auf_englisch(qtbot, fresh_config, sprache):
     dlg = SettingsDialog()
     qtbot.addWidget(dlg)
     titel = [dlg.tab_widget.tabText(i) for i in range(dlg.tab_widget.count())]
-    assert titel == ["AI assistant (LLM)", "Personal data", "File names", "General", "Search"]
+    assert titel == ["AI assistant (LLM)", "Personal data", "File names", "General", "Search",
+                     "Advanced"]
     # Reiter werden über ihren Titel angesprungen; der Aufrufer übersetzt mit
     assert dlg.show_tab(i18n.tr("Suche"))
     assert dlg.windowTitle() == "Settings"

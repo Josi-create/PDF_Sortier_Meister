@@ -23,6 +23,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **Einstellungen: Suchfeld und Reiter „Erweitert“** (#317): Über den Reitern des
+  Einstellungsfensters steht jetzt das Feld **Einstellung suchen** (auch mit Strg+F). Es
+  durchsucht die Überschriften der Gruppen und die Beschriftungen der Felder aller Reiter, Groß-
+  und Kleinschreibung und Umlaute spielen keine Rolle. Ein Klick auf einen Treffer (oder die
+  Eingabetaste) öffnet den Reiter, rollt zur Gruppe und rahmt sie kurz ein. Selten gebrauchte
+  Gruppen sind aus „Allgemein“ in den neuen Reiter **Erweitert** umgezogen und dort eingeklappt:
+  PDF-Analyse-Cache, Windows-Explorer-Integration, Updates, Backup-Erinnerung, Unterstützen und
+  Debug / Zurücksetzen. Ein Klick auf die Überschrift klappt eine Gruppe auf. Alle Einstellungen
+  behalten ihren Wert und ihre Wirkung.
 
 ### Geändert
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB

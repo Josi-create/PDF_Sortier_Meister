@@ -10613,3 +10613,31 @@ msgstr "Folder: {ordner}"
 
 msgid "Liegt in: {ordner}"
 msgstr "Located in: {ordner}"
+
+#: src/gui/settings_dialog.py
+msgid "Erweitert"
+msgstr "Advanced"
+
+#: src/gui/settings_dialog.py
+msgid "Selten gebrauchte Einstellungen. Ein Klick auf eine Überschrift klappt die Gruppe auf."
+msgstr "Rarely used settings. Click a heading to expand its group."
+
+#: src/gui/einstellungen_suche.py
+msgid "Einstellung suchen …"
+msgstr "Search settings …"
+
+#: src/gui/einstellungen_suche.py
+msgid "Sucht in den Überschriften und Beschriftungen aller Reiter.\nEin Klick auf einen Treffer öffnet die Stelle."
+msgstr "Searches the headings and labels of all tabs.\nClick a result to go there."
+
+#: src/gui/einstellungen_suche.py
+msgid "Nichts gefunden"
+msgstr "Nothing found"
+
+#: src/gui/einstellungen_suche.py
+msgid "Gruppe aufklappen"
+msgstr "Expand group"
+
+#: src/gui/einstellungen_suche.py
+msgid "Gruppe einklappen"
+msgstr "Collapse group"

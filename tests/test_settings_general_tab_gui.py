@@ -46,8 +46,8 @@ def test_allgemein_liegt_in_scrollbereich(qtbot, fresh_config):
     tab = _general_tab(d)
     assert isinstance(tab, QScrollArea)
     assert tab.widgetResizable()
-    # Inhalt bleibt erreichbar (Debug-Gruppe ganz unten)
-    assert tab.widget().isAncestorOf(d.clear_learning_button)
+    # Inhalt bleibt erreichbar (letzte Gruppe ganz unten)
+    assert tab.widget().isAncestorOf(next(iter(d.original_combos.values())))
 
 
 def test_dialog_darf_kleiner_als_reiterinhalt_sein(qtbot, fresh_config):
