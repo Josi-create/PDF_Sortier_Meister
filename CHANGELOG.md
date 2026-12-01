@@ -51,6 +51,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Trennen: Rückfrage, wenn nur einzelne Seiten herausgeholt wurden** (#463): Wer bei „Nach
+  dem Trennen eines PDFs“ einmal „Ja, immer in den Papierkorb“ gemerkt hatte, bekam auch bei
+  „Bestimmte Seiten extrahieren“ keine Frage mehr. Das Original ging dann ohne Rückfrage in
+  den Papierkorb, obwohl die übrigen Seiten in keiner neuen Datei standen. Jetzt fragt das
+  Programm in diesem Fall jedes Mal, mit dem Hinweis, dass die übrigen Seiten dann nur noch
+  im Papierkorb liegen. Diese Frage hat kein Kästchen „Nicht mehr fragen“. Ein gemerktes
+  „Nein“ gilt weiter, und wer alle Seiten trennt, merkt keinen Unterschied.
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
   Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab
