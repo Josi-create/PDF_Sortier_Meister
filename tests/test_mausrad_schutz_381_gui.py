@@ -86,7 +86,8 @@ def test_mausrad_ueber_feld_rollt_die_seite(seite):
 def test_mausrad_setzt_keinen_fokus(seite):
     scroll, combo, spin, _schieber = seite
     mausrad_schuetzen(scroll)
-    assert combo.focusPolicy() == Qt.FocusPolicy.StrongFocus
+    # Nicht-editierbare QComboBox hat unter macOS von Haus aus TabFocus (ebenfalls ohne WheelFocus)
+    assert combo.focusPolicy() in (Qt.FocusPolicy.StrongFocus, Qt.FocusPolicy.TabFocus)
     assert spin.focusPolicy() == Qt.FocusPolicy.StrongFocus
 
 
