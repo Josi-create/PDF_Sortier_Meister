@@ -21,8 +21,7 @@ from html import escape
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QPoint, Qt, QThread, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtCore import QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -55,7 +54,7 @@ from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
 from src.search.plattform import im_dateimanager_zeigen
 from src.search.suchindex import Suchindex, anhaenge_ablegen
-from src.utils.platform_paths import file_manager_name, open_with_default_app
+from src.utils.platform_paths import adresse_oeffnen, file_manager_name, open_with_default_app
 from src.i18n import tr
 
 TYPEN = (("", tr("Alle")), ("pdf", "PDF"), ("office", tr("Office")), ("md", tr("Markdown")), ("mail", tr("Mail")))
@@ -1598,7 +1597,7 @@ class SearchView(QWidget):
         if self.index is None:
             return
         if self.index.web_erreichbar():
-            QDesktopServices.openUrl(QUrl(self.index.web_adresse()))
+            adresse_oeffnen(self.index.web_adresse())
             return
         try:
             self.index.web_starten(oeffnen=True)
