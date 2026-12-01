@@ -292,6 +292,9 @@ class Database:
             f"sqlite:///{db_path}",
             connect_args={"check_same_thread": False},
             poolclass=StaticPool,
+            # Issue #478: Fehlertexte ohne die Werte der Abfrage (Absender, Zusammenfassung ...),
+            # sonst gelangen sie ueber "... fehlgeschlagen: {e}" ins Protokoll
+            hide_parameters=True,
         )
 
         # Tabellen erstellen
