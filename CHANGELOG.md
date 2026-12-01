@@ -24,6 +24,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
 
+### Geändert
+- **„Am Dokument notiert“ statt „in PDF gespeichert“** (#459): Die Überschrift über den
+  Metadaten heißt jetzt „Metadaten (werden am Dokument notiert)“, im Detailbereich und im
+  Fenster „Umbenennen“. Die alte Fassung klang, als würde der Inhalt des Dokuments geändert.
+  Tatsächlich legt das Programm Betrag, Kategorie, Steuerjahr, Notiz und die übrigen Angaben
+  nur als Metadaten zur Datei; was auf den Seiten steht, bleibt unverändert. Ebenso umgestellt:
+  die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
+  Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
+  Englisch heißt es „kept with the document“.
+
 ### Behoben
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
@@ -37,6 +47,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Texte, statt einen abgeschnittenen Prompt zu schicken. Lehnt Ollama trotzdem ab, steht im
   Chat, dass die Anfrage zu lang für das Modell ist. Ollama Cloud und die anderen Anbieter
   sind unverändert.
+- **Standardknöpfe auf Deutsch** (#410): In der deutschen Oberfläche hießen die Knöpfe vieler
+  Rückfragen „Yes“, „No“, „Cancel“, „Save“ oder „Discard“. Jetzt steht dort „Ja“, „Nein“,
+  „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder
+  („Kopieren“, „Einfügen“ …) ist deutsch, und in den Menüs steht bei den Tastenkürzeln „Strg“
+  statt „Ctrl“. In der englischen Oberfläche bleibt alles englisch.
 - **Steuerauswertung: Beträge mit Komma** (#366): Bei deutscher Oberfläche stehen die Beträge in
   der Tabelle und in der CSV-Datei jetzt mit Komma (`1190,00`), damit ein deutsches Excel sie als
   Zahlen liest. Bei englischer Oberfläche bleibt der Punkt.

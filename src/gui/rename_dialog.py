@@ -175,9 +175,9 @@ class RenameDialog(QDialog):
 
         # Metadaten-Panel (Phase 16)
         if self._has_learned_overrides:
-            metadata_title = tr("Dokument-Metadaten (gelernt + werden in PDF gespeichert)")
+            metadata_title = tr("Metadaten (gelernt + am Dokument notiert)")
         else:
-            metadata_title = tr("Dokument-Metadaten (werden in PDF gespeichert)")
+            metadata_title = tr("Metadaten (werden am Dokument notiert)")
         metadata_group = QGroupBox(metadata_title)
         metadata_layout = QVBoxLayout(metadata_group)
         metadata_layout.setSpacing(4)
