@@ -14,7 +14,6 @@ import mimetypes
 import os
 import re
 import threading
-import webbrowser
 from pathlib import Path
 
 from src.search import fenster, mbox
@@ -22,6 +21,7 @@ from src.search.konfig import SearchConfig
 from src.search.plattform import im_dateimanager_zeigen as _im_dateimanager_zeigen
 from src.search.suchindex import Suchindex
 from src.i18n import tr
+from src.utils.platform_paths import adresse_oeffnen
 
 STATIC = Path(__file__).parent / "static"
 _I18N_ZEILE = re.compile(r"const I18N = .*?; /\*I18N\*/")
@@ -150,7 +150,7 @@ def starte(konfig: SearchConfig, port: int | None = None, oeffnen: bool = True) 
     url = f"http://127.0.0.1:{port}/"
     app = erstelle_app(konfig)
     if oeffnen:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        threading.Timer(1.0, lambda: adresse_oeffnen(url)).start()
     print(tr("Dokumentensuche läuft auf {url}  (Beenden: Strg+C)").format(url=url))
     try:
         from waitress import serve
