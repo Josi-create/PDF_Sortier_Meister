@@ -289,6 +289,7 @@ def original_dialog_und_ocr_aus(monkeypatch):
     from src.gui import original_wegraeumen
 
     monkeypatch.setattr(original_wegraeumen, "_frage", lambda parent, text: (False, False))
+    monkeypatch.setattr(original_wegraeumen, "_frage_ohne_merken", lambda parent, text: False)
     monkeypatch.setattr(bild_convert, "ocr_einstellungen", lambda: None)
 
 
