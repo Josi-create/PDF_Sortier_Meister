@@ -221,6 +221,24 @@ def verstoesse_melden() -> None:
 
 
 @pytest.fixture(autouse=True)
+def kein_echtes_explorer_menue(monkeypatch):
+    """Kein Test liest oder setzt den Explorer-Eintrag in der Registry des Nutzers (Issue #408).
+
+    Der Einrichtungs-Assistent traegt das Kontextmenue bei „Fertig“ ein, die Einstellungen lesen
+    den Stand beim Oeffnen. Hier merkt sich ein Ersatz nur, was verlangt wurde (Rueckgabe:
+    ``{"registriert": bool}``); Tests der echten Funktionen ersetzen ``_ensure_winreg`` selbst."""
+    from src.utils import explorer_integration
+
+    stand = {"registriert": False}
+    monkeypatch.setattr(explorer_integration, "is_context_menu_registered", lambda: stand["registriert"])
+    monkeypatch.setattr(explorer_integration, "register_context_menu",
+                        lambda: stand.update(registriert=True))
+    monkeypatch.setattr(explorer_integration, "unregister_context_menu",
+                        lambda: stand.update(registriert=False))
+    return stand
+
+
+@pytest.fixture(autouse=True)
 def ki_aktivitaet_je_test(monkeypatch):
     """Die Anzeige „KI arbeitet … seit“ haengt nach keinem Test mehr an Auftraegen eines
     frueheren (Issue #399): Blieb dort ein Auftrag offen, hing die Statuszeile spaeterer Tests

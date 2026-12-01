@@ -122,3 +122,15 @@ def test_verstoss_laesst_den_test_scheitern_auch_wenn_der_code_ihn_schluckt(vers
         conftest.verstoesse_melden()
     assert verstoesse_erwartet == []                   # gemeldet ist gemeldet
     conftest.verstoesse_melden()                       # ohne Verstoss: nichts
+
+
+def test_explorer_eintrag_ist_in_tests_eine_attrappe(kein_echtes_explorer_menue):
+    """Einstellungen und Assistent sehen in Tests nie den Stand der echten Registry."""
+    from src.utils import explorer_integration
+
+    assert explorer_integration.is_context_menu_registered() is False
+    explorer_integration.register_context_menu()       # der Waechter schlaegt nicht an
+    assert kein_echtes_explorer_menue == {"registriert": True}
+    assert explorer_integration.is_context_menu_registered() is True
+    explorer_integration.unregister_context_menu()
+    assert kein_echtes_explorer_menue == {"registriert": False}
