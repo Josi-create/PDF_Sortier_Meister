@@ -56,6 +56,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Chat: Dokumente ohne Steuerjahr oder Betrag wurden übersehen** (#464): Stand in der Frage
+  eine Jahreszahl („Stromrechnung 2024“) oder ein Betrag („49,99 Euro“), suchte der Chat vorab
+  nur unter Dokumenten, bei denen dieses Steuerjahr bzw. ein passender Betrag gespeichert ist.
+  Dokumente ohne diese Angabe, oder mit falsch erkanntem Wert, fand er nicht, obwohl sie da
+  sind. Jetzt füllt der Chat mit den übrigen Treffern auf, wenn die gefilterte Suche zu wenig
+  ergibt; Dokumente mit passendem Jahr oder Betrag stehen weiter vorn. Sucht das Sprachmodell
+  selbst mit dem Filter Steuerjahr und findet nichts, bekommt es gleich die Treffer ohne
+  diesen Filter, mit einem Vermerk. Beim Absender war das schon so (#264). Wer das Jahr
+  ausdrücklich als Feld tippt (`steuerjahr:2024`, #442), bekommt in der Suche vorab weiter nur
+  Dokumente mit genau diesem Steuerjahr.
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
   Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab
