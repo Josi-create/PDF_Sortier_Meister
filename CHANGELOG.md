@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Steuerauswertung: Spalte „Summe teilweise absetzbar“** (#367): Belege, die als „teilweise“
+  absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
+  eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
+  nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+
 ### Geändert
 - **„Am Dokument notiert“ statt „in PDF gespeichert“** (#459): Die Überschrift über den
   Metadaten heißt jetzt „Metadaten (werden am Dokument notiert)“, im Detailbereich und im
@@ -23,6 +29,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder
   („Kopieren“, „Einfügen“ …) ist deutsch, und in den Menüs steht bei den Tastenkürzeln „Strg“
   statt „Ctrl“. In der englischen Oberfläche bleibt alles englisch.
+- **Steuerauswertung: Beträge mit Komma** (#366): Bei deutscher Oberfläche stehen die Beträge in
+  der Tabelle und in der CSV-Datei jetzt mit Komma (`1190,00`), damit ein deutsches Excel sie als
+  Zahlen liest. Bei englischer Oberfläche bleibt der Punkt.
 - **Gestartete Programme halten den Programmordner nicht mehr fest** (#466): Ollama, das
   Mail-Programm, der Browser und andere Programme, die PDF Sortier Meister startet, liefen
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein

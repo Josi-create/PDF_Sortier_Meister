@@ -7659,6 +7659,14 @@ msgid "Summe absetzbar"
 msgstr "Deductible total"
 
 #: src/gui/steuerauswertung_dialog.py
+msgid "Summe teilweise absetzbar"
+msgstr "Partly deductible total"
+
+#: src/gui/steuerauswertung_dialog.py
+msgid "Bruttobetrag der Belege, die als „teilweise“ absetzbar markiert sind. Den Anteil kennt das Programm nicht, deshalb stehen sie nicht in „Summe absetzbar“."
+msgstr "Gross amount of the documents marked as “partly” deductible. The program does not know the share, so they are not included in “Deductible total”."
+
+#: src/gui/steuerauswertung_dialog.py
 msgid "Als CSV exportieren"
 msgstr "Export as CSV"
 
