@@ -30,7 +30,16 @@ def get_app_data_dir(create: bool = True) -> Path:
     - Windows: %APPDATA%\\PDF_Sortier_Meister (Fallback: ~\\PDF_Sortier_Meister)
     - macOS:   ~/Library/Application Support/PDF_Sortier_Meister
     - sonst:   $XDG_DATA_HOME/PDF_Sortier_Meister (Fallback: ~/.local/share/...)
+
+    Die Umgebungsvariable ``PDFSM_DATA_DIR`` nennt stattdessen einen eigenen Ordner.
+    Die Tests setzen sie, damit kein Testlauf die Daten des Nutzers anfasst (Issue #408).
     """
+    eigener = os.environ.get("PDFSM_DATA_DIR")
+    if eigener:
+        path = Path(eigener)
+        if create:
+            path.mkdir(parents=True, exist_ok=True)
+        return path
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA", os.path.expanduser("~")))
     elif sys.platform == "darwin":

@@ -150,7 +150,7 @@ def inspect_backup(zip_path: Path) -> BackupInfo:
         if not entries:
             raise ValueError(
                 tr(
-                    "{name} enthaelt keine Daten von PDF Sortier Meister (erwartet z.B. {0} "
+                    "{name} enthält keine Daten von PDF Sortier Meister (erwartet z.B. {0} "
                     "oder {1})."
                 ).format(BACKUP_FILES[1], BACKUP_FILES[0], name=zip_path.name)
             )

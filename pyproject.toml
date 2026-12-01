@@ -107,3 +107,6 @@ pythonpath = ["."]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
+# Haengt ein Test laenger als fuenf Minuten, schreibt pytest die Stelle aller Threads in die
+# Ausgabe (Issue #399: Laeufe, die ohne jede Meldung stehen blieben). Der Test laeuft weiter.
+faulthandler_timeout = 300

@@ -62,7 +62,7 @@ def modell_von(provider) -> str:
 _NUR_DOKUMENT = (
     "keinen vorschlag",
     "keinen dateinamen",
-    "nur aus ungueltigen zeichen",
+    "nur aus ungültigen zeichen",
     # dieselben Meldungen in der englischen Oberflaeche (src/i18n/locale/en.po)
     "not return a suggestion",
     "not return a file name",

@@ -34,7 +34,7 @@ from src.utils.single_instance import (
     SingleInstanceServer,
     try_send_to_running_instance,
 )
-from src.utils.explorer_integration import update_launcher_script
+from src.utils.explorer_integration import refresh_context_menu_label, update_launcher_script
 
 # Versionsnummer zentral definiert
 __version__ = "0.33.0"
@@ -143,6 +143,12 @@ def main():
     except Exception as e:
         logger.debug(f"Launcher-Skript konnte nicht aktualisiert werden: {e}")
 
+    # Beschriftung eines schon vorhandenen Explorer-Eintrags nachziehen (#480).
+    try:
+        refresh_context_menu_label()
+    except Exception as e:
+        logger.debug(f"Explorer-Eintrag konnte nicht neu beschriftet werden: {e}")
+
     # High-DPI Skalierung aktivieren
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
@@ -225,6 +231,15 @@ def main():
 
     # Hauptfenster erstellen
     window = MainWindow()
+
+    # Haenger sichtbar machen (Issue #407): steht die Oberflaeche laenger als 10 s still,
+    # kommt der Aufrufstapel ins Protokoll. Erst ab hier, damit der Programmstart nicht zaehlt.
+    try:
+        from src.utils import haenger_waechter
+        from src.utils.logging_config import get_log_directory
+        haenger_waechter.starten(app, get_log_directory())
+    except Exception as e:
+        logger.debug(f"Haenger-Waechter nicht gestartet: {e}")
 
     # Single-Instance-Server starten: spaetere Aufrufe (Explorer-
     # Kontextmenue) kommen als folder_received-Signal hier an.

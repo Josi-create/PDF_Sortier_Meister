@@ -758,14 +758,8 @@ class PDFThumbnailWidget(QFrame):
             entsperren_action.triggered.connect(lambda: self.entsperren_requested.emit(self.pdf_path))
             menu.addSeparator()
 
-        # Issue #294: Zusammenfuegen zuoberst, sobald mindestens zwei PDFs markiert sind
-        # (stand vorher mitten im Menue und wurde im Live-Test uebersehen)
-        anzahl_pdfs = self._get_pdf_selection_count()
-        if anzahl_pdfs > 1:
-            merge_action = menu.addAction(tr("PDFs zusammenfügen ({anzahl})…").format(anzahl=anzahl_pdfs))
-            merge_action.setToolTip(tr("Die markierten PDFs zu einer Datei zusammenfügen, der Name wird vorher abgefragt"))
-            merge_action.triggered.connect(lambda: self.merge_requested.emit())
-            menu.addSeparator()
+        # Issue #354: fuenf Gruppen, nur durch Trennlinien getrennt (keine Untermenues):
+        # ansehen | Datei | Seiten | Texterkennung | Loeschen
 
         # Öffnen
         open_action = menu.addAction(tr("PDF öffnen"))
@@ -798,18 +792,23 @@ class PDFThumbnailWidget(QFrame):
 
         menu.addSeparator()
 
-        # Issue #280: einzelne Seiten loeschen, umsortieren, drehen
-        seiten_action = menu.addAction(tr("Seiten bearbeiten…"))
-        seiten_action.setToolTip(tr("Einzelne Seiten löschen, drehen oder umsortieren, leere Rückseiten entfernen"))
-        seiten_action.triggered.connect(lambda: self.seiten_requested.emit(self.pdf_path))
+        # Alles, was die Seiten der PDF aendert, steht zusammen (Issue #354).
+        # Zusammenfuegen gibt es, sobald mindestens zwei PDFs markiert sind (Issue #294).
+        anzahl_pdfs = self._get_pdf_selection_count()
+        if anzahl_pdfs > 1:
+            merge_action = menu.addAction(tr("PDFs zusammenfügen ({anzahl})…").format(anzahl=anzahl_pdfs))
+            merge_action.setToolTip(tr("Die markierten PDFs zu einer Datei zusammenfügen, der Name wird vorher abgefragt"))
+            merge_action.triggered.connect(lambda: self.merge_requested.emit())
         # PDF trennen
         split_action = menu.addAction(tr("PDF trennen..."))
         split_action.triggered.connect(lambda: self.split_requested.emit(self.pdf_path))
         ki_split_action = menu.addAction(tr("KI-unterstütztes Trennen..."))
         ki_split_action.setToolTip(tr("Scan-Stapel von der KI in einzelne Dokumente zerlegen lassen"))
         ki_split_action.triggered.connect(lambda: self.ki_split_requested.emit(self.pdf_path))
-
-        menu.addSeparator()
+        # Issue #280: einzelne Seiten loeschen, umsortieren, drehen
+        seiten_action = menu.addAction(tr("Seiten bearbeiten…"))
+        seiten_action.setToolTip(tr("Einzelne Seiten löschen, drehen oder umsortieren, leere Rückseiten entfernen"))
+        seiten_action.triggered.connect(lambda: self.seiten_requested.emit(self.pdf_path))
 
         # Issue #150: ganze PDF verlustfrei drehen, Texterkennung neu. Bei
         # Mehrfachauswahl (diese Kachel gehoert dazu) gilt es fuer alle.
@@ -827,6 +826,9 @@ class PDFThumbnailWidget(QFrame):
         straighten_action = rotate_menu.addAction(tr("Gerade ausrichten (schief gescannt)"))
         straighten_action.setToolTip(tr("Schief eingezogene Seiten messen und gerade drehen"))
         straighten_action.triggered.connect(self._request_straighten)
+
+        menu.addSeparator()
+
         reocr_action = menu.addAction(tr("OCR neu durchführen{suffix}").format(suffix=suffix))
         reocr_action.setToolTip(tr("Gescannte Seiten neu erkennen, z. B. nach dem Drehen"))
         reocr_action.triggered.connect(self._request_reocr)

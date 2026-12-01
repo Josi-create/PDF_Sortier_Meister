@@ -91,7 +91,7 @@ from src.rag.werkzeug_kern import (  # noqa: F401 - Konstanten auch hier importi
     vorschlag_aufnehmen,
     zahl_argument,
 )
-from src.search import ausgabe
+from src.search import ausgabe, suchfelder
 from src.search.db import fts_abfrage
 from src.utils.config import ChatConfig
 
@@ -324,7 +324,9 @@ class Werkzeugkasten:
                     "Syntax von abfrage: mehrere Wörter = alle müssen vorkommen; \"genaue Phrase\" in "
                     "Anführungszeichen; ODER/OR, NICHT/NOT, Klammern; Wortanfang mit * (Unterhalt*); "
                     "Umlaute und Akzente sind egal (Muller findet Müller). Kennungen wörtlich suchen: "
-                    "\"G22504020299\". Keine Treffer: Wortanfang mit *, ODER, andere oder weniger Wörter "
+                    "\"G22504020299\". Felder im Suchtext grenzen ein (Schreibweise egal): steuerjahr:2024, "
+                    "kategorie:Rechnung, korrespondent:\"Stadtwerke Musterstadt\", schlagwort:Steuer, typ:pdf, "
+                    "jahr:2024, datum:2024-03. Keine Treffer: Wortanfang mit *, ODER, andere oder weniger Wörter "
                     "versuchen, Filter weglassen.\n"
                     "Ergebnis: je Dokument eine Nummer [D7] (so zitieren und an dokument_lesen übergeben), "
                     "Name, Typ, Datum, Seite, Ordner, Metadaten und Fundstellen (markiert mit >>> <<<)."
@@ -566,18 +568,20 @@ class Werkzeugkasten:
         kennung = such_kennung(args)
         rohe = self._suche_im_index(args)
         vorspann = ""
-        if not rohe and args.get("korrespondent"):
-            # Issue #264: Viele Dokumente haben keinen gespeicherten Absender (nie ueber
-            # PDFSM einsortiert). Statt "keine Treffer" dieselbe Suche ohne diesen Filter.
-            ohne = {name: wert for name, wert in args.items() if name != "korrespondent"}
-            rohe = self._suche_im_index(ohne)
-            if rohe:
-                vorspann = (
-                    f"Keine Treffer für {kennung}: Kein Dokument mit diesen Wörtern hat den gespeicherten "
-                    f"Korrespondenten „{args['korrespondent']}“ (viele Dokumente haben gar keinen). "
-                    "Dieselbe Suche ohne den Filter korrespondent:\n"
-                )
-                kennung_mit, kennung = kennung, such_kennung(ohne)
+        if not rohe:
+            # Issue #264, #464: Viele Dokumente haben keinen gespeicherten Absender und kein
+            # Steuerjahr (nie ueber PDFSM einsortiert). Statt "keine Treffer" dieselbe Suche
+            # ohne diese Filter - gleich, ob als Argument oder als Feld im Suchtext (#442).
+            weich = self._weiche_filter(args)
+            for weg in [(name,) for name in weich] + ([tuple(weich)] if len(weich) > 1 else []):
+                ohne = {name: wert for name, wert in args.items() if name not in weg}
+                ohne["abfrage"] = suchfelder.zerlege(args["abfrage"], nur=set(weg)).rest
+                rohe = self._suche_im_index(ohne) if ohne["abfrage"] else []
+                if rohe:
+                    vorspann = self._vorspann_ohne_filter(kennung, {name: weich[name] for name in weg})
+                    ohne_filter = " und ".join(weg)
+                    kennung_mit, kennung = kennung, such_kennung(ohne)
+                    break
 
         if not rohe:
             text = (
@@ -608,9 +612,45 @@ class Werkzeugkasten:
             text = text[:SUCHE_MAX_ZEICHEN] + "\n[… gekürzt]"
         liste = ", ".join(f"D{n}" for n in nummern)
         if vorspann:
-            return text, (f"Suche {kennung_mit}: keine Treffer - ohne Filter korrespondent "
+            return text, (f"Suche {kennung_mit}: keine Treffer - ohne Filter {ohne_filter} "
                           f"{len(rohe)} Treffer ({liste})"), nummern
         return text, f"Suche {kennung}: {len(rohe)} Treffer ({liste})", nummern
+
+    @staticmethod
+    def _weiche_filter(args: dict) -> dict[str, str]:
+        """Gesetzte Filter, die ohne Treffer wegfallen duerfen: ``{"korrespondent": ..., "steuerjahr": ...}``.
+
+        Als Argument des Werkzeugs oder als Feld im Suchtext (``steuerjahr:2024``, Issue #442).
+        """
+        im_text = suchfelder.zerlege(args.get("abfrage") or "").felder
+        weich = {}
+        for name in ("korrespondent", "steuerjahr"):
+            wert = im_text.get(name) or args.get(name)
+            if wert:
+                weich[name] = str(wert)
+        return weich
+
+    @staticmethod
+    def _vorspann_ohne_filter(kennung: str, weg: dict[str, str]) -> str:
+        """Vermerk vor den Treffern, dass die Suche mit diesen Filtern nichts ergab (Issue #264, #464)."""
+        if len(weg) > 1:
+            return (
+                f"Keine Treffer für {kennung}: Kein Dokument mit diesen Wörtern hat den gespeicherten "
+                f"Korrespondenten „{weg['korrespondent']}“ und das gespeicherte Steuerjahr „{weg['steuerjahr']}“ "
+                "(viele Dokumente haben beides nicht). "
+                "Dieselbe Suche ohne die Filter korrespondent und steuerjahr:\n"
+            )
+        if "steuerjahr" in weg:
+            return (
+                f"Keine Treffer für {kennung}: Kein Dokument mit diesen Wörtern hat das gespeicherte "
+                f"Steuerjahr „{weg['steuerjahr']}“ (viele Dokumente haben gar keines). "
+                "Dieselbe Suche ohne den Filter steuerjahr:\n"
+            )
+        return (
+            f"Keine Treffer für {kennung}: Kein Dokument mit diesen Wörtern hat den gespeicherten "
+            f"Korrespondenten „{weg['korrespondent']}“ (viele Dokumente haben gar keinen). "
+            "Dieselbe Suche ohne den Filter korrespondent:\n"
+        )
 
     def _suche_im_index(self, args: dict) -> list[dict]:
         """Suche mit geprueften Argumenten (:func:`such_argumente`); Fehler als :class:`WerkzeugFehler`."""

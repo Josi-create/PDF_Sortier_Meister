@@ -49,8 +49,8 @@ about using the program from the manual (see [Search, mails and chat](05-suche-c
 
 1. Click a PDF on the left. The middle shows the preview and suggests a file name.
 2. Adjust the name if needed.
-3. Click the target folder on the right. The PDF is moved, renamed and its metadata saved, all in
-   one step. `Ctrl+Z` undoes it.
+3. Click the target folder on the right. The PDF is moved and renamed, and its metadata is kept
+   with the document, all in one step. `Ctrl+Z` undoes it.
 
 Tip for beginners: practise on a copy of a scan folder first. The program really moves and
 renames files.

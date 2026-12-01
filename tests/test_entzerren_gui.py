@@ -180,8 +180,10 @@ def test_von_hand_dialog_ist_vorbelegt_und_verschobene_ecken_gelten(qtbot, main_
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und von Hand entzerren").trigger()
     qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "foto.pdf").exists(), timeout=20000)
-    b, h, _n = _seite(scan / "foto.pdf")
-    assert dlg.aufrufe and b / h == pytest.approx(1000 / 300, rel=0.05)  # die verschobenen Ecken, nicht A4
+    assert dlg.aufrufe and _seite(scan / "foto.pdf") == (842, 595, 1)  # Seite: A4 quer (#348)
+    with pymupdf.open(scan / "foto.pdf") as doc:
+        rahmen = pymupdf.Rect(doc[0].get_image_info()[0]["bbox"])
+    assert rahmen.width / rahmen.height == pytest.approx(1000 / 300, rel=0.05)  # das Bild: die verschobenen Ecken
 
 
 def test_einstellung_tonwerte_gilt(qtbot, main_window, scan, monkeypatch):  # noqa: F811

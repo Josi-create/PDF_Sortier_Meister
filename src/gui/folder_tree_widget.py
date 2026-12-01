@@ -92,7 +92,7 @@ class FolderTreeWidget(QWidget):
     # Zusatztext fuer die Tooltips einzelner Ordner-Items: erklaert den
     # Kern-Workflow, der sonst fuer neue Nutzer unsichtbar ist (Issue #51).
     _CLICK_HINT = (
-        tr("\n\nEinfachklick: ausgewaehlte PDF hierher verschieben.\n"
+        tr("\n\nEinfachklick: ausgewählte PDF hierher verschieben.\n"
         "Doppelklick oder Pfeil rechts klappt auf, * klappt alle Unterordner auf.\n"
         "Rechtsklick: weitere Aktionen.")
     )
@@ -244,11 +244,11 @@ class FolderTreeWidget(QWidget):
         # werden (tiefe Ebenen, OneDrive), und wuerde sonst doppelt umschalten.
         self.tree.setExpandsOnDoubleClick(False)
         self.tree.setToolTip(
-            tr("Einfachklick auf einen Ordner: ausgewaehlte PDF hierher verschieben.\n"
+            tr("Einfachklick auf einen Ordner: ausgewählte PDF hierher verschieben.\n"
             "Doppelklick oder Pfeil rechts klappt einen Ordner auf, * alle Unterordner.\n"
-            "Links oeffnen: Rechtsklick > \"Ordner links öffnen\".\n"
+            "Links öffnen: Rechtsklick > \"Ordner links öffnen\".\n"
             "Rechtsklick: weitere Aktionen.\n"
-            "PDFs koennen auch per Drag & Drop hierher gezogen werden.\n"
+            "PDFs können auch per Drag & Drop hierher gezogen werden.\n"
             "Links markierter Ordner: Klick (oder Ordnerzeile hierher ziehen) verschiebt "
             "den ganzen Ordner, Strg+Ziehen kopiert ihn.")
         )

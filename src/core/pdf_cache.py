@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from threading import Lock
+from threading import Event, Lock
 from typing import Optional, Callable
 
 from PyQt6.QtCore import QThread, pyqtSignal, QObject
@@ -52,10 +52,16 @@ class PDFAnalysisResult:
     llm_fetched: bool = False  # True wenn LLM-Vorschläge abgerufen wurden
     # Lesbarkeit der OCR (alle, gut) fuer die Markierung "Text schlecht erkannt" (Issue #47); None = unbekannt
     ocr_lesbarkeit: Optional[tuple[int, int]] = None
+    # Seiten, deren Texterkennung wegen der Zeitgrenze fehlt (Issue #415); nur fuer diesen Programmlauf
+    ocr_ohne_seiten: tuple[int, ...] = ()
 
 
 class PDFAnalysisWorker(QThread):
     """Worker-Thread für Hintergrund-PDF-Analyse."""
+
+    # Zeitgrenze fuer die Texterkennung einer Datei (Issue #415). Danach geht es mit dem bis dahin
+    # erkannten Text weiter, damit eine schwierige Datei nicht die Vorschlaege aller anderen aufhaelt.
+    OCR_FRIST_S = 180.0
 
     # Signale
     analysis_complete = pyqtSignal(Path, object)  # (pdf_path, PDFAnalysisResult)
@@ -71,6 +77,9 @@ class PDFAnalysisWorker(QThread):
         # PDF landete vorher mehrfach in der Queue (Pre-Cache + Klick + Klick),
         # jede Kopie lief die volle OCR erneut.
         self._queued: dict[Path, int] = {}
+        # Issue #415: Ein Klick ueberholt eine laufende Vorab-Analyse
+        self._current_priority = 0
+        self._ueberholen = Event()
 
     def add_task(self, pdf_path: Path, priority: int = 5):
         """
@@ -88,6 +97,11 @@ class PDFAnalysisWorker(QThread):
             if known is not None and known <= priority:
                 return
             self._queued[pdf_path] = priority
+            # Angeklickte Datei (Prioritaet 1): eine gerade laufende Vorab-Analyse einer anderen
+            # Datei bricht ab und stellt sich wieder an (Issue #415)
+            if (priority <= 1 and self._current_pdf is not None and self._current_pdf != pdf_path
+                    and self._current_priority > priority):
+                self._ueberholen.set()
         self._queue.put((priority, time.time(), pdf_path))
 
     def queued_count(self) -> int:
@@ -108,6 +122,7 @@ class PDFAnalysisWorker(QThread):
             if self._queued.get(pdf_path) != priority:
                 return None  # ueberholt oder schon analysiert
             del self._queued[pdf_path]
+            self._current_priority = priority
         return pdf_path
 
     def add_urgent(self, pdf_path: Path):
@@ -133,7 +148,7 @@ class PDFAnalysisWorker(QThread):
         """Worker-Loop."""
         from src.core.office_analyse import analysiere as office_analysiere
         from src.core.office_convert import ist_office_datei
-        from src.core.pdf_analyzer import PDFAnalyzer
+        from src.core.pdf_analyzer import AnalyseAbgebrochen, PDFAnalyzer
 
         while self._running:
             try:
@@ -148,6 +163,8 @@ class PDFAnalysisWorker(QThread):
 
                 with self._lock:
                     self._current_pdf = pdf_path
+                    prioritaet = self._current_priority
+                    self._ueberholen.clear()
 
                 # PDF analysieren
                 try:
@@ -167,6 +184,8 @@ class PDFAnalysisWorker(QThread):
                         pages, ocr_used = 1, False
                     else:
                         with PDFAnalyzer(pdf_path) as analyzer:
+                            analyzer.ocr_frist_s = self.OCR_FRIST_S
+                            analyzer.ocr_abbrechen = self._ueberholen.is_set
                             result = PDFAnalysisResult(
                                 pdf_path=pdf_path,
                                 extracted_text=analyzer.extract_text(),
@@ -174,6 +193,7 @@ class PDFAnalysisWorker(QThread):
                                 dates=analyzer.extract_dates(),
                                 file_modified=pdf_path.stat().st_mtime,
                                 ocr_lesbarkeit=analyzer.ocr_lesbarkeit,
+                                ocr_ohne_seiten=tuple(analyzer.ocr_ohne_seiten),
                             )
                             pages = analyzer.page_count
                             ocr_used = analyzer.ocr_used
@@ -183,9 +203,16 @@ class PDFAnalysisWorker(QThread):
                     line = (f"Analyse {pdf_path.name} {ms:.0f} ms: seiten {pages} | "
                             f"ocr {'ja' if ocr_used else 'nein'} | "
                             f"zeichen {len(result.extracted_text)}")
+                    if result.ocr_ohne_seiten:
+                        line += f" | zeitgrenze {self.OCR_FRIST_S:.0f} s, ohne seiten {len(result.ocr_ohne_seiten)}"
                     (logger.info if ms >= 100 else logger.debug)(line)
 
                     self.analysis_complete.emit(pdf_path, result)
+
+                except AnalyseAbgebrochen:
+                    # Ein Klick hat die Vorab-Analyse ueberholt: wieder anstellen, kein Ergebnis melden
+                    logger.debug("Vorab-Analyse unterbrochen, eine angeklickte Datei geht vor")
+                    self.add_task(pdf_path, prioritaet)
 
                 except Exception as e:
                     self.analysis_error.emit(pdf_path, str(e))

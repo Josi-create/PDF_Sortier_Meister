@@ -78,7 +78,7 @@ def test_modellname_im_hinweis():
 @pytest.mark.parametrize("fehler, nur_dokument", [
     ("KI hat keinen Vorschlag geliefert.", True),
     ("KI hat keinen Dateinamen geliefert.", True),
-    ("KI-Dateiname bestand nur aus ungueltigen Zeichen.", True),
+    ("KI-Dateiname bestand nur aus ungültigen Zeichen.", True),
     ("Ollama HTTP 500: error starting llama-server", False),
     ("", False),
 ])

@@ -49,8 +49,8 @@ Fragen zur Bedienung aus dem Handbuch (siehe [Suche, Mails und Chat](05-suche-ch
 
 1. Links eine PDF anklicken. Die Mitte zeigt die Vorschau und schlägt einen Dateinamen vor.
 2. Den Namen bei Bedarf anpassen.
-3. Rechts auf den Zielordner klicken. Die PDF wird verschoben, umbenannt und die Metadaten
-   werden gespeichert, alles in einem Schritt. `Strg+Z` macht es rückgängig.
+3. Rechts auf den Zielordner klicken. Die PDF wird verschoben und umbenannt, und die Metadaten
+   werden am Dokument notiert, alles in einem Schritt. `Strg+Z` macht es rückgängig.
 
 Tipp für den Anfang: Erst mit einer Kopie eines Scan-Ordners üben. Das Programm verschiebt und
 benennt Dateien wirklich um.

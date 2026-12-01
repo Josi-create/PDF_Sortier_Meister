@@ -258,6 +258,55 @@ def test_jeder_markierte_text_hat_eine_englische_uebersetzung():
     )
 
 
+# Issue #480: sichtbare Texte schreiben Umlaute und ß, nicht „ae/oe/ue/ss“.
+# Buchstabenfolgen, in denen „ue“ oder „oe“ zu Recht steht: neue, Steuer, Dauer, genaue,
+# aktuell, manuell, Quelle, quer, zuerst, Poe (Name eines Anbieters).
+_UMSCHRIFT_ERLAUBT = re.compile(r"qu|[ae]ue|uell|zuerst|^poe", re.IGNORECASE)
+_UMSCHRIFT = re.compile(r"ae|oe|ue", re.IGNORECASE)
+_UMSCHRIFT_SZ = re.compile(
+    r"gross|schliess|strasse|maessig|mässig|ausser|heiss|gruess|grüss|fuss", re.IGNORECASE
+)
+#: einzelne Wörter, die trotzdem so heißen (Fremdwörter, Eigennamen); klein geschrieben
+_UMSCHRIFT_AUSNAHMEN: set[str] = set()
+
+
+def _umschrift_woerter(text: str) -> list[str]:
+    """Wörter eines sichtbaren Textes, die nach Umschrift statt Umlaut oder ß aussehen."""
+    ohne_felder = re.sub(r"\{[^{}]*\}", " ", text)  # Platzhalter wie {geaendert} sind Bezeichner
+    funde = []
+    for wort in re.findall(r"[A-Za-zÄÖÜäöüß]+", ohne_felder):
+        if wort.lower() in _UMSCHRIFT_AUSNAHMEN:
+            continue
+        if _UMSCHRIFT.search(_UMSCHRIFT_ERLAUBT.sub("_", wort)) or _UMSCHRIFT_SZ.search(wort):
+            funde.append(wort)
+    return funde
+
+
+def test_umschrift_wird_erkannt():
+    assert _umschrift_woerter("Keine PDF ausgewaehlt") == ["ausgewaehlt"]
+    assert _umschrift_woerter("Schliessen") == ["Schliessen"]
+    assert _umschrift_woerter("Oeffnen und pruefen, Ueber") == ["Oeffnen", "pruefen", "Ueber"]
+    assert _umschrift_woerter("{geaendert} Dateien geändert, {groesse} groß") == []
+    assert _umschrift_woerter(
+        "Neue Steuerauswertung: aktuelle Quelle zuerst, Dauer genauer, manuell über Poe"
+    ) == []
+    assert _umschrift_woerter("Schließen, Straße, regelmäßig, Passwort, lässt, muss") == []
+
+
+def test_sichtbare_texte_schreiben_umlaute_statt_umschrift():
+    """Issue #480: kein „ae/oe/ue“ und kein „ss“ statt „ß“ in den Texten der Oberfläche."""
+    funde = {
+        orte[0]: woerter
+        for text, orte in markierte_texte().items()
+        if (woerter := _umschrift_woerter(text.split("\x04")[-1]))
+    }
+    assert not funde, (
+        f"{len(funde)} Texte mit Umschrift statt Umlaut/ß (im Code und in en.po ändern; ein echtes "
+        "Fremdwort in _UMSCHRIFT_AUSNAHMEN eintragen): "
+        + "; ".join(f"{ort}: {', '.join(woerter)}" for ort, woerter in list(funde.items())[:15])
+    )
+
+
 def _felder(text: str) -> list[str]:
     return sorted(feld for _, feld, _, _ in string.Formatter().parse(text) if feld is not None)
 
@@ -297,6 +346,46 @@ def test_einstellungsdialog_auf_englisch(qtbot, fresh_config, sprache):
     assert dlg.windowTitle() == "Settings"
 
 
+def test_eingebaute_vorlagen_haben_eine_englische_fassung(sprache):
+    """Issue #479: Jeder eingebaute Vorlagenname ist übersetzt, der deutsche bleibt der Schlüssel."""
+    from src.core.filename_placeholders import PRESETS, preset_display_name
+
+    deutsch = [name for name, _muster in PRESETS]
+    assert [preset_display_name(name) for name in deutsch] == deutsch
+    sprache("en")
+    englisch = [preset_display_name(name) for name in deutsch]
+    for de, en in zip(deutsch, englisch):
+        assert en != de, f"Vorlage {de!r} hat keine englische Fassung"
+    assert len(set(englisch)) == len(englisch)
+    assert preset_display_name("Mieter") == "Mieter"
+
+
+def test_vorlagen_auswahl_auf_englisch(qtbot, fresh_config, sprache):
+    """Issue #479: Die Auswahl „Vorlage“ zeigt englische Namen; selbst gespeicherte Muster bleiben."""
+    from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
+    from src.gui.settings_dialog import SettingsDialog
+
+    fresh_config.set(CUSTOM_PATTERNS_KEY, [{"name": "Mieter", "pattern": "{jahr}_{kontakt}_Miete"}])
+    sprache("en")
+    dlg = SettingsDialog()
+    qtbot.addWidget(dlg)
+    combo = dlg.pattern_preset_combo
+    assert [combo.itemText(i) for i in range(combo.count())] == [
+        "Default – AI decides on its own",
+        "Invoices & receipts",
+        "Case files & projects",
+        "Office initials first (JK 2024-03-12-Subject)",
+        "Mieter",
+        "Custom pattern",
+    ]
+    # Auswahl wirkt wie bisher: Vorlage füllt das Muster, eingebaute ist nicht löschbar
+    combo.setCurrentIndex(1)
+    dlg._on_pattern_preset_activated(1)
+    assert dlg.pattern_input.text() == "{datum}_{kategorie}_{kontakt}_{betreff}"
+    assert dlg._selected_custom_pattern() is None
+    assert not dlg.pattern_delete_btn.isEnabled()
+
+
 @pytest.mark.parametrize("kuerzel, reiter", [("de", "Allgemein"), ("en", "General")])
 def test_sprachwahl_steht_zuoberst_im_reiter_allgemein(qtbot, fresh_config, sprache, kuerzel, reiter):
     """Issue #235: die Sprachwahl ist in beiden Sprachen auf den ersten Blick zu finden."""
@@ -322,7 +411,10 @@ def test_begruendung_wird_erst_bei_der_anzeige_uebersetzt(sprache):
     sprache("en")
     assert reason_display("KI-Vorschlag") == "AI suggestion"
     assert reason_display("Gelernt: ähnlich zu brief.pdf") == "Learned: similar to brief.pdf"
-    assert reason_display("Muster: Rechnungen & Belege") == "Pattern: Rechnungen & Belege"
+    assert reason_display("Muster: Rechnungen & Belege") == "Pattern: Invoices & receipts"
+    assert reason_display("Muster: Büro-Kürzel voran") == "Pattern: Office initials first"
+    assert reason_display("Muster: Eigenes Muster") == "Pattern: Custom pattern"
+    assert reason_display("Muster: Mieter") == "Pattern: Mieter"  # selbst gespeichert: Name bleibt
     assert reason_display("etwas anderes") == "etwas anderes"
     assert kind_from_reason("KI-Vorschlag") == KIND_KI
     assert kind_from_reason("Gelernt: ähnlich zu brief.pdf") == KIND_LEARNED

@@ -91,15 +91,15 @@ class SettingsDialog(QDialog):
     # KI ist ein Hauptfeature, nicht "optional"). Kein hartkodierter Index
     # mehr noetig - siehe _provider_id_at()/_index_for_provider().
     _LLM_PROVIDERS: list[tuple[str, str]] = [
-        ("ollama", tr("Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key noetig)")),
+        ("ollama", tr("Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key nötig)")),
         ("ollama_cloud", tr("Ollama Cloud (Ollama-Modelle in der Cloud, API-Key)")),
         ("strata", tr("Strata (lokaler Modell-Server, OpenAI-kompatibel, eigener Key)")),
-        ("lmstudio", tr("LM Studio (lokal auf diesem Rechner, kein API-Key noetig)")),
+        ("lmstudio", tr("LM Studio (lokal auf diesem Rechner, kein API-Key nötig)")),
         ("openrouter", tr("OpenRouter (viele Modelle, ein API-Key)")),
         ("poe", tr("Poe.com (viele KI-Modelle, ein API-Key)")),
         ("claude", tr("Anthropic Claude")),
         ("openai", tr("OpenAI GPT")),
-        ("none", tr("Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschraenkt)")),
+        ("none", tr("Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschränkt)")),
     ]
     _LLM_PROVIDER_INDEX = {pid: i for i, (pid, _) in enumerate(_LLM_PROVIDERS)}
     # Provider-Combo des eigenen Chat-Modells (Issue #166/#167): dieselben
@@ -304,7 +304,7 @@ class SettingsDialog(QDialog):
         self.base_url_input = QLineEdit()
         self.base_url_input.setPlaceholderText("http://localhost:11434")
         self.base_url_input.setToolTip(
-            tr("Nur fuer lokale Server (Ollama, Strata, LM Studio): URL des Servers.\n"
+            tr("Nur für lokale Server (Ollama, Strata, LM Studio): URL des Servers.\n"
             "Leer = Standard-URL (siehe Platzhalter).")
         )
         api_layout.addRow(tr("Server-URL:"), self.base_url_input)
@@ -363,9 +363,9 @@ class SettingsDialog(QDialog):
         self.max_tokens_spin.setRange(100, 8000)
         self.max_tokens_spin.setValue(2000)
         self.max_tokens_spin.setToolTip(
-            tr("Obergrenze fuer die Antwortlaenge. Reasoning-Modelle (z.B. GLM, "
+            tr("Obergrenze für die Antwortlänge. Reasoning-Modelle (z.B. GLM, "
             "DeepSeek-R1) verbrauchen davon zuerst ihr 'Nachdenken' - bei zu "
-            "kleinem Wert kommt eine leere Antwort zurueck.")
+            "kleinem Wert kommt eine leere Antwort zurück.")
         )
         self.max_tokens_spin.setSuffix(tr(" Tokens"))
         advanced_layout.addRow(tr("Max. Tokens:"), self.max_tokens_spin)
@@ -646,9 +646,9 @@ class SettingsDialog(QDialog):
         sep_row.setSpacing(4)
         self.pattern_sep_buttons = []
         for label, sep, tip in (
-            (tr("Leerzeichen"), " ", tr("Leerzeichen einfuegen")),
-            ("_", "_", tr("Unterstrich einfuegen")),
-            ("-", "-", tr("Bindestrich einfuegen")),
+            (tr("Leerzeichen"), " ", tr("Leerzeichen einfügen")),
+            ("_", "_", tr("Unterstrich einfügen")),
+            ("-", "-", tr("Bindestrich einfügen")),
         ):
             btn = QPushButton(label)
             btn.setToolTip(tip)
@@ -795,12 +795,12 @@ class SettingsDialog(QDialog):
 
     def _rebuild_pattern_presets(self):
         """Combo neu befuellen: eingebaute Vorlagen, gespeicherte Muster, "Eigenes"."""
-        from src.core.filename_placeholders import all_presets
+        from src.core.filename_placeholders import all_presets, preset_display_name
         self._pattern_presets = all_presets(self._custom_patterns())
         self.pattern_preset_combo.blockSignals(True)
         self.pattern_preset_combo.clear()
         for name, _pattern in self._pattern_presets:
-            self.pattern_preset_combo.addItem(name)
+            self.pattern_preset_combo.addItem(preset_display_name(name))
         self.pattern_preset_combo.blockSignals(False)
 
     def _selected_custom_pattern(self) -> tuple[str, str] | None:
@@ -1073,7 +1073,7 @@ class SettingsDialog(QDialog):
         )
         self.owner_emails_input.setToolTip(
             tr("Ihre eigenen E-Mail-Adressen (kommagetrennt).\n"
-            "Mehrere Adressen moeglich. Hilft der KI, Sie als Empfaenger\n"
+            "Mehrere Adressen möglich. Hilft der KI, Sie als Empfänger\n"
             "und nicht als Korrespondent zu erkennen, wenn die Adresse\n"
             "auf einem Dokument steht.")
         )
@@ -1262,17 +1262,17 @@ class SettingsDialog(QDialog):
             explorer_layout = QVBoxLayout(explorer_group)
 
             self.explorer_menu_checkbox = QCheckBox(
-                tr("Im Rechtsklick-Menue des Explorers anzeigen "
-                "(\"PDF Sortier Meister von hier oeffnen\")")
+                tr("Im Rechtsklick-Menü des Explorers anzeigen "
+                "(\"PDF Sortier Meister von hier öffnen\")")
             )
             self.explorer_menu_checkbox.setToolTip(
-                tr("Fuegt einen Eintrag zum Kontextmenue hinzu fuer:\n"
+                tr("Fügt einen Eintrag zum Kontextmenü hinzu für:\n"
                 "  - Ordner (Rechtsklick auf Ordner-Icon)\n"
                 "  - Ordner-Hintergrund (Rechtsklick in den leeren Bereich)\n"
                 "  - PDF-Dateien (Ordner wird gewechselt, PDF selektiert,\n"
-                "    Umbenennungs-Dialog mit KI-Vorschlag oeffnet sich)\n"
-                "Laeuft das Programm bereits, wird der Pfad an die offene\n"
-                "Instanz uebergeben statt eine zweite zu starten.")
+                "    Umbenennungs-Dialog mit KI-Vorschlag öffnet sich)\n"
+                "Läuft das Programm bereits, wird der Pfad an die offene\n"
+                "Instanz übergeben statt eine zweite zu starten.")
             )
             explorer_layout.addWidget(self.explorer_menu_checkbox)
 
@@ -2618,7 +2618,7 @@ class SettingsDialog(QDialog):
             tr("mistralai/mistral-small (Mistral)"),
         ],
         "ollama_cloud": [
-            tr("gpt-oss:120b (OpenAI, gross, empfohlen)"),
+            tr("gpt-oss:120b (OpenAI, groß, empfohlen)"),
             tr("gpt-oss:20b (OpenAI, schnell)"),
             tr("gemma4:31b (Google)"),
             tr("deepseek-v4.1-flash (DeepSeek)"),
@@ -2648,8 +2648,8 @@ class SettingsDialog(QDialog):
         "claude": "sk-ant-...",
         "openai": "sk-...",
         "poe": tr("Poe API-Key von poe.com/api_key"),
-        "ollama": tr("Nicht noetig fuer Ollama"),
-        "lmstudio": tr("Nicht noetig fuer LM Studio"),
+        "ollama": tr("Nicht nötig für Ollama"),
+        "lmstudio": tr("Nicht nötig für LM Studio"),
         "openrouter": tr("sk-or-... von openrouter.ai/keys"),
         "ollama_cloud": tr("API-Key von ollama.com/settings/keys"),
     }
@@ -2742,7 +2742,7 @@ class SettingsDialog(QDialog):
         "„Modelle aktualisieren“ klicken.")
     )
     _LMSTUDIO_KEIN_MODELL = (
-        tr("LM Studio laeuft, bietet aber kein Modell an. In LM Studio "
+        tr("LM Studio läuft, bietet aber kein Modell an. In LM Studio "
         "ein Modell herunterladen bzw. laden.")
     )
 
@@ -2763,7 +2763,7 @@ class SettingsDialog(QDialog):
         else:
             self.model_combo.addItems(models)
             if models:
-                text, color = tr("LM Studio erkannt: {anzahl} Modell(e) verfuegbar.").format(anzahl=len(models)), "$gruen_status"
+                text, color = tr("LM Studio erkannt: {anzahl} Modell(e) verfügbar.").format(anzahl=len(models)), "$gruen_status"
             else:
                 text, color = self._LMSTUDIO_KEIN_MODELL, "$orange_text"
             self.lmstudio_status_label.setText(text)
@@ -3405,7 +3405,7 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(
                 self,
                 tr("Explorer-Integration"),
-                tr("Die Aenderung konnte nicht angewendet werden:\n{e}").format(e=e)
+                tr("Die Änderung konnte nicht angewendet werden:\n{e}").format(e=e)
             )
 
     def _test_connection(self):
@@ -3603,7 +3603,7 @@ class SettingsDialog(QDialog):
                     self, tr("Fehler"),
                     tr(
                         "Ollama Cloud antwortet nicht:\n{error}\n\n"
-                        "Pruefen Sie den API-Key (ollama.com/settings/keys) und den "
+                        "Prüfen Sie den API-Key (ollama.com/settings/keys) und den "
                         "Modellnamen."
                     ).format(error=error)
                 )
@@ -3633,7 +3633,7 @@ class SettingsDialog(QDialog):
                     self, tr("Fehler"),
                     tr(
                         "Ollama-Server nicht erreichbar:\n{msg}\n\n"
-                        "Pruefen Sie ob Ollama laeuft (z.B. 'ollama serve')\n"
+                        "Prüfen Sie ob Ollama läuft (z.B. 'ollama serve')\n"
                         "und die URL stimmt: {base_url}"
                     ).format(msg=msg, base_url=base_url)
                 )
@@ -3672,7 +3672,7 @@ class SettingsDialog(QDialog):
                 self, tr("Erfolg"),
                 tr(
                     "Verbindung zu Ollama erfolgreich!\nServer: {base_url}\n"
-                    "Version: {msg}\nGewaehltes Modell: {chosen}{extra}"
+                    "Version: {msg}\nGewähltes Modell: {chosen}{extra}"
                 ).format(base_url=base_url, msg=msg, chosen=chosen, extra="")
             )
         except Exception as e:
@@ -3736,11 +3736,11 @@ class SettingsDialog(QDialog):
                 api_key=api_key, model=model, base_url=base_url,
             ))
             if provider._client is None:
-                raise RuntimeError(tr("OpenAI-kompatibler Client nicht verfuegbar."))
+                raise RuntimeError(tr("OpenAI-kompatibler Client nicht verfügbar."))
             model_id = provider._get_model_id()
             if not model_id:
                 raise RuntimeError(
-                    tr("Kein Modell gefunden. Laeuft Strata unter {base_url}?").format(base_url=provider.base_url)
+                    tr("Kein Modell gefunden. Läuft Strata unter {base_url}?").format(base_url=provider.base_url)
                 )
             response = provider._create_chat_completion(
                 model=model_id,
@@ -3762,10 +3762,10 @@ class SettingsDialog(QDialog):
             )
         except Exception as e:
             if type(e).__name__ == "AuthenticationError":
-                text = (tr("Ungueltiger Strata API-Key.\n"
+                text = (tr("Ungültiger Strata API-Key.\n"
                         "Den Key zeigt Strata unter Connect (Taste k)."))
             elif type(e).__name__ == "APIConnectionError":
-                text = (tr("Keine Verbindung zu Strata unter {base_url}.\nLaeuft der Strata-Server?").format(base_url=base_url))
+                text = (tr("Keine Verbindung zu Strata unter {base_url}.\nLäuft der Strata-Server?").format(base_url=base_url))
             else:
                 text = tr("Verbindungsfehler: {0}").format(str(e))
             QMessageBox.critical(self, tr("Fehler"), text)
@@ -3789,7 +3789,7 @@ class SettingsDialog(QDialog):
                 api_key="", model=model, base_url=base_url,
             ))
             if provider._client is None:
-                raise RuntimeError(tr("OpenAI-kompatibler Client nicht verfuegbar."))
+                raise RuntimeError(tr("OpenAI-kompatibler Client nicht verfügbar."))
             model_id = provider._get_model_id()
             if not model_id:
                 raise RuntimeError(
@@ -3850,7 +3850,7 @@ class SettingsDialog(QDialog):
             if not models:
                 raise RuntimeError(
                     tr(
-                        "Keine Modelle gefunden. Laeuft Strata unter {base_url} und stimmt "
+                        "Keine Modelle gefunden. Läuft Strata unter {base_url} und stimmt "
                         "der API-Key?"
                     ).format(base_url=strata.base_url)
                 )
@@ -4004,7 +4004,7 @@ class SettingsDialog(QDialog):
         if not models:
             raise RuntimeError(
                 tr(
-                    "Keine Modelle gefunden. Laeuft Ollama unter {base_url}?\n"
+                    "Keine Modelle gefunden. Läuft Ollama unter {base_url}?\n"
                     "Modelle installieren mit: ollama pull llama3.1"
                 ).format(base_url=base_url)
             )

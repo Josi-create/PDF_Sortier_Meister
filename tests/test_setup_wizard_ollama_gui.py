@@ -52,7 +52,7 @@ def test_local_recommendation_preselects_ollama(qtbot, fresh_config, monkeypatch
     w, page = _wizard_on_provider_page(qtbot)
 
     assert page.get_provider_id() == "ollama"
-    assert "installiert und laeuft" in page.ollama_status_label.text()
+    assert "installiert und läuft" in page.ollama_status_label.text()
     assert "Ollama lokal" in page.hardware_label.text()
     ollama_radio = page._radios[_PROVIDER_IDS.index("ollama")]
     assert ollama_radio.text().endswith("(empfohlen)")
@@ -119,7 +119,7 @@ def test_ollama_page_without_installation(qtbot, fresh_config, monkeypatch):
     w.next()
     api_page = w.page(PAGE_API_KEY)
     assert not api_page.pull_btn.isEnabled()
-    assert "Erneut pruefen" in api_page.models_status_label.text()
+    assert "Erneut prüfen" in api_page.models_status_label.text()
     assert api_page.ollama_warning_label.isVisible()
     assert "gemma4:e2b-it-qat" in api_page.pull_btn.text()  # Fallback-Modell
 

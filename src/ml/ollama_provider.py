@@ -361,7 +361,7 @@ class OllamaProvider(LLMProvider):
         if not self.is_available():
             return LLMResponse(success=False, error_message=tr("Ollama-Provider nicht konfiguriert."))
         if not available_folders:
-            return LLMResponse(success=False, error_message=tr("Keine Zielordner verfuegbar."))
+            return LLMResponse(success=False, error_message=tr("Keine Zielordner verfügbar."))
 
         prompt = self._build_classification_prompt(text, available_folders, keywords, detected_date)
         system_prompt = "Du bist ein Assistent zum Sortieren von Dokumenten. Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt."

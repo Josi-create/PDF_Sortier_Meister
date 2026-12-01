@@ -44,4 +44,4 @@ def test_llm_filename_with_email_is_sanitized():
 def test_llm_filename_only_invalid_chars_is_rejected():
     clf = _make_classifier("@@@.pdf")
     assert _call(clf) is None
-    assert "ungueltigen Zeichen" in clf.last_llm_error
+    assert "ungültigen Zeichen" in clf.last_llm_error

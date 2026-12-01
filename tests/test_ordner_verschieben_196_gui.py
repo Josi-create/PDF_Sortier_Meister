@@ -562,6 +562,21 @@ def test_ki_fehler_wird_gemeldet_und_knopf_wieder_frei(qtbot, szene, monkeypatch
     assert win.ordner_ki_btn.isEnabled()
 
 
+def test_ki_fehlertext_steht_nicht_im_protokoll(qtbot, szene, monkeypatch, caplog):
+    """Issue #478: Was wie ein Fehler des Anbieters aussieht, kann die Antwort der KI sein."""
+    win = szene.win
+    monkeypatch.setattr(win.hybrid_classifier, "llm_provider",
+                        FakeProvider("[Fehlerhaft: Schreiben der Musterbank an Max Mustermann]"))
+    monkeypatch.setattr(win.hybrid_classifier, "llm_enabled", True)
+    _markieren(qtbot, szene)
+    with caplog.at_level("DEBUG"):
+        win.ordner_ki_btn.click()
+        qtbot.waitUntil(lambda: bool(szene.dialoge.warnungen), timeout=5000)
+    assert "Musterbank" in szene.dialoge.warnungen[-1][1]  # der Nutzer sieht den Grund weiterhin
+    assert "Musterbank" not in caplog.text and "Mustermann" not in caplog.text
+    assert win.ordner_ki_btn.isEnabled()
+
+
 def test_ki_antwort_fuer_vorhandenen_vorschlag_bestaetigt_ihn(qtbot, szene, monkeypatch):
     win = szene.win
     monkeypatch.setattr(win.hybrid_classifier, "llm_provider", FakeProvider('{"zielordner": "Ablage/Steuer 2025"}'))
