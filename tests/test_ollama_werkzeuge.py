@@ -189,7 +189,7 @@ def test_payload_struktur(server):
     assert timeout == OllamaProvider.REQUEST_TIMEOUT
     assert payload["model"] == "llama3.1"
     assert payload["stream"] is False
-    assert payload["options"] == {"temperature": 0.2, "num_predict": 777}
+    assert payload["options"] == {"temperature": 0.2, "num_predict": 777, "num_ctx": 8192}
     assert payload["tools"] == [{
         "type": "function",
         "function": {"name": "suche", "description": "Durchsucht den Dokumentindex.", "parameters": SUCHE.parameter},

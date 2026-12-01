@@ -8000,6 +8000,18 @@ msgid "In den Einstellungen ein vorhandenes Modell auswählen."
 msgstr "Select an existing model in the settings."
 
 #: src/ml/llm_hinweis.py
+msgid "Die Anfrage ist zu lang für das Modell {modell_name}."
+msgstr "The request is too long for the model {modell_name}."
+
+#: src/ml/llm_hinweis.py
+msgid "Kürzer fragen oder in den Einstellungen ein Modell mit größerem Kontext wählen."
+msgstr "Ask a shorter question or choose a model with a larger context in the settings."
+
+#: src/ml/ollama_provider.py
+msgid "[Die Frage ist mit den gefundenen Dokumenten zu lang für das Modell. Bitte kürzer fragen oder ein Modell mit größerem Kontext wählen.]"
+msgstr "[With the documents found, the question is too long for the model. Please ask a shorter question or choose a model with a larger context.]"
+
+#: src/ml/llm_hinweis.py
 msgid "Das Modell {modell_name} passt nicht in den Speicher des Rechners."
 msgstr "The model {modell_name} does not fit into the computer's memory."
 

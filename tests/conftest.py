@@ -368,3 +368,20 @@ def hintergrund_worker_beenden(monkeypatch):
                 worker.wait(5000)
         except RuntimeError:
             pass  # Qt-Objekt schon geloescht
+
+
+@pytest.fixture(autouse=True)
+def ollama_kontext_ohne_rechner(monkeypatch):
+    """Die Kontextgroesse fuer Ollama haengt in Tests nicht am Rechner (Issue #489).
+
+    Keine Hardware-Erkennung (feste Grenzen: Basis 8192, Kappe 16384), keine Abfrage,
+    womit ein Modell gerade geladen ist, und kein ``OLLAMA_CONTEXT_LENGTH`` aus der
+    Umgebung des Entwicklers. Tests dazu ersetzen die Funktionen selbst und gewinnen damit."""
+    from src.ml import ollama_kontext
+
+    ollama_kontext.zuruecksetzen()
+    monkeypatch.delenv("OLLAMA_CONTEXT_LENGTH", raising=False)
+    monkeypatch.setattr(ollama_kontext, "grenzen", lambda: (8192, 16384))
+    monkeypatch.setattr(ollama_kontext, "geladener_kontext", lambda *a, **k: 0)
+    yield
+    ollama_kontext.zuruecksetzen()

@@ -36,6 +36,7 @@ from src.ml.llm_provider import (
     WerkzeugAufruf,
     WerkzeugAntwort,
 )
+from src.ml import ollama_kontext
 from src.ml.ollama_launcher import http_error_text
 from src.ml.llm_hinweis import ist_modellabsturz
 from src.i18n import tr
@@ -203,7 +204,7 @@ class OllamaProvider(LLMProvider):
             payload["think"] = self._think_mode
 
         data, error = self._post_chat(url, payload)
-        if error and "HTTP 400" in error and "think" in payload:
+        if error and "HTTP 400" in error and "think" in payload and not ollama_kontext.ist_kontextfehler(error):
             self._think_mode = None
             payload.pop("think", None)
             data, error = self._post_chat(url, payload)
@@ -245,8 +246,54 @@ class OllamaProvider(LLMProvider):
         except ValueError:
             return False
 
+    # ------------------------------------------------------------------ #
+    # Kontextgroesse (Issue #489)                                        #
+    # ------------------------------------------------------------------ #
+
+    def _sendet_num_ctx(self) -> bool:
+        """Der lokale Server bekommt ``num_ctx``; Ollama Cloud verwaltet den Kontext selbst."""
+        return True
+
+    def _kontext_setzen(self, payload: dict) -> None:
+        """Traegt ``options.num_ctx`` passend zu Eingabe und Antwortbudget ein (Issue #489).
+
+        Ohne Angabe gilt Ollamas Standard von 4096 Token; laengere Prompts lehnt
+        der Server ab oder schneidet sie still ab. Passt die Eingabe auch in den
+        groessten erlaubten Kontext nicht, werden vorher Werkzeug-Ergebnisse
+        gekuerzt. Details in :mod:`src.ml.ollama_kontext`.
+        """
+        if not self._sendet_num_ctx():
+            return
+        optionen = payload.setdefault("options", {})
+        try:
+            antwort = max(0, int(optionen.get("num_predict") or 0))
+        except (TypeError, ValueError):
+            antwort = 0
+        url, modell = self._get_base_url(), self._get_model_id()
+        ollama_kontext.nachrichten_kuerzen(payload, ollama_kontext.prompt_budget(url, modell, antwort))
+        bedarf = ollama_kontext.tokens_schaetzen(payload) + antwort
+        optionen["num_ctx"] = ollama_kontext.kontext_waehlen(
+            url, modell, bedarf,
+            geladen=lambda: ollama_kontext.geladener_kontext(url, modell, self._headers()),
+        )
+
+    def prompt_budget_zeichen(self, antwort_tokens: int) -> int | None:
+        """So viele Zeichen darf die Eingabe (System- und Nutzertext, Werkzeuge) haben (Issue #489).
+
+        Der Chat laesst damit lieber vorab gefundene Dokumente weg, als einen
+        Prompt zu schicken, der nicht in den Kontext passt. ``None`` = keine Grenze.
+        """
+        if not self._sendet_num_ctx():
+            return None
+        tokens = ollama_kontext.prompt_budget(self._get_base_url(), self._get_model_id(), antwort_tokens)
+        return int(tokens * ollama_kontext.ZEICHEN_JE_TOKEN)
+
     def _post_chat(self, url: str, payload: dict) -> tuple[Optional[dict], Optional[str]]:
         """POST an /api/chat; liefert (JSON-Antwort, Fehlertext).
+
+        Vorher wird die Kontextgroesse eingetragen (:meth:`_kontext_setzen`).
+        Lehnt Ollama trotzdem ab, weil die Anfrage nicht in den Kontext passt,
+        folgt ein zweiter Versuch mit der naechsten Stufe.
 
         Stuerzt das Modell bei Ollama waehrend der Anfrage ab (HTTP 500 "error
         reading llama-server response" oder "... has terminated"), wird einmal
@@ -254,7 +301,15 @@ class OllamaProvider(LLMProvider):
         neu, und der zweite Anlauf gelingt oft (Live-Test 19.11.2026: Absturz
         beim ersten Laden direkt nach dem Start von Ollama).
         """
+        self._kontext_setzen(payload)
         data, error = self._post_chat_einmal(url, payload)
+        if error and self._sendet_num_ctx() and ollama_kontext.ist_kontextfehler(error):
+            hoeher = ollama_kontext.kontext_anheben(
+                self._get_base_url(), self._get_model_id(), int(payload["options"].get("num_ctx") or 0))
+            if hoeher:
+                logger.warning("Ollama: Kontext %s reicht nicht, zweiter Versuch mit %s", payload["options"].get("num_ctx"), hoeher)
+                payload["options"]["num_ctx"] = hoeher
+                data, error = self._post_chat_einmal(url, payload)
         if error and ist_modellabsturz(error):
             logger.warning("Ollama-Modell abgestuerzt, zweiter Versuch: %s", error)
             time.sleep(self.ABSTURZ_PAUSE)
@@ -439,8 +494,15 @@ class OllamaProvider(LLMProvider):
 
         from src.rag.prompts import build_context_block, build_user_prompt
 
-        context_block = build_context_block(context_docs)
-        user_prompt = build_user_prompt(user_question, context_block=context_block)
+        # Issue #489: lieber weniger Dokumente als ein Prompt, der nicht in den Kontext passt
+        context_docs = list(context_docs or [])
+        budget = self.prompt_budget_zeichen(max_tokens)
+        while True:
+            context_block = build_context_block(context_docs)
+            user_prompt = build_user_prompt(user_question, context_block=context_block)
+            if budget is None or len(context_docs) <= 1 or len(system_prompt) + len(user_prompt) <= budget:
+                break
+            context_docs.pop()
 
         payload = {
             "model": self._get_model_id(),
@@ -455,6 +517,7 @@ class OllamaProvider(LLMProvider):
             },
         }
         # KEIN format:json - wir wollen natuerliche Sprache mit [N]-Markern.
+        self._kontext_setzen(payload)
 
         body = json.dumps(payload).encode("utf-8")
         url = f"{self._get_base_url()}/api/chat"
@@ -467,6 +530,13 @@ class OllamaProvider(LLMProvider):
         try:
             with urllib.request.urlopen(req, timeout=self.REQUEST_TIMEOUT) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            fehler = http_error_text(e)
+            if ollama_kontext.ist_kontextfehler(fehler):
+                # Issue #489: verstaendlich statt leer; der Chat zeigt den Text als Antwort
+                return tr("[Die Frage ist mit den gefundenen Dokumenten zu lang für das Modell. "
+                          "Bitte kürzer fragen oder ein Modell mit größerem Kontext wählen.]")
+            return tr("[Ollama-Fehler: {e}]").format(e=fehler)
         except urllib.error.URLError as e:
             return tr("[Ollama nicht erreichbar: {reason}]").format(reason=e.reason)
         except Exception as e:
@@ -585,8 +655,10 @@ class OllamaProvider(LLMProvider):
         data, error = self._post_chat(url, payload)
         # HTTP 400 wegen "think" (Server/Modell kennt das Feld nicht): ohne
         # wiederholen und merken - aber nicht, wenn es um die Werkzeuge geht.
+        # (und nicht, wenn die Anfrage nicht in den Kontext passt, Issue #489)
         ablehnung = bool(werkzeuge) and bool(error) and self._ist_werkzeug_ablehnung(error)
-        if error and "HTTP 400" in error and "think" in payload and not ablehnung:
+        kontext_zu_klein = bool(error) and ollama_kontext.ist_kontextfehler(error)
+        if error and "HTTP 400" in error and "think" in payload and not ablehnung and not kontext_zu_klein:
             self._think_mode = None
             payload.pop("think", None)
             data, error = self._post_chat(url, payload)
@@ -740,6 +812,10 @@ class OllamaCloudProvider(OllamaProvider):
 
     def is_available(self) -> bool:
         return bool(self.config.api_key)
+
+    def _sendet_num_ctx(self) -> bool:
+        # Issue #489: die Cloud verwaltet den Kontext selbst
+        return False
 
     def list_models(self) -> list[str]:
         models = super().list_models()
