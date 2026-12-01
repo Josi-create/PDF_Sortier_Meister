@@ -44,6 +44,11 @@ def _namen(pfade: list[Path], maximal: int = 3) -> str:
     return ", ".join(namen)
 
 
+def seiten_fehlen(original: Path, teile: list[Path]) -> bool:
+    """True, wenn die neuen Dateien zusammen weniger Seiten haben als das Original (Issue #463)."""
+    return _seiten_summe(teile) < _seiten_summe([original])
+
+
 def trennen_meldung(original: Path, teile: list[Path]) -> str:
     """Frage nach dem Trennen, mit der richtigen Zahl der Dateien (Issue #347).
 
@@ -254,12 +259,17 @@ class BildAktionenMixin:
         return ow.original_wegraeumen(self, quellen, "umwandeln", text, beschreibung)
 
     def original_nach_trennen(self, original: Path, teile: list[Path]) -> list[Path]:
-        """Wie ``original_nach_umwandeln``, nach dem Trennen eines PDFs."""
+        """Wie ``original_nach_umwandeln``, nach dem Trennen eines PDFs.
+
+        Stehen nicht alle Seiten des Originals in den neuen Dateien, wird trotz gemerktem "Ja"
+        gefragt (Issue #463): Die übrigen Seiten lägen sonst ohne Rückfrage nur noch im Papierkorb.
+        """
         if not teile or not all(pdf_lesbar(t) for t in teile):
             return []  # nur nach erfolgreichem Trennen
         text = trennen_meldung(original, teile)
         return ow.original_wegraeumen(self, [original], "trennen", text,
-                                      tr("Original nach dem Trennen weggeräumt: {name}").format(name=original.name))
+                                      tr("Original nach dem Trennen weggeräumt: {name}").format(name=original.name),
+                                      ja_nie_ohne_frage=seiten_fehlen(original, teile))
 
     def originale_nach_zusammenfuegen(self, quellen: list[Path], ziel: Path) -> list[Path]:
         """Wie ``original_nach_trennen``: die Einzel-PDFs nach dem Zusammenfügen wegräumen."""

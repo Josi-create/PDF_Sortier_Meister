@@ -214,6 +214,19 @@ def test_vorschlagen_gibt_nach_allen_versuchen_auf():
     assert len(provider.aufrufe) == len(kt.ANTWORT_TOKENS_VERSUCHE)
 
 
+def test_unlesbare_antwort_steht_nicht_im_protokoll(caplog):
+    """Issue #478: Die Antwort kann Woerter aus dem Dokument enthalten, protokolliert wird nur die Laenge."""
+    antwort = "Das erste Schreiben stammt von der Musterbank an Max Mustermann, Betreff Kontoauszug."
+    provider = _AbschnittProvider({1: antwort})
+    with caplog.at_level("DEBUG"), pytest.raises(RuntimeError, match="keine brauchbare Aufteilung"):
+        kt.vorschlagen(provider, ["a", "b"])
+    zeilen = [r.getMessage() for r in caplog.records if "nicht lesbar" in r.getMessage()]
+    assert len(zeilen) == len(kt.ANTWORT_TOKENS_VERSUCHE)
+    assert all(f"{len(antwort)} Zeichen, kein JSON" in z for z in zeilen)
+    for wort in ("Musterbank", "Mustermann", "Kontoauszug"):
+        assert wort not in caplog.text
+
+
 def test_vorschlagen_fehler_des_anbieters_wird_nicht_wiederholt():
     provider = _AbschnittProvider({1: "[OpenRouter-Fehler: 401 Unauthorized]"})
     with pytest.raises(RuntimeError, match="401"):

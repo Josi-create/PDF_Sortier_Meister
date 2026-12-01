@@ -19,7 +19,15 @@ from typing import Optional
 
 from PyQt6.QtCore import QMimeData, Qt, pyqtSignal
 from PyQt6.QtGui import QCursor, QDrag, QDragEnterEvent, QDropEvent, QFontMetrics
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy
+from PyQt6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QSizePolicy,
+    QToolButton,
+)
 
 from src.core.office_convert import ist_sortierbar
 from src.gui.farben import stil
@@ -59,6 +67,7 @@ class FolderTileWidget(QFrame):
     markieren_requested = pyqtSignal(Path)  # Rechtsklick: Ordner markieren, ohne umzuschalten (#196)
     ordner_ziel_gewaehlt = pyqtSignal(Path, Path, bool)  # (Ordner, Ziel, kopieren), Issue #196
     ordner_ziel_waehlen = pyqtSignal(Path, bool)  # Menue "Anderen Ordner wählen …" (Issue #196)
+    zurueck_requested = pyqtSignal()  # Knopf "Zurück" in der ".."-Zeile (Issue #342)
 
     ROW_HEIGHT = 26  # feste Zeilenhoehe in Pixeln
     NAME_PX = 12  # Schriftgroesse des Ordnernamens
@@ -100,6 +109,7 @@ class FolderTileWidget(QFrame):
         # Callable[[Path], list[(Text, Path)]]: berechnete Zielvorschlaege fuer den Ordner (#196)
         self.ziel_vorschlag_pruefer = None
         self._markiert = False
+        self.zurueck_btn = None  # nur in der ".."-Zeile (Issue #342)
         self._drag_start = None
         self._doppelklick = False
         self._setup_ui()
@@ -142,6 +152,18 @@ class FolderTileWidget(QFrame):
         self.count_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(self.count_label)
 
+        if self.is_parent:
+            # "Zurück" zum vorher angezeigten Ordner; stand bis Issue #342 in der Kopfzeile
+            self.zurueck_btn = QToolButton()
+            self.zurueck_btn.setText("⬅")
+            self.zurueck_btn.setAutoRaise(True)
+            self.zurueck_btn.setFixedSize(26, self.ROW_HEIGHT - 4)
+            self.zurueck_btn.setAccessibleName(tr("Zurück"))
+            self.zurueck_btn.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
+            self.zurueck_btn.clicked.connect(self.zurueck_requested)
+            layout.addWidget(self.zurueck_btn)
+            self.setze_zurueck(None)
+
         self._update_name()
 
         if self.is_parent:
@@ -159,6 +181,23 @@ class FolderTileWidget(QFrame):
                     "kopiert).\nPDFs hierher ziehen verschiebt sie."
                 ).format(folder_path=self.folder_path)
             )
+
+    def setze_zurueck(self, ziel: Optional[Path]) -> None:
+        """Knopf "Zurück" der ".."-Zeile: aktiv mit dem Ordner, zu dem er fuehrt (Issue #342)."""
+        if self.zurueck_btn is None:
+            return
+        self.zurueck_btn.setEnabled(ziel is not None)
+        if ziel is not None:
+            name = Path(ziel).name or str(ziel)
+            self.zurueck_btn.setToolTip(tr("Zurück zu: {name} (Alt+Left)").format(name=name))
+        else:
+            self.zurueck_btn.setToolTip(tr("Kein vorheriger Ordner"))
+
+    def _auf_zurueck(self, event) -> bool:
+        """Liegt der Mausklick auf dem Knopf "Zurück"? Ein grauer Knopf reicht Klicks an die Zeile durch."""
+        return self.zurueck_btn is not None and self.zurueck_btn.geometry().contains(
+            event.position().toPoint()
+        )
 
     @property
     def full_name(self) -> str:
@@ -247,12 +286,13 @@ class FolderTileWidget(QFrame):
         elif (
             event.button() == Qt.MouseButton.LeftButton
             and self.rect().contains(event.position().toPoint())
+            and not self._auf_zurueck(event)  # grauer "Zurück"-Knopf: nicht nach oben wechseln
         ):
             self.clicked.emit(self.folder_path)
         super().mouseReleaseEvent(event)
 
     def mouseDoubleClickEvent(self, event):
-        if event.button() == Qt.MouseButton.LeftButton:
+        if event.button() == Qt.MouseButton.LeftButton and not self._auf_zurueck(event):
             self._doppelklick = True
             self.double_clicked.emit(self.folder_path)
         super().mouseDoubleClickEvent(event)

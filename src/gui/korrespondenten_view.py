@@ -629,7 +629,8 @@ class KorrespondentenView(QWidget):
                 self.db.korrespondent_alias_setzen(kanon.name, alias.name)
                 zusammen += 1
             except Exception as e:  # noqa: BLE001
-                logger.info(f"Alias {alias.name} -> {kanon.name} nicht gespeichert: {e}")
+                # Issue #478: ohne die Namen, sie stammen aus den Dokumenten
+                logger.info(f"Alias eines Korrespondenten nicht gespeichert: {e}")
         kr.geprueft_speichern(self._abgleich_datei(), geprueft)
         if zusammen:
             self.refresh(abgleich=False)
