@@ -24,6 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from src.core.sortierung import datum_aus_namen
 from src.i18n import tr
+from src.search import suchfelder
 
 SCHEMA_VERSION = 2
 
@@ -838,7 +839,11 @@ def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=N
         args.append(status)
     for spalte, wert in (("steuerjahr", steuerjahr), ("kategorie", kategorie), ("korrespondent", korrespondent),
                          ("pdf_id", pdf_id)):
-        if wert:
+        if isinstance(wert, (list, tuple)):
+            # Issue #442: mehrere Schreibweisen aus einem Feld im Suchtext (korrespondent:stadtwerke)
+            sql.append(f"d.{spalte} IN ({','.join('?' * len(wert))})")
+            args += [str(w) for w in wert]
+        elif wert:
             sql.append(f"d.{spalte} = ?")
             args.append(str(wert))
     if betrag_von is not None and betrag_von != "":
@@ -894,6 +899,26 @@ def _zeit(datum: str) -> float:
     raise ValueError(tr("Unbekanntes Datum: {datum!r} (erwartet JJJJ-MM-TT oder TT.MM.JJJJ)").format(datum=datum))
 
 
+def _felder_im_text(con, abfrage: str) -> tuple[str, dict]:
+    """Felder im Suchtext (``steuerjahr:2025 kategorie:Nebenkosten``, Issue #442) als Filter.
+
+    Liefert den Suchtext ohne die Felder und die Filter dazu. Kategorie,
+    Korrespondent und Schlagwort werden an die Schreibweise im Index angeglichen
+    (Gross-/Kleinschreibung egal; ``korrespondent:stadtwerke`` findet auch
+    "Stadtwerke Musterstadt").
+    """
+    zerlegt = suchfelder.zerlege(abfrage)
+    felder = dict(zerlegt.felder)
+    for feld in ("kategorie", "korrespondent"):
+        if feld in felder:
+            felder[feld] = suchfelder.schreibweisen(felder[feld], werte(con, feld))
+    if "schlagwort" in felder:
+        gesucht = _schlagwort_sauber(felder["schlagwort"]).casefold()
+        felder["schlagwort"] = next((w for w, _n in schlagwoerter(con) if w.casefold() == gesucht),
+                                    felder["schlagwort"])
+    return zerlegt.rest, felder
+
+
 def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortierung="relevanz",
           anzahl=30, start=0, max_stellen=3, nur_namen=False, steuerjahr=None, kategorie=None,
           korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
@@ -905,7 +930,18 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
     Die Metadatenfilter (Version 2) sind Gleichheitsbedingungen auf ``dokumente``;
     ``betrag_von/bis`` sind Zahlen. Ohne ``abfrage`` liefert die Suche alle
     Dokumente, die zu den Filtern passen (neueste zuerst bzw. nach ``sortierung``).
+    Felder im Suchtext (``steuerjahr:2025``, siehe :mod:`src.search.suchfelder`, Issue #442)
+    setzen dieselben Filter und gehen einem gleichnamigen Argument vor.
     """
+    abfrage, aus_text = _felder_im_text(con, abfrage or "")
+    if aus_text:
+        typ = aus_text.get("typ", typ)
+        steuerjahr = aus_text.get("steuerjahr", steuerjahr)
+        kategorie = aus_text.get("kategorie", kategorie)
+        korrespondent = aus_text.get("korrespondent", korrespondent)
+        schlagwort = aus_text.get("schlagwort", schlagwort)
+        if "von" in aus_text:
+            von, bis = aus_text["von"], aus_text["bis"]
     filt, fargs = _filter(typ, ordner, von, bis, None, steuerjahr, kategorie, korrespondent, betrag_von, betrag_bis,
                           pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort)
     t0 = time.perf_counter()
@@ -1073,6 +1109,8 @@ def seiten_text(con, dok_id: int, von: int | None = None, bis: int | None = None
         sql += " AND seite <= ?"
         args.append(bis)
     zeilen = [dict(r) for r in con.execute(sql + " ORDER BY seite", args)]
+    if hervorheben:
+        hervorheben = suchfelder.zerlege(hervorheben).rest  # Felder im Suchtext sind keine Fundstellen (#442)
     if hervorheben and zeilen:
         markiert = {}
         for fts in (fts_abfrage(hervorheben), _als_woerter(hervorheben)):

@@ -31,6 +31,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from src.search import suchfelder
+
 log = logging.getLogger("pdf_sortier_meister.suche")
 
 # Maximale Laenge des Volltexts je Treffer in ``search_documents`` (RAG-Chat /
@@ -123,10 +125,13 @@ def dokumente_suchen(
 
     q = ""
     if has_text:
-        q = query.strip()
+        # Issue #442: Felder im Suchtext (steuerjahr:2025) bleiben, wie sie sind - der Index macht Filter daraus
+        zerlegt = suchfelder.zerlege(query.strip())
+        q = zerlegt.rest
         # Ohne FTS5-Operatoren: Woerter als Wortanfaenge, alle muessen vorkommen (bisheriges Verhalten)
         if not any(op in q for op in (" OR ", " AND ", " NEAR ", " NOT ", '"', "*")):
             q = " AND ".join(f'"{t}"*' for t in q.split() if t)
+        q = " ".join([q, *zerlegt.stuecke]).strip()
 
     # Issue #166/#167: Filter der Chat-Werkzeuge nur mitgeben, wenn gesetzt
     zusatz: dict = {}

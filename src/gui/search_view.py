@@ -93,6 +93,12 @@ HILFE_HTML = (
     "<li>Umlaute sind egal: <code>Muller</code> findet auch <code>Müller</code></li>"
     "<li>Auch Dateinamen, Ordner und Mail-Betreffs werden durchsucht.</li>"
     "</ul>")
+    # Issue #442
+    + tr("<p><b>Felder im Suchtext</b> grenzen ein: <code>Heizkosten steuerjahr:2025 kategorie:Nebenkosten</code>"
+    "<br>Es gibt <code>steuerjahr:</code>, <code>kategorie:</code>, <code>korrespondent:</code>, "
+    "<code>schlagwort:</code>, <code>typ:</code> (pdf, mail, office, md), <code>jahr:2024</code> und "
+    "<code>datum:2024-03</code>. Zwei Wörter in Anführungszeichen: "
+    "<code>korrespondent:\"Stadtwerke Musterstadt\"</code></p>")
 )
 
 

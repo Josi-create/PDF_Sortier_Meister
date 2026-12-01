@@ -31,6 +31,7 @@ from typing import Optional, Sequence
 
 from src.rag.bezug import Kennung, gleicher_pfad, kennungs_abfrage
 from src.rag.daten import ChatDaten
+from src.search import suchfelder
 from src.utils.config import ChatConfig
 
 
@@ -215,6 +216,11 @@ class RetrievalService:
         if not ((question and question.strip()) or (zusatz and zusatz.strip())):
             return []
 
+        # Issue #442: Felder im Suchtext (steuerjahr:2025) sind ausdrueckliche Filter. Sie gehen
+        # unveraendert an die Suche und bleiben - anders als die geratenen Filter unten - hart.
+        felder = suchfelder.zerlege(question or "")
+        question = felder.rest
+
         typ, hinweis_woerter = self._typ_hinweis(question or "")
         terms = [t for t in self._tokenize(self._strip_stopwords(question or ""))
                  if t.lower() not in hinweis_woerter]
@@ -231,6 +237,7 @@ class RetrievalService:
         fts_query = self._build_fts5_query(terms)
         if not fts_query:
             return []
+        fts_query = " ".join([fts_query, *felder.stuecke])
 
         sinn = self._bedeutung(question, min(BEDEUTUNG_VORAB, k)) if bedeutung else []
         kandidaten = self._kandidaten(fts_query, k, typ, filters)

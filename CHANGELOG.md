@@ -8,6 +8,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
+  die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
+  gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
+  md), `jahr:2024` und `datum:2024-03`; auf Englisch gleichwertig `taxyear:`, `category:`,
+  `correspondent:`, `tag:`, `type:`, `year:`, `date:`. Groß- und Kleinschreibung ist egal, zwei
+  Wörter kommen in Anführungszeichen (`korrespondent:"Stadtwerke Musterstadt"`), und
+  `korrespondent:stadtwerke` findet alle Absender, in deren Namen das Wort vorkommt. Das gilt im
+  Reiter „Suche“, im Suchfeld oben (Strg+F), in gespeicherten Suchen, in der Browser-Oberfläche,
+  im Chat und für KI-Assistenten über MCP. Ein Feld im Suchtext geht dem gleichen Filter der
+  Oberfläche vor; die Filter-Knöpfe stellen sich dabei nicht um. Unbekannte Felder bleiben
+  normaler Suchtext. Die Hilfe am „?“ neben dem Suchfeld und das Handbuch nennen die Felder.
 - **Suche: Anhänge einer Mail auf einen Blick** (#384): Eine Mail mit PDF-Anhang trägt in der
   Trefferliste das Zeichen „📎 PDF“. Unter der Ansicht der Mail steht eine Zeile mit Anzahl und
   Namen aller Anhänge. Hat die Mail PDF-Anhänge, gibt es dort und in der Knopfzeile über der

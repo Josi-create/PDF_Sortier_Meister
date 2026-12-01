@@ -4996,6 +4996,10 @@ msgid "<b>So wird gesucht</b><ul><li>Mehrere Wörter: alle müssen vorkommen –
 msgstr "<b>How to search</b><ul><li>Several words: all must occur – <code>Rechnung Telekom</code></li><li>Exact phrase: <code>\"Betrag in Höhe von\"</code></li><li>Or / not: <code>Mietvertrag ODER Pachtvertrag</code>, <code>Rechnung NICHT Mahnung</code></li><li>Word beginning: <code>Rechnung*</code> finds Rechnungen, Rechnungsnummer …</li><li>Proximity: <code>NEAR(Kündigung Frist, 10)</code> – at most 10 words apart</li><li>Umlauts do not matter: <code>Muller</code> also finds <code>Müller</code></li><li>File names, folders and mail subjects are searched as well.</li></ul>"
 
 #: src/gui/search_view.py
+msgid "<p><b>Felder im Suchtext</b> grenzen ein: <code>Heizkosten steuerjahr:2025 kategorie:Nebenkosten</code><br>Es gibt <code>steuerjahr:</code>, <code>kategorie:</code>, <code>korrespondent:</code>, <code>schlagwort:</code>, <code>typ:</code> (pdf, mail, office, md), <code>jahr:2024</code> und <code>datum:2024-03</code>. Zwei Wörter in Anführungszeichen: <code>korrespondent:\"Stadtwerke Musterstadt\"</code></p>"
+msgstr "<p><b>Fields in the search text</b> narrow the search: <code>heating taxyear:2025 category:Utilities</code><br>Available: <code>taxyear:</code>, <code>category:</code>, <code>correspondent:</code>, <code>tag:</code>, <code>type:</code> (pdf, mail, office, md), <code>year:2024</code> and <code>date:2024-03</code>; the German names (<code>steuerjahr:</code>, <code>kategorie:</code> …) work as well. Two words in quotation marks: <code>correspondent:\"Stadtwerke Musterstadt\"</code></p>"
+
+#: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Von: {0}"
 msgstr "From: {0}"
@@ -9600,6 +9604,14 @@ msgstr "Word beginning:"
 #: src/search/static/index.html
 msgid "findet Rechnungen, Rechnungsnummer …"
 msgstr "finds Rechnungen, Rechnungsnummer …"
+
+#: src/search/static/index.html
+msgid "Felder im Suchtext grenzen ein:"
+msgstr "Fields in the search text narrow the search:"
+
+#: src/search/static/index.html
+msgid "es gibt steuerjahr:, kategorie:, korrespondent:, schlagwort:, typ:, jahr:2024 und datum:2024-03"
+msgstr "available: taxyear:, category:, correspondent:, tag:, type:, year:2024 and date:2024-03"
 
 #: src/search/static/index.html
 msgid "Nähe:"
