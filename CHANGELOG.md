@@ -25,6 +25,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
 
 ### Geändert
+- **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten
+  PDFs blieb das Fenster bisher stehen, bis alle Kacheln angelegt waren (bei 400 Dateien
+  1,5 Sekunden, beim ersten Besuch fast 5). Jetzt erscheinen die ersten Kacheln sofort, die
+  übrigen folgen nach und nach, und das Fenster bleibt dabei bedienbar. Die Vorschaubilder
+  laden nicht mehr alle gleichzeitig, sondern wenige auf einmal, sichtbare Kacheln zuerst.
+  Am Aussehen der Kacheln ändert sich nichts.
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
   empfiehlt der Einrichtungs-Assistent jetzt `gemma4:e2b-it-qat` statt `gemma3:4b` (Download
   4,3 statt 3,4 GB). In einer eigenen Messreihe mit 18 erfundenen deutschen Dokumenten traf es

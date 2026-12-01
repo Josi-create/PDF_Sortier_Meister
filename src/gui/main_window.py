@@ -44,6 +44,7 @@ from src.gui.pdf_thumbnail import PDFThumbnailWidget
 from src.gui.favoriten_leiste import FavoritenLeiste, aktuellen_ordner_menue
 from src.gui.ordner_suchfeld import OrdnerSuchfeld
 from src.gui.ordner_titel import KOPF_AUSWAHL_HOEHE, KOPF_ZAHL_HOEHE, KOPF_ZAHL_SCHRIFT, OrdnerTitel
+from src.core.ordner_beobachter import ordner_lesen
 from src.core.ordnersuche import anzeigename
 from src.gui.folder_tile import FolderTileWidget
 from src.utils.timing import StepTimer
@@ -282,6 +283,17 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._grid_relayout_timer.setSingleShot(True)
         self._grid_relayout_timer.setInterval(150)
         self._grid_relayout_timer.timeout.connect(self._relayout_pdf_grid)
+        # Issue #435: grosse Ordner entstehen beim Ordnerwechsel in Portionen
+        self._laden_in_portionen = False           # nur waehrend eines Ordnerwechsels gesetzt
+        self._kacheln_offen: list[Path] = []       # PDFs, deren Kachel noch fehlt
+        self._office_offen: list[Path] = []        # ... danach die Office-Dateien und Bilder
+        self._aufbau_pdfs: list[Path] = []         # alle PDFs des laufenden Aufbaus (fuer die Analyse)
+        self._aufbau_staende: Optional[dict] = None  # (Aenderungszeit, Groesse) je Dateiname
+        self._auswahl_nach_aufbau: Optional[Path] = None  # Ordner, dessen gemerkte Datei noch fehlt
+        self._kachel_aufbau_timer = QTimer(self)
+        self._kachel_aufbau_timer.setSingleShot(True)
+        self._kachel_aufbau_timer.setInterval(0)
+        self._kachel_aufbau_timer.timeout.connect(self._kacheln_portion)
         self._grid_cols = 3
         self._folder_cols = 1  # Ordnerzeilen-Spalten (Issue #147)
         self.folder_tiles: list = []
@@ -1283,8 +1295,63 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_manager.load_folders(target_folders)
         self.load_folders()
 
+    # Issue #435: Beim Ordnerwechsel entstehen so viele Kacheln sofort; der Rest folgt in
+    # Portionen von hoechstens KACHEL_PORTION_MS, dazwischen bleibt das Fenster bedienbar
+    KACHELN_SOFORT = 30
+    KACHEL_PORTION_MS = 25
+
+    def kacheln_im_aufbau(self) -> bool:
+        """Fehlen nach einem Ordnerwechsel noch Kacheln (Issue #435)?"""
+        return bool(self._kacheln_offen or self._office_offen) or self._kachel_aufbau_timer.isActive()
+
+    def _kachel_aufbau_abbrechen(self):
+        self._kachel_aufbau_timer.stop()
+        self._kacheln_offen = []
+        self._office_offen = []
+        self._aufbau_pdfs = []
+        self._aufbau_staende = None
+        self._auswahl_nach_aufbau = None
+
+    def _kacheln_portion(self):
+        """Legt die naechsten Kacheln eines grossen Ordners an (Issue #435)."""
+        ende = time.monotonic() + self.KACHEL_PORTION_MS / 1000.0
+        while self._kacheln_offen:
+            pdf_path = self._kacheln_offen.pop(0)
+            i = len(self.pdf_widgets)
+            try:
+                widget = self._erzeuge_pdf_kachel(pdf_path)
+            except Exception:  # noqa: BLE001 - eine Kachel darf den Aufbau der uebrigen nicht anhalten
+                logging.getLogger(__name__).exception("Kachel konnte nicht angelegt werden: %s", pdf_path.name)
+                continue
+            self.pdf_layout.addWidget(widget, i // self._grid_cols, i % self._grid_cols)
+            self.pdf_widgets.append(widget)
+            if time.monotonic() >= ende:
+                break
+        if self._kacheln_offen:
+            self._kachel_aufbau_timer.start()
+            return
+        office_files, self._office_offen = self._office_offen, []
+        pdf_files, self._aufbau_pdfs = self._aufbau_pdfs, []
+        ordner, self._auswahl_nach_aufbau = self._auswahl_nach_aufbau, None
+        staende, self._aufbau_staende = self._aufbau_staende, None
+        self._add_office_widgets(office_files, len(self.pdf_widgets))
+        self._sortiere_kacheln(staende)
+        self._schedule_pre_caching(pdf_files)
+        self._doppelte_im_ordner.neu_geladen()
+        # Die gemerkte Datei des Ordners stand nicht in der ersten Portion (Issue #340);
+        # hat der Nutzer inzwischen selbst etwas ausgewaehlt, bleibt es dabei
+        if ordner is not None and self.selected_pdf is None and not self.selected_pdfs:
+            self._auswahl_nach_ordnerwechsel(ordner)
+
     def load_pdfs(self):
-        """Lädt die PDFs aus dem Scan-Ordner."""
+        """Lädt die PDFs aus dem Scan-Ordner.
+
+        Nach der Rueckkehr stehen alle Kacheln in ``pdf_widgets``. Ausnahme ist der
+        Ordnerwechsel (``_laden_in_portionen``, Issue #435): In einem grossen Ordner entstehen
+        dann nur die ersten Kacheln sofort, die uebrigen nach und nach (:meth:`_kacheln_portion`).
+        """
+        in_portionen = self._laden_in_portionen
+        self._kachel_aufbau_abbrechen()
         # Alte Widgets aus beiden Rastern entfernen (Ordnerzeilen, PDFs)
         for grid in (self.folder_rows_layout, self.pdf_layout):
             while grid.count():
@@ -1358,11 +1425,35 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._pending_thumbnails = len(pdf_files)
         self._thumbnails_signal_emitted = False
 
+        spaeter: list[Path] = []
+        if in_portionen and len(pdf_files) > self.KACHELN_SOFORT:
+            # Gleich in der Reihenfolge der Anzeige anlegen: die ersten Kacheln stehen dann oben.
+            # Aenderungszeit und Groesse einmal aus dem Verzeichnis, nicht je Datei von der Platte
+            try:
+                self._aufbau_staende = {
+                    n: (e.mtime_ns / 1e9, e.groesse) for n, e in ordner_lesen(scan_folder, (".pdf",)).items()
+                }
+            except OSError:
+                self._aufbau_staende = None
+            pdf_files = sortiere_pfade(pdf_files, self._sortierung, self._aufbau_staende)
+            spaeter = pdf_files[self.KACHELN_SOFORT:]
+
         # Widgets erstellen
-        for i, pdf_path in enumerate(pdf_files):
+        for i, pdf_path in enumerate(pdf_files[:len(pdf_files) - len(spaeter)]):
             widget = self._erzeuge_pdf_kachel(pdf_path)
             self.pdf_layout.addWidget(widget, i // self._grid_cols, i % self._grid_cols)
             self.pdf_widgets.append(widget)
+
+        if spaeter:
+            # Zahl und Meldung gelten schon fuer den ganzen Ordner; Office-Dateien, Analyse und
+            # die Suche nach doppelten Dateien folgen, wenn alle Kacheln stehen
+            self._kacheln_offen = spaeter
+            self._office_offen = list(office_files)
+            self._aufbau_pdfs = list(pdf_files)
+            self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(pdf_files)))
+            self.statusbar.showMessage(tr("{anzahl} PDFs geladen").format(anzahl=len(pdf_files)), 3000)
+            self._kachel_aufbau_timer.start()
+            return
 
         self._add_office_widgets(office_files, len(pdf_files))
 
@@ -2906,6 +2997,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             timer = getattr(self, name, None)
             if timer is not None:
                 timer.stop()
+        self._kachel_aufbau_abbrechen()  # Issue #435: keine weiteren Kacheln anlegen
 
         # Thumbnail-Threads beenden
         for widget in self.pdf_widgets:
@@ -5595,10 +5687,23 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         self.config.set_scan_folder(str(folder_path))
         self.file_manager.set_scan_folder(str(folder_path))
-        self.load_pdfs()
+        # Issue #435: grosse Ordner in Portionen - nur, wenn danach nicht der Aufrufer
+        # eine bestimmte Datei auswaehlt (er braucht alle Kacheln sofort)
+        self._laden_in_portionen = auswaehlen
+        try:
+            self.load_pdfs()
+        finally:
+            self._laden_in_portionen = False
         self._update_navigation_buttons()
         if auswaehlen:
-            self._auswahl_nach_ordnerwechsel(Path(folder_path))
+            name = self._letzte_auswahl_je_ordner.get(self._ordner_schluessel(folder_path))
+            if AUSWAHL_NACH_ORDNERWECHSEL and name and any(p.name == name for p in self._kacheln_offen):
+                # Die gemerkte Datei bekommt ihre Kachel erst gleich: bis dahin nichts auswaehlen
+                if self.selected_pdf is not None or self.selected_pdfs:
+                    self._clear_selection()
+                self._auswahl_nach_aufbau = Path(folder_path)
+            else:
+                self._auswahl_nach_ordnerwechsel(Path(folder_path))
 
     @staticmethod
     def _ordner_schluessel(ordner) -> str:

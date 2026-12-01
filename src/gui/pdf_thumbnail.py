@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.farben import qfarbe, stil
+from src.gui.kachelbild_warteschlange import kachelbild_warteschlange
 from src.gui.pfad_aktionen import (
     PFAD_KOPIEREN_TEXT,
     im_dateimanager_zeigen,
@@ -374,12 +375,22 @@ class PDFThumbnailWidget(QFrame):
         self.name_label.setToolTip(self.pdf_path.name)
 
     def load_thumbnail(self):
-        """Startet das asynchrone Laden des Thumbnails."""
+        """Laedt das Thumbnail im Hintergrund.
+
+        Der Lader startet nicht sofort, sondern ueber die Warteschlange (Issue #435): Es laufen
+        nur wenige gleichzeitig, sichtbare Kacheln zuerst.
+        """
+        schlange = kachelbild_warteschlange()
+        schlange.entfernen(self._loader_thread)  # ein noch wartender Lader ist ueberholt
         self._loader_thread = ThumbnailLoaderThread(self.pdf_path)
         self._loader_thread.thumbnail_loaded.connect(self._on_thumbnail_loaded)
         self._loader_thread.passwort_noetig.connect(self._on_passwort_noetig)
         self._loader_thread.error_occurred.connect(self._on_thumbnail_error)
-        self._loader_thread.start()
+        schlange.einreihen(self._loader_thread, self._im_sichtbaren_bereich)
+
+    def _im_sichtbaren_bereich(self) -> bool:
+        """Ist die Kachel gerade zu sehen (nicht aus dem Bild gerollt)?"""
+        return self.isVisible() and not self.visibleRegion().isEmpty()
 
     def _on_thumbnail_loaded(self, pixmap: QPixmap):
         """Wird aufgerufen wenn das Thumbnail geladen wurde."""
@@ -918,6 +929,7 @@ class PDFThumbnailWidget(QFrame):
     def cleanup(self):
         """Bereinigt Ressourcen."""
         self._hide_hover_preview()
+        kachelbild_warteschlange().entfernen(self._loader_thread)
         if self._loader_thread and self._loader_thread.isRunning():
             self._loader_thread.quit()
             self._loader_thread.wait(1000)
