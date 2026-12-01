@@ -136,7 +136,6 @@ hiddenimports = [
     "sklearn.feature_extraction.text",
     "sklearn.metrics.pairwise",
     "sklearn.utils._cython_blas",
-    "sklearn.neighbors._typedefs",
     "sklearn.neighbors._quad_tree",
     "sklearn.tree._utils",
     "sqlalchemy.sql.default_comparator",
