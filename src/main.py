@@ -34,7 +34,7 @@ from src.utils.single_instance import (
     SingleInstanceServer,
     try_send_to_running_instance,
 )
-from src.utils.explorer_integration import update_launcher_script
+from src.utils.explorer_integration import refresh_context_menu_label, update_launcher_script
 
 # Versionsnummer zentral definiert
 __version__ = "0.33.0"
@@ -142,6 +142,12 @@ def main():
         update_launcher_script()
     except Exception as e:
         logger.debug(f"Launcher-Skript konnte nicht aktualisiert werden: {e}")
+
+    # Beschriftung eines schon vorhandenen Explorer-Eintrags nachziehen (#480).
+    try:
+        refresh_context_menu_label()
+    except Exception as e:
+        logger.debug(f"Explorer-Eintrag konnte nicht neu beschriftet werden: {e}")
 
     # High-DPI Skalierung aktivieren
     QApplication.setHighDpiScaleFactorRoundingPolicy(

@@ -43,6 +43,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
   Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
   Englisch heißt es „kept with the document“.
+- **Umlaute statt „oe/ae/ue“** (#480): In gut hundert Texten stand noch die Umschrift, vor allem
+  im Einrichtungs-Assistenten und in den Einstellungen („Keine PDF ausgewaehlt“, „kein API-Key
+  noetig“, „Schliessen“). Dort stehen jetzt Umlaute und „ß“ wie im Rest des Programms. Der
+  Eintrag im Rechtsklick-Menü des Windows-Explorers heißt „PDF Sortier Meister von hier öffnen“;
+  wer ihn schon eingerichtet hat, bekommt die neue Schreibweise beim nächsten Programmstart von
+  selbst. Die englische Oberfläche ist unverändert.
 
 ### Behoben
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das

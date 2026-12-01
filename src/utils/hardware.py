@@ -329,7 +329,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
         return OllamaRecommendation(
             False, None, 0.0,
             tr(
-                "Apple Silicon erkannt, aber mit {0} Arbeitsspeicher zu wenig fuer ein "
+                "Apple Silicon erkannt, aber mit {0} Arbeitsspeicher zu wenig für ein "
                 "brauchbares lokales Modell."
             ).format(_gb(ram_mb)),
             gpu,
@@ -350,10 +350,10 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
             # Shared-RAM) - moeglich, aber deutlich langsamer als mit GPU.
             reason = (
                 tr(
-                    "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} laeuft auch "
-                    "ohne Grafikkarte auf dem Prozessor - moeglich, aber je nach Dokument "
-                    "spuerbar langsamer als mit GPU. Alternative: Ollama Cloud (keine "
-                    "Wartezeit, aber Dokumentinhalte werden dabei an ollama.com uebertragen)."
+                    "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} läuft auch "
+                    "ohne Grafikkarte auf dem Prozessor - möglich, aber je nach Dokument "
+                    "spürbar langsamer als mit GPU. Alternative: Ollama Cloud (keine "
+                    "Wartezeit, aber Dokumentinhalte werden dabei an ollama.com übertragen)."
                 ).format(_gb(ram_mb), gpu_desc=gpu_desc, model=RAM_ONLY_MODEL.model)
             )
             return OllamaRecommendation(
@@ -362,12 +362,12 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
         reason = (
             f"{gpu_desc}"
             + (
-                tr(", die sich den Arbeitsspeicher teilt. Ein lokales Modell wuerde "
+                tr(", die sich den Arbeitsspeicher teilt. Ein lokales Modell würde "
                 "auf dem Prozessor laufen - pro Dokument dauert das oft eine "
-                "Minute oder laenger.")
+                "Minute oder länger.")
                 if integrated else
-                tr(". Ein lokales Modell wuerde auf dem Prozessor laufen - pro "
-                "Dokument dauert das oft eine Minute oder laenger.")
+                tr(". Ein lokales Modell würde auf dem Prozessor laufen - pro "
+                "Dokument dauert das oft eine Minute oder länger.")
             )
         )
         return OllamaRecommendation(False, None, 0.0, reason, integrated)
@@ -377,7 +377,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
             False, None, 0.0,
             tr(
                 "{name} erkannt - Intel-Grafikkarten werden von Ollama unter Windows nicht "
-                "unterstuetzt, das Modell liefe auf dem Prozessor."
+                "unterstützt, das Modell liefe auf dem Prozessor."
             ).format(name=best.name),
             best,
         )
@@ -387,7 +387,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
         return OllamaRecommendation(
             False, None, 0.0,
             tr(
-                "{name} erkannt, aber mit {vram_text} Grafikspeicher zu wenig fuer ein "
+                "{name} erkannt, aber mit {vram_text} Grafikspeicher zu wenig für ein "
                 "brauchbares lokales Modell (mindestens {0})."
             ).format(_gb(MIN_VRAM_MB), name=best.name, vram_text=vram_text),
             best,
@@ -403,13 +403,13 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
             )
             if best.vendor == "amd":
                 reason += (
-                    tr(" Hinweis: Ollama unterstuetzt unter Windows nur neuere "
+                    tr(" Hinweis: Ollama unterstützt unter Windows nur neuere "
                     "AMD-Karten (Radeon RX 6000/7000/9000).")
                 )
             return OllamaRecommendation(True, model, size_gb, reason, best)
 
     # unerreichbar (MIN_VRAM_MB entspricht der kleinsten Stufe), Sicherheitsnetz
-    return OllamaRecommendation(False, None, 0.0, tr("Keine Empfehlung moeglich."), best)
+    return OllamaRecommendation(False, None, 0.0, tr("Keine Empfehlung möglich."), best)
 
 
 def detect_and_recommend() -> OllamaRecommendation:

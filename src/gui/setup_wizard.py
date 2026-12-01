@@ -49,14 +49,14 @@ PAGE_DONE = 6
 # bietet es nie zum Download an.
 _PROVIDER_IDS = ["ollama", "lmstudio", "ollama_cloud", "openrouter", "poe", "claude", "openai", "none"]
 _PROVIDER_LABELS = [
-    tr("Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key noetig)"),
-    tr("LM Studio (laeuft bereits auf diesem Rechner — kein API-Key noetig)"),
+    tr("Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key nötig)"),
+    tr("LM Studio (läuft bereits auf diesem Rechner — kein API-Key nötig)"),
     tr("Ollama Cloud (Ollama-Modelle in der Cloud, API-Key)"),
     tr("OpenRouter (viele KI-Modelle, ein API-Key)"),
     tr("Poe.com (viele KI-Modelle, ein API-Key)"),
     tr("Anthropic Claude"),
     tr("OpenAI GPT"),
-    tr("Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschraenkt)"),
+    tr("Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschränkt)"),
 ]
 _PROVIDER_URLS = {
     "claude": "https://console.anthropic.com/settings/keys",
@@ -69,7 +69,7 @@ _PROVIDER_URLS = {
 _PROVIDER_KEY_HINTS = {
     "claude": tr('Beginnt mit "sk-ant-..."'),
     "openai": tr('Beginnt mit "sk-..."'),
-    "ollama": tr("Leer lassen fuer Standard (http://localhost:11434)"),
+    "ollama": tr("Leer lassen für Standard (http://localhost:11434)"),
     "ollama_cloud": tr("Zu finden auf ollama.com/settings/keys"),
     "openrouter": tr('Beginnt mit "sk-or-..."'),
     "poe": tr("Zu finden auf poe.com/api_key"),
@@ -188,7 +188,7 @@ class WelcomePage(QWizardPage):
         self.setTitle(tr("Willkommen bei PDF Sortier Meister!"))
         self.setSubTitle(
             tr("Dieses kurze Setup dauert etwa 2 Minuten.\n"
-            "Sie koennen jeden Schritt ueberspringen und spaeter aendern.")
+            "Sie können jeden Schritt überspringen und später ändern.")
         )
 
         layout = QVBoxLayout(self)
@@ -196,8 +196,8 @@ class WelcomePage(QWizardPage):
 
         text = QLabel(
             tr("<b>Was macht PDF Sortier Meister?</b><br><br>"
-            "Das Programm schaut Ihre gescannten PDFs an und schlaegt Ihnen vor,\n"
-            "in welchen Ordner jedes Dokument gehoert — zum Beispiel:\n"
+            "Das Programm schaut Ihre gescannten PDFs an und schlägt Ihnen vor,\n"
+            "in welchen Ordner jedes Dokument gehört — zum Beispiel:\n"
             "<ul>"
             "<li>Rechnung &rarr; Ordner <i>Rechnungen/2024</i></li>"
             "<li>Kontoauszug &rarr; Ordner <i>Bank/Sparkasse</i></li>"
@@ -206,12 +206,12 @@ class WelcomePage(QWizardPage):
             "Sie bestimmen immer selbst, was wirklich passiert.\n"
             "Das Programm verschiebt nichts ohne Ihre Zustimmung.<br><br>"
             "<b>KI-Assistent (empfohlen):</b> Erst mit einer KI entfaltet das\n"
-            "Programm sein volles Potential — die Vorschlaege werden deutlich\n"
+            "Programm sein volles Potential — die Vorschläge werden deutlich\n"
             "besser. Am einfachsten geht das mit <b>Ollama</b>, das kostenlos\n"
-            "lokal auf Ihrem PC laeuft (kein API-Key noetig, Ihre Dokumente\n"
+            "lokal auf Ihrem PC läuft (kein API-Key nötig, Ihre Dokumente\n"
             "bleiben auf diesem Rechner). Wer lieber einen Cloud-Anbieter nutzt\n"
             "(z. B. weil er ein Abo hat oder dem Anbieter vertraut), kann\n"
-            "stattdessen einen API-Key hinterlegen. Im naechsten Schritt waehlen\n"
+            "stattdessen einen API-Key hinterlegen. Im nächsten Schritt wählen\n"
             "Sie aus — ganz ohne KI geht es zur Not auch, dann sortiert nur\n"
             "eine einfache Stichwort-Zuordnung.")
         )
@@ -225,7 +225,7 @@ class ScanFolderPage(QWizardPage):
 
     def __init__(self):
         super().__init__()
-        self.setTitle(tr("Schritt 1: Scan-Ordner auswaehlen"))
+        self.setTitle(tr("Schritt 1: Scan-Ordner auswählen"))
         self.setSubTitle(
             tr("Hier landen Ihre unsortierten (gescannten) PDFs — hierhin\n"
             "speichert auch Ihr Scanner. Diesen Ordner wird das Programm\n"
@@ -236,25 +236,25 @@ class ScanFolderPage(QWizardPage):
         layout.setSpacing(8)
 
         info = QLabel(
-            tr("Ein Vorschlag ist schon eingetragen. Sie koennen ihn uebernehmen\n"
-            "oder einen anderen Ordner waehlen (z. B. ein Netzlaufwerk).")
+            tr("Ein Vorschlag ist schon eingetragen. Sie können ihn übernehmen\n"
+            "oder einen anderen Ordner wählen (z. B. ein Netzlaufwerk).")
         )
         info.setWordWrap(True)
         layout.addWidget(info)
 
         path_layout = QHBoxLayout()
         self.path_edit = QLineEdit()
-        self.path_edit.setPlaceholderText(tr("Noch kein Ordner ausgewaehlt ..."))
+        self.path_edit.setPlaceholderText(tr("Noch kein Ordner ausgewählt ..."))
         self.path_edit.setReadOnly(True)
         path_layout.addWidget(self.path_edit, 1)
 
-        browse_btn = QPushButton(tr("Ordner auswaehlen ..."))
+        browse_btn = QPushButton(tr("Ordner auswählen ..."))
         browse_btn.clicked.connect(self._browse)
         path_layout.addWidget(browse_btn)
         layout.addLayout(path_layout)
 
         skip_info = QLabel(
-            tr("<i>Sie koennen auch jetzt ueberspringen und den Ordner spaeter\n"
+            tr("<i>Sie können auch jetzt überspringen und den Ordner später\n"
             "unter Extras → Einstellungen festlegen.</i>")
         )
         stil(skip_info, "color: $grau_hinweis;")
@@ -284,7 +284,7 @@ class ScanFolderPage(QWizardPage):
 
     def _browse(self):
         folder = QFileDialog.getExistingDirectory(
-            self, tr("Scan-Ordner auswaehlen"), str(self.path_edit.text() or "")
+            self, tr("Scan-Ordner auswählen"), str(self.path_edit.text() or "")
         )
         if folder:
             self.path_edit.setText(folder)
@@ -304,7 +304,7 @@ class TargetFolderPage(QWizardPage):
 
     def __init__(self):
         super().__init__()
-        self.setTitle(tr("Schritt 2: Zielordner auswaehlen"))
+        self.setTitle(tr("Schritt 2: Zielordner auswählen"))
         self.setSubTitle(
             tr("Hierhin werden die sortierten PDFs verschoben — in Unterordner,\n"
             "die Sie selbst anlegen oder die Ihnen vorgeschlagen werden.")
@@ -314,25 +314,25 @@ class TargetFolderPage(QWizardPage):
         layout.setSpacing(8)
 
         info = QLabel(
-            tr("Ein Vorschlag ist schon eingetragen. Sie koennen ihn uebernehmen\n"
-            "oder einen anderen Ordner waehlen.")
+            tr("Ein Vorschlag ist schon eingetragen. Sie können ihn übernehmen\n"
+            "oder einen anderen Ordner wählen.")
         )
         info.setWordWrap(True)
         layout.addWidget(info)
 
         path_layout = QHBoxLayout()
         self.path_edit = QLineEdit()
-        self.path_edit.setPlaceholderText(tr("Noch kein Ordner ausgewaehlt ..."))
+        self.path_edit.setPlaceholderText(tr("Noch kein Ordner ausgewählt ..."))
         self.path_edit.setReadOnly(True)
         path_layout.addWidget(self.path_edit, 1)
 
-        browse_btn = QPushButton(tr("Ordner auswaehlen ..."))
+        browse_btn = QPushButton(tr("Ordner auswählen ..."))
         browse_btn.clicked.connect(self._browse)
         path_layout.addWidget(browse_btn)
         layout.addLayout(path_layout)
 
         skip_info = QLabel(
-            tr("<i>Sie koennen auch jetzt ueberspringen und den Ordner spaeter\n"
+            tr("<i>Sie können auch jetzt überspringen und den Ordner später\n"
             "unter Extras → Einstellungen festlegen.</i>")
         )
         stil(skip_info, "color: $grau_hinweis;")
@@ -358,7 +358,7 @@ class TargetFolderPage(QWizardPage):
 
     def _browse(self):
         folder = QFileDialog.getExistingDirectory(
-            self, tr("Zielordner auswaehlen"), str(self.path_edit.text() or "")
+            self, tr("Zielordner auswählen"), str(self.path_edit.text() or "")
         )
         if folder:
             self.path_edit.setText(folder)
@@ -378,10 +378,10 @@ class ProviderPage(QWizardPage):
 
     def __init__(self):
         super().__init__()
-        self.setTitle(tr("Schritt 3: KI-Assistent auswaehlen"))
+        self.setTitle(tr("Schritt 3: KI-Assistent auswählen"))
         self.setSubTitle(
-            tr("Ein KI-Assistent liefert deutlich bessere Vorschlaege — wir empfehlen\n"
-            "Ollama (laeuft lokal, kostenlos). Ganz ohne KI geht es zur Not auch.")
+            tr("Ein KI-Assistent liefert deutlich bessere Vorschläge — wir empfehlen\n"
+            "Ollama (läuft lokal, kostenlos). Ganz ohne KI geht es zur Not auch.")
         )
 
         layout = QVBoxLayout(self)
@@ -401,7 +401,7 @@ class ProviderPage(QWizardPage):
                 # bestehende Nutzer-Entscheidung geladen wird (siehe unten).
                 rb.setChecked(True)
                 # Statuszeile direkt unter dem Ollama-Eintrag
-                self.ollama_status_label = QLabel(tr("    Pruefe Ollama-Installation ..."))
+                self.ollama_status_label = QLabel(tr("    Prüfe Ollama-Installation ..."))
                 stil(self.ollama_status_label, "color: $grau_hinweis;")
                 layout.addWidget(self.ollama_status_label)
             elif _PROVIDER_IDS[i] == "lmstudio":
@@ -411,7 +411,7 @@ class ProviderPage(QWizardPage):
                 self.lmstudio_status_label.setVisible(False)
                 layout.addWidget(self.lmstudio_status_label)
 
-        self.hardware_label = QLabel(tr("Hardware wird geprueft ..."))
+        self.hardware_label = QLabel(tr("Hardware wird geprüft ..."))
         self.hardware_label.setWordWrap(True)
         stil(self.hardware_label, "color: $grau_hinweis;")
         layout.addWidget(self.hardware_label)
@@ -454,11 +454,11 @@ class ProviderPage(QWizardPage):
 
         # Ollama-Status
         if result.get("running"):
-            status, color = tr("✓ Ollama ist installiert und laeuft"), "$gruen_status"
+            status, color = tr("✓ Ollama ist installiert und läuft"), "$gruen_status"
         elif result.get("installed"):
             status, color = tr("✓ Ollama ist installiert"), "$gruen_status"
         else:
-            status, color = tr("Ollama ist nicht installiert (Download im naechsten Schritt)"), "$orange_text"
+            status, color = tr("Ollama ist nicht installiert (Download im nächsten Schritt)"), "$orange_text"
         self.ollama_status_label.setText("    " + status)
         stil(self.ollama_status_label, f"color: {color};")
 
@@ -467,9 +467,9 @@ class ProviderPage(QWizardPage):
         if lms_models is not None:
             self._radios[_PROVIDER_IDS.index("lmstudio")].setVisible(True)
             if lms_models:
-                status, color = tr("✓ LM Studio laeuft ({anzahl} Modell(e))").format(anzahl=len(lms_models)), "$gruen_status"
+                status, color = tr("✓ LM Studio läuft ({anzahl} Modell(e))").format(anzahl=len(lms_models)), "$gruen_status"
             else:
-                status, color = tr("LM Studio laeuft, aber es ist kein Modell vorhanden"), "$orange_text"
+                status, color = tr("LM Studio läuft, aber es ist kein Modell vorhanden"), "$orange_text"
             self.lmstudio_status_label.setText("    " + status)
             stil(self.lmstudio_status_label, f"color: {color};")
             self.lmstudio_status_label.setVisible(True)
@@ -477,7 +477,7 @@ class ProviderPage(QWizardPage):
         # Hardware-Empfehlung
         recommended_id = None
         if rec is None:
-            self.hardware_label.setText(tr("Hardware konnte nicht geprueft werden."))
+            self.hardware_label.setText(tr("Hardware konnte nicht geprüft werden."))
         elif rec.local_ok:
             recommended_id = "ollama"
             self.hardware_label.setText(
@@ -492,8 +492,8 @@ class ProviderPage(QWizardPage):
             self.hardware_label.setText(
                 tr(
                     "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama "
-                    "Cloud</b> — dieselben Modelle, nur ein API-Key noetig (Dokumentinhalte "
-                    "werden dabei an ollama.com uebertragen)."
+                    "Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte "
+                    "werden dabei an ollama.com übertragen)."
                 ).format(reason=rec.reason)
             )
             stil(self.hardware_label, "color: $braun_text;")
@@ -582,7 +582,7 @@ class ApiKeyPage(QWizardPage):
         self.model_combo = QComboBox()
         self.model_combo.setEditable(True)
         models_row.addWidget(self.model_combo, 1)
-        self.refresh_btn = QPushButton(tr("Erneut pruefen"))
+        self.refresh_btn = QPushButton(tr("Erneut prüfen"))
         self.refresh_btn.clicked.connect(self._start_probe)
         models_row.addWidget(self.refresh_btn)
         ollama_layout.addLayout(models_row)
@@ -611,9 +611,9 @@ class ApiKeyPage(QWizardPage):
         self._ollama_box.setVisible(False)
 
         skip_info = QLabel(
-            tr("<i>Ohne API-Key koennen Sie die App trotzdem nutzen.\n"
+            tr("<i>Ohne API-Key können Sie die App trotzdem nutzen.\n"
             "Klicken Sie einfach auf 'Weiter' ohne etwas einzugeben.\n"
-            "Den Key koennen Sie spaeter unter Extras → Einstellungen eintragen.</i>")
+            "Den Key können Sie später unter Extras → Einstellungen eintragen.</i>")
         )
         skip_info.setWordWrap(True)
         stil(skip_info, "color: $grau_hinweis;")
@@ -673,15 +673,15 @@ class ApiKeyPage(QWizardPage):
         if is_lmstudio:
             self.setTitle(tr("Schritt 4: LM Studio"))
             self.setSubTitle(
-                tr("LM Studio laeuft auf Ihrem Rechner. Sie brauchen keinen API-Key,\n"
-                "nur ein Modell - waehlen Sie es unten aus.")
+                tr("LM Studio läuft auf Ihrem Rechner. Sie brauchen keinen API-Key,\n"
+                "nur ein Modell - wählen Sie es unten aus.")
             )
             self._show_btn.setVisible(False)
             self._setup_lmstudio_section(detection)
         elif is_ollama:
             self.setTitle(tr("Schritt 4: Ollama einrichten"))
             self.setSubTitle(
-                tr("Ollama laeuft lokal auf Ihrem Rechner. Sie brauchen keinen API-Key,\n"
+                tr("Ollama läuft lokal auf Ihrem Rechner. Sie brauchen keinen API-Key,\n"
                 "nur die Installation und ein Modell - beides erledigen Sie hier.")
             )
             self.key_edit.setEchoMode(QLineEdit.EchoMode.Normal)
@@ -691,8 +691,8 @@ class ApiKeyPage(QWizardPage):
             self.setTitle(tr("Schritt 4: API-Key eingeben"))
             self.setSubTitle(
                 tr(
-                    "Geben Sie Ihren {name} API-Key ein.\nDen Key koennen Sie kostenlos "
-                    "erstellen (ein Account genuegt)."
+                    "Geben Sie Ihren {name} API-Key ein.\nDen Key können Sie kostenlos "
+                    "erstellen (ein Account genügt)."
                 ).format(name=name)
             )
             self.key_edit.setEchoMode(QLineEdit.EchoMode.Password)
@@ -714,51 +714,51 @@ class ApiKeyPage(QWizardPage):
         hint = _PROVIDER_KEY_HINTS.get(self._provider_id, "")
         self._hint_label.setText(hint)
         self.key_edit.setPlaceholderText(
-            hint if is_ollama else (hint or tr("API-Key hier einfuegen ..."))
+            hint if is_ollama else (hint or tr("API-Key hier einfügen ..."))
         )
 
         info_texts = {
             "claude": (
-                tr("1. Oeffnen Sie den Link unten (oder gehen Sie zu console.anthropic.com).\n"
+                tr("1. Öffnen Sie den Link unten (oder gehen Sie zu console.anthropic.com).\n"
                 "2. Melden Sie sich an oder erstellen Sie ein kostenloses Konto.\n"
                 "3. Klicken Sie auf 'API Keys' und dann 'Create Key'.\n"
-                "4. Kopieren Sie den Key und fuegen Sie ihn unten ein.")
+                "4. Kopieren Sie den Key und fügen Sie ihn unten ein.")
             ),
             "openai": (
-                tr("1. Oeffnen Sie den Link unten (oder gehen Sie zu platform.openai.com).\n"
+                tr("1. Öffnen Sie den Link unten (oder gehen Sie zu platform.openai.com).\n"
                 "2. Melden Sie sich an oder erstellen Sie ein Konto.\n"
                 "3. Klicken Sie auf 'API Keys' und dann 'Create new secret key'.\n"
-                "4. Kopieren Sie den Key und fuegen Sie ihn unten ein.")
+                "4. Kopieren Sie den Key und fügen Sie ihn unten ein.")
             ),
             "ollama": self._ollama_info_text(detection),
             "lmstudio": (
                 tr("Der lokale Server von LM Studio muss beim Sortieren laufen\n"
-                "(LM Studio starten, Developer > Start Server). Das Modell koennen Sie\n"
-                "spaeter unter Extras -> Einstellungen aendern.")
+                "(LM Studio starten, Developer > Start Server). Das Modell können Sie\n"
+                "später unter Extras -> Einstellungen ändern.")
             ),
             "ollama_cloud": (
                 tr(
-                    "Ollama Cloud fuehrt die Ollama-Modelle auf Servern von ollama.com aus "
-                    "-\nideal fuer PCs ohne Grafikkarte. Dokumentinhalte werden dabei "
-                    "uebertragen.\n1. Oeffnen Sie den Link unten und melden Sie sich bei "
+                    "Ollama Cloud führt die Ollama-Modelle auf Servern von ollama.com aus "
+                    "-\nideal für PCs ohne Grafikkarte. Dokumentinhalte werden dabei "
+                    "übertragen.\n1. Öffnen Sie den Link unten und melden Sie sich bei "
                     "ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n"
-                    "3. Fuegen Sie ihn unten ein. Standardmodell: "
-                    "{OLLAMA_CLOUD_DEFAULT_MODEL}\n   (aenderbar unter Extras -> "
+                    "3. Fügen Sie ihn unten ein. Standardmodell: "
+                    "{OLLAMA_CLOUD_DEFAULT_MODEL}\n   (änderbar unter Extras -> "
                     "Einstellungen)."
                 ).format(OLLAMA_CLOUD_DEFAULT_MODEL=OLLAMA_CLOUD_DEFAULT_MODEL)
             ),
             "poe": (
-                tr("1. Oeffnen Sie den Link unten (oder gehen Sie zu poe.com).\n"
+                tr("1. Öffnen Sie den Link unten (oder gehen Sie zu poe.com).\n"
                 "2. Melden Sie sich an oder erstellen Sie ein Konto.\n"
                 "3. Gehen Sie zu poe.com/api_key und kopieren Sie Ihren Key.\n"
-                "4. Fuegen Sie ihn unten ein. Modell waehlen Sie spaeter unter\n"
+                "4. Fügen Sie ihn unten ein. Modell wählen Sie später unter\n"
                 "   Extras -> Einstellungen (z.B. GPT-4o-Mini).")
             ),
             "openrouter": (
-                tr("1. Oeffnen Sie den Link unten (oder gehen Sie zu openrouter.ai).\n"
+                tr("1. Öffnen Sie den Link unten (oder gehen Sie zu openrouter.ai).\n"
                 "2. Melden Sie sich an oder erstellen Sie ein Konto.\n"
                 "3. Unter 'Keys' einen neuen API-Key erstellen und kopieren.\n"
-                "4. Fuegen Sie ihn unten ein. Modell waehlen Sie spaeter unter\n"
+                "4. Fügen Sie ihn unten ein. Modell wählen Sie später unter\n"
                 "   Extras -> Einstellungen (z.B. openai/gpt-4.1-nano).")
             ),
         }
@@ -774,12 +774,12 @@ class ApiKeyPage(QWizardPage):
             return (
                 tr("Ollama ist installiert. Unten sehen Sie die vorhandenen Modelle;\n"
                 "falls noch keines da ist, laden Sie das empfohlene Modell mit einem Klick.\n"
-                "Die Server-URL koennen Sie leer lassen (Standard: http://localhost:11434).")
+                "Die Server-URL können Sie leer lassen (Standard: http://localhost:11434).")
             )
         return (
             tr("Ollama ist noch nicht installiert:\n"
-            "1. Ueber den Link unten Ollama herunterladen und installieren (Standardeinstellungen).\n"
-            "2. Danach hier auf 'Erneut pruefen' klicken.\n"
+            "1. Über den Link unten Ollama herunterladen und installieren (Standardeinstellungen).\n"
+            "2. Danach hier auf 'Erneut prüfen' klicken.\n"
             "3. Das empfohlene Modell mit einem Klick herunterladen - fertig.")
         )
 
@@ -796,7 +796,7 @@ class ApiKeyPage(QWizardPage):
         if recommendation is not None and not recommendation.local_ok:
             self.ollama_warning_label.setText(
                 tr(
-                    "Hinweis: {reason} Sie koennen Ollama trotzdem lokal nutzen, muessen "
+                    "Hinweis: {reason} Sie können Ollama trotzdem lokal nutzen, müssen "
                     "aber mit langen Wartezeiten rechnen."
                 ).format(reason=recommendation.reason)
             )
@@ -823,7 +823,7 @@ class ApiKeyPage(QWizardPage):
             self._start_probe()
         else:
             self.models_status_label.setText(
-                tr("Ollama nicht gefunden - nach der Installation 'Erneut pruefen' klicken.")
+                tr("Ollama nicht gefunden - nach der Installation 'Erneut prüfen' klicken.")
             )
             self.pull_btn.setEnabled(False)
 
@@ -838,7 +838,7 @@ class ApiKeyPage(QWizardPage):
         if configured_model in models:
             self.model_combo.setCurrentText(configured_model)
         if models:
-            self.models_status_label.setText(tr("{anzahl} Modell(e) in LM Studio verfuegbar.").format(anzahl=len(models)))
+            self.models_status_label.setText(tr("{anzahl} Modell(e) in LM Studio verfügbar.").format(anzahl=len(models)))
         else:
             self.models_status_label.setText(
                 tr("LM Studio bietet noch kein Modell an - bitte in LM Studio ein Modell "
@@ -883,7 +883,7 @@ class ApiKeyPage(QWizardPage):
             self.model_combo.setCurrentText(preferred)
             self.models_status_label.setText(
                 tr(
-                    "{anzahl} Modell(e) installiert. Empfehlung fuer Ihre Hardware: "
+                    "{anzahl} Modell(e) installiert. Empfehlung für Ihre Hardware: "
                     "{recommended_model}."
                 ).format(anzahl=len(models), recommended_model=self._recommended_model)
             )
@@ -893,7 +893,7 @@ class ApiKeyPage(QWizardPage):
         else:
             self.model_combo.setCurrentText(current or self._recommended_model)
             self.models_status_label.setText(
-                tr("Ollama laeuft, aber es ist noch kein Modell installiert - "
+                tr("Ollama läuft, aber es ist noch kein Modell installiert - "
                 "bitte unten herunterladen.")
             )
 
@@ -977,7 +977,7 @@ class SearchPage(QWizardPage):
         super().__init__()
         self.setTitle(tr("Schritt 5: Dokumentensuche (optional)"))
         self.setSubTitle(
-            tr("Volltextsuche ueber Ihre Dokumente - auch in gescannten PDFs,\n"
+            tr("Volltextsuche über Ihre Dokumente - auch in gescannten PDFs,\n"
             "Office-Dateien und Mails. Alles bleibt auf diesem Rechner.")
         )
 
@@ -1019,30 +1019,30 @@ class SearchPage(QWizardPage):
             tr("Erkannten Text unsichtbar in neue Scans schreiben (Textebene, mit Sicherungskopie)")
         )
         self.textlayer_check.setToolTip(
-            tr("Dann finden auch andere Programme den Text der Scans. Das Scanbild bleibt unveraendert; "
+            tr("Dann finden auch andere Programme den Text der Scans. Das Scanbild bleibt unverändert; "
             "abschalten unter Einstellungen > Suche > Textebene.")
         )
         layout.addWidget(self.textlayer_check)
 
         self.background_check = QCheckBox(
-            tr("Einmal taeglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird")
+            tr("Einmal täglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird")
         )
         layout.addWidget(self.background_check)
 
         privacy = QLabel(
             tr("<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\n"
-            "Datenbank, nichts verlaesst den Rechner. Dateien werden nur gelesen;\n"
-            "einzige Ausnahme ist die Textebene fuer neue Scans (abschaltbar).\n"
-            "Ohne Ihre Zustimmung wird nichts indiziert. Alles laesst sich spaeter\n"
-            "unter <b>Extras &rarr; Einstellungen &rarr; Suche</b> aendern.")
+            "Datenbank, nichts verlässt den Rechner. Dateien werden nur gelesen;\n"
+            "einzige Ausnahme ist die Textebene für neue Scans (abschaltbar).\n"
+            "Ohne Ihre Zustimmung wird nichts indiziert. Alles lässt sich später\n"
+            "unter <b>Extras &rarr; Einstellungen &rarr; Suche</b> ändern.")
         )
         privacy.setWordWrap(True)
         layout.addWidget(privacy)
 
-        self.migrate_button = QPushButton(tr("Vorhandene PDFsuche uebernehmen ..."))
+        self.migrate_button = QPushButton(tr("Vorhandene PDFsuche übernehmen ..."))
         self.migrate_button.setToolTip(
-            tr("Einstellungen und Datenbank des frueheren, eigenstaendigen Programms\n"
-            "PDFsuche uebernehmen. Die Datenbank bleibt an ihrem Ort.")
+            tr("Einstellungen und Datenbank des früheren, eigenständigen Programms\n"
+            "PDFsuche übernehmen. Die Datenbank bleibt an ihrem Ort.")
         )
         self.migrate_button.setVisible(False)
         self.migrate_button.clicked.connect(self._migrate)
@@ -1089,7 +1089,7 @@ class SearchPage(QWizardPage):
         self.mails_check.setChecked(cfg.mails_aktiv and self._mails_moeglich)
         self.mails_label.setText(
             quellen if self._mails_moeglich
-            else tr("Kein Thunderbird-Profil gefunden - Mails lassen sich spaeter in den\n"
+            else tr("Kein Thunderbird-Profil gefunden - Mails lassen sich später in den\n"
                  "Einstellungen einrichten (Postfach-Ordner angeben).")
         )
 
@@ -1098,9 +1098,9 @@ class SearchPage(QWizardPage):
         self.ocr_check.setChecked(self._ocr_moeglich and cfg.ocr_aktiv)
         self.textlayer_check.setChecked(cfg.textebene != "aus")
         self.ocr_label.setText(
-            tr("Braucht Rechenzeit und laeuft mit niedriger Prioritaet; der erkannte\n"
+            tr("Braucht Rechenzeit und läuft mit niedriger Priorität; der erkannte\n"
             "Text landet nur im Index.") if tesseract
-            else tr("Tesseract nicht gefunden - die Texterkennung laesst sich spaeter einrichten.")
+            else tr("Tesseract nicht gefunden - die Texterkennung lässt sich später einrichten.")
         )
 
         try:
@@ -1146,7 +1146,7 @@ class SearchPage(QWizardPage):
         self.folders_list.addItem(item)
 
     def _browse(self):
-        folder = QFileDialog.getExistingDirectory(self, tr("Ordner oder Laufwerk fuer die Suche waehlen"), "")
+        folder = QFileDialog.getExistingDirectory(self, tr("Ordner oder Laufwerk für die Suche wählen"), "")
         if folder:
             self._add_folder(folder, True)
 
@@ -1194,8 +1194,8 @@ class SearchPage(QWizardPage):
             self._uebernommen = dlg.ergebnis
             self.migrate_label.setText(
                 tr(
-                    "Uebernommen: {db_datei}\nDie Einstellungen der PDFsuche gelten; aendern "
-                    "koennen Sie sie unter\nExtras -> Einstellungen -> Suche."
+                    "Übernommen: {db_datei}\nDie Einstellungen der PDFsuche gelten; ändern "
+                    "können Sie sie unter\nExtras -> Einstellungen -> Suche."
                 ).format(db_datei=dlg.ergebnis.db_datei)
             )
             self.migrate_label.setVisible(True)
@@ -1211,7 +1211,7 @@ class DonePage(QWizardPage):
     def __init__(self):
         super().__init__()
         self.setTitle(tr("Alles bereit!"))
-        self.setSubTitle(tr("Das Setup ist abgeschlossen. Sie koennen jetzt loslegen."))
+        self.setSubTitle(tr("Das Setup ist abgeschlossen. Sie können jetzt loslegen."))
         self.setFinalPage(True)
 
         layout = QVBoxLayout(self)
@@ -1221,12 +1221,12 @@ class DonePage(QWizardPage):
             tr("<b>Was jetzt?</b><br><br>"
             "Legen Sie ein paar PDFs in Ihren Scan-Ordner und starten Sie\n"
             "die Sortierung mit einem Doppelklick auf ein Dokument.<br><br>"
-            "<b>Einstellungen aendern:</b><br>"
+            "<b>Einstellungen ändern:</b><br>"
             "Sie finden alle Optionen jederzeit unter\n"
             "<b>Extras &rarr; Einstellungen</b> in der Menuleiste.<br><br>"
             "<b>Assistenten erneut starten:</b><br>"
-            "Unter <b>Extras &rarr; Einrichtungs-Assistent</b> koennen Sie\n"
-            "diesen Assistenten jederzeit erneut oeffnen.")
+            "Unter <b>Extras &rarr; Einrichtungs-Assistent</b> können Sie\n"
+            "diesen Assistenten jederzeit erneut öffnen.")
         )
         text.setWordWrap(True)
         layout.addWidget(text)
@@ -1235,13 +1235,13 @@ class DonePage(QWizardPage):
         self.explorer_checkbox = None
         if sys.platform == "win32":
             self.explorer_checkbox = QCheckBox(
-                tr("PDF Sortier Meister im Rechtsklick-Menue des Explorers "
+                tr("PDF Sortier Meister im Rechtsklick-Menü des Explorers "
                 "anzeigen")
             )
             self.explorer_checkbox.setToolTip(
-                tr("Fuegt einen Eintrag \"PDF Sortier Meister von hier oeffnen\"\n"
+                tr("Fügt einen Eintrag \"PDF Sortier Meister von hier öffnen\"\n"
                 "hinzu, wenn Sie einen Ordner oder dessen Hintergrund\n"
-                "rechtsklicken. Aenderbar unter Extras -> Einstellungen.")
+                "rechtsklicken. Änderbar unter Extras -> Einstellungen.")
             )
             layout.addWidget(self.explorer_checkbox)
 
@@ -1301,8 +1301,8 @@ class SetupWizard(QWizard):
         # Fertig-Button beschriften
         self.setButtonText(QWizard.WizardButton.FinishButton, tr("Fertig"))
         self.setButtonText(QWizard.WizardButton.NextButton, tr("Weiter >"))
-        self.setButtonText(QWizard.WizardButton.BackButton, tr("< Zurueck"))
-        self.setButtonText(QWizard.WizardButton.CancelButton, tr("Spaeter"))
+        self.setButtonText(QWizard.WizardButton.BackButton, tr("< Zurück"))
+        self.setButtonText(QWizard.WizardButton.CancelButton, tr("Später"))
 
         self.finished.connect(self._on_finished)
 

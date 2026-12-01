@@ -29,7 +29,7 @@ logger = logging.getLogger("pdf_sortier_meister.explorer_integration")
 # Name unter dem der Eintrag im Registry-Pfad erscheint.
 REGISTRY_KEY_NAME = "PDFSortierMeister"
 # Beschriftung die im Kontextmenue erscheint.
-CONTEXT_MENU_LABEL = tr("PDF Sortier Meister von hier oeffnen")
+CONTEXT_MENU_LABEL = tr("PDF Sortier Meister von hier öffnen")
 
 
 def _app_data_dir() -> Path:
@@ -109,7 +109,7 @@ def _ensure_winreg():
     """Importiert winreg oder wirft eine aussagekraeftige Fehlermeldung."""
     if sys.platform != "win32":
         raise RuntimeError(
-            tr("Explorer-Integration ist nur unter Windows verfuegbar.")
+            tr("Explorer-Integration ist nur unter Windows verfügbar.")
         )
     import winreg  # type: ignore
     return winreg
@@ -179,6 +179,44 @@ def register_context_menu() -> None:
             winreg.SetValueEx(k, None, 0, winreg.REG_SZ, command_value)
 
     logger.info("Explorer-Kontextmenue registriert.")
+
+
+def refresh_context_menu_label() -> bool:
+    """Zieht die Beschriftung vorhandener Eintraege nach (Issue #480).
+
+    Bestehende Installationen tragen den Eintrag noch mit der alten Schreibweise
+    ("... von hier oeffnen"). Beim Programmstart wird die Beschriftung still
+    ersetzt, wenn sie von der aktuellen abweicht. Angelegt wird nichts: Ist die
+    Explorer-Integration ausgeschaltet, bleibt die Registry unberuehrt.
+
+    Returns:
+        True, wenn mindestens ein Eintrag neu beschriftet wurde.
+    """
+    try:
+        winreg = _ensure_winreg()
+    except RuntimeError:
+        return False
+
+    geaendert = False
+    for path_template, _arg in _REGISTRY_PATHS:
+        key_path = path_template.format(name=REGISTRY_KEY_NAME)
+        try:
+            with winreg.OpenKey(
+                winreg.HKEY_CURRENT_USER, key_path, 0,
+                winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE,
+            ) as k:
+                try:
+                    label, _typ = winreg.QueryValueEx(k, "")
+                except FileNotFoundError:
+                    label = None
+                if label != CONTEXT_MENU_LABEL:
+                    winreg.SetValueEx(k, None, 0, winreg.REG_SZ, CONTEXT_MENU_LABEL)
+                    geaendert = True
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            logger.debug(f"Beschriftung von {key_path} nicht aktualisiert: {e}")
+    return geaendert
 
 
 def unregister_context_menu() -> None:

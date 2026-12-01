@@ -2024,7 +2024,7 @@ class Database:
             )
             if primary is None:
                 raise ValueError(
-                    tr("Primaerkorrespondent '{primary_name}' existiert nicht").format(primary_name=primary_name)
+                    tr("Primärkorrespondent '{primary_name}' existiert nicht").format(primary_name=primary_name)
                 )
 
             # Bestehende Aliasse des Primaers laden

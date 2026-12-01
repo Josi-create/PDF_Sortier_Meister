@@ -258,6 +258,55 @@ def test_jeder_markierte_text_hat_eine_englische_uebersetzung():
     )
 
 
+# Issue #480: sichtbare Texte schreiben Umlaute und ß, nicht „ae/oe/ue/ss“.
+# Buchstabenfolgen, in denen „ue“ oder „oe“ zu Recht steht: neue, Steuer, Dauer, genaue,
+# aktuell, manuell, Quelle, quer, zuerst, Poe (Name eines Anbieters).
+_UMSCHRIFT_ERLAUBT = re.compile(r"qu|[ae]ue|uell|zuerst|^poe", re.IGNORECASE)
+_UMSCHRIFT = re.compile(r"ae|oe|ue", re.IGNORECASE)
+_UMSCHRIFT_SZ = re.compile(
+    r"gross|schliess|strasse|maessig|mässig|ausser|heiss|gruess|grüss|fuss", re.IGNORECASE
+)
+#: einzelne Wörter, die trotzdem so heißen (Fremdwörter, Eigennamen); klein geschrieben
+_UMSCHRIFT_AUSNAHMEN: set[str] = set()
+
+
+def _umschrift_woerter(text: str) -> list[str]:
+    """Wörter eines sichtbaren Textes, die nach Umschrift statt Umlaut oder ß aussehen."""
+    ohne_felder = re.sub(r"\{[^{}]*\}", " ", text)  # Platzhalter wie {geaendert} sind Bezeichner
+    funde = []
+    for wort in re.findall(r"[A-Za-zÄÖÜäöüß]+", ohne_felder):
+        if wort.lower() in _UMSCHRIFT_AUSNAHMEN:
+            continue
+        if _UMSCHRIFT.search(_UMSCHRIFT_ERLAUBT.sub("_", wort)) or _UMSCHRIFT_SZ.search(wort):
+            funde.append(wort)
+    return funde
+
+
+def test_umschrift_wird_erkannt():
+    assert _umschrift_woerter("Keine PDF ausgewaehlt") == ["ausgewaehlt"]
+    assert _umschrift_woerter("Schliessen") == ["Schliessen"]
+    assert _umschrift_woerter("Oeffnen und pruefen, Ueber") == ["Oeffnen", "pruefen", "Ueber"]
+    assert _umschrift_woerter("{geaendert} Dateien geändert, {groesse} groß") == []
+    assert _umschrift_woerter(
+        "Neue Steuerauswertung: aktuelle Quelle zuerst, Dauer genauer, manuell über Poe"
+    ) == []
+    assert _umschrift_woerter("Schließen, Straße, regelmäßig, Passwort, lässt, muss") == []
+
+
+def test_sichtbare_texte_schreiben_umlaute_statt_umschrift():
+    """Issue #480: kein „ae/oe/ue“ und kein „ss“ statt „ß“ in den Texten der Oberfläche."""
+    funde = {
+        orte[0]: woerter
+        for text, orte in markierte_texte().items()
+        if (woerter := _umschrift_woerter(text.split("\x04")[-1]))
+    }
+    assert not funde, (
+        f"{len(funde)} Texte mit Umschrift statt Umlaut/ß (im Code und in en.po ändern; ein echtes "
+        "Fremdwort in _UMSCHRIFT_AUSNAHMEN eintragen): "
+        + "; ".join(f"{ort}: {', '.join(woerter)}" for ort, woerter in list(funde.items())[:15])
+    )
+
+
 def _felder(text: str) -> list[str]:
     return sorted(feld for _, feld, _, _ in string.Formatter().parse(text) if feld is not None)
 

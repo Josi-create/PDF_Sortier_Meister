@@ -128,7 +128,7 @@ msgid "Quelldatei nicht gefunden: {source_path}"
 msgstr "Source file not found: {source_path}"
 
 #: src/core/file_manager.py
-msgid "Es muss mindestens eine PDF zum Anhaengen angegeben werden."
+msgid "Es muss mindestens eine PDF zum Anhängen angegeben werden."
 msgstr "At least one PDF to append must be given."
 
 #: src/core/file_manager.py
@@ -972,7 +972,7 @@ msgid "Ordnerstruktur im Namen"
 msgstr "Folder structure in name"
 
 #: src/gui/detail_panel.py
-msgid "Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\naufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\nWirkt sofort, auch fuer den naechsten Verschiebe-Vorgang."
+msgid "Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\naufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\nWirkt sofort, auch für den nächsten Verschiebe-Vorgang."
 msgstr "When moving, include the numbers/names of the target folder in the file name\n(template under Settings > File names > When moving).\nTakes effect immediately, also for the next move."
 
 #: src/gui/detail_panel.py
@@ -1638,7 +1638,7 @@ msgid "Anderen Ordner wählen …"
 msgstr "Choose another folder …"
 
 #: src/gui/folder_tree_widget.py
-msgid "\n\nEinfachklick: ausgewaehlte PDF hierher verschieben.\nDoppelklick oder Pfeil rechts klappt auf, * klappt alle Unterordner auf.\nRechtsklick: weitere Aktionen."
+msgid "\n\nEinfachklick: ausgewählte PDF hierher verschieben.\nDoppelklick oder Pfeil rechts klappt auf, * klappt alle Unterordner auf.\nRechtsklick: weitere Aktionen."
 msgstr "\n\nSingle click: move the selected PDF here.\nDouble-click or right arrow expands, * expands all subfolders.\nRight-click: more actions."
 
 #: src/gui/folder_tree_widget.py
@@ -1654,7 +1654,7 @@ msgid "↩ Zurück zur Gesamtansicht"
 msgstr "↩ Back to the full view"
 
 #: src/gui/folder_tree_widget.py
-msgid "Einfachklick auf einen Ordner: ausgewaehlte PDF hierher verschieben.\nDoppelklick oder Pfeil rechts klappt einen Ordner auf, * alle Unterordner.\nLinks oeffnen: Rechtsklick > \"Ordner links öffnen\".\nRechtsklick: weitere Aktionen.\nPDFs koennen auch per Drag & Drop hierher gezogen werden.\nLinks markierter Ordner: Klick (oder Ordnerzeile hierher ziehen) verschiebt den ganzen Ordner, Strg+Ziehen kopiert ihn."
+msgid "Einfachklick auf einen Ordner: ausgewählte PDF hierher verschieben.\nDoppelklick oder Pfeil rechts klappt einen Ordner auf, * alle Unterordner.\nLinks öffnen: Rechtsklick > \"Ordner links öffnen\".\nRechtsklick: weitere Aktionen.\nPDFs können auch per Drag & Drop hierher gezogen werden.\nLinks markierter Ordner: Klick (oder Ordnerzeile hierher ziehen) verschiebt den ganzen Ordner, Strg+Ziehen kopiert ihn."
 msgstr "Single click on a folder: move the selected PDF here.\nDouble-click or right arrow expands a folder, * all subfolders.\nOpen on the left: right-click > \"Open folder on the left\".\nRight-click: more actions.\nPDFs can also be dragged here.\nFolder marked on the left: a click (or dragging the folder row here) moves the whole folder, Ctrl+drag copies it."
 
 #: src/gui/folder_tree_widget.py
@@ -2846,6 +2846,7 @@ msgid "Scan-Ordner"
 msgstr "Scan folder"
 
 #: src/gui/main_window.py
+#: src/gui/setup_wizard.py
 msgid "Scan-Ordner auswählen"
 msgstr "Choose scan folder"
 
@@ -3001,7 +3002,8 @@ msgid "Verschoben nach: {relative_path}"
 msgstr "Moved to: {relative_path}"
 
 #: src/gui/main_window.py
-msgid "Keine PDF ausgewaehlt"
+#: src/gui/pdf_preview_widget.py
+msgid "Keine PDF ausgewählt"
 msgstr "No PDF selected"
 
 #: src/gui/main_window.py
@@ -3113,6 +3115,7 @@ msgid "Löschen ({anzahl} Dateien)"
 msgstr "Delete ({anzahl} files)"
 
 #: src/gui/main_window.py
+#: src/gui/setup_wizard.py
 msgid "Zielordner auswählen"
 msgstr "Choose target folder"
 
@@ -3735,7 +3738,7 @@ msgid "So sortieren Sie eine PDF in drei Schritten:"
 msgstr "How to sort a PDF in three steps:"
 
 #: src/gui/main_window.py
-msgid "1. Links: Ein PDF anklicken, um es auszuwaehlen.\n2. Mitte: Vorgeschlagenen Namen und Metadaten pruefen und bei Bedarf anpassen.\n3. Rechts: Auf einen Zielordner klicken - das PDF wird dorthin verschoben, umbenannt und die Metadaten werden gespeichert.\n\nDoppelklick auf einen Ordner im Baum (rechts) klappt ihn auf, ohne etwas zu verschieben. Rechtsklick > \"Ordner links öffnen\" zeigt ihn links an."
+msgid "1. Links: Ein PDF anklicken, um es auszuwählen.\n2. Mitte: Vorgeschlagenen Namen und Metadaten prüfen und bei Bedarf anpassen.\n3. Rechts: Auf einen Zielordner klicken - das PDF wird dorthin verschoben, umbenannt und die Metadaten werden gespeichert.\n\nDoppelklick auf einen Ordner im Baum (rechts) klappt ihn auf, ohne etwas zu verschieben. Rechtsklick > \"Ordner links öffnen\" zeigt ihn links an."
 msgstr "1. Left: click a PDF to select it.\n2. Middle: check the suggested name and metadata and adjust them if needed.\n3. Right: click a target folder - the PDF is moved there and renamed, and the metadata is saved.\n\nDouble-clicking a folder in the tree (right) expands it without moving anything. Right-click > \"Open folder on the left\" shows it on the left."
 
 #: src/gui/main_window.py
@@ -3760,7 +3763,7 @@ msgid "PDF Sortier Meister verschiebt, benennt um und schreibt Metadaten direkt 
 msgstr "PDF Sortmeister moves, renames and writes metadata directly into your PDF files."
 
 #: src/gui/main_window.py
-msgid "Legen Sie regelmaessig ein Backup Ihres Arbeitsordners an - z.B. per Cloud-Sync (OneDrive, Dropbox) oder einem Backup-Programm wie Macrium Reflect.\n\nRueckgaengig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup."
+msgid "Legen Sie regelmäßig ein Backup Ihres Arbeitsordners an - z.B. per Cloud-Sync (OneDrive, Dropbox) oder einem Backup-Programm wie Macrium Reflect.\n\nRückgängig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup."
 msgstr "Back up your working folder regularly - e.g. with cloud sync (OneDrive, Dropbox) or a backup program such as Macrium Reflect.\n\nUndo (Ctrl+Z) helps with slips, but does not replace a backup."
 
 #: src/gui/main_window.py
@@ -3816,6 +3819,7 @@ msgid "Diese Version überspringen"
 msgstr "Skip this version"
 
 #: src/gui/main_window.py
+#: src/gui/setup_wizard.py
 msgid "Später"
 msgstr "Later"
 
@@ -3961,6 +3965,7 @@ msgid "Dafür ist ein KI-Modell mit Bilderkennung nötig."
 msgstr "This requires an AI model with image recognition."
 
 #: src/gui/ocr_schwer_lesbar.py
+#: src/gui/steuerauswertung_dialog.py
 #: src/gui/textebene_dialog.py
 #: src/search/static/index.html
 msgid "Schließen"
@@ -4596,10 +4601,6 @@ msgstr "Open externally"
 #: src/gui/pdf_preview_widget.py
 msgid "Text mit der Maus markieren, dann Rechtsklick: in ein Metadaten-Feld übernehmen (Datum, Korrespondent, Betrag, IBAN, ...)."
 msgstr "Select text with the mouse, then right-click: copy it into a metadata field (date, correspondent, amount, IBAN, ...)."
-
-#: src/gui/pdf_preview_widget.py
-msgid "Keine PDF ausgewählt"
-msgstr "No PDF selected"
 
 #: src/gui/pdf_preview_widget.py
 msgid "Lade {name} …"
@@ -5388,7 +5389,7 @@ msgstr "Error while reading: {e}"
 
 #: src/gui/settings_dialog.py
 #: src/gui/setup_wizard.py
-msgid "Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key noetig)"
+msgid "Ollama (lokal auf diesem Rechner, empfohlen — kein API-Key nötig)"
 msgstr "Ollama (local on this computer, recommended — no API key needed)"
 
 #: src/gui/settings_dialog.py
@@ -5401,7 +5402,7 @@ msgid "Strata (lokaler Modell-Server, OpenAI-kompatibel, eigener Key)"
 msgstr "Strata (local model server, OpenAI-compatible, own key)"
 
 #: src/gui/settings_dialog.py
-msgid "LM Studio (lokal auf diesem Rechner, kein API-Key noetig)"
+msgid "LM Studio (lokal auf diesem Rechner, kein API-Key nötig)"
 msgstr "LM Studio (local on this computer, no API key needed)"
 
 #: src/gui/settings_dialog.py
@@ -5425,7 +5426,7 @@ msgstr "OpenAI GPT"
 
 #: src/gui/settings_dialog.py
 #: src/gui/setup_wizard.py
-msgid "Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschraenkt)"
+msgid "Ohne KI-Assistent (nur einfache lokale Stichwort-Zuordnung — stark eingeschränkt)"
 msgstr "Without AI assistant (simple local keyword matching only — very limited)"
 
 #: src/gui/settings_dialog.py
@@ -5482,7 +5483,7 @@ msgid "Anzeigen"
 msgstr "Show"
 
 #: src/gui/settings_dialog.py
-msgid "Nur fuer lokale Server (Ollama, Strata, LM Studio): URL des Servers.\nLeer = Standard-URL (siehe Platzhalter)."
+msgid "Nur für lokale Server (Ollama, Strata, LM Studio): URL des Servers.\nLeer = Standard-URL (siehe Platzhalter)."
 msgstr "Only for local servers (Ollama, Strata, LM Studio): URL of the server.\nEmpty = default URL (see placeholder)."
 
 #: src/gui/settings_dialog.py
@@ -5515,7 +5516,7 @@ msgid "Erweiterte Einstellungen"
 msgstr "Advanced settings"
 
 #: src/gui/settings_dialog.py
-msgid "Obergrenze fuer die Antwortlaenge. Reasoning-Modelle (z.B. GLM, DeepSeek-R1) verbrauchen davon zuerst ihr 'Nachdenken' - bei zu kleinem Wert kommt eine leere Antwort zurueck."
+msgid "Obergrenze für die Antwortlänge. Reasoning-Modelle (z.B. GLM, DeepSeek-R1) verbrauchen davon zuerst ihr 'Nachdenken' - bei zu kleinem Wert kommt eine leere Antwort zurück."
 msgstr "Upper limit for the response length. Reasoning models (e.g. GLM, DeepSeek-R1) use it for their 'thinking' first - if the value is too small, an empty response comes back."
 
 #: src/gui/settings_dialog.py
@@ -5651,15 +5652,15 @@ msgid "Leerzeichen"
 msgstr "Space"
 
 #: src/gui/settings_dialog.py
-msgid "Leerzeichen einfuegen"
+msgid "Leerzeichen einfügen"
 msgstr "Insert a space"
 
 #: src/gui/settings_dialog.py
-msgid "Unterstrich einfuegen"
+msgid "Unterstrich einfügen"
 msgstr "Insert an underscore"
 
 #: src/gui/settings_dialog.py
-msgid "Bindestrich einfuegen"
+msgid "Bindestrich einfügen"
 msgstr "Insert a hyphen"
 
 #: src/gui/settings_dialog.py
@@ -5819,7 +5820,7 @@ msgid "z.B. ich@example.com, privat@example.com (kommagetrennt)"
 msgstr "e.g. me@example.com, private@example.com (comma-separated)"
 
 #: src/gui/settings_dialog.py
-msgid "Ihre eigenen E-Mail-Adressen (kommagetrennt).\nMehrere Adressen moeglich. Hilft der KI, Sie als Empfaenger\nund nicht als Korrespondent zu erkennen, wenn die Adresse\nauf einem Dokument steht."
+msgid "Ihre eigenen E-Mail-Adressen (kommagetrennt).\nMehrere Adressen möglich. Hilft der KI, Sie als Empfänger\nund nicht als Korrespondent zu erkennen, wenn die Adresse\nauf einem Dokument steht."
 msgstr "Your own e-mail addresses (comma-separated).\nSeveral addresses are possible. Helps the AI to recognize you as the recipient\nand not as the correspondent when the address\nappears on a document."
 
 #: src/gui/settings_dialog.py
@@ -5931,11 +5932,11 @@ msgid "Windows-Explorer-Integration"
 msgstr "Windows Explorer integration"
 
 #: src/gui/settings_dialog.py
-msgid "Im Rechtsklick-Menue des Explorers anzeigen (\"PDF Sortier Meister von hier oeffnen\")"
+msgid "Im Rechtsklick-Menü des Explorers anzeigen (\"PDF Sortier Meister von hier öffnen\")"
 msgstr "Show in the Explorer right-click menu (\"Open PDF Sortmeister here\")"
 
 #: src/gui/settings_dialog.py
-msgid "Fuegt einen Eintrag zum Kontextmenue hinzu fuer:\n  - Ordner (Rechtsklick auf Ordner-Icon)\n  - Ordner-Hintergrund (Rechtsklick in den leeren Bereich)\n  - PDF-Dateien (Ordner wird gewechselt, PDF selektiert,\n    Umbenennungs-Dialog mit KI-Vorschlag oeffnet sich)\nLaeuft das Programm bereits, wird der Pfad an die offene\nInstanz uebergeben statt eine zweite zu starten."
+msgid "Fügt einen Eintrag zum Kontextmenü hinzu für:\n  - Ordner (Rechtsklick auf Ordner-Icon)\n  - Ordner-Hintergrund (Rechtsklick in den leeren Bereich)\n  - PDF-Dateien (Ordner wird gewechselt, PDF selektiert,\n    Umbenennungs-Dialog mit KI-Vorschlag öffnet sich)\nLäuft das Programm bereits, wird der Pfad an die offene\nInstanz übergeben statt eine zweite zu starten."
 msgstr "Adds an entry to the context menu for:\n  - folders (right-click on a folder icon)\n  - folder background (right-click in the empty area)\n  - PDF files (the folder is switched, the PDF selected,\n    the rename dialog with the AI suggestion opens)\nIf the program is already running, the path is passed to the open\ninstance instead of starting a second one."
 
 #: src/gui/settings_dialog.py
@@ -6186,6 +6187,7 @@ msgid "Hintergrundindexierung"
 msgstr "Background indexing"
 
 #: src/gui/settings_dialog.py
+#: src/gui/setup_wizard.py
 msgid "Einmal täglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird"
 msgstr "Index once a day in the background as soon as the computer is not in use"
 
@@ -6778,7 +6780,7 @@ msgid "mistralai/mistral-small (Mistral)"
 msgstr "mistralai/mistral-small (Mistral)"
 
 #: src/gui/settings_dialog.py
-msgid "gpt-oss:120b (OpenAI, gross, empfohlen)"
+msgid "gpt-oss:120b (OpenAI, groß, empfohlen)"
 msgstr "gpt-oss:120b (OpenAI, large, recommended)"
 
 #: src/gui/settings_dialog.py
@@ -6818,11 +6820,11 @@ msgid "Poe API-Key von poe.com/api_key"
 msgstr "Poe API key from poe.com/api_key"
 
 #: src/gui/settings_dialog.py
-msgid "Nicht noetig fuer Ollama"
+msgid "Nicht nötig für Ollama"
 msgstr "Not needed for Ollama"
 
 #: src/gui/settings_dialog.py
-msgid "Nicht noetig fuer LM Studio"
+msgid "Nicht nötig für LM Studio"
 msgstr "Not needed for LM Studio"
 
 #: src/gui/settings_dialog.py
@@ -6842,11 +6844,11 @@ msgid "LM Studio wurde nicht gefunden. LM Studio starten und den lokalen Server 
 msgstr "LM Studio was not found. Start LM Studio and enable the local server (Developer > Start Server), then click “Refresh models”."
 
 #: src/gui/settings_dialog.py
-msgid "LM Studio laeuft, bietet aber kein Modell an. In LM Studio ein Modell herunterladen bzw. laden."
+msgid "LM Studio läuft, bietet aber kein Modell an. In LM Studio ein Modell herunterladen bzw. laden."
 msgstr "LM Studio is running but offers no model. Download or load a model in LM Studio."
 
 #: src/gui/settings_dialog.py
-msgid "LM Studio erkannt: {anzahl} Modell(e) verfuegbar."
+msgid "LM Studio erkannt: {anzahl} Modell(e) verfügbar."
 msgstr "LM Studio detected: {anzahl} model(s) available."
 
 #: src/gui/settings_dialog.py
@@ -6911,7 +6913,7 @@ msgid "Explorer-Integration"
 msgstr "Explorer integration"
 
 #: src/gui/settings_dialog.py
-msgid "Die Aenderung konnte nicht angewendet werden:\n{e}"
+msgid "Die Änderung konnte nicht angewendet werden:\n{e}"
 msgstr "The change could not be applied:\n{e}"
 
 #: src/gui/settings_dialog.py
@@ -6959,7 +6961,7 @@ msgid "Ungültiger Poe API-Key.\nHolen Sie Ihren Key von: poe.com/api_key"
 msgstr "Invalid Poe API key.\nGet your key from: poe.com/api_key"
 
 #: src/gui/settings_dialog.py
-msgid "Ollama Cloud antwortet nicht:\n{error}\n\nPruefen Sie den API-Key (ollama.com/settings/keys) und den Modellnamen."
+msgid "Ollama Cloud antwortet nicht:\n{error}\n\nPrüfen Sie den API-Key (ollama.com/settings/keys) und den Modellnamen."
 msgstr "Ollama Cloud is not responding:\n{error}\n\nCheck the API key (ollama.com/settings/keys) and the model name."
 
 #: src/gui/settings_dialog.py
@@ -6971,7 +6973,7 @@ msgid "Verbindungsfehler: {e}"
 msgstr "Connection error: {e}"
 
 #: src/gui/settings_dialog.py
-msgid "Ollama-Server nicht erreichbar:\n{msg}\n\nPruefen Sie ob Ollama laeuft (z.B. 'ollama serve')\nund die URL stimmt: {base_url}"
+msgid "Ollama-Server nicht erreichbar:\n{msg}\n\nPrüfen Sie ob Ollama läuft (z.B. 'ollama serve')\nund die URL stimmt: {base_url}"
 msgstr "Ollama server not reachable:\n{msg}\n\nCheck whether Ollama is running (e.g. 'ollama serve')\nand the URL is correct: {base_url}"
 
 #: src/gui/settings_dialog.py
@@ -6991,7 +6993,7 @@ msgid "Der Ollama-Server antwortet, aber das gewählte Modell ist dort nicht ins
 msgstr "The Ollama server responds, but the selected model is not installed there. The AI cannot work like this.\n\nServer: {base_url}\nVersion: {msg}\nSelected model: {chosen}\n\n{vorhanden}"
 
 #: src/gui/settings_dialog.py
-msgid "Verbindung zu Ollama erfolgreich!\nServer: {base_url}\nVersion: {msg}\nGewaehltes Modell: {chosen}{extra}"
+msgid "Verbindung zu Ollama erfolgreich!\nServer: {base_url}\nVersion: {msg}\nGewähltes Modell: {chosen}{extra}"
 msgstr "Connection to Ollama successful!\nServer: {base_url}\nVersion: {msg}\nSelected model: {chosen}{extra}"
 
 #: src/gui/settings_dialog.py
@@ -7003,11 +7005,11 @@ msgid "Ungültiger OpenRouter API-Key.\nHolen Sie Ihren Key von: openrouter.ai/k
 msgstr "Invalid OpenRouter API key.\nGet your key from: openrouter.ai/keys"
 
 #: src/gui/settings_dialog.py
-msgid "OpenAI-kompatibler Client nicht verfuegbar."
+msgid "OpenAI-kompatibler Client nicht verfügbar."
 msgstr "OpenAI-compatible client not available."
 
 #: src/gui/settings_dialog.py
-msgid "Kein Modell gefunden. Laeuft Strata unter {base_url}?"
+msgid "Kein Modell gefunden. Läuft Strata unter {base_url}?"
 msgstr "No model found. Is Strata running at {base_url}?"
 
 #: src/gui/settings_dialog.py
@@ -7015,11 +7017,11 @@ msgid "Verbindung zu Strata erfolgreich!\nServer: {base_url}\nModell: {model_id}
 msgstr "Connection to Strata successful!\nServer: {base_url}\nModel: {model_id}\nResponse: {content}"
 
 #: src/gui/settings_dialog.py
-msgid "Ungueltiger Strata API-Key.\nDen Key zeigt Strata unter Connect (Taste k)."
+msgid "Ungültiger Strata API-Key.\nDen Key zeigt Strata unter Connect (Taste k)."
 msgstr "Invalid Strata API key.\nStrata shows the key under Connect (key k)."
 
 #: src/gui/settings_dialog.py
-msgid "Keine Verbindung zu Strata unter {base_url}.\nLaeuft der Strata-Server?"
+msgid "Keine Verbindung zu Strata unter {base_url}.\nLäuft der Strata-Server?"
 msgstr "No connection to Strata at {base_url}.\nIs the Strata server running?"
 
 #: src/gui/settings_dialog.py
@@ -7035,7 +7037,7 @@ msgid "Verbindung zu LM Studio erfolgreich!\nServer: {base_url}\nModell: {model_
 msgstr "Connection to LM Studio successful!\nServer: {base_url}\nModel: {model_id}\nResponse: {content}"
 
 #: src/gui/settings_dialog.py
-msgid "Keine Modelle gefunden. Laeuft Strata unter {base_url} und stimmt der API-Key?"
+msgid "Keine Modelle gefunden. Läuft Strata unter {base_url} und stimmt der API-Key?"
 msgstr "No models found. Is Strata running at {base_url} and is the API key correct?"
 
 #: src/gui/settings_dialog.py
@@ -7063,11 +7065,11 @@ msgid "Modelle konnten nicht abgerufen werden:\n{0}"
 msgstr "The models could not be fetched:\n{0}"
 
 #: src/gui/settings_dialog.py
-msgid "Keine Modelle gefunden. Laeuft Ollama unter {base_url}?\nModelle installieren mit: ollama pull llama3.1"
+msgid "Keine Modelle gefunden. Läuft Ollama unter {base_url}?\nModelle installieren mit: ollama pull llama3.1"
 msgstr "No models found. Is Ollama running at {base_url}?\nInstall models with: ollama pull llama3.1"
 
 #: src/gui/setup_wizard.py
-msgid "LM Studio (laeuft bereits auf diesem Rechner — kein API-Key noetig)"
+msgid "LM Studio (läuft bereits auf diesem Rechner — kein API-Key nötig)"
 msgstr "LM Studio (already running on this computer — no API key needed)"
 
 #: src/gui/setup_wizard.py
@@ -7083,7 +7085,7 @@ msgid "Beginnt mit \"sk-...\""
 msgstr "Starts with \"sk-...\""
 
 #: src/gui/setup_wizard.py
-msgid "Leer lassen fuer Standard (http://localhost:11434)"
+msgid "Leer lassen für Standard (http://localhost:11434)"
 msgstr "Leave empty for the default (http://localhost:11434)"
 
 #: src/gui/setup_wizard.py
@@ -7103,15 +7105,15 @@ msgid "Willkommen bei PDF Sortier Meister!"
 msgstr "Welcome to PDF Sortmeister!"
 
 #: src/gui/setup_wizard.py
-msgid "Dieses kurze Setup dauert etwa 2 Minuten.\nSie koennen jeden Schritt ueberspringen und spaeter aendern."
+msgid "Dieses kurze Setup dauert etwa 2 Minuten.\nSie können jeden Schritt überspringen und später ändern."
 msgstr "This short setup takes about 2 minutes.\nYou can skip any step and change it later."
 
 #: src/gui/setup_wizard.py
-msgid "<b>Was macht PDF Sortier Meister?</b><br><br>Das Programm schaut Ihre gescannten PDFs an und schlaegt Ihnen vor,\nin welchen Ordner jedes Dokument gehoert — zum Beispiel:\n<ul><li>Rechnung &rarr; Ordner <i>Rechnungen/2024</i></li><li>Kontoauszug &rarr; Ordner <i>Bank/Sparkasse</i></li><li>Arztbrief &rarr; Ordner <i>Gesundheit</i></li></ul>Sie bestimmen immer selbst, was wirklich passiert.\nDas Programm verschiebt nichts ohne Ihre Zustimmung.<br><br><b>KI-Assistent (empfohlen):</b> Erst mit einer KI entfaltet das\nProgramm sein volles Potential — die Vorschlaege werden deutlich\nbesser. Am einfachsten geht das mit <b>Ollama</b>, das kostenlos\nlokal auf Ihrem PC laeuft (kein API-Key noetig, Ihre Dokumente\nbleiben auf diesem Rechner). Wer lieber einen Cloud-Anbieter nutzt\n(z. B. weil er ein Abo hat oder dem Anbieter vertraut), kann\nstattdessen einen API-Key hinterlegen. Im naechsten Schritt waehlen\nSie aus — ganz ohne KI geht es zur Not auch, dann sortiert nur\neine einfache Stichwort-Zuordnung."
+msgid "<b>Was macht PDF Sortier Meister?</b><br><br>Das Programm schaut Ihre gescannten PDFs an und schlägt Ihnen vor,\nin welchen Ordner jedes Dokument gehört — zum Beispiel:\n<ul><li>Rechnung &rarr; Ordner <i>Rechnungen/2024</i></li><li>Kontoauszug &rarr; Ordner <i>Bank/Sparkasse</i></li><li>Arztbrief &rarr; Ordner <i>Gesundheit</i></li></ul>Sie bestimmen immer selbst, was wirklich passiert.\nDas Programm verschiebt nichts ohne Ihre Zustimmung.<br><br><b>KI-Assistent (empfohlen):</b> Erst mit einer KI entfaltet das\nProgramm sein volles Potential — die Vorschläge werden deutlich\nbesser. Am einfachsten geht das mit <b>Ollama</b>, das kostenlos\nlokal auf Ihrem PC läuft (kein API-Key nötig, Ihre Dokumente\nbleiben auf diesem Rechner). Wer lieber einen Cloud-Anbieter nutzt\n(z. B. weil er ein Abo hat oder dem Anbieter vertraut), kann\nstattdessen einen API-Key hinterlegen. Im nächsten Schritt wählen\nSie aus — ganz ohne KI geht es zur Not auch, dann sortiert nur\neine einfache Stichwort-Zuordnung."
 msgstr "<b>What does PDF Sortmeister do?</b><br><br>The program looks at your scanned PDFs and suggests\nwhich folder each document belongs in — for example:\n<ul><li>Invoice &rarr; folder <i>Invoices/2024</i></li><li>Bank statement &rarr; folder <i>Bank/Savings bank</i></li><li>Doctor's letter &rarr; folder <i>Health</i></li></ul>You always decide yourself what actually happens.\nThe program moves nothing without your approval.<br><br><b>AI assistant (recommended):</b> Only with an AI does the\nprogram reach its full potential — the suggestions become much\nbetter. The easiest way is <b>Ollama</b>, which runs locally on your\nPC free of charge (no API key needed, your documents\nstay on this computer). If you prefer a cloud provider\n(e.g. because you have a subscription or trust the provider), you can\nenter an API key instead. You choose in the next\nstep — it also works without AI if need be; then only\na simple keyword matching does the sorting."
 
 #: src/gui/setup_wizard.py
-msgid "Schritt 1: Scan-Ordner auswaehlen"
+msgid "Schritt 1: Scan-Ordner auswählen"
 msgstr "Step 1: Choose scan folder"
 
 #: src/gui/setup_wizard.py
@@ -7119,27 +7121,23 @@ msgid "Hier landen Ihre unsortierten (gescannten) PDFs — hierhin\nspeichert au
 msgstr "This is where your unsorted (scanned) PDFs arrive — your scanner\nsaves here too. The program shows this folder\nat startup."
 
 #: src/gui/setup_wizard.py
-msgid "Ein Vorschlag ist schon eingetragen. Sie koennen ihn uebernehmen\noder einen anderen Ordner waehlen (z. B. ein Netzlaufwerk)."
+msgid "Ein Vorschlag ist schon eingetragen. Sie können ihn übernehmen\noder einen anderen Ordner wählen (z. B. ein Netzlaufwerk)."
 msgstr "A suggestion is already entered. You can accept it\nor choose a different folder (e.g. a network drive)."
 
 #: src/gui/setup_wizard.py
-msgid "Noch kein Ordner ausgewaehlt ..."
+msgid "Noch kein Ordner ausgewählt ..."
 msgstr "No folder selected yet ..."
 
 #: src/gui/setup_wizard.py
-msgid "Ordner auswaehlen ..."
+msgid "Ordner auswählen ..."
 msgstr "Choose folder ..."
 
 #: src/gui/setup_wizard.py
-msgid "<i>Sie koennen auch jetzt ueberspringen und den Ordner spaeter\nunter Extras → Einstellungen festlegen.</i>"
+msgid "<i>Sie können auch jetzt überspringen und den Ordner später\nunter Extras → Einstellungen festlegen.</i>"
 msgstr "<i>You can also skip this now and set the folder later\nunder Tools → Settings.</i>"
 
 #: src/gui/setup_wizard.py
-msgid "Scan-Ordner auswaehlen"
-msgstr "Choose scan folder"
-
-#: src/gui/setup_wizard.py
-msgid "Schritt 2: Zielordner auswaehlen"
+msgid "Schritt 2: Zielordner auswählen"
 msgstr "Step 2: Choose target folder"
 
 #: src/gui/setup_wizard.py
@@ -7147,31 +7145,27 @@ msgid "Hierhin werden die sortierten PDFs verschoben — in Unterordner,\ndie Si
 msgstr "The sorted PDFs are moved here — into subfolders\nthat you create yourself or that are suggested to you."
 
 #: src/gui/setup_wizard.py
-msgid "Ein Vorschlag ist schon eingetragen. Sie koennen ihn uebernehmen\noder einen anderen Ordner waehlen."
+msgid "Ein Vorschlag ist schon eingetragen. Sie können ihn übernehmen\noder einen anderen Ordner wählen."
 msgstr "A suggestion is already entered. You can accept it\nor choose a different folder."
 
 #: src/gui/setup_wizard.py
-msgid "Zielordner auswaehlen"
-msgstr "Choose target folder"
-
-#: src/gui/setup_wizard.py
-msgid "Schritt 3: KI-Assistent auswaehlen"
+msgid "Schritt 3: KI-Assistent auswählen"
 msgstr "Step 3: Choose AI assistant"
 
 #: src/gui/setup_wizard.py
-msgid "Ein KI-Assistent liefert deutlich bessere Vorschlaege — wir empfehlen\nOllama (laeuft lokal, kostenlos). Ganz ohne KI geht es zur Not auch."
+msgid "Ein KI-Assistent liefert deutlich bessere Vorschläge — wir empfehlen\nOllama (läuft lokal, kostenlos). Ganz ohne KI geht es zur Not auch."
 msgstr "An AI assistant provides much better suggestions — we recommend\nOllama (runs locally, free). It also works without AI if need be."
 
 #: src/gui/setup_wizard.py
-msgid "    Pruefe Ollama-Installation ..."
+msgid "    Prüfe Ollama-Installation ..."
 msgstr "    Checking Ollama installation ..."
 
 #: src/gui/setup_wizard.py
-msgid "Hardware wird geprueft ..."
+msgid "Hardware wird geprüft ..."
 msgstr "Checking hardware ..."
 
 #: src/gui/setup_wizard.py
-msgid "✓ Ollama ist installiert und laeuft"
+msgid "✓ Ollama ist installiert und läuft"
 msgstr "✓ Ollama is installed and running"
 
 #: src/gui/setup_wizard.py
@@ -7179,19 +7173,19 @@ msgid "✓ Ollama ist installiert"
 msgstr "✓ Ollama is installed"
 
 #: src/gui/setup_wizard.py
-msgid "Ollama ist nicht installiert (Download im naechsten Schritt)"
+msgid "Ollama ist nicht installiert (Download im nächsten Schritt)"
 msgstr "Ollama is not installed (download in the next step)"
 
 #: src/gui/setup_wizard.py
-msgid "✓ LM Studio laeuft ({anzahl} Modell(e))"
+msgid "✓ LM Studio läuft ({anzahl} Modell(e))"
 msgstr "✓ LM Studio is running ({anzahl} model(s))"
 
 #: src/gui/setup_wizard.py
-msgid "LM Studio laeuft, aber es ist kein Modell vorhanden"
+msgid "LM Studio läuft, aber es ist kein Modell vorhanden"
 msgstr "LM Studio is running, but there is no model"
 
 #: src/gui/setup_wizard.py
-msgid "Hardware konnte nicht geprueft werden."
+msgid "Hardware konnte nicht geprüft werden."
 msgstr "The hardware could not be checked."
 
 #: src/gui/setup_wizard.py
@@ -7199,7 +7193,7 @@ msgid "<b>Empfehlung: Ollama lokal.</b> {reason} Ihre Dokumente bleiben dabei au
 msgstr "<b>Recommendation: Ollama locally.</b> {reason} Your documents stay on this PC."
 
 #: src/gui/setup_wizard.py
-msgid "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama Cloud</b> — dieselben Modelle, nur ein API-Key noetig (Dokumentinhalte werden dabei an ollama.com uebertragen)."
+msgid "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte werden dabei an ollama.com übertragen)."
 msgstr "<b>Ollama locally not recommended.</b> {reason} Recommendation: <b>Ollama Cloud</b> — the same models, only an API key needed (document contents are transferred to ollama.com)."
 
 #: src/gui/setup_wizard.py
@@ -7211,11 +7205,11 @@ msgid "Schritt 4: API-Key eingeben"
 msgstr "Step 4: Enter API key"
 
 #: src/gui/setup_wizard.py
-msgid "Erneut pruefen"
+msgid "Erneut prüfen"
 msgstr "Check again"
 
 #: src/gui/setup_wizard.py
-msgid "<i>Ohne API-Key koennen Sie die App trotzdem nutzen.\nKlicken Sie einfach auf 'Weiter' ohne etwas einzugeben.\nDen Key koennen Sie spaeter unter Extras → Einstellungen eintragen.</i>"
+msgid "<i>Ohne API-Key können Sie die App trotzdem nutzen.\nKlicken Sie einfach auf 'Weiter' ohne etwas einzugeben.\nDen Key können Sie später unter Extras → Einstellungen eintragen.</i>"
 msgstr "<i>You can use the app without an API key.\nSimply click 'Next' without entering anything.\nYou can enter the key later under Tools → Settings.</i>"
 
 #: src/gui/setup_wizard.py
@@ -7223,7 +7217,7 @@ msgid "Schritt 4: LM Studio"
 msgstr "Step 4: LM Studio"
 
 #: src/gui/setup_wizard.py
-msgid "LM Studio laeuft auf Ihrem Rechner. Sie brauchen keinen API-Key,\nnur ein Modell - waehlen Sie es unten aus."
+msgid "LM Studio läuft auf Ihrem Rechner. Sie brauchen keinen API-Key,\nnur ein Modell - wählen Sie es unten aus."
 msgstr "LM Studio is running on your computer. You do not need an API key,\nonly a model - choose it below."
 
 #: src/gui/setup_wizard.py
@@ -7231,11 +7225,11 @@ msgid "Schritt 4: Ollama einrichten"
 msgstr "Step 4: Set up Ollama"
 
 #: src/gui/setup_wizard.py
-msgid "Ollama laeuft lokal auf Ihrem Rechner. Sie brauchen keinen API-Key,\nnur die Installation und ein Modell - beides erledigen Sie hier."
+msgid "Ollama läuft lokal auf Ihrem Rechner. Sie brauchen keinen API-Key,\nnur die Installation und ein Modell - beides erledigen Sie hier."
 msgstr "Ollama runs locally on your computer. You do not need an API key,\nonly the installation and a model - you do both here."
 
 #: src/gui/setup_wizard.py
-msgid "Geben Sie Ihren {name} API-Key ein.\nDen Key koennen Sie kostenlos erstellen (ein Account genuegt)."
+msgid "Geben Sie Ihren {name} API-Key ein.\nDen Key können Sie kostenlos erstellen (ein Account genügt)."
 msgstr "Enter your {name} API key.\nYou can create the key free of charge (an account is enough)."
 
 #: src/gui/setup_wizard.py
@@ -7247,43 +7241,43 @@ msgid "  Hier klicken um API-Key zu erstellen: {url}"
 msgstr "  Click here to create an API key: {url}"
 
 #: src/gui/setup_wizard.py
-msgid "API-Key hier einfuegen ..."
+msgid "API-Key hier einfügen ..."
 msgstr "Paste API key here ..."
 
 #: src/gui/setup_wizard.py
-msgid "1. Oeffnen Sie den Link unten (oder gehen Sie zu console.anthropic.com).\n2. Melden Sie sich an oder erstellen Sie ein kostenloses Konto.\n3. Klicken Sie auf 'API Keys' und dann 'Create Key'.\n4. Kopieren Sie den Key und fuegen Sie ihn unten ein."
+msgid "1. Öffnen Sie den Link unten (oder gehen Sie zu console.anthropic.com).\n2. Melden Sie sich an oder erstellen Sie ein kostenloses Konto.\n3. Klicken Sie auf 'API Keys' und dann 'Create Key'.\n4. Kopieren Sie den Key und fügen Sie ihn unten ein."
 msgstr "1. Open the link below (or go to console.anthropic.com).\n2. Sign in or create a free account.\n3. Click 'API Keys' and then 'Create Key'.\n4. Copy the key and paste it below."
 
 #: src/gui/setup_wizard.py
-msgid "1. Oeffnen Sie den Link unten (oder gehen Sie zu platform.openai.com).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Klicken Sie auf 'API Keys' und dann 'Create new secret key'.\n4. Kopieren Sie den Key und fuegen Sie ihn unten ein."
+msgid "1. Öffnen Sie den Link unten (oder gehen Sie zu platform.openai.com).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Klicken Sie auf 'API Keys' und dann 'Create new secret key'.\n4. Kopieren Sie den Key und fügen Sie ihn unten ein."
 msgstr "1. Open the link below (or go to platform.openai.com).\n2. Sign in or create an account.\n3. Click 'API Keys' and then 'Create new secret key'.\n4. Copy the key and paste it below."
 
 #: src/gui/setup_wizard.py
-msgid "Der lokale Server von LM Studio muss beim Sortieren laufen\n(LM Studio starten, Developer > Start Server). Das Modell koennen Sie\nspaeter unter Extras -> Einstellungen aendern."
+msgid "Der lokale Server von LM Studio muss beim Sortieren laufen\n(LM Studio starten, Developer > Start Server). Das Modell können Sie\nspäter unter Extras -> Einstellungen ändern."
 msgstr "The local server of LM Studio must be running while sorting\n(start LM Studio, Developer > Start Server). You can change the model\nlater under Tools -> Settings."
 
 #: src/gui/setup_wizard.py
-msgid "Ollama Cloud fuehrt die Ollama-Modelle auf Servern von ollama.com aus -\nideal fuer PCs ohne Grafikkarte. Dokumentinhalte werden dabei uebertragen.\n1. Oeffnen Sie den Link unten und melden Sie sich bei ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n3. Fuegen Sie ihn unten ein. Standardmodell: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (aenderbar unter Extras -> Einstellungen)."
+msgid "Ollama Cloud führt die Ollama-Modelle auf Servern von ollama.com aus -\nideal für PCs ohne Grafikkarte. Dokumentinhalte werden dabei übertragen.\n1. Öffnen Sie den Link unten und melden Sie sich bei ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n3. Fügen Sie ihn unten ein. Standardmodell: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (änderbar unter Extras -> Einstellungen)."
 msgstr "Ollama Cloud runs the Ollama models on servers of ollama.com -\nideal for PCs without a graphics card. Document contents are transferred.\n1. Open the link below and sign in to ollama.com.\n2. Create an API key under 'Keys' and copy it.\n3. Paste it below. Default model: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (can be changed under Tools -> Settings)."
 
 #: src/gui/setup_wizard.py
-msgid "1. Oeffnen Sie den Link unten (oder gehen Sie zu poe.com).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Gehen Sie zu poe.com/api_key und kopieren Sie Ihren Key.\n4. Fuegen Sie ihn unten ein. Modell waehlen Sie spaeter unter\n   Extras -> Einstellungen (z.B. GPT-4o-Mini)."
+msgid "1. Öffnen Sie den Link unten (oder gehen Sie zu poe.com).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Gehen Sie zu poe.com/api_key und kopieren Sie Ihren Key.\n4. Fügen Sie ihn unten ein. Modell wählen Sie später unter\n   Extras -> Einstellungen (z.B. GPT-4o-Mini)."
 msgstr "1. Open the link below (or go to poe.com).\n2. Sign in or create an account.\n3. Go to poe.com/api_key and copy your key.\n4. Paste it below. You choose the model later under\n   Tools -> Settings (e.g. GPT-4o-Mini)."
 
 #: src/gui/setup_wizard.py
-msgid "1. Oeffnen Sie den Link unten (oder gehen Sie zu openrouter.ai).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Unter 'Keys' einen neuen API-Key erstellen und kopieren.\n4. Fuegen Sie ihn unten ein. Modell waehlen Sie spaeter unter\n   Extras -> Einstellungen (z.B. openai/gpt-4.1-nano)."
+msgid "1. Öffnen Sie den Link unten (oder gehen Sie zu openrouter.ai).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Unter 'Keys' einen neuen API-Key erstellen und kopieren.\n4. Fügen Sie ihn unten ein. Modell wählen Sie später unter\n   Extras -> Einstellungen (z.B. openai/gpt-4.1-nano)."
 msgstr "1. Open the link below (or go to openrouter.ai).\n2. Sign in or create an account.\n3. Create a new API key under 'Keys' and copy it.\n4. Paste it below. You choose the model later under\n   Tools -> Settings (e.g. openai/gpt-4.1-nano)."
 
 #: src/gui/setup_wizard.py
-msgid "Ollama ist installiert. Unten sehen Sie die vorhandenen Modelle;\nfalls noch keines da ist, laden Sie das empfohlene Modell mit einem Klick.\nDie Server-URL koennen Sie leer lassen (Standard: http://localhost:11434)."
+msgid "Ollama ist installiert. Unten sehen Sie die vorhandenen Modelle;\nfalls noch keines da ist, laden Sie das empfohlene Modell mit einem Klick.\nDie Server-URL können Sie leer lassen (Standard: http://localhost:11434)."
 msgstr "Ollama is installed. Below you see the available models;\nif there is none yet, download the recommended model with one click.\nYou can leave the server URL empty (default: http://localhost:11434)."
 
 #: src/gui/setup_wizard.py
-msgid "Ollama ist noch nicht installiert:\n1. Ueber den Link unten Ollama herunterladen und installieren (Standardeinstellungen).\n2. Danach hier auf 'Erneut pruefen' klicken.\n3. Das empfohlene Modell mit einem Klick herunterladen - fertig."
+msgid "Ollama ist noch nicht installiert:\n1. Über den Link unten Ollama herunterladen und installieren (Standardeinstellungen).\n2. Danach hier auf 'Erneut prüfen' klicken.\n3. Das empfohlene Modell mit einem Klick herunterladen - fertig."
 msgstr "Ollama is not installed yet:\n1. Download and install Ollama via the link below (default settings).\n2. Then click 'Check again' here.\n3. Download the recommended model with one click - done."
 
 #: src/gui/setup_wizard.py
-msgid "Hinweis: {reason} Sie koennen Ollama trotzdem lokal nutzen, muessen aber mit langen Wartezeiten rechnen."
+msgid "Hinweis: {reason} Sie können Ollama trotzdem lokal nutzen, müssen aber mit langen Wartezeiten rechnen."
 msgstr "Note: {reason} You can still use Ollama locally, but must expect long waiting times."
 
 #: src/gui/setup_wizard.py
@@ -7291,11 +7285,11 @@ msgid "Empfohlenes Modell herunterladen: {recommended_model} (ca. {recommended_s
 msgstr "Download recommended model: {recommended_model} (approx. {recommended_size_gb:.0f} GB)"
 
 #: src/gui/setup_wizard.py
-msgid "Ollama nicht gefunden - nach der Installation 'Erneut pruefen' klicken."
+msgid "Ollama nicht gefunden - nach der Installation 'Erneut prüfen' klicken."
 msgstr "Ollama not found - click 'Check again' after installing."
 
 #: src/gui/setup_wizard.py
-msgid "{anzahl} Modell(e) in LM Studio verfuegbar."
+msgid "{anzahl} Modell(e) in LM Studio verfügbar."
 msgstr "{anzahl} model(s) available in LM Studio."
 
 #: src/gui/setup_wizard.py
@@ -7311,7 +7305,7 @@ msgid "Ollama nicht erreichbar: {msg}"
 msgstr "Ollama not reachable: {msg}"
 
 #: src/gui/setup_wizard.py
-msgid "{anzahl} Modell(e) installiert. Empfehlung fuer Ihre Hardware: {recommended_model}."
+msgid "{anzahl} Modell(e) installiert. Empfehlung für Ihre Hardware: {recommended_model}."
 msgstr "{anzahl} model(s) installed. Recommendation for your hardware: {recommended_model}."
 
 #: src/gui/setup_wizard.py
@@ -7319,7 +7313,7 @@ msgid "{recommended_model} ist bereits installiert"
 msgstr "{recommended_model} is already installed"
 
 #: src/gui/setup_wizard.py
-msgid "Ollama laeuft, aber es ist noch kein Modell installiert - bitte unten herunterladen."
+msgid "Ollama läuft, aber es ist noch kein Modell installiert - bitte unten herunterladen."
 msgstr "Ollama is running, but no model is installed yet - please download one below."
 
 #: src/gui/setup_wizard.py
@@ -7335,7 +7329,7 @@ msgid "Schritt 5: Dokumentensuche (optional)"
 msgstr "Step 5: Document search (optional)"
 
 #: src/gui/setup_wizard.py
-msgid "Volltextsuche ueber Ihre Dokumente - auch in gescannten PDFs,\nOffice-Dateien und Mails. Alles bleibt auf diesem Rechner."
+msgid "Volltextsuche über Ihre Dokumente - auch in gescannten PDFs,\nOffice-Dateien und Mails. Alles bleibt auf diesem Rechner."
 msgstr "Full-text search across your documents - including scanned PDFs,\nOffice files and mails. Everything stays on this computer."
 
 #: src/gui/setup_wizard.py
@@ -7363,23 +7357,19 @@ msgid "Erkannten Text unsichtbar in neue Scans schreiben (Textebene, mit Sicheru
 msgstr "Write recognized text invisibly into new scans (text layer, with backup copy)"
 
 #: src/gui/setup_wizard.py
-msgid "Dann finden auch andere Programme den Text der Scans. Das Scanbild bleibt unveraendert; abschalten unter Einstellungen > Suche > Textebene."
+msgid "Dann finden auch andere Programme den Text der Scans. Das Scanbild bleibt unverändert; abschalten unter Einstellungen > Suche > Textebene."
 msgstr "Then other programs find the text of the scans too. The scanned image stays unchanged; switch off under Settings > Search > Text layer."
 
 #: src/gui/setup_wizard.py
-msgid "Einmal taeglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird"
-msgstr "Index once a day in the background as soon as the computer is not in use"
-
-#: src/gui/setup_wizard.py
-msgid "<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\nDatenbank, nichts verlaesst den Rechner. Dateien werden nur gelesen;\neinzige Ausnahme ist die Textebene fuer neue Scans (abschaltbar).\nOhne Ihre Zustimmung wird nichts indiziert. Alles laesst sich spaeter\nunter <b>Extras &rarr; Einstellungen &rarr; Suche</b> aendern."
+msgid "<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\nDatenbank, nichts verlässt den Rechner. Dateien werden nur gelesen;\neinzige Ausnahme ist die Textebene für neue Scans (abschaltbar).\nOhne Ihre Zustimmung wird nichts indiziert. Alles lässt sich später\nunter <b>Extras &rarr; Einstellungen &rarr; Suche</b> ändern."
 msgstr "<b>Privacy:</b> The index and the recognized text are stored in a local\ndatabase, nothing leaves the computer. Files are only read;\nthe only exception is the text layer for new scans (can be switched off).\nNothing is indexed without your approval. Everything can be changed later\nunder <b>Tools &rarr; Settings &rarr; Search</b>."
 
 #: src/gui/setup_wizard.py
-msgid "Vorhandene PDFsuche uebernehmen ..."
+msgid "Vorhandene PDFsuche übernehmen ..."
 msgstr "Import existing PDFsuche ..."
 
 #: src/gui/setup_wizard.py
-msgid "Einstellungen und Datenbank des frueheren, eigenstaendigen Programms\nPDFsuche uebernehmen. Die Datenbank bleibt an ihrem Ort."
+msgid "Einstellungen und Datenbank des früheren, eigenständigen Programms\nPDFsuche übernehmen. Die Datenbank bleibt an ihrem Ort."
 msgstr "Import the settings and database of the earlier, stand-alone program\nPDFsuche. The database stays where it is."
 
 #: src/gui/setup_wizard.py
@@ -7387,23 +7377,23 @@ msgid "Mails aus Thunderbird und Apple Mail aufnehmen"
 msgstr "Include mails from Thunderbird and Apple Mail"
 
 #: src/gui/setup_wizard.py
-msgid "Kein Thunderbird-Profil gefunden - Mails lassen sich spaeter in den\nEinstellungen einrichten (Postfach-Ordner angeben)."
+msgid "Kein Thunderbird-Profil gefunden - Mails lassen sich später in den\nEinstellungen einrichten (Postfach-Ordner angeben)."
 msgstr "No Thunderbird profile found - mails can be set up later in the\nsettings (specify mailbox folders)."
 
 #: src/gui/setup_wizard.py
-msgid "Braucht Rechenzeit und laeuft mit niedriger Prioritaet; der erkannte\nText landet nur im Index."
+msgid "Braucht Rechenzeit und läuft mit niedriger Priorität; der erkannte\nText landet nur im Index."
 msgstr "Needs computing time and runs with low priority; the recognized\ntext only goes into the index."
 
 #: src/gui/setup_wizard.py
-msgid "Tesseract nicht gefunden - die Texterkennung laesst sich spaeter einrichten."
+msgid "Tesseract nicht gefunden - die Texterkennung lässt sich später einrichten."
 msgstr "Tesseract not found - text recognition can be set up later."
 
 #: src/gui/setup_wizard.py
-msgid "Ordner oder Laufwerk fuer die Suche waehlen"
+msgid "Ordner oder Laufwerk für die Suche wählen"
 msgstr "Choose folder or drive for the search"
 
 #: src/gui/setup_wizard.py
-msgid "Uebernommen: {db_datei}\nDie Einstellungen der PDFsuche gelten; aendern koennen Sie sie unter\nExtras -> Einstellungen -> Suche."
+msgid "Übernommen: {db_datei}\nDie Einstellungen der PDFsuche gelten; ändern können Sie sie unter\nExtras -> Einstellungen -> Suche."
 msgstr "Imported: {db_datei}\nThe settings of PDFsuche apply; you can change them under\nTools -> Settings -> Search."
 
 #: src/gui/setup_wizard.py
@@ -7411,19 +7401,19 @@ msgid "Alles bereit!"
 msgstr "All set!"
 
 #: src/gui/setup_wizard.py
-msgid "Das Setup ist abgeschlossen. Sie koennen jetzt loslegen."
+msgid "Das Setup ist abgeschlossen. Sie können jetzt loslegen."
 msgstr "The setup is complete. You can get started now."
 
 #: src/gui/setup_wizard.py
-msgid "<b>Was jetzt?</b><br><br>Legen Sie ein paar PDFs in Ihren Scan-Ordner und starten Sie\ndie Sortierung mit einem Doppelklick auf ein Dokument.<br><br><b>Einstellungen aendern:</b><br>Sie finden alle Optionen jederzeit unter\n<b>Extras &rarr; Einstellungen</b> in der Menuleiste.<br><br><b>Assistenten erneut starten:</b><br>Unter <b>Extras &rarr; Einrichtungs-Assistent</b> koennen Sie\ndiesen Assistenten jederzeit erneut oeffnen."
+msgid "<b>Was jetzt?</b><br><br>Legen Sie ein paar PDFs in Ihren Scan-Ordner und starten Sie\ndie Sortierung mit einem Doppelklick auf ein Dokument.<br><br><b>Einstellungen ändern:</b><br>Sie finden alle Optionen jederzeit unter\n<b>Extras &rarr; Einstellungen</b> in der Menuleiste.<br><br><b>Assistenten erneut starten:</b><br>Unter <b>Extras &rarr; Einrichtungs-Assistent</b> können Sie\ndiesen Assistenten jederzeit erneut öffnen."
 msgstr "<b>What now?</b><br><br>Put a few PDFs into your scan folder and start\nsorting by double-clicking a document.<br><br><b>Changing settings:</b><br>You can find all options at any time under\n<b>Tools &rarr; Settings</b> in the menu bar.<br><br><b>Starting the wizard again:</b><br>Under <b>Tools &rarr; Setup wizard</b> you can\nopen this wizard again at any time."
 
 #: src/gui/setup_wizard.py
-msgid "PDF Sortier Meister im Rechtsklick-Menue des Explorers anzeigen"
+msgid "PDF Sortier Meister im Rechtsklick-Menü des Explorers anzeigen"
 msgstr "Show PDF Sortmeister in the Explorer right-click menu"
 
 #: src/gui/setup_wizard.py
-msgid "Fuegt einen Eintrag \"PDF Sortier Meister von hier oeffnen\"\nhinzu, wenn Sie einen Ordner oder dessen Hintergrund\nrechtsklicken. Aenderbar unter Extras -> Einstellungen."
+msgid "Fügt einen Eintrag \"PDF Sortier Meister von hier öffnen\"\nhinzu, wenn Sie einen Ordner oder dessen Hintergrund\nrechtsklicken. Änderbar unter Extras -> Einstellungen."
 msgstr "Adds an entry \"Open PDF Sortmeister here\"\nwhen you right-click a folder or its\nbackground. Can be changed under Tools -> Settings."
 
 #: src/gui/setup_wizard.py
@@ -7439,12 +7429,8 @@ msgid "Weiter >"
 msgstr "Next >"
 
 #: src/gui/setup_wizard.py
-msgid "< Zurueck"
+msgid "< Zurück"
 msgstr "< Back"
-
-#: src/gui/setup_wizard.py
-msgid "Spaeter"
-msgstr "Later"
 
 #: src/gui/setup_wizard.py
 msgid "Die Dokumentensuche ist eingerichtet, aber der tägliche Lauf ließ sich nicht planen:\n\n{e}\n\nUnter Einstellungen > Suche lässt er sich erneut speichern."
@@ -7655,7 +7641,7 @@ msgid "Steuerauswertung nach Jahr und Kategorie"
 msgstr "Tax report by year and category"
 
 #: src/gui/steuerauswertung_dialog.py
-msgid "Grundlage: alle sortierten Dokumente mit gespeichertem Steuerjahr. Betraege in EUR."
+msgid "Grundlage: alle sortierten Dokumente mit gespeichertem Steuerjahr. Beträge in EUR."
 msgstr "Basis: all sorted documents with a saved tax year. Amounts in EUR."
 
 #: src/gui/steuerauswertung_dialog.py
@@ -7685,10 +7671,6 @@ msgstr "Gross amount of the documents marked as “partly” deductible. The pro
 #: src/gui/steuerauswertung_dialog.py
 msgid "Als CSV exportieren"
 msgstr "Export as CSV"
-
-#: src/gui/steuerauswertung_dialog.py
-msgid "Schliessen"
-msgstr "Close"
 
 #: src/gui/steuerauswertung_dialog.py
 msgid "Daten konnten nicht geladen werden:\n{e}"
@@ -7890,6 +7872,7 @@ msgid "Claude API nicht verfügbar. API-Key prüfen."
 msgstr "Claude API not available. Check the API key."
 
 #: src/ml/claude_provider.py
+#: src/ml/ollama_provider.py
 #: src/ml/openai_provider.py
 #: src/ml/poe_provider.py
 msgid "Keine Zielordner verfügbar."
@@ -7974,7 +7957,7 @@ msgid "KI hat keinen Dateinamen geliefert."
 msgstr "The AI did not return a file name."
 
 #: src/ml/hybrid_classifier.py
-msgid "KI-Dateiname bestand nur aus ungueltigen Zeichen."
+msgid "KI-Dateiname bestand nur aus ungültigen Zeichen."
 msgstr "The AI file name consisted only of invalid characters."
 
 #: src/ml/hybrid_classifier.py
@@ -8102,7 +8085,7 @@ msgid "Werkzeuge werden von diesem Provider nicht unterstützt."
 msgstr "Tools are not supported by this provider."
 
 #: src/ml/llm_provider.py
-msgid "Token-Limit ({max_tokens}) erreicht. Bitte in den Einstellungen 'Max. Tokens' erhoehen oder ein Modell ohne Reasoning waehlen."
+msgid "Token-Limit ({max_tokens}) erreicht. Bitte in den Einstellungen 'Max. Tokens' erhöhen oder ein Modell ohne Reasoning wählen."
 msgstr "Token limit ({max_tokens}) reached. Please increase 'Max. tokens' in the settings or choose a model without reasoning."
 
 #: src/ml/llm_provider.py
@@ -8142,7 +8125,7 @@ msgid "Modell installiert."
 msgstr "Model installed."
 
 #: src/ml/ollama_launcher.py
-msgid "Download unvollstaendig (Verbindung beendet)."
+msgid "Download unvollständig (Verbindung beendet)."
 msgstr "Download incomplete (connection closed)."
 
 #: src/ml/ollama_launcher.py
@@ -8193,10 +8176,6 @@ msgstr "Ollama error: {e}"
 #: src/ml/ollama_provider.py
 msgid "Ollama-Provider nicht konfiguriert."
 msgstr "Ollama provider not configured."
-
-#: src/ml/ollama_provider.py
-msgid "Keine Zielordner verfuegbar."
-msgstr "No target folders available."
 
 #: src/ml/ollama_provider.py
 msgid "Ollama ist nicht eingerichtet oder nicht erreichbar."
@@ -9289,7 +9268,7 @@ msgid "{name} ist kein ZIP-Archiv."
 msgstr "{name} is not a ZIP archive."
 
 #: src/utils/backup.py
-msgid "{name} enthaelt keine Daten von PDF Sortier Meister (erwartet z.B. {0} oder {1})."
+msgid "{name} enthält keine Daten von PDF Sortier Meister (erwartet z.B. {0} oder {1})."
 msgstr "{name} does not contain data of PDF Sortmeister (expected e.g. {0} or {1})."
 
 #: src/utils/database.py
@@ -9297,15 +9276,15 @@ msgid "Korrespondent-Name darf nicht leer sein"
 msgstr "The correspondent name must not be empty"
 
 #: src/utils/database.py
-msgid "Primaerkorrespondent '{primary_name}' existiert nicht"
+msgid "Primärkorrespondent '{primary_name}' existiert nicht"
 msgstr "Primary correspondent '{primary_name}' does not exist"
 
 #: src/utils/explorer_integration.py
-msgid "PDF Sortier Meister von hier oeffnen"
+msgid "PDF Sortier Meister von hier öffnen"
 msgstr "Open PDF Sortmeister here"
 
 #: src/utils/explorer_integration.py
-msgid "Explorer-Integration ist nur unter Windows verfuegbar."
+msgid "Explorer-Integration ist nur unter Windows verfügbar."
 msgstr "Explorer integration is only available on Windows."
 
 #: src/utils/explorer_integration.py
@@ -9321,7 +9300,7 @@ msgid "Apple Silicon mit {0} gemeinsamem Speicher erkannt - empfohlenes Modell: 
 msgstr "Apple Silicon with {0} unified memory detected - recommended model: {model} (download approx. {size_gb:.0f} GB)."
 
 #: src/utils/hardware.py
-msgid "Apple Silicon erkannt, aber mit {0} Arbeitsspeicher zu wenig fuer ein brauchbares lokales Modell."
+msgid "Apple Silicon erkannt, aber mit {0} Arbeitsspeicher zu wenig für ein brauchbares lokales Modell."
 msgstr "Apple Silicon detected, but {0} of memory is too little for a usable local model."
 
 #: src/utils/hardware.py
@@ -9333,23 +9312,23 @@ msgid "Keine Grafikkarte erkannt"
 msgstr "No graphics card detected"
 
 #: src/utils/hardware.py
-msgid "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} laeuft auch ohne Grafikkarte auf dem Prozessor - moeglich, aber je nach Dokument spuerbar langsamer als mit GPU. Alternative: Ollama Cloud (keine Wartezeit, aber Dokumentinhalte werden dabei an ollama.com uebertragen)."
+msgid "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} läuft auch ohne Grafikkarte auf dem Prozessor - möglich, aber je nach Dokument spürbar langsamer als mit GPU. Alternative: Ollama Cloud (keine Wartezeit, aber Dokumentinhalte werden dabei an ollama.com übertragen)."
 msgstr "{gpu_desc}, but {0} of memory available. {model} also runs without a graphics card on the processor - possible, but noticeably slower than with a GPU, depending on the document. Alternative: Ollama Cloud (no waiting, but document contents are transferred to ollama.com)."
 
 #: src/utils/hardware.py
-msgid ", die sich den Arbeitsspeicher teilt. Ein lokales Modell wuerde auf dem Prozessor laufen - pro Dokument dauert das oft eine Minute oder laenger."
+msgid ", die sich den Arbeitsspeicher teilt. Ein lokales Modell würde auf dem Prozessor laufen - pro Dokument dauert das oft eine Minute oder länger."
 msgstr ", which shares the main memory. A local model would run on the processor - that often takes a minute or longer per document."
 
 #: src/utils/hardware.py
-msgid ". Ein lokales Modell wuerde auf dem Prozessor laufen - pro Dokument dauert das oft eine Minute oder laenger."
+msgid ". Ein lokales Modell würde auf dem Prozessor laufen - pro Dokument dauert das oft eine Minute oder länger."
 msgstr ". A local model would run on the processor - that often takes a minute or longer per document."
 
 #: src/utils/hardware.py
-msgid "{name} erkannt - Intel-Grafikkarten werden von Ollama unter Windows nicht unterstuetzt, das Modell liefe auf dem Prozessor."
+msgid "{name} erkannt - Intel-Grafikkarten werden von Ollama unter Windows nicht unterstützt, das Modell liefe auf dem Prozessor."
 msgstr "{name} detected - Intel graphics cards are not supported by Ollama on Windows; the model would run on the processor."
 
 #: src/utils/hardware.py
-msgid "{name} erkannt, aber mit {vram_text} Grafikspeicher zu wenig fuer ein brauchbares lokales Modell (mindestens {0})."
+msgid "{name} erkannt, aber mit {vram_text} Grafikspeicher zu wenig für ein brauchbares lokales Modell (mindestens {0})."
 msgstr "{name} detected, but {vram_text} of graphics memory is too little for a usable local model (at least {0})."
 
 #: src/utils/hardware.py
@@ -9357,11 +9336,11 @@ msgid "{name} mit {0} Grafikspeicher erkannt - empfohlenes Modell: {model} (Down
 msgstr "{name} with {0} of graphics memory detected - recommended model: {model} (download approx. {size_gb:.0f} GB)."
 
 #: src/utils/hardware.py
-msgid " Hinweis: Ollama unterstuetzt unter Windows nur neuere AMD-Karten (Radeon RX 6000/7000/9000)."
+msgid " Hinweis: Ollama unterstützt unter Windows nur neuere AMD-Karten (Radeon RX 6000/7000/9000)."
 msgstr " Note: on Windows, Ollama only supports newer AMD cards (Radeon RX 6000/7000/9000)."
 
 #: src/utils/hardware.py
-msgid "Keine Empfehlung moeglich."
+msgid "Keine Empfehlung möglich."
 msgstr "No recommendation possible."
 
 #: src/utils/pdf_open.py

@@ -352,7 +352,7 @@ class DetailPanel(QWidget):
         self.folder_naming_checkbox.setToolTip(
             tr("Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\n"
             "aufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\n"
-            "Wirkt sofort, auch fuer den naechsten Verschiebe-Vorgang.")
+            "Wirkt sofort, auch für den nächsten Verschiebe-Vorgang.")
         )
         self.folder_naming_checkbox.toggled.connect(self._on_folder_naming_toggled)
         options_row.addWidget(self.folder_naming_checkbox)

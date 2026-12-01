@@ -47,7 +47,7 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **PDF-Analyse-Cache:** ob Analysen über das Programmende hinaus gespeichert und KI-Vorschläge
   im Hintergrund vorgeladen werden; „Cache leeren“.
 - **Windows-Explorer-Integration** (nur Windows): der Eintrag „PDF Sortier Meister von hier
-  oeffnen“ im Rechtsklick-Menü des Explorers.
+  öffnen“ im Rechtsklick-Menü des Explorers.
 - **PDF öffnen (Doppelklick auf ein Thumbnail):** integrierte Vorschau, Standardprogramm des
   Systems oder ein eigenes Programm.
 - **Fotos entzerren (Rechtsklick auf ein Bild):** die Tonwerte beim Umwandeln fotografierter

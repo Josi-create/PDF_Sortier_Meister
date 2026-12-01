@@ -50,7 +50,7 @@ def test_pull_stream_cancel():
 def test_pull_stream_truncated():
     ok, msg = _consume_pull_stream(_stream([{"status": "pulling manifest"}]), None, None)
     assert ok is False
-    assert "unvollstaendig" in msg
+    assert "unvollständig" in msg
 
 
 def test_ollama_cloud_is_cloud_provider():

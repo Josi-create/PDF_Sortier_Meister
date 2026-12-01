@@ -546,7 +546,7 @@ class HybridClassifier:
         from src.utils.filename_sanitizer import sanitize_filename
         clean_name = sanitize_filename(response.filename_suggestion)
         if not clean_name:
-            self.last_llm_error = tr("KI-Dateiname bestand nur aus ungueltigen Zeichen.")
+            self.last_llm_error = tr("KI-Dateiname bestand nur aus ungültigen Zeichen.")
             return None
 
         return HybridFilename(
