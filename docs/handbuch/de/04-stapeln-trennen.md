@@ -63,4 +63,4 @@ Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbesse
 schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;
 einzelne Änderungen lassen sich zurücknehmen.
 
-Weiter: [Suche und Chat](05-suche-chat.md)
+Weiter: [Suche, Mails und Chat](05-suche-chat.md)

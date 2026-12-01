@@ -217,7 +217,8 @@ def test_enter_waehlt_ersten_treffer(qtbot, baum):
     f.treffer_gewaehlt.connect(gewaehlt.append)
     f.eingabe.setText("zeugn")
     QTest.keyClick(f.eingabe, Qt.Key.Key_Return)  # noch vor dem Ergebnis
-    qtbot.waitUntil(lambda: bool(gewaehlt), timeout=5000)
+    # Obergrenze, kein Warten: 5 s reichten auf einem belasteten Rechner nicht (Issue #399)
+    qtbot.waitUntil(lambda: bool(gewaehlt), timeout=60000)
     assert gewaehlt == [baum / "Anton" / "Zeugnisse und Unterlagen"]
     assert f.eingabe.text() == "" and not f.liste.isVisible()
 

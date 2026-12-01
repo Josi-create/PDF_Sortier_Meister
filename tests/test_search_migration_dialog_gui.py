@@ -10,6 +10,10 @@ from src.gui.search_migration_dialog import SearchMigrationDialog
 from src.search.konfig import norm_pfad
 from src.utils.config import Config
 
+# Obergrenze fuer die Arbeit im Hintergrund-Thread. Auf einem belasteten Rechner reichten 15 s
+# nicht (Issue #399); gewartet wird nur, bis das Ergebnis da ist.
+WARTEN_MS = 120_000
+
 
 def test_dialog_prueft_kandidaten_und_uebernimmt(qtbot, tmp_path):
     projekt = h.pdfsuche_projekt(tmp_path)
@@ -17,10 +21,10 @@ def test_dialog_prueft_kandidaten_und_uebernimmt(qtbot, tmp_path):
     dlg = SearchMigrationDialog(config=Config(config_path=cfg_pfad), kandidaten=[str(projekt)])
     qtbot.addWidget(dlg)
     assert dlg.folder_combo.currentText() == str(projekt)
-    qtbot.waitUntil(lambda: dlg.take_button.isEnabled(), timeout=15000)
+    qtbot.waitUntil(lambda: dlg.take_button.isEnabled(), timeout=WARTEN_MS)
     assert "Dokumente: 2" in dlg.preview.toPlainText() and "Bereit" in dlg.status_label.text()
 
-    with qtbot.waitSignal(dlg.accepted, timeout=15000):
+    with qtbot.waitSignal(dlg.accepted, timeout=WARTEN_MS):
         dlg.take_button.click()
     assert dlg.ergebnis is not None and dlg.ergebnis.aktiv is True
     gespeichert = Config(config_path=cfg_pfad).get_search_config()
@@ -36,7 +40,7 @@ def test_dialog_ohne_kandidaten_und_mit_fehler(qtbot, tmp_path):
 
     dlg.folder_combo.setEditText(str(tmp_path / "leer"))
     dlg.check_button.click()
-    qtbot.waitUntil(lambda: dlg.uebernahme is not None, timeout=15000)
+    qtbot.waitUntil(lambda: dlg.uebernahme is not None, timeout=WARTEN_MS)
     assert not dlg.take_button.isEnabled() and "config.toml" in dlg.preview.toPlainText()
     assert "nicht möglich" in dlg.status_label.text()
     # Die Config wurde nicht angefasst
