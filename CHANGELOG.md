@@ -23,6 +23,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **Gelernte Einheiten ansehen und löschen** (#313): Unter **Extras › Gelernte Einheiten...**
+  steht jetzt eine Liste aller Zuordnungen, die das Programm beim Ablegen gelernt hat: Einheit
+  (Wohnung oder Verbrauchsstelle), Zählernummer bzw. Vertragskonto, Ordner und wie oft dorthin
+  abgelegt wurde. Hat sich das Programm einen falschen Ordner gemerkt, entfernt „Löschen“ in der
+  Zeile diese Zuordnung nach einer Rückfrage; der Ordner wird für die Einheit dann nicht mehr
+  vorgeschlagen. Dokumente und Ordner bleiben dabei unverändert.
 - **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
   nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
   es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während
