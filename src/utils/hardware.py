@@ -70,8 +70,10 @@ class OllamaRecommendation:
 # gemma3:4b ab - Kategorie 36 statt 28 von 36, Absender 35 statt 16, bei
 # gleicher Geschwindigkeit. gemma4:12b blieb ohne Fehler und bleibt, die
 # Kandidaten fuer 8 und 12 GB waren nicht besser. gpt-oss:20b war beim
-# Sortieren nicht treffsicherer als gemma4:12b, nur schneller; es bleibt, bis
-# auch der Chat gemessen ist. Nicht gemessen: Karten ab 24 GB.
+# Sortieren nicht treffsicherer als gemma4:12b, nur schneller, beantwortet im
+# Chat aber schwere Fragen deutlich besser (14 von 14 gegen 8 von 14) und
+# bleibt deshalb. Qwen3.8-27B (IQ3_S) war im Chat gleich gut, aber dreimal so
+# langsam. Nicht gemessen: Karten ab 24 GB.
 # ---------------------------------------------------------------------------
 MODEL_TIERS_CHECKED_ON = "2026-12-01"
 

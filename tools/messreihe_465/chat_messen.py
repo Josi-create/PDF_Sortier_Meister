@@ -117,11 +117,20 @@ def provider_bauen(modell: str):
     ))
 
 
+def normalisieren(text: str) -> str:
+    """Geschuetzte und schmale Leerzeichen sowie typografische Bindestriche vereinheitlichen."""
+    for zeichen in (" ", " ", " ", " "):
+        text = text.replace(zeichen, " ")
+    for zeichen in ("‑", "‐", "–"):
+        text = text.replace(zeichen, "-")
+    return text
+
+
 def werten(frage: dict, antwort: str, quellen: list[str], erfundene_quelle: bool) -> dict:
     """Wertung nach den vorab festgelegten Regeln (siehe chat_dokumente.py)."""
     from chat_dokumente import NICHT_DA_MUSTER
 
-    text = antwort or ""
+    text = normalisieren(antwort or "")
     verboten = [m for m in frage.get("darf_nicht", []) if re.search(m, text)]
     if frage.get("nicht_da"):
         sagt_es = bool(re.search(NICHT_DA_MUSTER, text))
@@ -255,7 +264,8 @@ def modell_messen(lauf: Lauf, config, db, modell: str, kontext: int, durchgaenge
                  + (" ERFUNDEN" if zeile["erfunden"] else "")
                  + (f" | {zeile['ki_hinweis'] or zeile['fehler']}" if zeile.get("ki_hinweis") or zeile["fehler"] else "")
                  + " | " + " ".join((zeile["antwort"] or "").split())[:110])
-        hart = bool(zeile["fehler"]) or bool(zeile.get("ki_hinweis")) or not zeile["antwort"]
+        # ein KI-Hinweis (Rueckfall ohne Suche) ist ein Messergebnis, kein Grund zum Abbruch
+        hart = bool(zeile["fehler"])
         fehler_in_folge = fehler_in_folge + 1 if hart else 0
         if fehler_in_folge >= 5:
             lauf.log(f"{kurz(modell)}: fuenf Fehlschlaege in Folge, weiter mit dem naechsten")
@@ -267,10 +277,19 @@ def zusammenfassen(lauf: Lauf) -> None:
     datei = lauf.ausgabe / "chat_ergebnisse.jsonl"
     if not datei.exists():
         return
+    from chat_dokumente import FRAGEN, HANDBUCH_FRAGEN
+
+    soll = {f["id"]: f for f in FRAGEN + HANDBUCH_FRAGEN}
     gruppen: dict[tuple, list[dict]] = {}
     for zeile in datei.read_text(encoding="utf-8").splitlines():
         if zeile.strip():
             z = json.loads(zeile)
+            # aus der gespeicherten Antwort neu werten: die Regeln koennen berichtigt sein
+            if z["frage_id"] in soll:
+                z.update(werten(soll[z["frage_id"]], z.get("antwort") or "", z.get("quellen") or [],
+                                bool(z.get("erfundene_quelle"))))
+                if z.get("fehler") or not z.get("antwort"):
+                    z["urteil"] = "falsch"
             gruppen.setdefault((z["modell"], z["kontext_gewollt"]), []).append(z)
 
     def zahl(zs, stufe, urteil):
