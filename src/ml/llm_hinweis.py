@@ -153,6 +153,14 @@ def ki_hinweis(provider: str, fehler: str, modell: str = "") -> KIHinweis:
             tr("In den Einstellungen ein vorhandenes Modell auswählen."),
             "modell_fehlt",
         )
+    # Issue #489: Die Anfrage passt nicht in den Kontext des Modells (Ollama: HTTP 400
+    # "exceeds the available context size" / "prompt is longer than the context length")
+    if _enthaelt(text, "context size", "context length", "context window", "longer than the context"):
+        return KIHinweis(
+            tr("Die Anfrage ist zu lang für das Modell {modell_name}.").format(modell_name=modell_name),
+            tr("Kürzer fragen oder in den Einstellungen ein Modell mit größerem Kontext wählen."),
+            "kontext",
+        )
     if _enthaelt(text, "system memory", "out of memory", "not enough memory",
                  "insufficient memory", "cuda error"):
         return KIHinweis(

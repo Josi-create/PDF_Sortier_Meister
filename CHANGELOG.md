@@ -45,6 +45,18 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
+  Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
+  Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab
+  oder schnitt sie still ab, und die Antwort war falsch oder blieb leer. Jetzt stellt das
+  Programm die Kontextgröße selbst passend ein, für den Chat und für das Sortieren. Es rechnet
+  mit festen Stufen (8192, 16384, 32768 Token), damit Ollama das Modell nicht ständig neu lädt,
+  und richtet die Obergrenze nach Grafikspeicher bzw. Arbeitsspeicher. Wer in Ollama selbst
+  einen größeren Kontext eingestellt hat (`OLLAMA_CONTEXT_LENGTH`), behält ihn. Reicht auch die
+  Obergrenze nicht, lässt der Chat lieber vorab gefundene Dokumente weg oder kürzt gelesene
+  Texte, statt einen abgeschnittenen Prompt zu schicken. Lehnt Ollama trotzdem ab, steht im
+  Chat, dass die Anfrage zu lang für das Modell ist. Ollama Cloud und die anderen Anbieter
+  sind unverändert.
 - **Standardknöpfe auf Deutsch** (#410): In der deutschen Oberfläche hießen die Knöpfe vieler
   Rückfragen „Yes“, „No“, „Cancel“, „Save“ oder „Discard“. Jetzt steht dort „Ja“, „Nein“,
   „Abbrechen“, „Speichern“, „Verwerfen“. Auch das Rechtsklick-Menü der Eingabefelder

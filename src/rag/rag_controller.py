@@ -551,15 +551,27 @@ class RAGController:
         max_tokens = getattr(self.chat_config, "max_tokens_answer", ANTWORT_TOKENS) or ANTWORT_TOKENS
 
         docs_for_prompt = [self._doc_to_prompt_dict(d) for d in kasten.dokumente()]
-        nachrichten: list[dict] = [
-            {"role": "system", "content": build_system_prompt_werkzeuge(max_schritte)},
-            {"role": "user", "content": build_user_prompt(
+        werkzeuge = kasten.definitionen()
+        system_text = build_system_prompt_werkzeuge(max_schritte)
+        # Issue #489: passt der Prompt nicht in den Kontext des Modells, bleiben die
+        # letzten vorab gefundenen Dokumente weg (das Modell kann sie weiter suchen und lesen)
+        budget = self._prompt_budget_zeichen(max_tokens)
+        if budget is not None:
+            budget -= len(system_text) + sum(
+                len(w.name) + len(w.beschreibung) + len(str(w.parameter)) for w in werkzeuge)
+        while True:
+            user_text = build_user_prompt(
                 question=question,
                 history=self._history_for_llm(),
                 context_block=build_context_block(docs_for_prompt),
-            )},
+            )
+            if budget is None or len(docs_for_prompt) <= 1 or len(user_text) <= budget:
+                break
+            docs_for_prompt.pop()
+        nachrichten: list[dict] = [
+            {"role": "system", "content": system_text},
+            {"role": "user", "content": user_text},
         ]
-        werkzeuge = kasten.definitionen()
         aufruf_nr = 0
         nachgehakt_bei = -1  # Zahl der Suchversuche beim letzten Weitersuchen-Hinweis
 
@@ -686,6 +698,17 @@ class RAGController:
             werkzeuge_benutzt=True,
             vorschlaege=list(kasten.vorschlaege),
         )
+
+    def _prompt_budget_zeichen(self, antwort_tokens: int) -> int | None:
+        """Zeichen, die der Prompt hoechstens haben darf (Issue #489); None = der Provider nennt keine Grenze."""
+        budget = getattr(self.llm_provider, "prompt_budget_zeichen", None)
+        if not callable(budget):
+            return None
+        try:
+            wert = budget(antwort_tokens)
+            return int(wert) if wert else None
+        except Exception:  # noqa: BLE001 - defensiv: ohne Grenze weiter wie bisher
+            return None
 
     def _werkzeug_schritt(self, nachrichten: list[dict], werkzeuge: list, max_tokens: int) -> WerkzeugAntwort:
         """Ein Modellaufruf der Schleife; Exceptions und None werden zu ``fehler``."""
