@@ -23,6 +23,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
+  nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
+  es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während
+  des Stillstands beendet, steht der Eintrag nach dem nächsten Start im Protokoll. Festgehalten
+  werden nur Stellen im Programm (Datei, Zeile, Funktion), keine Namen oder Inhalte von
+  Dokumenten. Im normalen Betrieb schreibt der Wächter nichts.
 
 ### Geändert
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
