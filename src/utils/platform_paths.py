@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from src.i18n import tr
 
@@ -42,14 +43,58 @@ def get_app_data_dir(create: bool = True) -> Path:
     return path
 
 
+def neutraler_startordner() -> str | None:
+    """Arbeitsordner fuer Programme, die PDF Sortier Meister startet (Issue #466).
+
+    Ein gestartetes Programm erbt sonst unseren Arbeitsordner, also meist den
+    Programmordner. Windows sperrt einen Ordner, solange ein Prozess ihn als
+    Arbeitsordner hat: Ollama, das Mail-Programm oder der Browser laufen oft
+    noch Stunden weiter und verhindern so Update und Deinstallation.
+
+    Benutzerordner, ersatzweise der Temp-Ordner; ``None`` (= erben), wenn es
+    keinen von beiden gibt.
+    """
+    kandidaten = []
+    try:
+        kandidaten.append(str(Path.home()))
+    except (RuntimeError, OSError):
+        pass
+    kandidaten.append(tempfile.gettempdir())
+    for ordner in kandidaten:
+        if os.path.isdir(ordner):
+            return ordner
+    return None
+
+
 def open_with_default_app(path: Path | str) -> None:
     """Oeffnet eine Datei oder einen Ordner mit der Standard-Anwendung des Systems."""
+    ordner = neutraler_startordner()
     if sys.platform == "win32":
-        os.startfile(str(path))  # noqa: S606 - gewollter Shell-Aufruf
+        if ordner:
+            os.startfile(str(path), cwd=ordner)  # noqa: S606 - gewollter Shell-Aufruf
+        else:
+            os.startfile(str(path))  # noqa: S606 - gewollter Shell-Aufruf
     elif sys.platform == "darwin":
-        subprocess.run(["open", str(path)])
+        subprocess.run(["open", str(path)], cwd=ordner)
     else:
-        subprocess.run(["xdg-open", str(path)])
+        subprocess.run(["xdg-open", str(path)], cwd=ordner)
+
+
+def adresse_oeffnen(url: str) -> bool:
+    """Oeffnet eine Web-Adresse im Standardbrowser, mit neutralem Arbeitsordner (Issue #466).
+
+    Ersetzt ``QDesktopServices.openUrl`` und ``webbrowser.open``: Beide lassen
+    einen neu gestarteten Browser unseren Arbeitsordner erben. ``False``, wenn
+    der Aufruf scheitert.
+    """
+    if sys.platform == "win32":
+        try:
+            open_with_default_app(url)
+        except OSError:
+            return False
+        return True
+    import webbrowser
+    return bool(webbrowser.open(url))
 
 
 def file_manager_name() -> str:

@@ -20,6 +20,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Texte, statt einen abgeschnittenen Prompt zu schicken. Lehnt Ollama trotzdem ab, steht im
   Chat, dass die Anfrage zu lang für das Modell ist. Ollama Cloud und die anderen Anbieter
   sind unverändert.
+- **Gestartete Programme halten den Programmordner nicht mehr fest** (#466): Ollama, das
+  Mail-Programm, der Browser und andere Programme, die PDF Sortier Meister startet, liefen
+  bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
+  Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
+  Benutzerordner.
 
 ## [0.33.0] - 2026-11-30
 

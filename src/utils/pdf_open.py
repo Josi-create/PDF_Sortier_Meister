@@ -12,7 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from src.utils.platform_paths import open_with_default_app
+from src.utils.platform_paths import neutraler_startordner, open_with_default_app
 from src.i18n import tr
 
 OPEN_MODE_INTEGRATED = "integrated"
@@ -72,7 +72,7 @@ def open_pdf_externally(pdf_path: Path | str, mode: str = OPEN_MODE_SYSTEM,
             note = tr("Programm nicht gefunden ({command}) - Standardprogramm verwendet.").format(command=command)
         else:
             try:
-                subprocess.Popen(build_custom_command(command, pdf_path))
+                subprocess.Popen(build_custom_command(command, pdf_path), cwd=neutraler_startordner())
                 return True, ""
             except OSError as e:
                 note = tr("Programm konnte nicht gestartet werden ({e}) - Standardprogramm verwendet.").format(e=e)

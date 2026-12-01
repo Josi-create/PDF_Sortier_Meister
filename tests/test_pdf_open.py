@@ -14,8 +14,9 @@ def spies(monkeypatch):
     calls = {"popen": [], "default": []}
 
     class _FakeProc:
-        def __init__(self, args):
+        def __init__(self, args, **kw):
             calls["popen"].append(list(args))
+            calls["cwd"] = kw.get("cwd")
 
     monkeypatch.setattr(po.subprocess, "Popen", _FakeProc)
     monkeypatch.setattr(po, "open_with_default_app", lambda p: calls["default"].append(p))
@@ -105,7 +106,7 @@ def test_custom_mode_launch_error_falls_back(tmp_path, spies, monkeypatch):
     exe = tmp_path / "kaputt.exe"
     exe.write_bytes(b"MZ")
 
-    def boom(args):
+    def boom(args, **kw):
         raise OSError("Zugriff verweigert")
 
     monkeypatch.setattr(po.subprocess, "Popen", boom)

@@ -29,6 +29,7 @@ import urllib.request
 from pathlib import Path
 from typing import Callable, Optional
 from src.i18n import tr
+from src.utils.platform_paths import neutraler_startordner
 
 logger = logging.getLogger("pdf_sortier_meister.ollama_launcher")
 
@@ -284,6 +285,7 @@ def _start_server_process(exe_path: str) -> bool:
                 stderr=ausgabe,
                 stdin=subprocess.DEVNULL,
                 close_fds=True,
+                cwd=neutraler_startordner(),
             )
         else:
             subprocess.Popen(
@@ -292,6 +294,7 @@ def _start_server_process(exe_path: str) -> bool:
                 stderr=ausgabe,
                 stdin=subprocess.DEVNULL,
                 start_new_session=True,
+                cwd=neutraler_startordner(),
             )
         return True
     except OSError as e:
@@ -320,6 +323,7 @@ def _start_app_process(app_path: str) -> bool:
                 stderr=subprocess.DEVNULL,
                 stdin=subprocess.DEVNULL,
                 close_fds=True,
+                cwd=neutraler_startordner(),
             )
         else:
             subprocess.Popen(
@@ -328,6 +332,7 @@ def _start_app_process(app_path: str) -> bool:
                 stderr=subprocess.DEVNULL,
                 stdin=subprocess.DEVNULL,
                 start_new_session=True,
+                cwd=neutraler_startordner(),
             )
         return True
     except OSError as e:
