@@ -1744,7 +1744,9 @@ class Database:
 
         Returns:
             Liste von Dicts mit steuerjahr, kategorie, anzahl,
-            summe_brutto, summe_netto, summe_absetzbar
+            summe_brutto, summe_netto, summe_absetzbar, summe_teilweise
+            (Bruttobetrag der Belege mit "teilweise"; der Anteil ist nicht
+            bekannt, deshalb steht er nicht in summe_absetzbar, #367)
         """
         session = self.get_session()
         try:
@@ -1766,6 +1768,7 @@ class Database:
                         "summe_brutto": 0.0,
                         "summe_netto": 0.0,
                         "summe_absetzbar": 0.0,
+                        "summe_teilweise": 0.0,
                     }
                 rec = agg[key]
                 rec["anzahl"] += 1
@@ -1784,10 +1787,13 @@ class Database:
                 except (ValueError, AttributeError):
                     pass
 
-                # Steuerlich absetzbar: Bruttobetrag zählen wenn "ja"
-                if (e.steuerlich_absetzbar or "").lower() == "ja":
+                # Steuerlich absetzbar: Bruttobetrag zählen wenn "ja"; "teilweise"
+                # in einer eigenen Summe, damit der Beleg nicht untergeht (#367)
+                absetzbar = (e.steuerlich_absetzbar or "").strip().lower()
+                feld = {"ja": "summe_absetzbar", "teilweise": "summe_teilweise"}.get(absetzbar)
+                if feld:
                     try:
-                        rec["summe_absetzbar"] += float(brutto_str.replace(",", "."))
+                        rec[feld] += float(brutto_str.replace(",", "."))
                     except (ValueError, AttributeError):
                         pass
 
