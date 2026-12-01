@@ -24,11 +24,12 @@ from PyQt6.QtWidgets import (
     QRadioButton, QButtonGroup, QWidget, QCheckBox,
     QDialog, QComboBox, QProgressBar, QListWidget, QListWidgetItem,
 )
-from PyQt6.QtCore import Qt, QUrl, QThread, QStandardPaths, pyqtSignal
-from PyQt6.QtGui import QDesktopServices, QFont
+from PyQt6.QtCore import Qt, QThread, QStandardPaths, pyqtSignal
+from PyQt6.QtGui import QFont
 
 from src.gui.farben import stil
 from src.utils.config import get_config
+from src.utils.platform_paths import adresse_oeffnen
 from src.i18n import tr
 
 
@@ -948,7 +949,7 @@ class ApiKeyPage(QWizardPage):
     def _open_link(self):
         url = _PROVIDER_URLS.get(self._provider_id, "")
         if url:
-            QDesktopServices.openUrl(QUrl(url))
+            adresse_oeffnen(url)
 
     def _toggle_visibility(self, checked: bool):
         if checked:

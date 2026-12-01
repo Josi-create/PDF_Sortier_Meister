@@ -19,6 +19,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   eingerichtet hat, behält es; das Programm stellt nichts um. Die Zahlen stehen in
   `docs/MODELL_MESSREIHE_465.md`, das Messwerkzeug in `tools/messreihe_465`.
 
+### Behoben
+- **Gestartete Programme halten den Programmordner nicht mehr fest** (#466): Ollama, das
+  Mail-Programm, der Browser und andere Programme, die PDF Sortier Meister startet, liefen
+  bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
+  Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
+  Benutzerordner.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu

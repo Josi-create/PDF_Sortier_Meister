@@ -7,7 +7,6 @@ Kein Test legt eine echte Aufgabe an. Browser und Prozessstart sind gepatcht.
 from __future__ import annotations
 
 from PyQt6.QtCore import QTime
-from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QMessageBox
 
 from src.gui.search_view import SearchView
@@ -84,7 +83,7 @@ def test_im_browser_oeffnen(qtbot, monkeypatch, tmp_path):
     try:
         assert v.web_button.isVisibleTo(v)
         geoeffnet, gestartet = [], []
-        monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda url: geoeffnet.append(url.toString())))
+        monkeypatch.setattr("src.gui.search_view.adresse_oeffnen", lambda url: geoeffnet.append(url))
         monkeypatch.setattr(Suchindex, "web_starten", lambda self, **kw: gestartet.append(kw))
         monkeypatch.setattr("src.gui.search_view.WEB_PRUEFEN_MS", 0)
 
