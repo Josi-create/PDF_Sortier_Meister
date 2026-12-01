@@ -142,6 +142,88 @@ def test_suche_versteht_typ_aliase(welt):
     assert "Kosten.xlsx" in mcp_server.werkzeug_suche(idx, "", typ="excel")
 
 
+# --------------------------------------------------------------------------- Notiz (Issue #398)
+
+NOTIZ = "Widerspruch eingelegt, bezahlt am 12.03.2025 per Überweisung"
+
+
+def test_dokument_lesen_zeigt_notiz_als_eigenes_feld(welt):
+    idx = welt["idx"]
+    pfad = welt["ablage"] / "Telekom" / "Telekom_Rechnung.pdf"
+    ohne = mcp_server.werkzeug_dokument_lesen(idx, _id(idx, pfad.name))
+    assert "Notiz:" not in ohne
+    assert idx.metadaten_setzen(str(pfad), {"notiz": NOTIZ})
+    mit = mcp_server.werkzeug_dokument_lesen(idx, _id(idx, pfad.name))
+    kopf = mit.split("--- Seite 1")[0]
+    assert f"Notiz: {NOTIZ}" in kopf.splitlines()
+    # auch beim seitenweisen Lesen
+    assert f"Notiz: {NOTIZ}" in mcp_server.werkzeug_dokument_lesen(idx, _id(idx, pfad.name), seiten="1")
+
+
+def test_suche_zeigt_notiz_und_treffer_nur_in_der_notiz(welt):
+    idx = welt["idx"]
+    pfad = welt["ablage"] / "Telekom" / "Telekom_Rechnung.pdf"
+    assert "Notiz" not in mcp_server.werkzeug_suche(idx, "Telekom")
+    assert idx.metadaten_setzen(str(pfad), {"notiz": NOTIZ})
+
+    # Suchbegriff steht nur in der Notiz: Fundstelle markiert und als Notiztreffer benannt
+    nur_notiz = mcp_server.werkzeug_suche(idx, "Widerspruch")
+    assert "Telekom_Rechnung.pdf" in nur_notiz
+    assert "      Notiz: «Widerspruch» eingelegt, bezahlt am 12.03.2025 per Überweisung" in nur_notiz.splitlines()
+    assert "(Treffer in der Notiz, nicht im Text des Dokuments)" in nur_notiz
+    # Umlaute wie in der Suche sonst: ohne Umlaut getippt, trotzdem gefunden
+    assert "«Überweisung»" in mcp_server.werkzeug_suche(idx, "Uberweisung")
+
+    # Suchbegriff steht im Text: Notiz wird mit ausgegeben, aber nicht als Notiztreffer
+    im_text = mcp_server.werkzeug_suche(idx, "Internet")
+    assert f"      Notiz: {NOTIZ}" in im_text.splitlines()
+    assert "Treffer in der Notiz" not in im_text and "«Widerspruch»" not in im_text
+
+    # Text und Notiz treffen beide: Fundstelle in der Notiz markiert, aber kein "nicht im Text"
+    beide = mcp_server.werkzeug_suche(idx, "Internet ODER Widerspruch")
+    assert "«Widerspruch»" in beide and "«Internet»" in beide and "nicht im Text" not in beide
+
+    # Nur Filter ohne Suchbegriff: Notiz steht dabei, Treffer ohne Notiz bleiben ohne Zeile
+    gefiltert = mcp_server.werkzeug_suche(idx, "", ordner="Telekom")
+    assert gefiltert.count("Notiz:") == 1 and "Kosten.xlsx" in gefiltert
+
+
+def test_suche_kuerzt_lange_notiz(welt):
+    idx = welt["idx"]
+    pfad = welt["ablage"] / "Telekom" / "Telekom_Rechnung.pdf"
+    lang = "Anfang " + "Ratenzahlung vereinbart, " * 40 + "Schlusswort"
+    assert idx.metadaten_setzen(str(pfad), {"notiz": lang + "\nzweite Zeile"})
+    im_text = mcp_server.werkzeug_suche(idx, "Internet")
+    zeile = next(z for z in im_text.splitlines() if z.startswith("      Notiz: "))
+    assert zeile.endswith(" …") and len(zeile) < 230 and "Schlusswort" not in zeile
+    # Treffer weit hinten in der Notiz: der Ausschnitt zeigt die Fundstelle, nicht den Anfang
+    hinten = mcp_server.werkzeug_suche(idx, "Schlusswort")
+    assert "«Schlusswort»" in hinten and "Anfang" not in hinten
+    # dokument_lesen gibt die Notiz ungekuerzt aus
+    assert "Schlusswort\nzweite Zeile" in mcp_server.werkzeug_dokument_lesen(idx, _id(idx, pfad.name))
+
+
+def test_notiz_fundstellen_ohne_abfrage_und_ohne_index(welt, tmp_path):
+    idx = welt["idx"]
+    assert idx.notiz_fundstellen("", [1, 2]) == {}
+    assert idx.notiz_fundstellen("Widerspruch", []) == {}
+    leer = Suchindex(h.konfig_fuer(tmp_path / "leer", wurzeln=[str(tmp_path / "leer")]))
+    assert leer.notiz_fundstellen("Widerspruch", [1]) == {}
+
+
+def test_suche_ueber_das_protokoll_zeigt_notiz(welt):
+    pytest.importorskip("mcp")
+    idx = welt["idx"]
+    assert idx.metadaten_setzen(str(welt["ablage"] / "Telekom" / "Telekom_Rechnung.pdf"), {"notiz": NOTIZ})
+    server = mcp_server.erstelle_server(welt["konfig"], welt["umgebung"])
+    treffer = _text(asyncio.run(server.call_tool("suche", {"abfrage": "Widerspruch"})))
+    assert "«Widerspruch»" in treffer and "Treffer in der Notiz" in treffer
+    dok_id = _id(idx, "Telekom_Rechnung.pdf")
+    assert f"Notiz: {NOTIZ}" in _text(asyncio.run(server.call_tool("dokument_lesen", {"dok_id": dok_id})))
+    werkzeuge = {w.name: w.description for w in asyncio.run(server.list_tools())}
+    assert "Notiz" in werkzeuge["suche"] and "Notiz" in werkzeuge["dokument_lesen"]
+
+
 # --------------------------------------------------------------------------- ordner_vorschlag
 
 def test_ordner_vorschlag_fuer_dokument_im_scan_eingang(welt):

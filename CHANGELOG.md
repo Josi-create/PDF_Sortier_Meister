@@ -23,6 +23,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **KI-Assistenten sehen die Notiz eines Dokuments** (#398): Die Dokumentensuche für
+  KI-Assistenten (MCP) und `pdfsm-dienst suche` zeigen bei einem Treffer die Notiz, die Sie dem
+  Dokument gegeben haben, gekürzt mit an. Steht der Suchbegriff nur in der Notiz und nicht im
+  Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
+  Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
+  Suchindex ist nicht nötig.
 
 ### Geändert
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
