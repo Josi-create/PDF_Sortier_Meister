@@ -6652,16 +6652,12 @@ msgid "gemma4:12b (Google, ab 10 GB Grafikspeicher)"
 msgstr "gemma4:12b (Google, from 10 GB graphics memory)"
 
 #: src/gui/settings_dialog.py
-msgid "gemma3:4b (Google, ab 4 GB Grafikspeicher)"
-msgstr "gemma3:4b (Google, from 4 GB graphics memory)"
+msgid "gemma4:e2b-it-qat (Google, ab 4 GB Grafikspeicher; ohne Grafikkarte langsam)"
+msgstr "gemma4:e2b-it-qat (Google, from 4 GB graphics memory; slow without a graphics card)"
 
 #: src/gui/settings_dialog.py
 msgid "gemma4:26b (Google, ab 24 GB Grafikspeicher)"
 msgstr "gemma4:26b (Google, from 24 GB graphics memory)"
-
-#: src/gui/settings_dialog.py
-msgid "gemma3:1b (Google, ohne Grafikkarte, langsam)"
-msgstr "gemma3:1b (Google, without graphics card, slow)"
 
 #: src/gui/settings_dialog.py
 msgid "llama3.1 (Meta, ausgewogen)"

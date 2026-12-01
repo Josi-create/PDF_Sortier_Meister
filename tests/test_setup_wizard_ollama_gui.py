@@ -121,7 +121,7 @@ def test_ollama_page_without_installation(qtbot, fresh_config, monkeypatch):
     assert not api_page.pull_btn.isEnabled()
     assert "Erneut pruefen" in api_page.models_status_label.text()
     assert api_page.ollama_warning_label.isVisible()
-    assert "gemma3:4b" in api_page.pull_btn.text()  # Fallback-Modell
+    assert "gemma4:e2b-it-qat" in api_page.pull_btn.text()  # Fallback-Modell
 
 
 def test_pull_progress_updates_ui(qtbot, fresh_config, monkeypatch):

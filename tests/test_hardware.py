@@ -56,7 +56,7 @@ def test_no_gpu_high_ram_recommends_small_local_model():
     lokales Modell als moeglich, aber langsamer - mit Cloud als Alternative."""
     rec = recommend([], ram_mb=32000)
     assert rec.local_ok is True
-    assert rec.model == "gemma3:1b"
+    assert rec.model == "gemma4:e2b-it-qat"
     assert rec.model_size_gb > 0
     assert "langsamer" in rec.reason
     assert "Cloud" in rec.reason
@@ -72,7 +72,7 @@ def test_integrated_only_low_ram_recommends_cloud():
 def test_integrated_only_high_ram_recommends_small_local_model():
     rec = recommend([_gpu("Intel(R) UHD Graphics 770", 0, dedicated=False, vendor="intel")], ram_mb=32000)
     assert rec.local_ok is True
-    assert rec.model == "gemma3:1b"
+    assert rec.model == "gemma4:e2b-it-qat"
     assert "Cloud" in rec.reason
     assert rec.gpu.name.startswith("Intel")
 
@@ -97,8 +97,8 @@ def test_intel_arc_recommends_cloud():
 
 
 @pytest.mark.parametrize("vram_mb,model", [
-    (4096, "gemma3:4b"),
-    (8192, "gemma3:4b"),
+    (4096, "gemma4:e2b-it-qat"),
+    (8192, "gemma4:e2b-it-qat"),
     (12288, "gemma4:12b"),
     (15360, "gpt-oss:20b"),     # 16-GB-Karte, die etwas weniger meldet
     (16384, "gpt-oss:20b"),

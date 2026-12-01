@@ -49,7 +49,7 @@ class OllamaRecommendation:
 
 
 # ---------------------------------------------------------------------------
-# Modell-Empfehlungen - zuletzt geprueft am 2026-11-06.
+# Modell-Empfehlungen - zuletzt geprueft am 2026-12-01.
 #
 # Ollama-Modelle veralten schnell (neue Gemma-/Llama-Generationen, andere
 # Downloadgroessen). Diese Tabelle ist die EINE Stelle, die bei einem Update
@@ -61,10 +61,19 @@ class OllamaRecommendation:
 # auch alle groesseren Karten (gemma4:26b mit 19 GB waere die Alternative,
 # ist aber unerprobt). Gemma 4 ist bei gleicher Groesse mehrsprachig deutlich
 # staerker als Gemma 3 (MMMLU: gemma4:12b 83 %, gemma3:27b 71 %), braucht aber
-# ein aktuelles Ollama. Fuer 4 GB gibt es kein Gemma-4-Modell (das kleinste,
-# gemma4:e2b, hat 4,6 GB), dort bleibt gemma3:4b.
+# ein aktuelles Ollama.
+#
+# Stand 12/2026, Messreihe zu Issue #465 (18 erfundene deutsche Dokumente, je
+# zwei Durchgaenge, Weg wie im Programm; tools/messreihe_465, Ergebnis in
+# docs/MODELL_MESSREIHE_465.md): Fuer 4 GB loest gemma4:e2b-it-qat (4,3 GB
+# Download, belegt mit Ollamas Standardkontext 2,9 GB Grafikspeicher)
+# gemma3:4b ab - Kategorie 36 statt 28 von 36, Absender 35 statt 16, bei
+# gleicher Geschwindigkeit. gemma4:12b blieb ohne Fehler und bleibt, die
+# Kandidaten fuer 8 und 12 GB waren nicht besser. gpt-oss:20b war beim
+# Sortieren nicht treffsicherer als gemma4:12b, nur schneller; es bleibt, bis
+# auch der Chat gemessen ist. Nicht gemessen: Karten ab 24 GB.
 # ---------------------------------------------------------------------------
-MODEL_TIERS_CHECKED_ON = "2026-11-06"
+MODEL_TIERS_CHECKED_ON = "2026-12-01"
 
 
 class ModelTier(NamedTuple):
@@ -77,16 +86,20 @@ class ModelTier(NamedTuple):
 MODEL_TIERS = [
     ModelTier(15000, "gpt-oss:20b", 14.0),   # 16-GB-Karten melden zwischen 15,3 und 16,4 GB
     ModelTier(10000, "gemma4:12b", 8.0),
-    ModelTier(4000, "gemma3:4b", 3.4),
+    ModelTier(4000, "gemma4:e2b-it-qat", 4.3),
 ]
 MIN_VRAM_MB = MODEL_TIERS[-1].min_vram_mb
 
 # Laptops/Desktops ohne dedizierte Grafikkarte, aber mit genug Arbeitsspeicher
-# (z.B. schneller DDR5-Shared-RAM): das kleinste Gemma-3-Modell laeuft auch
+# (z.B. schneller DDR5-Shared-RAM): das kleinste Gemma-4-Modell laeuft auch
 # rein auf der CPU. Spuerbar langsamer als mit GPU, aber fuer gelegentliche
 # Nutzung brauchbar - daher "moeglich", nicht die Standardempfehlung.
+# Messreihe #465 nur auf dem Prozessor (Ryzen 7 5800X3D, 8 Kerne): gemma4:e2b-it-qat
+# braucht rund 19 s je Dokument und 3,6 GB Arbeitsspeicher bei vollen Treffern;
+# gemma3:1b war mit 12 s kaum schneller, lieferte aber in keinem Fall einen
+# Dateinamen und nur bei jedem dritten Beleg den richtigen Betrag.
 RAM_ONLY_MIN_RAM_MB = 16000
-RAM_ONLY_MODEL = ModelTier(RAM_ONLY_MIN_RAM_MB, "gemma3:1b", 0.8)
+RAM_ONLY_MODEL = ModelTier(RAM_ONLY_MIN_RAM_MB, "gemma4:e2b-it-qat", 4.3)
 
 # Modell fuer Ollama Cloud (kein lokaler Download, benoetigt API-Key).
 CLOUD_MODEL = "gpt-oss:120b"
@@ -289,7 +302,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
     Regeln:
     - keine dedizierte Grafikkarte (nur integrierte Grafik oder gar keine):
       lokal nicht empfohlen -> Ollama Cloud, ausser es ist genug Arbeitsspeicher
-      vorhanden (RAM_ONLY_MIN_RAM_MB) - dann ist das kleinste Gemma-3-Modell
+      vorhanden (RAM_ONLY_MIN_RAM_MB) - dann ist das kleinste Gemma-4-Modell
       auf der CPU "moeglich, aber langsamer", mit Ollama Cloud als Alternative
     - dedizierte Karte mit weniger als 4 GB: ebenfalls Cloud
     - Intel Arc: von Ollama unter Windows nicht unterstuetzt -> Cloud
@@ -331,7 +344,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
         )
         if ram_mb >= RAM_ONLY_MIN_RAM_MB:
             # Kein dediziertes VRAM, aber genug Arbeitsspeicher fuer das
-            # kleinste Gemma-3-Modell auf der CPU (z.B. Laptop mit schnellem
+            # kleinste Gemma-4-Modell auf der CPU (z.B. Laptop mit schnellem
             # Shared-RAM) - moeglich, aber deutlich langsamer als mit GPU.
             reason = (
                 tr(

@@ -76,7 +76,7 @@ _PROVIDER_KEY_HINTS = {
 
 OLLAMA_LOCAL_URL = "http://localhost:11434"
 OLLAMA_CLOUD_DEFAULT_MODEL = "gpt-oss:120b"
-OLLAMA_FALLBACK_MODEL = "gemma3:4b"
+OLLAMA_FALLBACK_MODEL = "gemma4:e2b-it-qat"
 
 
 def _documents_dir() -> Path:
@@ -623,7 +623,7 @@ class ApiKeyPage(QWizardPage):
         self._models_thread: _ModelsThread | None = None
         self._pull_thread: _PullThread | None = None
         self._recommended_model = OLLAMA_FALLBACK_MODEL
-        self._recommended_size_gb = 3.3
+        self._recommended_size_gb = 4.3
         self._ollama_installed = False
 
     # ------------------------------------------------------------------ #
@@ -790,7 +790,7 @@ class ApiKeyPage(QWizardPage):
             self._recommended_size_gb = recommendation.model_size_gb
         else:
             self._recommended_model = OLLAMA_FALLBACK_MODEL
-            self._recommended_size_gb = 3.3
+            self._recommended_size_gb = 4.3
 
         if recommendation is not None and not recommendation.local_ok:
             self.ollama_warning_label.setText(
