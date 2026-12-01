@@ -23,6 +23,19 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
+  nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
+  es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während
+  des Stillstands beendet, steht der Eintrag nach dem nächsten Start im Protokoll. Festgehalten
+  werden nur Stellen im Programm (Datei, Zeile, Funktion), keine Namen oder Inhalte von
+  Dokumenten. Im normalen Betrieb schreibt der Wächter nichts.
+- **Eine langsame Datei hält die Vorschläge der anderen nicht mehr auf** (#415): Die
+  Texterkennung beim Anklicken hat jetzt eine Zeitgrenze von 3 Minuten je Datei (bisher bis zu
+  10 Minuten je Seite). Danach arbeitet das Programm mit dem bis dahin erkannten Text weiter, und
+  im Detailbereich steht „Texterkennung dauerte zu lange, Vorschläge ohne Seiten 3 bis 5“. Wer
+  eine Datei anklickt, während im Hintergrund gerade eine andere vorab analysiert wird, kommt
+  sofort an die Reihe; die unterbrochene Datei stellt sich wieder an. Die Wartezeit auf die
+  Antwort der KI zählt nicht zu dieser Grenze.
 - **KI-Assistenten sehen die Notiz eines Dokuments** (#398): Die Dokumentensuche für
   KI-Assistenten (MCP) und `pdfsm-dienst suche` zeigen bei einem Treffer die Notiz, die Sie dem
   Dokument gegeben haben, gekürzt mit an. Steht der Suchbegriff nur in der Notiz und nicht im
