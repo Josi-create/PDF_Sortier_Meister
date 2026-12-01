@@ -357,8 +357,9 @@ def _tesseract_lauf(args: list, png: bytes, env: dict, cfg: dict):
     if grund:
         raise OcrAbbruch(grund)
     start = time.monotonic()
+    # cwd wie bei subprocess.run oben: Tesseract wird abgewartet oder beendet, haelt also keinen Ordner fest
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          env=env, **_popen_kwargs()) as p:
+                          env=env, cwd=None, **_popen_kwargs()) as p:
         eingabe = png
         try:
             while True:
