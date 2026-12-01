@@ -86,6 +86,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   die Tooltips der Knöpfe „Metadaten speichern“ und „Umbenennen + Metadaten speichern“, der
   Tooltip des Notizfelds und die Meldung, wenn sich die Angaben nicht ablegen ließen. Auf
   Englisch heißt es „kept with the document“.
+- **Umlaute statt „oe/ae/ue“** (#480): In gut hundert Texten stand noch die Umschrift, vor allem
+  im Einrichtungs-Assistenten und in den Einstellungen („Keine PDF ausgewaehlt“, „kein API-Key
+  noetig“, „Schliessen“). Dort stehen jetzt Umlaute und „ß“ wie im Rest des Programms. Der
+  Eintrag im Rechtsklick-Menü des Windows-Explorers heißt „PDF Sortier Meister von hier öffnen“;
+  wer ihn schon eingerichtet hat, bekommt die neue Schreibweise beim nächsten Programmstart von
+  selbst. Die englische Oberfläche ist unverändert.
 - **Rechtsklick-Menü der Kacheln geordnet** (#354): Die Einträge stehen jetzt in fünf Gruppen,
   durch Trennlinien getrennt: ansehen (Öffnen, Im Explorer anzeigen, Pfad kopieren), Datei
   (Umbenennen, Verschieben, Kopie erstellen), Seiten (Zusammenfügen, Trennen,
@@ -150,6 +156,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
+- **Englische Oberfläche: Namen der Dateinamen-Vorlagen übersetzt** (#479): Unter
+  Einstellungen › Dateinamen standen die eingebauten Vorlagen („Rechnungen & Belege“, „Akten &
+  Projekte“ …) auch in der englischen Oberfläche auf Deutsch. Jetzt heißen sie dort „Invoices &
+  receipts“, „Case files & projects“ usw., auch in der Begründung hinter einem Namensvorschlag
+  („Pattern: Invoices & receipts“). Selbst gespeicherte Muster behalten ihren Namen, in der
+  deutschen Oberfläche ändert sich nichts.
 - **Protokolldatei ohne Antworten der KI** (#478): README und die Vorlage „Fehler melden“ sagen
   zu, dass die Protokolldatei Dateinamen, aber keine Dokumentinhalte enthält. Konnte das Programm
   beim KI-unterstützten Trennen die Antwort der KI nicht lesen, gab es bisher bis zu 500

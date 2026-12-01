@@ -241,7 +241,7 @@ def _consume_pull_stream(stream, progress_cb, should_cancel) -> tuple[bool, str]
         last_status = status
         if status == "success":
             return True, tr("Modell installiert.")
-    return False, tr("Download unvollstaendig (Verbindung beendet).")
+    return False, tr("Download unvollständig (Verbindung beendet).")
 
 
 # Ab dieser Groesse wird das Protokoll des selbst gestarteten Servers beim

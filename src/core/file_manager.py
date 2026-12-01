@@ -382,7 +382,7 @@ class FileManager:
         target = Path(target)
         source_paths = [Path(s) for s in sources]
         if not source_paths:
-            raise ValueError(tr("Es muss mindestens eine PDF zum Anhaengen angegeben werden."))
+            raise ValueError(tr("Es muss mindestens eine PDF zum Anhängen angegeben werden."))
         if not target.exists():
             raise FileNotFoundError(tr("Ziel-PDF nicht gefunden: {target}").format(target=target))
         for source in source_paths:

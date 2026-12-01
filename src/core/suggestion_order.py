@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Iterable, Sequence, TypeVar
 
-from src.core.filename_placeholders import pattern_choices
+from src.core.filename_placeholders import pattern_choices, preset_display_name
 from src.i18n import tr
 
 CONFIG_KEY = "suggestion_kind_order"
@@ -86,7 +86,10 @@ def reason_display(reason: str) -> str:
     )
     for anfang, uebersetzt in anfaenge:
         if reason.startswith(anfang):
-            return uebersetzt + reason[len(anfang):]
+            rest = reason[len(anfang):]
+            if anfang == "Muster: ":
+                rest = preset_display_name(rest)  # eingebaute Vorlage (#479)
+            return uebersetzt + rest
     return reason
 
 

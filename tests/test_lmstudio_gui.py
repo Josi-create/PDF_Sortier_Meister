@@ -139,7 +139,7 @@ def test_assistent_bietet_laufendes_lmstudio_an(qtbot, fresh_config, monkeypatch
     w, page = _wizard_on_provider_page(qtbot)
 
     assert not _lms_radio(page).isHidden()
-    assert "LM Studio laeuft (2 Modell(e))" in page.lmstudio_status_label.text()
+    assert "LM Studio läuft (2 Modell(e))" in page.lmstudio_status_label.text()
     # Empfehlung bleibt Ollama
     assert page.get_provider_id() == "ollama"
     assert not _lms_radio(page).text().endswith("(empfohlen)")

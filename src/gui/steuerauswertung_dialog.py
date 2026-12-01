@@ -59,7 +59,7 @@ class SteuerauswertungDialog(QDialog):
 
         hint = QLabel(
             tr("Grundlage: alle sortierten Dokumente mit gespeichertem Steuerjahr. "
-            "Betraege in EUR.")
+            "Beträge in EUR.")
         )
         stil(hint, "font-size: 10px; color: $grau_66; padding: 2px;")
         layout.addWidget(hint)
@@ -105,7 +105,7 @@ class SteuerauswertungDialog(QDialog):
         self.export_btn.clicked.connect(self._export_csv)
         btn_row.addWidget(self.export_btn)
 
-        close_btn = QPushButton(tr("Schliessen"))
+        close_btn = QPushButton(tr("Schließen"))
         close_btn.clicked.connect(self.accept)
         btn_row.addWidget(close_btn)
 

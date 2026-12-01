@@ -4029,7 +4029,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""
         pdf_path = self.detail_panel.get_current_pdf()
         if not pdf_path or not pdf_path.exists():
-            self.statusbar.showMessage(tr("Keine PDF ausgewaehlt"), 2000)
+            self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
@@ -4067,7 +4067,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.stapel_umbenennen_speichern(list(self.selected_pdfs))
             return
         if not pdf_path or not pdf_path.exists():
-            self.statusbar.showMessage(tr("Keine PDF ausgewaehlt"), 2000)
+            self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
@@ -6644,8 +6644,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         box.setWindowTitle(tr("Erste Schritte"))
         box.setText(tr("So sortieren Sie eine PDF in drei Schritten:"))
         box.setInformativeText(
-            tr("1. Links: Ein PDF anklicken, um es auszuwaehlen.\n"
-            "2. Mitte: Vorgeschlagenen Namen und Metadaten pruefen und bei "
+            tr("1. Links: Ein PDF anklicken, um es auszuwählen.\n"
+            "2. Mitte: Vorgeschlagenen Namen und Metadaten prüfen und bei "
             "Bedarf anpassen.\n"
             "3. Rechts: Auf einen Zielordner klicken - das PDF wird dorthin "
             "verschoben, umbenannt und die Metadaten werden gespeichert.\n\n"
@@ -6707,10 +6707,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         box.setText(tr("PDF Sortier Meister verschiebt, benennt um und schreibt Metadaten "
                     "direkt in Ihre PDF-Dateien."))
         box.setInformativeText(
-            tr("Legen Sie regelmaessig ein Backup Ihres Arbeitsordners an - z.B. per "
+            tr("Legen Sie regelmäßig ein Backup Ihres Arbeitsordners an - z.B. per "
             "Cloud-Sync (OneDrive, Dropbox) oder einem Backup-Programm wie "
             "Macrium Reflect.\n\n"
-            "Rueckgaengig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup.")
+            "Rückgängig (Strg+Z) hilft bei Ausrutschern, ersetzt aber kein Backup.")
         )
         dismiss = QCheckBox(tr("Diesen Hinweis nicht mehr anzeigen"))
         dismiss.setChecked(self.config.get("backup_hint_dismissed", False))

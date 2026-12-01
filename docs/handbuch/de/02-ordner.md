@@ -13,7 +13,7 @@ einen Dateimanager.
   beim Überfahren eine große Vorschau.
 - **Neue Scans** erscheinen von selbst als Kachel. `F5` aktualisiert die Ansicht von Hand.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
-  „PDF Sortier Meister von hier oeffnen“.
+  „PDF Sortier Meister von hier öffnen“.
 
 ## Jetzt scannen
 
