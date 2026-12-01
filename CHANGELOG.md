@@ -50,6 +50,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   mit …, Handschrift entziffern) und ganz unten Löschen. „PDFs zusammenfügen“ steht damit nicht
   mehr zuoberst, sondern bei den anderen Einträgen, die die Seiten ändern. Es gibt keine neuen
   Untermenüs, und kein Eintrag ist entfallen.
+- **Kopfzeile über den Kacheln aufgeräumt** (#342): Die beiden Knöpfe links neben „PDFs in: …“
+  sind weg, der Ordnername beginnt am linken Rand. „Nach oben“ entfällt, weil die Zeile
+  „.. übergeordneter Ordner“ direkt darunter dasselbe tut. „Zurück“ (⬅) steht jetzt rechts in
+  dieser Zeile; ohne vorherigen Ordner ist der Knopf grau. Die Tastenkürzel Alt+Links und
+  Alt+Hoch und die Einträge im Menü „Ansicht“ bleiben. Ist die linke Spalte schmal, stehen die
+  beiden Auswahlfelder (Kachelgröße und Reihenfolge) in einer zweiten Zeile unter dem
+  Ordnernamen. So sind Ordnername, Anzahl und beide Auswahlfelder auch bei der kleinsten
+  Spaltenbreite ungekürzt lesbar, auf Deutsch und auf Englisch. Bei breiter Spalte bleibt die
+  Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
