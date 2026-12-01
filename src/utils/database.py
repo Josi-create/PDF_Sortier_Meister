@@ -1657,10 +1657,29 @@ class Database:
                 .all()
             )
             return [
-                {"einheit": z.einheit or "", "kennung": z.kennung or "",
+                {"id": z.id, "einheit": z.einheit or "", "kennung": z.kennung or "",
                  "target_folder": z.target_folder, "usage_count": z.usage_count or 0}
                 for z in zeilen
             ]
+        finally:
+            session.close()
+
+    def delete_einheit_zuordnung(self, zuordnung_id: int) -> bool:
+        """Loescht eine gelernte Zuordnung Einheit -> Zielordner (Issue #313).
+
+        ``zuordnung_id`` ist die ``id`` aus :meth:`get_einheit_zuordnungen`.
+        Gibt False zurueck, wenn es die Zeile nicht (mehr) gibt.
+        """
+        if zuordnung_id is None:
+            return False
+        session = self.get_session()
+        try:
+            zeile = session.get(EinheitZuordnung, zuordnung_id)
+            if zeile is None:
+                return False
+            session.delete(zeile)
+            session.commit()
+            return True
         finally:
             session.close()
 
