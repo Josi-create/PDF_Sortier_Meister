@@ -226,6 +226,15 @@ def main():
     # Hauptfenster erstellen
     window = MainWindow()
 
+    # Haenger sichtbar machen (Issue #407): steht die Oberflaeche laenger als 10 s still,
+    # kommt der Aufrufstapel ins Protokoll. Erst ab hier, damit der Programmstart nicht zaehlt.
+    try:
+        from src.utils import haenger_waechter
+        from src.utils.logging_config import get_log_directory
+        haenger_waechter.starten(app, get_log_directory())
+    except Exception as e:
+        logger.debug(f"Haenger-Waechter nicht gestartet: {e}")
+
     # Single-Instance-Server starten: spaetere Aufrufe (Explorer-
     # Kontextmenue) kommen als folder_received-Signal hier an.
     instance_server = SingleInstanceServer(window)

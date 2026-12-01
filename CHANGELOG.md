@@ -29,8 +29,34 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   abgelegt wurde. Hat sich das Programm einen falschen Ordner gemerkt, entfernt „Löschen“ in der
   Zeile diese Zuordnung nach einer Rückfrage; der Ordner wird für die Einheit dann nicht mehr
   vorgeschlagen. Dokumente und Ordner bleiben dabei unverändert.
+- **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
+  nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
+  es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während
+  des Stillstands beendet, steht der Eintrag nach dem nächsten Start im Protokoll. Festgehalten
+  werden nur Stellen im Programm (Datei, Zeile, Funktion), keine Namen oder Inhalte von
+  Dokumenten. Im normalen Betrieb schreibt der Wächter nichts.
+- **Eine langsame Datei hält die Vorschläge der anderen nicht mehr auf** (#415): Die
+  Texterkennung beim Anklicken hat jetzt eine Zeitgrenze von 3 Minuten je Datei (bisher bis zu
+  10 Minuten je Seite). Danach arbeitet das Programm mit dem bis dahin erkannten Text weiter, und
+  im Detailbereich steht „Texterkennung dauerte zu lange, Vorschläge ohne Seiten 3 bis 5“. Wer
+  eine Datei anklickt, während im Hintergrund gerade eine andere vorab analysiert wird, kommt
+  sofort an die Reihe; die unterbrochene Datei stellt sich wieder an. Die Wartezeit auf die
+  Antwort der KI zählt nicht zu dieser Grenze.
+- **KI-Assistenten sehen die Notiz eines Dokuments** (#398): Die Dokumentensuche für
+  KI-Assistenten (MCP) und `pdfsm-dienst suche` zeigen bei einem Treffer die Notiz, die Sie dem
+  Dokument gegeben haben, gekürzt mit an. Steht der Suchbegriff nur in der Notiz und nicht im
+  Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
+  Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
+  Suchindex ist nicht nötig.
 
 ### Geändert
+- **Bilder in PDF umwandeln: jede Seite im Format DIN A4** (#348): Ein Foto oder Bild wird beim
+  Umwandeln auf eine A4-Seite gesetzt, hoch oder quer je nach Bild, eingepasst mit 1 cm Rand.
+  Bisher war die Seite so groß wie das Bild, und zusammen mit einer A4-Rechnung entstand ein
+  Dokument mit sehr unterschiedlich großen Seiten. Das Bild selbst wird nicht verkleinert oder
+  neu gerechnet, die Datei wird dadurch nicht größer. Ein Scan, der schon A4 groß ist, und ein
+  entzerrtes Foto eines A4-Briefs bleiben ohne Rand; ein entzerrter Kassenzettel oder ein anderes
+  Blatt, das nicht A4 ist, kommt mit Rand auf A4. Schon umgewandelte PDFs ändern sich nicht.
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
   empfiehlt der Einrichtungs-Assistent jetzt `gemma4:e2b-it-qat` statt `gemma3:4b` (Download
   4,3 statt 3,4 GB). In einer eigenen Messreihe mit 18 erfundenen deutschen Dokumenten traf es
@@ -51,6 +77,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Trennen: Rückfrage, wenn nur einzelne Seiten herausgeholt wurden** (#463): Wer bei „Nach
+  dem Trennen eines PDFs“ einmal „Ja, immer in den Papierkorb“ gemerkt hatte, bekam auch bei
+  „Bestimmte Seiten extrahieren“ keine Frage mehr. Das Original ging dann ohne Rückfrage in
+  den Papierkorb, obwohl die übrigen Seiten in keiner neuen Datei standen. Jetzt fragt das
+  Programm in diesem Fall jedes Mal, mit dem Hinweis, dass die übrigen Seiten dann nur noch
+  im Papierkorb liegen. Diese Frage hat kein Kästchen „Nicht mehr fragen“. Ein gemerktes
+  „Nein“ gilt weiter, und wer alle Seiten trennt, merkt keinen Unterschied.
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
   Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab
@@ -76,6 +109,26 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
+- **Build-Protokoll ohne Fehlalarm** (#455): Beim Bauen des Programms stand im Protokoll
+  `ERROR: Hidden import 'sklearn.neighbors._typedefs' not found`, obwohl nichts fehlte. Der
+  veraltete Eintrag ist aus der Bauanleitung gestrichen; am fertigen Programm ändert sich nichts.
+
+### Intern
+- **Tests lassen die eigenen Programmdaten in Ruhe** (#408): Wer die Tests auf einem Rechner
+  laufen ließ, auf dem das Programm auch benutzt wird, bekam tausende Zeilen aus den Tests ins
+  eigene Protokoll, und einige Tests lasen die eigene Konfiguration. Jetzt arbeitet jeder Test
+  in einem eigenen, leeren Datenordner; ein Zugriff auf den echten Ordner oder ein Schreiben in
+  die Registry lässt den Test scheitern. Dafür gibt es die Umgebungsvariable `PDFSM_DATA_DIR`,
+  die den Datenordner des Programms verlegt. Ohne sie ändert sich am Programm nichts.
+- **Wackelnde Tests beruhigt** (#399): Mehrere Tests fielen nur auf einem belasteten Rechner
+  oder je nach Reihenfolge. Das Hauptfenster der Tests lädt nicht mehr 100 ms nach dem Start von
+  selbst nach, die Anzeige „KI arbeitet … seit“ beginnt in jedem Test neu, und drei Wartezeiten
+  sind großzügiger. Hängt ein Test länger als fünf Minuten, schreibt pytest die Stelle in die
+  Ausgabe; ein Lauf auf GitHub endet spätestens nach 30 Minuten. Am Programm ändert sich nichts.
+- **Tests laufen auch unter Linux** (#434): Die automatischen Tests auf GitHub laufen jetzt
+  zusätzlich auf Ubuntu, mit Tesseract für Deutsch und Englisch. Ein Linux-Paket gibt es damit
+  noch nicht. Ein Test zeigt dort einen echten Fehler der Dokumentensuche (Groß- und
+  Kleinschreibung in Pfaden) und ist unter Linux als bekannter Fehler markiert.
 
 ## [0.33.0] - 2026-11-30
 

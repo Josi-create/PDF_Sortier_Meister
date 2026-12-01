@@ -101,8 +101,77 @@ def test_mehrere_bilder_zu_einem_pdf_in_reihenfolge(tmp_path):
     with pymupdf.open(erg.pdf) as doc:
         assert doc.page_count == 3
         formen = [(p.rect.width > p.rect.height) - (p.rect.width < p.rect.height) for p in doc]
-    assert formen == [1, -1, 0]
+    assert formen == [1, -1, -1]  # jede Seite A4 (#348): quer, hoch, quadratisch -> hoch
     assert vorn.exists() and hinten.exists() and mitte.exists()
+
+
+# --- Seiten im Format DIN A4 (Issue #348) ---------------------------------------------------
+
+def _seite(pdf: Path, nr: int = 0):
+    """(Breite, Hoehe, Bildrahmen, Pixelbreite, Pixelhoehe) der Seite ``nr``."""
+    with pymupdf.open(pdf) as doc:
+        seite = doc[nr]
+        (info,) = seite.get_image_info()
+        return seite.rect.width, seite.rect.height, pymupdf.Rect(info["bbox"]), info["width"], info["height"]
+
+
+@pytest.mark.parametrize("name", ["foto.jpg", "foto.png", "foto.webp"])
+@pytest.mark.parametrize("groesse,seite", [((1200, 1600), (595, 842)), ((1600, 1200), (842, 595))])
+def test_bild_kommt_auf_a4_mit_rand_und_voller_aufloesung(tmp_path, name, groesse, seite):
+    erg = bilder_in_pdf([_bild(tmp_path / name, groesse)])
+    breite, hoehe, rahmen, px_b, px_h = _seite(erg.pdf)
+    assert (round(breite), round(hoehe)) == seite  # A4, hoch oder quer wie das Bild
+    assert (px_b, px_h) == groesse  # kein Pixel geht verloren
+    rand = bc.RAND_MM / 25.4 * 72
+    assert min(rahmen.x0, rahmen.y0, breite - rahmen.x1, hoehe - rahmen.y1) >= rand - 0.5
+    assert abs(rahmen.width / rahmen.height - groesse[0] / groesse[1]) < 0.01  # nicht verzerrt
+    # eingepasst: in einer Richtung reicht das Bild bis an den Rand, und es steht mittig
+    assert max(rahmen.width - (breite - 2 * rand), rahmen.height - (hoehe - 2 * rand)) > -0.5
+    assert abs((rahmen.x0 + rahmen.x1) - breite) < 1 and abs((rahmen.y0 + rahmen.y1) - hoehe) < 1
+
+
+def test_kleines_bild_wird_auf_a4_vergroessert_gezeigt(tmp_path):
+    erg = bilder_in_pdf([_bild(tmp_path / "klein.png", (40, 30))])
+    breite, hoehe, rahmen, px_b, px_h = _seite(erg.pdf)
+    assert (round(breite), round(hoehe)) == (842, 595) and (px_b, px_h) == (40, 30)
+    assert rahmen.height > 500
+
+
+def test_scan_im_a4_format_bleibt_ohne_rand(tmp_path):
+    quelle = _bild(tmp_path / "scan.jpg", (2480, 3508), "white", dpi=(300, 300))  # A4 bei 300 dpi
+    erg = bilder_in_pdf([quelle])
+    breite, hoehe, rahmen, px_b, px_h = _seite(erg.pdf)
+    assert (round(breite), round(hoehe)) == (595, 842) and (px_b, px_h) == (2480, 3508)
+    assert rahmen.x0 < 1 and rahmen.y0 < 1 and rahmen.x1 > breite - 1 and rahmen.y1 > hoehe - 1
+
+
+def test_mehrseitiges_tiff_jede_seite_a4(tmp_path):
+    seiten = [Image.new("RGB", g, "blue") for g in ((300, 400), (400, 300))]
+    quelle = tmp_path / "m.tif"
+    seiten[0].save(quelle, save_all=True, append_images=seiten[1:])
+    erg = bilder_in_pdf([quelle])
+    assert [tuple(round(x) for x in _seite(erg.pdf, nr)[:2]) for nr in (0, 1)] == [(595, 842), (842, 595)]
+
+
+def test_textebene_liegt_auf_der_a4_seite(tmp_path, monkeypatch):
+    gesehen = []
+
+    def ocr(seite, cfg):
+        gesehen.append((round(seite.rect.width), round(seite.rect.height)))
+        return "Rechnung", _text_pdf("Rechnung")
+
+    monkeypatch.setattr(bc, "ocr_einstellungen", lambda: {"lang": "deu"})
+    monkeypatch.setattr(bc, "ocr_seite", ocr)
+    erg = bilder_in_pdf([_bild(tmp_path / "a.jpg", (300, 400))])
+    assert gesehen == [(595, 842)] and erg.ocr_seiten == 1
+    with pymupdf.open(erg.pdf) as doc:
+        assert "Rechnung" in doc[0].get_text()
+
+
+def test_ohne_a4_bleibt_die_seite_so_gross_wie_das_bild(tmp_path):
+    erg = bilder_in_pdf([_bild(tmp_path / "a.png", (300, 400))], ocr=False, a4=False)
+    breite, hoehe, rahmen, _b, _h = _seite(erg.pdf)
+    assert round(breite) != 595 and abs(rahmen.width - breite) < 1 and abs(rahmen.height - hoehe) < 1
 
 
 def test_vorhandenes_ziel_wird_nicht_ueberschrieben(tmp_path):
@@ -182,6 +251,8 @@ def test_vorschau_pdf_fuer_bilder_ohne_ocr(tmp_path, monkeypatch):
     monkeypatch.setattr(bc, "ocr_einstellungen", lambda: pytest.fail("Vorschau braucht keine OCR"))
     pdf = office_vorschau.vorschau_pdf(_bild(tmp_path / "a.jpg"), tmp_path / "cache")
     assert pdf.parent == tmp_path / "cache" and bc.pdf_lesbar(pdf)
+    breite, hoehe, rahmen, _b, _h = _seite(pdf)  # die Vorschau zeigt das Bild, keine A4-Seite (#348)
+    assert abs(breite / hoehe - 2.0) < 0.01 and abs(rahmen.width - breite) < 1
 
 
 def test_analyse_von_bildern_ohne_text(tmp_path):

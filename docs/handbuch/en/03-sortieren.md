@@ -23,27 +23,29 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 
 ## Moving
 
-- **One click** on a target folder moves the PDF, renames it and saves the metadata.
+- **One click** on a target folder moves the PDF, renames it and keeps the metadata with the
+  document.
 - If **several files** are selected, a confirmation shows the new names first. "Move and rename"
   gives each file its name, "Move only" leaves the names as they are.
 - **Copy instead of move:** right-click a target folder › "PDF: copy here", or drag the PDF onto
   the folder while holding `Ctrl` (macOS: Option key). The original stays in the scan folder.
   This way a PDF can go into several folders.
 
-## Metadata inside the PDF
+## Metadata kept with the document
 
 Below the file name, the middle column has the fields Date, Tax year, Category, Correspondent,
 Net amount, Gross amount, Currency, VAT rate, IBAN, Unit (the flat or point of consumption the
-document belongs to), Tags, Summary and Note. PDFSM writes them as **XMP metadata into the PDF
-itself**. This is an ISO standard; the data survives copying and moving. In addition it goes
-into the search index.
+document belongs to), Tags, Summary and Note. PDFSM **keeps them with the document**: as
+metadata of the file (XMP, an ISO standard). What is on the pages stays unchanged. The data
+survives copying and moving. In addition it goes into the search index.
 
 - With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the
   AI again.
-- The fields are saved when you move the PDF to a target folder. If the PDF should stay where it
-  is, use "Save metadata" or "Rename + save metadata".
-- The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It saves itself as
-  soon as you leave the field or the document, and search and chat find it.
+- The fields are kept with the document when you move the PDF to a target folder. If the PDF
+  should stay where it is, use "Save metadata" or "Rename + save metadata".
+- The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It is kept with the
+  document automatically as soon as you leave the field or the document, and search and chat
+  find it.
 - Separate **Tags** with commas. Write levels with a slash: "Tax/Work expenses" is also found
   under "Tax".
 
@@ -73,6 +75,14 @@ Personal data**.
 
 **Tools › Tax report...** shows, for each tax year and category, the number of documents and the
 gross, net and deductible totals. It is based on all sorted documents that have a tax year
-saved. "Export as CSV" saves the table as a CSV file, e.g. for your tax return.
+saved.
+
+- **"Deductible total"** only contains documents marked as deductible.
+- **"Partly deductible total"** gives the gross amount of the documents marked as "partly"
+  deductible. PDFSM does not know the deductible share; that is why these documents are not
+  included in "Deductible total".
+- **"Export as CSV"** saves the table as a CSV file, e.g. for your tax return. With the German
+  interface the amounts are written with a comma (`1190,00`) so that a German Excel reads them
+  as numbers, with the English interface with a point.
 
 Next: [Stacking, splitting and pages](04-stapeln-trennen.md)

@@ -18,6 +18,7 @@ import os
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 from typing import Optional
 from datetime import datetime
@@ -287,6 +288,10 @@ KEYWORD_PATTERNS = {
 }
 
 
+class AnalyseAbgebrochen(Exception):
+    """Die Texterkennung wurde auf Wunsch abgebrochen (``PDFAnalyzer.ocr_abbrechen``, Issue #415)."""
+
+
 class PDFAnalyzer:
     """Analysiert PDF-Dateien und extrahiert Informationen."""
 
@@ -309,6 +314,12 @@ class PDFAnalyzer:
         # Lesbarkeit der OCR dieser PDF (alle, gut) nach extract_text(); None = unbekannt (Issue #47)
         self.ocr_lesbarkeit: Optional[tuple[int, int]] = None
         self._ocr_lesbarkeit_seiten: dict = {}
+        # Issue #415 (Analyse beim Klick): Zeitgrenze fuer die Texterkennung dieser Datei in
+        # Sekunden und eine Funktion, die True liefert, sobald abgebrochen werden soll
+        self.ocr_frist_s: Optional[float] = None
+        self.ocr_abbrechen = None
+        self.ocr_ohne_seiten: list[int] = []  # wegen der Zeitgrenze nicht erkannte Seiten
+        self._ocr_abgebrochen = False
 
     def __enter__(self):
         """Context Manager Eintritt."""
@@ -451,6 +462,9 @@ class PDFAnalyzer:
                                             lesbarkeit=self._ocr_lesbarkeit_seiten or None)
                     except Exception as e:  # noqa: BLE001
                         print(f"Suchindex: OCR nicht eingetragen: {e}")
+            if self._ocr_abgebrochen:
+                # Erkannte Seiten stehen schon im Index; den Rest holt die naechste Analyse
+                raise AnalyseAbgebrochen(pfad)
 
         self._text = self._text_aus_seiten(seiten)
         self.ocr_lesbarkeit = self._lesbarkeit_bestimmen(index, pfad)
@@ -499,12 +513,18 @@ class PDFAnalyzer:
         """
         self._ocr_drehungen = {}
         self._ocr_lesbarkeit_seiten = {}
+        self.ocr_ohne_seiten = []
+        self._ocr_abgebrochen = False
         cfg = ocr_einstellungen_fuer_analyse()
         if cfg is None:
             print("Warnung: Tesseract nicht gefunden. OCR nicht verfügbar.")
             return {}, {}
         if textebene:
             cfg["textebene"] = True
+        if self.ocr_frist_s is not None:
+            cfg["frist"] = time.monotonic() + self.ocr_frist_s
+        if self.ocr_abbrechen is not None:
+            cfg["abbrechen"] = self.ocr_abbrechen
         try:
             from src.search import extract as suche_extract
             res = suche_extract.pdf_ocr(str(self.pdf_path), list(seiten), cfg)
@@ -513,6 +533,10 @@ class PDFAnalyzer:
             return {}, {}
         if res.get("fehler"):
             print(f"OCR-Fehler: {res['fehler']}")
+        if res.get("abbruch") == "zeit":
+            self.ocr_ohne_seiten = list(res.get("nicht_erkannt") or [])
+        elif res.get("abbruch"):
+            self._ocr_abgebrochen = True
         texte = {nr: txt for nr, txt in res["texte"].items() if txt and txt.strip()}
         ebenen = {nr: e for nr, e in (res.get("ebenen") or {}).items() if nr in texte and e}
         self._ocr_drehungen = {nr: g for nr, g in (res.get("drehungen") or {}).items() if nr in texte and g}
