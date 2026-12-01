@@ -135,7 +135,7 @@ class HaengerWaechter:
     # ------------------------------------------------------------------ intern
 
     def _text_steht(self) -> str:
-        return (f"Oberfläche steht seit mindestens {self._schwelle_s:.0f} s still. "
+        return (f"Oberfläche steht seit mindestens {self._schwelle_s:g} s still. "
                 "Aufrufstapel aller Threads:")
 
     def _scharf_stellen(self) -> None:
@@ -158,8 +158,17 @@ class HaengerWaechter:
             if datei is None:
                 return False
             try:
-                if os.fstat(datei.fileno()).st_size == 0:
+                groesse = os.fstat(datei.fileno()).st_size
+                if groesse == 0:
                     return False
+                # faulthandler schreibt Zeile fuer Zeile: warten, bis die Datei nicht mehr waechst,
+                # sonst kaeme nur der Anfang des Stapels ins Protokoll
+                for _ in range(40):
+                    time.sleep(0.05)
+                    neu = os.fstat(datei.fileno()).st_size
+                    if neu == groesse:
+                        break
+                    groesse = neu
                 datei.seek(0)
                 roh = datei.read()
                 datei.seek(0)
