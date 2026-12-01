@@ -25,6 +25,7 @@ from src.gui import scan_eingang
 from src.gui import farben
 from src.gui.farben import stil
 from src.gui.einstellungen_suche import EinklappGruppe, EinstellungsSuche
+from src.gui.mausrad_schutz import mausrad_schuetzen
 from src.i18n import AUTO, available_languages, tr
 from src.core.entzerren import TONWERT_NAMEN, TONWERT_STANDARD, TONWERTE
 from src.gui.original_wegraeumen import AKTIONEN, antwort_speichern, gespeicherte_antwort
@@ -219,6 +220,9 @@ class SettingsDialog(QDialog):
         button_layout.addWidget(self.apply_button)
 
         layout.addLayout(button_layout)
+
+        # Issue #381: Scrollen ueber Auswahl- und Zahlenfelder verstellt sie nicht
+        mausrad_schuetzen(self)
 
     # Konfigurationsschluessel der gemerkten Fenstergroesse [Breite, Hoehe]
     _SIZE_KEY = "settings_dialog_size"

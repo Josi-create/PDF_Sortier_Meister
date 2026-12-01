@@ -54,6 +54,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Mausrad verstellt beim Scrollen keine Einstellungen mehr** (#381): Stand der Mauszeiger
+  beim Scrollen im Einstellungsfenster über einem Auswahl- oder Zahlenfeld (z. B. „Öffnen mit“),
+  drehte das Mausrad dessen Wert weiter, statt die Seite zu rollen. Jetzt rollt die Seite; ein
+  Feld folgt dem Mausrad nur noch, wenn es vorher angeklickt wurde. Das gilt für alle Reiter der
+  Einstellungen und für das Feld „Kategorie“ im Detailbereich.
 - **Chat mit Ollama: Antworten falsch oder leer bei Ollamas Standardeinstellung** (#489): Das
   Programm gab Ollama keine Kontextgröße mit. Mit Ollamas Standard von 4096 Token passte der
   Prompt des Chats samt den gefundenen Dokumenten nicht hinein: Ollama lehnte die Anfrage ab

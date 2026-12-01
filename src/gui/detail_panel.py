@@ -44,6 +44,7 @@ from src.core import datum_eingabe
 from src.core import schlagwoerter as schlagwort_regeln
 from src.core.document_date import bezugsjahr, is_iso_date, parse_user_date
 from src.gui.farben import css, melder, qfarbe, stil
+from src.gui.mausrad_schutz import mausrad_schuetzen
 from src.gui.schlagwort_feld import SchlagwortFeld
 from src.i18n import tr
 
@@ -521,6 +522,8 @@ class DetailPanel(QWidget):
             else:
                 if field_key == "subject":
                     input_field = _CategoryCombo()  # Aufklappliste (Issue #110)
+                    # Issue #381: Scrollen ueber das Feld hinweg aendert die Kategorie nicht
+                    mausrad_schuetzen(input_field)
                 else:
                     input_field = QLineEdit()
                 input_field.setPlaceholderText(f"{field_label}...")
