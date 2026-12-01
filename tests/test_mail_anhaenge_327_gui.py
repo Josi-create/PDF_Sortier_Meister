@@ -180,3 +180,80 @@ def test_meldung_bei_einem_anhang_und_bei_fehler(qtbot, view, tmp_path, fresh_co
     Path(d["datei"]).unlink()
     view._anhaenge_in_scan_ordner(d)
     assert view.meldung_label.text().startswith("Die Anhänge konnten nicht abgelegt werden")
+
+
+# --------------------------------------------------------------------------- Issue #384: Symbol, Anhangszeile, Knoepfe
+
+def test_anhang_zeile_anzahl_und_namen():
+    from src.gui.search_view import anhang_namen, anhang_zeile
+
+    mail = {"typ": "mail", "mail_anhaenge": "Rechnung.pdf | Foto.jpg | Bescheid Ä.PDF"}
+    assert anhang_namen(mail) == ["Rechnung.pdf", "Foto.jpg", "Bescheid Ä.PDF"]
+    assert anhang_zeile(mail) == "3 Anhänge: Rechnung.pdf, Foto.jpg, Bescheid Ä.PDF"
+    assert anhang_zeile({"typ": "mail", "mail_anhaenge": "Foto.jpg"}) == "1 Anhang: Foto.jpg"
+    assert anhang_zeile({"typ": "mail", "mail_anhaenge": None}) == ""
+    assert anhang_zeile({"typ": "mail", "mail_anhaenge": " | "}) == ""
+    assert anhang_zeile({"typ": "pdf", "mail_anhaenge": "x.pdf"}) == ""
+
+
+def _karte_zu(qtbot, view, text):
+    _mails(qtbot, view, text)
+    (karte,) = [k for k in view.karten() if k.dok["typ"] == "mail"]
+    return karte
+
+
+def test_pdf_symbol_nur_bei_mails_mit_pdf_anhang(qtbot, view):
+    from src.gui.search_view import PDF_ANHANG_SYMBOL
+
+    karte = _karte_zu(qtbot, view, "Steuer")
+    assert karte.hat_pdf_anhang and PDF_ANHANG_SYMBOL in karte.kopf_label.text()
+    assert karte.kopf_label.toolTip() == "Diese Mail hat einen PDF-Anhang"
+    for text in ("Anlage", "Urlaubsbild"):
+        karte = _karte_zu(qtbot, view, text)
+        assert not karte.hat_pdf_anhang and PDF_ANHANG_SYMBOL not in karte.kopf_label.text(), text
+        assert karte.kopf_label.toolTip() == ""
+
+
+def test_anhangszeile_und_knoepfe_je_mail(qtbot, view):
+    knoepfe = (view.anhang_button, view.anhang_button_unten)
+    assert view.anhang_leiste.isHidden() and all(k.isHidden() for k in knoepfe)   # nichts gewaehlt
+    assert {k.text() for k in knoepfe} == {"Anhänge im Scan-Ordner speichern"}
+
+    # Mail mit zwei PDFs und einem Bild: Zeile mit allen drei Namen, beide Knoepfe
+    view._auswaehlen(_karte_zu(qtbot, view, "Steuer"))
+    assert view.anhang_leiste.isVisibleTo(view)
+    assert view.anhang_label.text() == "3 Anhänge: Rechnung.pdf, Foto.jpg, Bescheid Ä.PDF"
+    assert all(k.isVisibleTo(view) for k in knoepfe)
+    # der obere Knopf steht in der Knopfzeile hinter "Als .eml speichern…"
+    zeile = view.eml_button.parentWidget().layout().itemAt(2).layout()
+    assert zeile.indexOf(view.anhang_button) == zeile.indexOf(view.eml_button) + 1
+
+    # Mail nur mit Bild: Zeile ja, Knopf nein (wie beim Menueeintrag aus #327)
+    view._auswaehlen(_karte_zu(qtbot, view, "Urlaubsbild"))
+    assert view.anhang_leiste.isVisibleTo(view) and view.anhang_label.text() == "1 Anhang: Foto.jpg"
+    assert all(k.isHidden() for k in knoepfe)
+
+    # Mail ohne Anhang: weder Zeile noch Knopf
+    view._auswaehlen(_karte_zu(qtbot, view, "Anlage"))
+    assert view.anhang_leiste.isHidden() and all(k.isHidden() for k in knoepfe)
+
+    # Auswahl weg (neue Suche ohne Treffer): alles wieder verborgen
+    view._auswaehlen(_karte_zu(qtbot, view, "Steuer"))
+    view._vorschau_leeren()
+    assert view.anhang_leiste.isHidden() and all(k.isHidden() for k in knoepfe)
+
+
+@pytest.mark.parametrize("welcher", ["anhang_button", "anhang_button_unten"])
+def test_knopf_legt_die_pdfs_in_den_scan_ordner(qtbot, view, tmp_path, fresh_config, welcher):
+    scan = tmp_path / "Frisch gescannt"
+    scan.mkdir()
+    fresh_config.set_scan_folder(scan)
+    mbox_vorher = (tmp_path / "Mail" / "pop.example.invalid" / "Inbox").read_bytes()
+    view._auswaehlen(_karte_zu(qtbot, view, "Steuer"))
+
+    getattr(view, welcher).click()
+
+    assert view.meldung_label.text() == "2 Anhänge in den Scan-Ordner gelegt"
+    assert sorted(p.name for p in scan.iterdir()) == ["Bescheid Ä.pdf", "Rechnung.pdf"]
+    assert (scan / "Rechnung.pdf").read_bytes() == PDF_A
+    assert (tmp_path / "Mail" / "pop.example.invalid" / "Inbox").read_bytes() == mbox_vorher
