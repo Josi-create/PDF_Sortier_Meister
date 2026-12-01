@@ -282,7 +282,10 @@ def test_bilder_in_pdf_mischt_entzerrte_und_normale_bilder(tmp_path):
     erg = bilder_in_pdf([a, b], tmp_path / "zwei.pdf", entzerrung=auftrag)
     with pymupdf.open(erg.pdf) as doc:
         assert doc.page_count == 2
-        assert round(doc[0].rect.height) == 842 and round(doc[1].rect.width) != 595
+        # entzerrter Brief: A4 ohne Rand; das normale Bild quer auf A4 (#348)
+        assert (round(doc[0].rect.width), round(doc[0].rect.height)) == (595, 842)
+        assert (round(doc[1].rect.width), round(doc[1].rect.height)) == (842, 595)
+        assert pymupdf.Rect(doc[0].get_image_info()[0]["bbox"]).width > 590
 
 
 def test_exif_wird_beim_laden_beachtet(tmp_path):

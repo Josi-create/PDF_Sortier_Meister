@@ -75,7 +75,14 @@ def main_window(qtbot, fresh_singletons, monkeypatch):
     monkeypatch.setattr(mw_mod.QMainWindow, "showMaximized", lambda self: None)
     monkeypatch.setattr(mw_mod.QMainWindow, "show", lambda self: None)
 
+    # Das Programm laedt 100 ms nach dem Start per Timer (_start_laden): Kacheln neu bauen und
+    # die erste auswaehlen. Je nach Tempo des Rechners traf das mitten in einen Test
+    # (Issue #399). Der Timer findet hier nur eine leere Funktion vor; Tests des Starts rufen
+    # _start_laden selbst auf (wie in test_office_gui.py).
+    echtes_start_laden = mw_mod.MainWindow._start_laden
+    monkeypatch.setattr(mw_mod.MainWindow, "_start_laden", lambda self: None)
     win = mw_mod.MainWindow()
+    monkeypatch.setattr(mw_mod.MainWindow, "_start_laden", echtes_start_laden)
     yield win
 
     # Bewusst nicht qtbot.addWidget(): das raeumt nur per deleteLater() auf,

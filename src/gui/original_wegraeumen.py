@@ -54,7 +54,7 @@ def antwort_speichern(config, aktion: str, wert: Optional[bool]) -> None:
 class OriginalFragenDialog(QMessageBox):
     """"Original in den Papierkorb verschieben?" - Standardknopf Ja, Haekchen "Nicht mehr fragen"."""
 
-    def __init__(self, parent, text: str):
+    def __init__(self, parent, text: str, merkbar: bool = True):
         super().__init__(parent)
         self.setWindowTitle(tr("Original wegräumen"))
         self.setIcon(QMessageBox.Icon.Question)
@@ -66,7 +66,8 @@ class OriginalFragenDialog(QMessageBox):
         self.button(QMessageBox.StandardButton.Yes).setText(tr("Ja"))
         self.button(QMessageBox.StandardButton.No).setText(tr("Nein"))
         self.nicht_mehr_fragen = QCheckBox(tr("Nicht mehr fragen"))
-        self.setCheckBox(self.nicht_mehr_fragen)
+        if merkbar:  # ohne Haekchen: die Frage kommt jedes Mal (Issue #463)
+            self.setCheckBox(self.nicht_mehr_fragen)
 
 
 def _frage(parent, text: str) -> tuple[bool, bool]:
@@ -76,9 +77,21 @@ def _frage(parent, text: str) -> tuple[bool, bool]:
     return ja, dialog.nicht_mehr_fragen.isChecked()
 
 
-def soll_wegraeumen(parent, config, aktion: str, text: str) -> bool:
-    """Gespeicherte Antwort oder Dialog; merkt die Antwort bei gesetztem Haekchen."""
+def _frage_ohne_merken(parent, text: str) -> bool:
+    """Wie ``_frage``, ohne das Haekchen "Nicht mehr fragen" (Issue #463). Tests ersetzen diese Funktion."""
+    dialog = OriginalFragenDialog(parent, text, merkbar=False)
+    return dialog.exec() == QMessageBox.StandardButton.Yes
+
+
+def soll_wegraeumen(parent, config, aktion: str, text: str, ja_nie_ohne_frage: bool = False) -> bool:
+    """Gespeicherte Antwort oder Dialog; merkt die Antwort bei gesetztem Haekchen.
+
+    ``ja_nie_ohne_frage`` (Issue #463): Ein gemerktes "Ja" gilt hier nicht, es wird
+    immer gefragt, und die Frage hat kein Haekchen. Ein gemerktes "Nein" gilt weiter.
+    """
     gespeichert = gespeicherte_antwort(config, aktion)
+    if ja_nie_ohne_frage:
+        return False if gespeichert is False else _frage_ohne_merken(parent, text)
     if gespeichert is not None:
         return gespeichert
     ja, merken = _frage(parent, text)
@@ -87,14 +100,16 @@ def soll_wegraeumen(parent, config, aktion: str, text: str) -> bool:
     return ja
 
 
-def original_wegraeumen(mw, pfade: list[Path], aktion: str, text: str, beschreibung: str) -> list[Path]:
+def original_wegraeumen(mw, pfade: list[Path], aktion: str, text: str, beschreibung: str,
+                        ja_nie_ohne_frage: bool = False) -> list[Path]:
     """Fragt (falls noetig) und verschiebt die Originale in den Papierkorb; Rueckgabe: wirklich entfernte.
 
     ``mw``: das Hauptfenster (``config``, ``file_manager``, ``statusbar``, Undo-Stapel).
     Ohne verfuegbaren Papierkorb bleiben die Originale liegen (nie endgueltig loeschen).
+    ``ja_nie_ohne_frage``: siehe ``soll_wegraeumen``.
     """
     pfade = [Path(p) for p in pfade if Path(p).exists()]
-    if not pfade or not soll_wegraeumen(mw, mw.config, aktion, text):
+    if not pfade or not soll_wegraeumen(mw, mw.config, aktion, text, ja_nie_ohne_frage):
         return []
     eintraege: list[tuple[Path, Path]] = []
     fehler: list[str] = []

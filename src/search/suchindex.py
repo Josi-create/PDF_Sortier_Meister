@@ -309,6 +309,16 @@ class Suchindex:
         finally:
             con.close()
 
+    def notiz_fundstellen(self, fts: str, dok_ids) -> dict[int, str]:
+        """Markierte Ausschnitte der Notizen, in denen die Abfrage trifft (siehe ``db.notiz_fundstellen``)."""
+        con = self._lesen()
+        if con is None:
+            return {}
+        try:
+            return db.notiz_fundstellen(con, fts, dok_ids)
+        finally:
+            con.close()
+
     def volltext(self, dok_id: int, max_zeichen: int = 0) -> str:
         con = self._lesen()
         if con is None:
