@@ -67,6 +67,23 @@ gelb auf, wenn er sich ändert.
 - **Löschen:** `Entf` legt die markierten Dateien in den Papierkorb.
 - **Rückgängig:** `Strg+Z` nimmt die letzte Aktion zurück, z. B. Verschieben, Umbenennen oder
   Stapeln.
-- **Doppelte Dateien:** **Extras › Doppelte Dateien suchen …** findet gleiche Dateien.
+
+## Doppelte Dateien
+
+PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
+
+- **Zweimal im selben Ordner:** Die Kacheln tragen den Streifen „Doppelt: wie …“.
+- **Schon in einem anderen Ordner:** Die Kachel trägt oben links ein gelbes Zeichen aus zwei
+  versetzten Blättern. Zeigst du mit der Maus auf die Kachel, nennt das Hinweisfeld den Ort. So
+  siehst du es, bevor du Ziel und Namen prüfst. Das Zeichen erscheint kurz nach dem Öffnen des
+  Ordners. Es setzt die Dokumentensuche voraus (siehe [Suche, Mails und
+  Chat](05-suche-chat.md)); ohne Suchindex gibt es das Zeichen nicht.
+- **Beim Ablegen:** Gibt es den Inhalt schon in einem anderen Ordner, fragt das Fenster „Datei
+  schon vorhanden“ vorher nach. „Trotzdem ablegen“ legt die Datei ab, „Neue Datei in den
+  Papierkorb“ wirft sie weg; die vorhandene Datei bleibt, wo sie ist.
+- **Aufräumen:** **Extras › Doppelte Dateien suchen …** findet gleiche Dateien im geöffneten
+  Ordner und seinen Unterordnern.
+- **Abschalten:** Unter **Einstellungen › Allgemein › Darstellung** schaltet „Hinweis bei
+  doppelten Dateien“ den Streifen, das Zeichen und die Rückfrage ab.
 
 Weiter: [Sortieren und Benennen](03-sortieren.md)

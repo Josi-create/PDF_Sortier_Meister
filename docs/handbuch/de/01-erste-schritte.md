@@ -42,7 +42,8 @@ Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsu
   Ordnerbaum.
 
 **Hilfe › Erste Schritte** zeigt die Kurzanleitung zu diesem Ablauf noch einmal. **Hilfe ›
-Handbuch** (`F1`) öffnet dieses Handbuch.
+Handbuch** (`F1`) öffnet dieses Handbuch. Mit **Hilfe › Frage zum Programm…** beantwortet der Chat
+Fragen zur Bedienung aus dem Handbuch (siehe [Suche, Mails und Chat](05-suche-chat.md)).
 
 ## Der Ablauf in drei Schritten
 
