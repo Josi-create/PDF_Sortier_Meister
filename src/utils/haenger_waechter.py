@@ -161,14 +161,16 @@ class HaengerWaechter:
                 groesse = os.fstat(datei.fileno()).st_size
                 if groesse == 0:
                     return False
-                # faulthandler schreibt Zeile fuer Zeile: warten, bis die Datei nicht mehr waechst,
-                # sonst kaeme nur der Anfang des Stapels ins Protokoll
-                for _ in range(40):
+                # faulthandler schreibt Zeile fuer Zeile: warten, bis die Datei eine Viertelsekunde
+                # nicht mehr waechst (hoechstens 3 s), sonst kaeme nur der Anfang ins Protokoll
+                ruhig = 0
+                for _ in range(60):
                     time.sleep(0.05)
                     neu = os.fstat(datei.fileno()).st_size
-                    if neu == groesse:
-                        break
+                    ruhig = ruhig + 1 if neu == groesse else 0
                     groesse = neu
+                    if ruhig >= 5:
+                        break
                 datei.seek(0)
                 roh = datei.read()
                 datei.seek(0)

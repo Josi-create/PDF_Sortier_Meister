@@ -67,7 +67,17 @@ def test_stillstand_wird_auch_ohne_waechter_thread_beim_naechsten_puls_gemeldet(
         assert w.starten()
         w.puls()
         datei = tmp_path / "haenger_stapel.txt"
-        assert _kuenstlicher_stillstand(lambda: datei.stat().st_size > 0)
+        # Der Stillstand dauert, bis faulthandler fertig geschrieben hat (Datei waechst 0,5 s nicht
+        # mehr): sonst steht der Hauptthread beim Schreiben seines Stapels schon wieder woanders
+        stand = {"groesse": 0, "seit": time.monotonic()}
+
+        def fertig_geschrieben() -> bool:
+            groesse = datei.stat().st_size
+            if groesse != stand["groesse"]:
+                stand["groesse"], stand["seit"] = groesse, time.monotonic()
+            return groesse > 0 and time.monotonic() - stand["seit"] >= 0.5
+
+        assert _kuenstlicher_stillstand(fertig_geschrieben)
         assert _meldungen(caplog) == []
         w.puls()
         meldungen = _meldungen(caplog)
