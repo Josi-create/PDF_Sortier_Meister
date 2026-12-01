@@ -78,6 +78,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   in einem eigenen, leeren Datenordner; ein Zugriff auf den echten Ordner oder ein Schreiben in
   die Registry lässt den Test scheitern. Dafür gibt es die Umgebungsvariable `PDFSM_DATA_DIR`,
   die den Datenordner des Programms verlegt. Ohne sie ändert sich am Programm nichts.
+- **Wackelnde Tests beruhigt** (#399): Mehrere Tests fielen nur auf einem belasteten Rechner
+  oder je nach Reihenfolge. Das Hauptfenster der Tests lädt nicht mehr 100 ms nach dem Start von
+  selbst nach, die Anzeige „KI arbeitet … seit“ beginnt in jedem Test neu, und drei Wartezeiten
+  sind großzügiger. Hängt ein Test länger als fünf Minuten, schreibt pytest die Stelle in die
+  Ausgabe; ein Lauf auf GitHub endet spätestens nach 30 Minuten. Am Programm ändert sich nichts.
 
 ## [0.33.0] - 2026-11-30
 

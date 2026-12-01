@@ -168,3 +168,16 @@ def test_singleton_reset_for_tests(tmp_path):
     assert la.get_llm_activity() is a
     b = la.reset_llm_activity()
     assert la.get_llm_activity() is b and b is not a
+
+
+# --------------------------------------------------------------------------- Issue #399
+# Ein offener Auftrag aus einem frueheren Test haengte spaeteren die Statuszeile an
+# („KI arbeitet „a.pdf“ seit 0:38“). conftest.py gibt jedem Test eine frische Instanz.
+
+def test_offener_auftrag_bleibt_im_test_1_von_2():
+    la.get_llm_activity().begin("llm", "a.pdf")          # wird absichtlich nie beendet
+    assert len(la.get_llm_activity().jobs()) == 1
+
+
+def test_offener_auftrag_bleibt_im_test_2_von_2():
+    assert la.get_llm_activity().jobs() == []

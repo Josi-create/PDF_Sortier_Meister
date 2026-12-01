@@ -221,6 +221,17 @@ def verstoesse_melden() -> None:
 
 
 @pytest.fixture(autouse=True)
+def ki_aktivitaet_je_test(monkeypatch):
+    """Die Anzeige „KI arbeitet … seit“ haengt nach keinem Test mehr an Auftraegen eines
+    frueheren (Issue #399): Blieb dort ein Auftrag offen, hing die Statuszeile spaeterer Tests
+    den Zusatz an, je nach Reihenfolge und Laufzeit. Jeder Test beginnt ohne Instanz; die erste
+    Abfrage legt eine frische an."""
+    from src.core import llm_activity
+
+    monkeypatch.setattr(llm_activity, "_activity", None)
+
+
+@pytest.fixture(autouse=True)
 def _index_meldungen_aus():
     """Schreibmeldungen an den Suchindex (FileManager, Hauptfenster) sind in Tests abgeschaltet:
     Die Standardquelle liest die Konfiguration des Nutzers. Tests, die die Meldungen brauchen,
