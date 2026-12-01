@@ -77,6 +77,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Ollama: keine aufblitzenden Konsolenfenster mehr** (Windows): Hatte PDF Sortier Meister den
+  Ollama-Server selbst gestartet, öffnete sich bei jedem Laden eines Modells kurz ein
+  Konsolenfenster und nahm dem gerade benutzten Programm den Fokus. Der Server läuft jetzt
+  ganz unsichtbar.
 - **Trennen: Rückfrage, wenn nur einzelne Seiten herausgeholt wurden** (#463): Wer bei „Nach
   dem Trennen eines PDFs“ einmal „Ja, immer in den Papierkorb“ gemerkt hatte, bekam auch bei
   „Bestimmte Seiten extrahieren“ keine Frage mehr. Das Original ging dann ohne Rückfrage in
