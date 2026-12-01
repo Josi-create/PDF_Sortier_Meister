@@ -31,6 +31,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Suchindex ist nicht nötig.
 
 ### Geändert
+- **Bilder in PDF umwandeln: jede Seite im Format DIN A4** (#348): Ein Foto oder Bild wird beim
+  Umwandeln auf eine A4-Seite gesetzt, hoch oder quer je nach Bild, eingepasst mit 1 cm Rand.
+  Bisher war die Seite so groß wie das Bild, und zusammen mit einer A4-Rechnung entstand ein
+  Dokument mit sehr unterschiedlich großen Seiten. Das Bild selbst wird nicht verkleinert oder
+  neu gerechnet, die Datei wird dadurch nicht größer. Ein Scan, der schon A4 groß ist, und ein
+  entzerrtes Foto eines A4-Briefs bleiben ohne Rand; ein entzerrter Kassenzettel oder ein anderes
+  Blatt, das nicht A4 ist, kommt mit Rand auf A4. Schon umgewandelte PDFs ändern sich nicht.
 - **Modell-Empfehlung für Ollama nachgemessen** (#465): Für Grafikkarten mit 4 bis unter 10 GB
   empfiehlt der Einrichtungs-Assistent jetzt `gemma4:e2b-it-qat` statt `gemma3:4b` (Download
   4,3 statt 3,4 GB). In einer eigenen Messreihe mit 18 erfundenen deutschen Dokumenten traf es
