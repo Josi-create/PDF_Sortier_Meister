@@ -36,8 +36,18 @@ Suchsyntax:
 | `Rechnung*` | Wörter, die so beginnen |
 | `Strom ODER Gas` | eines der Wörter |
 | `Rechnung NICHT Mahnung` | das erste ohne das zweite |
+| `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
 
 Umlaute sind dabei egal.
+
+**Felder im Suchtext:** Statt die Filter aufzuklappen, lässt sich die Suche gleich beim Tippen
+eingrenzen. Es gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail,
+office, md), `jahr:2024` und `datum:2024-03` (Jahr, Monat oder Tag der Datei bzw. Mail). Groß- und
+Kleinschreibung ist egal, zwei Wörter kommen in Anführungszeichen:
+`korrespondent:"Stadtwerke Musterstadt"`. `korrespondent:stadtwerke` findet auch alle Absender, in
+deren Namen das Wort vorkommt. Ein Feld im Suchtext geht dem gleichen Filter in der Oberfläche vor;
+die Filter-Knöpfe selbst stellen sich dabei nicht um. Das gilt überall, wo gesucht wird: im Reiter
+„Suche“, im Feld oben, in der Browser-Oberfläche, im Chat und für KI-Assistenten.
 
 **Die Knöpfe über dem Treffer:** Über der Ansicht des gewählten Treffers stehen „Öffnen“, „Im
 Ordner zeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“) und „Pfad kopieren“.

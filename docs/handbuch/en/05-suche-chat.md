@@ -35,8 +35,19 @@ Search syntax:
 | `invoice*` | words starting like this |
 | `electricity OR gas` | either word |
 | `invoice NOT reminder` | the first without the second |
+| `heating taxyear:2025 category:Utilities` | heating, only tax year 2025 and category Utilities |
 
 The German operators `ODER` and `NICHT` work as well. Umlauts do not matter.
+
+**Fields in the search text:** Instead of opening the filters you can narrow the search while
+typing. Available are `taxyear:`, `category:`, `correspondent:`, `tag:`, `type:` (pdf, mail, office,
+md), `year:2024` and `date:2024-03` (year, month or day of the file or mail); the German names
+(`steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:`, `jahr:`, `datum:`) work as
+well. Upper and lower case do not matter, two words go in quotation marks:
+`correspondent:"Stadtwerke Musterstadt"`. `correspondent:stadtwerke` also finds every sender whose
+name contains the word. A field in the search text takes precedence over the same filter in the
+interface; the filter controls themselves do not change. This works wherever you search: in the
+"Search" tab, in the field at the top, in the browser interface, in the chat and for AI assistants.
 
 **The buttons above the result:** Above the view of the selected result there are "Open", "Show
 in folder", "Show in Explorer" (on the Mac "Show in Finder") and "Copy path". Right-clicking a

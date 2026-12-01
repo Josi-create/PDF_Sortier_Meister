@@ -8,6 +8,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
+  die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
+  gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
+  md), `jahr:2024` und `datum:2024-03`; auf Englisch gleichwertig `taxyear:`, `category:`,
+  `correspondent:`, `tag:`, `type:`, `year:`, `date:`. Groß- und Kleinschreibung ist egal, zwei
+  Wörter kommen in Anführungszeichen (`korrespondent:"Stadtwerke Musterstadt"`), und
+  `korrespondent:stadtwerke` findet alle Absender, in deren Namen das Wort vorkommt. Das gilt im
+  Reiter „Suche“, im Suchfeld oben (Strg+F), in gespeicherten Suchen, in der Browser-Oberfläche,
+  im Chat und für KI-Assistenten über MCP. Ein Feld im Suchtext geht dem gleichen Filter der
+  Oberfläche vor; die Filter-Knöpfe stellen sich dabei nicht um. Unbekannte Felder bleiben
+  normaler Suchtext. Die Hilfe am „?“ neben dem Suchfeld und das Handbuch nennen die Felder.
 - **Suche: Anhänge einer Mail auf einen Blick** (#384): Eine Mail mit PDF-Anhang trägt in der
   Trefferliste das Zeichen „📎 PDF“. Unter der Ansicht der Mail steht eine Zeile mit Anzahl und
   Namen aller Anhänge. Hat die Mail PDF-Anhänge, gibt es dort und in der Knopfzeile über der
@@ -77,6 +88,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Englisch heißt es „kept with the document“.
 
 ### Behoben
+- **Chat: Dokumente ohne Steuerjahr oder Betrag wurden übersehen** (#464): Stand in der Frage
+  eine Jahreszahl („Stromrechnung 2024“) oder ein Betrag („49,99 Euro“), suchte der Chat vorab
+  nur unter Dokumenten, bei denen dieses Steuerjahr bzw. ein passender Betrag gespeichert ist.
+  Dokumente ohne diese Angabe, oder mit falsch erkanntem Wert, fand er nicht, obwohl sie da
+  sind. Jetzt füllt der Chat mit den übrigen Treffern auf, wenn die gefilterte Suche zu wenig
+  ergibt; Dokumente mit passendem Jahr oder Betrag stehen weiter vorn. Sucht das Sprachmodell
+  selbst mit dem Filter Steuerjahr und findet nichts, bekommt es gleich die Treffer ohne
+  diesen Filter, mit einem Vermerk. Beim Absender war das schon so (#264). Wer das Jahr
+  ausdrücklich als Feld tippt (`steuerjahr:2024`, #442), bekommt in der Suche vorab weiter nur
+  Dokumente mit genau diesem Steuerjahr.
 - **Ollama: keine aufblitzenden Konsolenfenster mehr** (Windows): Hatte PDF Sortier Meister den
   Ollama-Server selbst gestartet, öffnete sich bei jedem Laden eines Modells kurz ein
   Konsolenfenster und nahm dem gerade benutzten Programm den Fokus. Der Server läuft jetzt
