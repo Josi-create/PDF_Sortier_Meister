@@ -83,6 +83,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   selbst nach, die Anzeige „KI arbeitet … seit“ beginnt in jedem Test neu, und drei Wartezeiten
   sind großzügiger. Hängt ein Test länger als fünf Minuten, schreibt pytest die Stelle in die
   Ausgabe; ein Lauf auf GitHub endet spätestens nach 30 Minuten. Am Programm ändert sich nichts.
+- **Tests laufen auch unter Linux** (#434): Die automatischen Tests auf GitHub laufen jetzt
+  zusätzlich auf Ubuntu, mit Tesseract für Deutsch und Englisch. Ein Linux-Paket gibt es damit
+  noch nicht. Ein Test zeigt dort einen echten Fehler der Dokumentensuche (Groß- und
+  Kleinschreibung in Pfaden) und ist unter Linux als bekannter Fehler markiert.
 
 ## [0.33.0] - 2026-11-30
 
