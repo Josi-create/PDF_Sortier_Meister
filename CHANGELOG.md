@@ -70,6 +70,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bisher mit dem Programmordner als Arbeitsordner weiter. Solange sie offen waren, konnte ein
   Update oder die Deinstallation den Ordner nicht ersetzen oder löschen. Sie starten jetzt im
   Benutzerordner.
+- **Protokolldatei ohne Antworten der KI** (#478): README und die Vorlage „Fehler melden“ sagen
+  zu, dass die Protokolldatei Dateinamen, aber keine Dokumentinhalte enthält. Konnte das Programm
+  beim KI-unterstützten Trennen die Antwort der KI nicht lesen, gab es bisher bis zu 500
+  Zeichen dieser Antwort ins Protokoll, und darin können Absender oder Betreff stehen. Jetzt
+  steht dort nur noch, wie lang die Antwort war und woran es lag. Bei der Durchsicht aller
+  Protokollzeilen sind vier weitere Stellen angepasst: scheitert die KI beim Angleichen oder
+  Unterscheiden von Namen im Stapel oder bei „KI fragen“ für einen Ordner, steht der Fehlertext
+  nur noch in der Meldung am Bildschirm; beim Zusammenführen von Korrespondenten nennt das
+  Protokoll die Namen nicht mehr; und Fehlermeldungen der Datenbank enthalten die gespeicherten
+  Werte (Absender, Zusammenfassung) nicht mehr. Alte Protokolldateien bleiben, wie sie sind.
 
 ## [0.33.0] - 2026-11-30
 

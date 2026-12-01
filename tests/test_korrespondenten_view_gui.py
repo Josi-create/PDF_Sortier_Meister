@@ -199,6 +199,24 @@ def test_ki_fuehrt_unsichere_schreibweisen_automatisch_zusammen(umgebung, view_b
     assert len(provider.fragen) == 1
 
 
+def test_alias_fehler_im_protokoll_ohne_die_namen(umgebung, view_bauen, qtbot, monkeypatch, caplog):
+    """Issue #478: Namen von Korrespondenten stammen aus den Dokumenten und gehoeren nicht ins Protokoll."""
+    for i in range(3):
+        umgebung.dok(f"g{i}.pdf", "Stadtwerke Göttingen")
+    umgebung.dok("kurz.pdf", "Stadtwerke GÖ")
+
+    def kaputt(kanon, alias):
+        raise RuntimeError("database is locked")
+
+    monkeypatch.setattr(umgebung.db, "korrespondent_alias_setzen", kaputt)
+    view = view_bauen(FakeHybrid(provider=FakeProvider('{"paare": [{"nr": 1, "gleich": true}]}')))
+    with caplog.at_level("DEBUG"), qtbot.waitSignal(view.abgleich_fertig, timeout=5000) as sig:
+        view.refresh()
+    assert sig.args == [0]
+    assert "Alias eines Korrespondenten nicht gespeichert: database is locked" in caplog.text
+    assert "Stadtwerke" not in caplog.text
+
+
 def test_ki_sagt_verschieden_dann_bleibt_es_getrennt(umgebung, view_bauen, qtbot):
     umgebung.dok("a.pdf", "Stadtwerke Göttingen")
     umgebung.dok("b.pdf", "Stadtwerke Gö")
