@@ -94,6 +94,23 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   `ERROR: Hidden import 'sklearn.neighbors._typedefs' not found`, obwohl nichts fehlte. Der
   veraltete Eintrag ist aus der Bauanleitung gestrichen; am fertigen Programm ändert sich nichts.
 
+### Intern
+- **Tests lassen die eigenen Programmdaten in Ruhe** (#408): Wer die Tests auf einem Rechner
+  laufen ließ, auf dem das Programm auch benutzt wird, bekam tausende Zeilen aus den Tests ins
+  eigene Protokoll, und einige Tests lasen die eigene Konfiguration. Jetzt arbeitet jeder Test
+  in einem eigenen, leeren Datenordner; ein Zugriff auf den echten Ordner oder ein Schreiben in
+  die Registry lässt den Test scheitern. Dafür gibt es die Umgebungsvariable `PDFSM_DATA_DIR`,
+  die den Datenordner des Programms verlegt. Ohne sie ändert sich am Programm nichts.
+- **Wackelnde Tests beruhigt** (#399): Mehrere Tests fielen nur auf einem belasteten Rechner
+  oder je nach Reihenfolge. Das Hauptfenster der Tests lädt nicht mehr 100 ms nach dem Start von
+  selbst nach, die Anzeige „KI arbeitet … seit“ beginnt in jedem Test neu, und drei Wartezeiten
+  sind großzügiger. Hängt ein Test länger als fünf Minuten, schreibt pytest die Stelle in die
+  Ausgabe; ein Lauf auf GitHub endet spätestens nach 30 Minuten. Am Programm ändert sich nichts.
+- **Tests laufen auch unter Linux** (#434): Die automatischen Tests auf GitHub laufen jetzt
+  zusätzlich auf Ubuntu, mit Tesseract für Deutsch und Englisch. Ein Linux-Paket gibt es damit
+  noch nicht. Ein Test zeigt dort einen echten Fehler der Dokumentensuche (Groß- und
+  Kleinschreibung in Pfaden) und ist unter Linux als bekannter Fehler markiert.
+
 ## [0.33.0] - 2026-11-30
 
 ### Neu
