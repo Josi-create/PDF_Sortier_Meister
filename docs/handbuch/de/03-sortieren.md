@@ -10,10 +10,16 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 
 ## Umbenennen
 
-- `F2` öffnet den Dialog **Umbenennen...**. Dort lässt sich ein eigenes **Dateinamen-Muster** mit
-  Platzhaltern wie `{datum}_{kontakt}_{betreff}` vorgeben, mit Live-Vorschau. Die KI füllt das
-  Muster aus.
-- Die Grundeinstellungen dazu stehen unter **Einstellungen › Dateinamen**.
+- Der vorgeschlagene Name steht in der Mitte im Feld „Neuer Dateiname“. Dort kannst du ihn
+  ändern; darunter steht, wie die Datei danach heißt. Der Pfeil „Vorschläge (…)“ rechts darüber
+  klappt weitere Vorschläge auf. Ein Klick auf einen Vorschlag übernimmt ihn.
+- `F2` (**Bearbeiten › Umbenennen...**) öffnet das Fenster „PDF umbenennen“: mit dem bisherigen
+  Namen, den Vorschlägen zum Anklicken, dem Feld für den neuen Namen und einer Vorschau. Die
+  Endung `.pdf` ergänzt PDFSM selbst.
+- Ein eigenes **Dateinamen-Muster** mit Platzhaltern wie `{datum}_{kontakt}_{betreff}` legst du
+  unter **Einstellungen › Dateinamen** fest; „Muster bearbeiten…“ bei den aufgeklappten
+  Vorschlägen führt dorthin. Nach diesem Muster schlägt die KI die Namen vor. Mehr dazu im
+  Kapitel [Einstellungen](07-einstellungen.md).
 
 ## Verschieben
 
@@ -28,22 +34,50 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 
 ## Metadaten in der PDF
 
-Kategorie, Korrespondent, Betrag (netto und brutto), MwSt, IBAN, Steuerjahr und eine
-Zusammenfassung schreibt PDFSM als **XMP-Metadaten in die PDF selbst**. Das ist ein
-ISO-Standard; die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich landen sie im
-Suchindex.
+Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
+Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung oder
+Verbrauchsstelle, zu der das Dokument gehört), Schlagwörter, Zusammenfassung und Notiz. PDFSM
+schreibt sie als **XMP-Metadaten in die PDF selbst**. Das ist ein ISO-Standard; die Angaben
+bleiben beim Kopieren und Umziehen erhalten. Zusätzlich landen sie im Suchindex.
 
-Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
-generieren“ fragt die KI noch einmal.
+- Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
+  generieren“ fragt die KI noch einmal.
+- Gespeichert werden die Felder beim Verschieben in einen Zielordner. Soll die PDF bleiben, wo
+  sie ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
+- Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie speichert
+  sich von selbst, sobald du das Feld oder das Dokument verlässt, und wird von der Suche und vom
+  Chat gefunden.
+- **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
+  „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden.
 
 ## Korrespondenten
 
-Der Reiter **„Korrespondenten“** links verwaltet die Absender: Name, andere Schreibweisen
-(Aliase), Kategorie und Farbe. Ein Klick auf einen Korrespondenten filtert die PDF-Liste.
+Der Korrespondent ist die andere Seite eines Schreibens: der Absender fremder Post, bei eigenen
+Schreiben der Empfänger. Der Reiter **„Korrespondenten“** links listet alle Korrespondenten aus
+dem Suchindex auf; die Dokumentensuche muss dafür eingeschaltet sein. Verschiedene Schreibweisen
+desselben Absenders fasst PDFSM zusammen.
+
+- Das Feld „Korrespondent suchen…“ grenzt die Liste ein.
+- **Ein Klick** auf einen Korrespondenten zeigt darunter seine Dokumente mit Datum, Dateiname,
+  Ablageort und Kategorie.
+- Ein Klick auf ein Dokument wählt es aus wie eine PDF unter „PDFs“: mit Feldern, Vorschau und
+  Ordnervorschlägen. Mit `Strg` oder `Umschalt` markierst du mehrere. Die Dokumente lassen sich
+  auf einen Ordner ziehen; ein Doppelklick öffnet das Dokument.
+- **Rechtsklick** auf ein Dokument › „Ordner links öffnen“ zeigt seinen Ordner in der linken
+  Spalte.
+- **„Aufräumen…“** lässt die KI Dokumente in den Zielordnern neu bewerten, bei denen der
+  Korrespondent fehlt oder nicht stimmen kann (z. B. dein eigener Name). Vorher steht da, wie
+  viele es sind; abbrechen geht jederzeit.
+- Aus der Mitte heraus: Rechtsklick ins Feld „Korrespondent“ › „Alle Dokumente von … anzeigen“.
+
+Damit PDFSM dich selbst nicht für den Korrespondenten hält, trägst du deinen Namen unter
+**Einstellungen › Persönliche Daten** ein.
 
 ## Steuerauswertung
 
-**Extras › Steuerauswertung...** zeigt Jahressummen nach Kategorie (brutto, netto, absetzbar) und
-exportiert sie als CSV-Datei, z. B. für die Steuererklärung.
+**Extras › Steuerauswertung...** zeigt je Steuerjahr und Kategorie die Anzahl der Dokumente und
+die Summen brutto, netto und absetzbar. Grundlage sind alle sortierten Dokumente, bei denen ein
+Steuerjahr gespeichert ist. „Als CSV exportieren“ speichert die Tabelle als CSV-Datei, z. B. für
+die Steuererklärung.
 
 Weiter: [Stapeln, Trennen und Seiten](04-stapeln-trennen.md)

@@ -65,6 +65,23 @@ changes.
 - **Drag and drop:** PDFs can be dragged onto a target folder.
 - **Delete:** `Del` moves the selected files to the Recycle Bin.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
-- **Duplicate files:** **Tools › Find duplicate files …** finds identical files.
+
+## Duplicate files
+
+PDFSM recognises files with exactly the same content, even if their names differ.
+
+- **Twice in the same folder:** the tiles show the strip "Duplicate of …".
+- **Already in another folder:** the tile shows a yellow sign of two offset sheets at the top
+  left. Point at the tile with the mouse and the tooltip names the location. This way you see it
+  before you check target and name. The sign appears shortly after the folder is opened. It
+  needs document search (see [Search, mails and chat](05-suche-chat.md)); without a search index
+  there is no sign.
+- **When filing:** if the content already exists in another folder, the "File already exists"
+  window asks first. "File anyway" files it, "Move new file to Recycle Bin" discards it; the
+  existing file stays where it is.
+- **Cleaning up:** **Tools › Find duplicate files …** finds identical files in the open folder
+  and its subfolders.
+- **Switching off:** under **Settings › General › Display**, "Notice about duplicate files"
+  switches off the strip, the sign and the question.
 
 Next: [Sorting and naming](03-sortieren.md)

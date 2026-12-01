@@ -10,10 +10,16 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 
 ## Renaming
 
-- `F2` opens the **Rename...** dialog. There you can set your own **file name pattern** with
-  placeholders such as `{datum}_{kontakt}_{betreff}` (date, contact, subject), with a live
-  preview. The AI fills in the pattern.
-- The basic settings for this are under **Settings › File names**.
+- The suggested name is in the middle, in the "New file name" field. You can change it there;
+  the line below shows what the file will be called. The arrow "Suggestions (…)" above it on the
+  right unfolds more suggestions. Clicking a suggestion takes it over.
+- `F2` (**Edit › Rename...**) opens the "Rename PDF" window: with the current name, the
+  suggestions to click, the field for the new name and a preview. PDFSM adds the `.pdf`
+  extension itself.
+- You set your own **file name pattern** with placeholders such as
+  `{datum}_{kontakt}_{betreff}` (date, contact, subject) under **Settings › File names**; "Edit
+  patterns…" next to the unfolded suggestions takes you there. The AI suggests names following
+  this pattern. More in the chapter [Settings](07-einstellungen.md).
 
 ## Moving
 
@@ -26,21 +32,47 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 
 ## Metadata inside the PDF
 
-PDFSM writes category, correspondent, amount (net and gross), VAT, IBAN, tax year and a summary
-as **XMP metadata into the PDF itself**. This is an ISO standard; the data survives copying and
-moving. In addition it goes into the search index.
+Below the file name, the middle column has the fields Date, Tax year, Category, Correspondent,
+Net amount, Gross amount, Currency, VAT rate, IBAN, Unit (the flat or point of consumption the
+document belongs to), Tags, Summary and Note. PDFSM writes them as **XMP metadata into the PDF
+itself**. This is an ISO standard; the data survives copying and moving. In addition it goes
+into the search index.
 
-With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the AI
-again.
+- With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the
+  AI again.
+- The fields are saved when you move the PDF to a target folder. If the PDF should stay where it
+  is, use "Save metadata" or "Rename + save metadata".
+- The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It saves itself as
+  soon as you leave the field or the document, and search and chat find it.
+- Separate **Tags** with commas. Write levels with a slash: "Tax/Work expenses" is also found
+  under "Tax".
 
 ## Correspondents
 
-The **"Correspondents"** tab on the left manages senders: name, other spellings (aliases),
-category and colour. Clicking a correspondent filters the PDF list.
+The correspondent is the other party of a letter: the sender of mail you receive, or the
+recipient of letters you wrote yourself. The **"Correspondents"** tab on the left lists all
+correspondents from the search index; document search must be switched on for this. PDFSM
+groups different spellings of the same sender.
+
+- The "Search correspondent…" field narrows the list.
+- **One click** on a correspondent shows their documents below, with date, file name, location
+  and category.
+- Clicking a document selects it like a PDF under "PDFs": with fields, preview and folder
+  suggestions. Use `Ctrl` or `Shift` to select several. The documents can be dragged onto a
+  folder; a double-click opens the document.
+- **Right-click** a document › "Open folder on the left" shows its folder in the left column.
+- **"Clean up…"** has the AI re-assess documents in the target folders whose correspondent is
+  missing or cannot be right (e.g. your own name). The number of documents is shown first; you
+  can cancel at any time.
+- From the middle column: right-click the "Correspondent" field › "Show all documents of …".
+
+So that PDFSM does not take you for the correspondent, enter your name under **Settings ›
+Personal data**.
 
 ## Tax report
 
-**Tools › Tax report...** shows yearly totals by category (gross, net, deductible) and exports
-them as a CSV file, e.g. for your tax return.
+**Tools › Tax report...** shows, for each tax year and category, the number of documents and the
+gross, net and deductible totals. It is based on all sorted documents that have a tax year
+saved. "Export as CSV" saves the table as a CSV file, e.g. for your tax return.
 
 Next: [Stacking, splitting and pages](04-stapeln-trennen.md)

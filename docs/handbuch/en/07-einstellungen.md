@@ -9,25 +9,54 @@ chat can have a model of its own. More in the chapter [AI providers](06-ki.md).
 
 ## Personal data
 
-Details about you (e.g. your name), so that PDFSM can tell who is the sender and who the
-recipient of a letter.
+Under "Your data" you enter who you are: Name, Initials, Name variants, Own company, Address and
+E-mail addresses. This keeps PDFSM from taking you for the correspondent of a letter; the
+correspondent is always the other party (company, authority, person).
+
+- **Name variants:** other spellings of your name, separated by commas, e.g. "J. Doe, Doe".
+- **Initials:** two or three capital letters for the placeholder `{initialen}` in file names.
+  If the field is empty, PDFSM derives them from the name.
 
 ## File names
 
-How suggested file names are built, e.g. the pattern with placeholders such as
-`{datum}_{kontakt}_{betreff}`.
+Here you set the pattern the AI follows when it suggests file names.
+
+- **Template:** ready-made patterns to choose from. If the pattern is empty, the AI decides
+  itself how to build the name.
+- **Pattern:** placeholders in curly braces with any separators in between, e.g.
+  `{datum}_{kontakt}_{betreff}`. Clicking one of the placeholder buttons below inserts it at the
+  cursor. "All placeholders" explains each one.
+- **Preview:** immediately shows an example name built from the pattern. "With current PDF"
+  works it out for the PDF that is selected right now.
+- **"Save pattern…"** adds your own pattern to the templates under a name.
+- **When moving to a folder:** if you want, PDFSM extends the name on moving according to a
+  second template, e.g. with your initials and the number of the target folder. The switch
+  "Folder structure in name" next to the name suggestions in the middle column does the same.
 
 ## General
 
-Among others:
-
-- **Sprache / Language:** German or English.
-- **Display** of the interface.
+- **Sprache / Language:** Automatic (system language), German or English. A different language
+  takes effect after restarting the program.
+- **Display:** the color scheme (Same as system, Light, Dark), the maximum number of folder
+  suggestions, "Suggest new folders", "Watch the scan folder (new files appear on their own)"
+  and "Notice about duplicate files".
 - **Scanning:** scanning program (with "Browse…" and "Suggestions"), the folder "New scans are
   saved in:" and whether "Scan now" always switches to this folder automatically.
-- **Windows Explorer integration:** the entry "Open PDF Sortmeister here" in Explorer's
-  right-click menu.
-- **Open PDF** (double-click on a thumbnail), **Updates**, **Backup reminder**.
+- **PDF analysis cache:** whether analyses are kept beyond the end of the program and AI
+  suggestions are preloaded in the background; "Clear cache".
+- **Windows Explorer integration** (Windows only): the entry "Open PDF Sortmeister here" in
+  Explorer's right-click menu.
+- **Open PDF (double-click on a thumbnail):** built-in preview, the system's default program or
+  a program of your choice.
+- **Correct perspective of photos (right-click on an image):** the tonal values used when
+  photographed documents are converted.
+- **Original after converting and splitting:** whether PDFSM asks about the original every
+  time, moves it to the Recycle Bin or keeps it.
+- **Updates:** check for new versions at program start. Only the version number is fetched;
+  nothing is downloaded or installed automatically.
+- **Backup reminder:** after how many days PDFSM asks whether a backup has been made (0 = off).
+- **Support the project** and **Debug / reset** ("Delete learned folder suggestions" cannot be
+  undone).
 
 ## Search
 
@@ -40,7 +69,7 @@ database".
 
 The **Tools** menu also offers:
 
-- **Back up data (ZIP)...**: save settings and learning data to a ZIP file.
+- **Back up data (ZIP)...**: save settings, database, search index and AI cache to a ZIP file.
 - **Restore data from backup...**: load such a ZIP file at the next start.
 - **Check backup status**.
 

@@ -66,6 +66,25 @@ Seitenangabe, und die Quellen sind anklickbar.
   Arbeitsschritte.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
 
+## Frage zum Programm
+
+Der Chat beantwortet auch Fragen zur Bedienung, z. B. „Wie trenne ich eine PDF?“. Die Antwort
+stützt sich dann auf dieses Handbuch und nicht auf deine Dokumente.
+
+1. **Hilfe › Frage zum Programm…** wählen. Der Chat öffnet sich, und über dem Eingabefeld steht
+   „Frage zum Programm: Die Antwort kommt aus dem Handbuch.“
+2. Die Frage eintippen und abschicken.
+3. Unter der Antwort stehen bei „Im Handbuch:“ Kapitel und Abschnitt, aus denen sie stammt. Ein
+   Klick darauf öffnet das Handbuch an dieser Stelle.
+4. Das ✕ in der Zeile über dem Eingabefeld beendet das. Danach gelten Fragen wieder deinen
+   Dokumenten.
+
+- Ohne eingerichtete KI zeigt der Chat die passende Stelle des Handbuchs als Text.
+- Steht im Handbuch nichts dazu, sagt der Chat das und bietet „Handbuch öffnen“ an.
+- Jede Frage steht für sich; der Chat bezieht sich hier nicht auf die Fragen davor.
+- Die gewählte PDF spielt dabei keine Rolle. Sie gilt wieder als Bezug, sobald du mit ✕ beendet
+  hast.
+
 ## Browser-Oberfläche
 
 Auf Wunsch gibt es dieselbe Suche im Browser unter `http://localhost:18425`. Sie ist nur auf

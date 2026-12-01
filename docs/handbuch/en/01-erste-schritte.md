@@ -42,7 +42,8 @@ At the top there are two tabs: **"Sort"** and **"Search"** (full-text search, se
   below.
 
 **Help › Getting started** shows the short guide to this workflow again. **Help › Manual**
-(`F1`) opens this manual.
+(`F1`) opens this manual. With **Help › Question about the program…** the chat answers questions
+about using the program from the manual (see [Search, mails and chat](05-suche-chat.md)).
 
 ## The workflow in three steps
 
