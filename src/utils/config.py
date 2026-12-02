@@ -100,6 +100,7 @@ class Config:
         "suggest_new_folders": True,
         "scan_ordner_beobachten": True,  # Issue #232: neue Dateien im Scan-Ordner erscheinen von selbst
         "doppelte_hinweis": True,  # Issue #306: Hinweis bei doppelten Dateien (Kacheln, Statusleiste, Rueckfrage)
+        "ki_textebene": True,  # Issue #450: entzifferten Text als unsichtbare Textebene in die PDF schreiben
         # Issue #393: Fristen (Zahlungsziel, Einspruch) von der KI mit auslesen, Feld „Frist“ zeigen
         "fristen_erkennen": False,
         "scan_programm": "",  # Issue #270: Pfad zum Scanprogramm fuer den Knopf „Jetzt scannen“
@@ -151,6 +152,8 @@ class Config:
         "backup_hint_dismissed": False,
         # Erste-Schritte-Hinweis beim Start (Issue #51) abgehakt?
         "first_steps_hint_dismissed": False,
+        # Hinweis vor "PDF bearbeiten (LibreOffice)" (Issue #335) abgehakt?
+        "pdf_bearbeiten_hinweis_abgehakt": False,
         # Update-Pruefung beim Start (Issue #73): fragt nur die Versionsnummer
         # des neuesten GitHub-Releases ab, sendet keine Nutzerdaten.
         "update_check_enabled": True,

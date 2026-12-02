@@ -21,6 +21,7 @@ from src.core.ordner_verschieben import pruefe as ordner_pruefen
 from src.gui.farben import melder, qfarbe, stil
 from src.gui.hierhin_kopieren import drop_aktion_setzen, kopier_eintrag, ordner_aus_mime
 from src.gui.ordner_suchfeld import OrdnerSuchfeld
+from src.utils.netzpfad import existiert, ist_ordner
 from PyQt6.QtWidgets import (
     QTreeWidget,
     QTreeWidgetItem,
@@ -129,6 +130,7 @@ class FolderTreeWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._root_folders: list[Path] = []
+        self._nicht_erreichbar: list[Path] = []
         self.favorit_pruefer = None  # Callable[[Path], bool], setzt das Hauptfenster (#114)
         self._items: dict[Path, QTreeWidgetItem] = {}  # Pfad -> Item (fuer refresh_counts)
         # Ordner mit noch nicht geladenen Unterordnern (unterhalb der Scan-Tiefe)
@@ -295,13 +297,28 @@ class FolderTreeWidget(QWidget):
         Args:
             folders: Liste von Pfaden zu Root-Ordnern
         """
-        self._root_folders = [Path(f) for f in folders if Path(f).exists()]
+        self._root_folders = [Path(f) for f in folders if existiert(f)]
         self.refresh_tree()
+
+    def set_nicht_erreichbar(self, folders: list[Path]):
+        """Merkt Zielordner auf nicht erreichbaren Netzlaufwerken zur grauen Anzeige (#488)."""
+        self._nicht_erreichbar = [Path(f) for f in (folders or [])]
+
+    def _nicht_erreichbare_einfuegen(self):
+        """Zeigt nicht erreichbare Zielordner grau am Ende des Baums (ohne Zugriff auf das Netz)."""
+        if self._view_root is not None:
+            return
+        for folder in self._nicht_erreichbar:
+            item = QTreeWidgetItem(self.tree)
+            item.setText(0, f"⚠ {anzeigename(folder)} ({tr('nicht erreichbar')})")
+            item.setData(0, Qt.ItemDataRole.UserRole, str(folder))
+            item.setToolTip(0, tr("{pfad}\nDas Netzlaufwerk antwortet gerade nicht.").format(pfad=folder))
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled & ~Qt.ItemFlag.ItemIsDropEnabled)
 
     def add_root_folder(self, folder: Path):
         """Fügt einen Root-Ordner hinzu."""
         folder = Path(folder)
-        if folder.exists() and folder not in self._root_folders:
+        if existiert(folder) and folder not in self._root_folders:
             self._root_folders.append(folder)
             self.refresh_tree()
 
@@ -383,11 +400,11 @@ class FolderTreeWidget(QWidget):
     def _effective_roots(self) -> list[Path]:
         """Wurzeln der Anzeige: der gewaehlte Teilbaum oder alle Zielordner."""
         if self._view_root is not None:
-            if self._view_root.is_dir():
+            if ist_ordner(self._view_root):
                 return [self._view_root]
             self._view_root = None  # Teilbaum existiert nicht mehr
             self.view_root_bar.setVisible(False)
-        return [r for r in self._root_folders if r.exists()]
+        return [r for r in self._root_folders if existiert(r)]
 
     def view_root(self) -> Optional[Path]:
         """Aktueller Teilbaum-Ausschnitt oder None bei Gesamtansicht."""
@@ -410,6 +427,7 @@ class FolderTreeWidget(QWidget):
         self._items.clear()
         self._unloaded.clear()
         self._insert_entries(entries)
+        self._nicht_erreichbare_einfuegen()
 
         # Alle Einträge expandieren (erste Ebene)
         self.tree.expandToDepth(0)
@@ -899,7 +917,7 @@ class FolderTreeWidget(QWidget):
             return tr("Der Name darf nicht mit Punkt oder Leerzeichen enden.")
         new = old.parent / name
         case_only = name.lower() == old.name.lower()
-        if new.exists() and not case_only:
+        if existiert(new) and not case_only:
             return tr("Es gibt hier bereits einen Eintrag namens „{name}“.").format(name=name)
         return None
 

@@ -55,6 +55,7 @@ from src.gui.chat_worker import ChatWorker
 from src.gui.farben import farbe, stil
 from src.rag.bezug import Bezug, schnellfragen_liste
 from src.rag.citation import CitationParser
+from src.rag.einstellung_finden import einstellung_finden, koennte_einstellung_sein
 from src.rag.handbuch_frage import HandbuchAntwort, HandbuchController
 from src.rag.rag_controller import ABGEBROCHEN_TEXT, RAGController
 from src.i18n import tr
@@ -166,6 +167,8 @@ class ChatView(QWidget):
     beste_quelle = pyqtSignal(str, int)
     # Issue #365: Stelle im Handbuch zeigen (Kapitel-Datei, Abschnitt); beides leer = nur öffnen
     handbuch_requested = pyqtSignal(str, str)
+    # Issue #336: Einstellung zeigen und markieren (Reiter, Gruppe, Beschriftung des Felds)
+    einstellung_requested = pyqtSignal(str, str, str)
 
     def __init__(self, db, hybrid_classifier, chat_config, parent=None, kompakt: bool = False):
         """
@@ -213,6 +216,11 @@ class ChatView(QWidget):
         self.bezug_daten: Optional[Callable[[Path], Bezug]] = None
         # „Frage zum Programm“ (Issue #365): Antworten aus dem Handbuch statt aus den Dokumenten
         self._handbuch_modus = False
+        # Issue #336: Reiter, Gruppen und Felder des Einstellungsfensters (setzt das MainWindow);
+        # damit bekommt die Antwort auf eine Frage zum Programm den Verweis „In den
+        # Einstellungen zeigen“. Ohne Quelle gibt es den Verweis nicht.
+        self.einstellungs_orte: Optional[Callable[[], list]] = None
+        self._handbuch_frage = ""
 
         # Phase 3 (Issue #166/#167): kompakt = schmale linke Spalte des
         # Vorschau-Reiters (Quellen unter dem Verlauf, Schnellfragen als Menue)
@@ -584,6 +592,7 @@ class ChatView(QWidget):
 
         handbuch = self._handbuch_modus
         if handbuch:
+            self._handbuch_frage = question
             # Issue #365: eigener Controller je Frage (kein Verlauf), der Dokumenten-Chat
             # behält seinen Controller und seinen Gesprächsverlauf
             controller = self._handbuch_controller_bauen()
@@ -780,6 +789,7 @@ class ChatView(QWidget):
                 "system",
                 stellen,
             )
+            self._einstellung_anbieten("")
             return
 
         zitate = [SimpleNamespace(index=n, valid=True) for n in range(1, len(stellen) + 1)]
@@ -804,6 +814,38 @@ class ChatView(QWidget):
         self._add_handbuch_bubble(
             escape(tr("Im Handbuch:")) + "<br>" + "<br>".join(zeilen), "system", stellen
         ).setProperty("handbuch_quellen", True)
+        if antwort.used_llm:
+            quelle = [antwort.answer_text] + [s.titel for s in stellen]
+        else:
+            quelle = [stellen[0].titel, stellen[0].text]
+        self._einstellung_anbieten("\n".join(quelle))
+
+    def _einstellung_anbieten(self, quelle: str) -> None:
+        """Verweis „In den Einstellungen zeigen: …“ unter der Antwort (Issue #336).
+
+        Nur wenn die Frage nach einer Einstellung fragt oder die Antwort auf die Stelle in den
+        Einstellungen verweist, und nur wenn dort eine passende Gruppe oder ein Feld steht.
+        """
+        frage = self._handbuch_frage
+        if self.einstellungs_orte is None or not koennte_einstellung_sein(frage, quelle):
+            return
+        try:
+            fund = einstellung_finden(frage, self.einstellungs_orte() or [], quelle)
+        except Exception:  # noqa: BLE001 - der Verweis ist Zugabe, die Antwort steht schon da
+            return
+        if fund is None:
+            return
+        html = (
+            escape(tr("In den Einstellungen zeigen:"))
+            + f' <a href="einstellung:" style="color:{farbe("blau_text")};">{escape(fund.pfad)}</a>'
+        )
+        bubble = self._add_bubble("", "system")
+        bubble.setText(html)
+        bubble.setToolTip(tr("Öffnet die Einstellungen und markiert die Stelle rot"))
+        bubble.setProperty("einstellung_zeigen", True)
+        bubble.linkActivated.connect(
+            lambda _href, f=fund: self.einstellung_requested.emit(f.reiter, f.gruppe, f.feld)
+        )
 
     def _add_handbuch_bubble(self, html: str, role: str, stellen) -> QLabel:
         """Blase mit fertigem HTML; Links (``N`` = Nummer der Stelle) öffnen das Handbuch dort."""

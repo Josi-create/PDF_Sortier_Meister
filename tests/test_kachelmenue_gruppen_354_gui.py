@@ -9,7 +9,7 @@ from tests.test_pdf_drehen_150_gui import thumbnail  # noqa: F401 - Fixture
 
 ANSEHEN_ENDE = "Pfad kopieren"
 DATEI = ["Umbenennen...", "Verschieben nach...", "Kopie erstellen"]
-SEITEN = ["PDF trennen...", "KI-unterstütztes Trennen...", "Seiten bearbeiten…", "Drehen"]
+SEITEN = ["PDF trennen...", "KI-unterstütztes Trennen...", "Seiten bearbeiten…", "PDF bearbeiten (LibreOffice)…", "Drehen"]
 OCR = ["OCR neu durchführen", "OCR wiederholen mit …", "Handschrift mit KI entziffern (Bilderkennung)"]
 
 

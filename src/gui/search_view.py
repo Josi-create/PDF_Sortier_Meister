@@ -57,6 +57,7 @@ from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
 from src.search.plattform import im_dateimanager_zeigen
 from src.search.suchindex import Suchindex, anhaenge_ablegen
+from src.utils.netzpfad import erreichbar, existiert, ist_ordner
 from src.utils.platform_paths import adresse_oeffnen, file_manager_name, open_with_default_app
 from src.i18n import tr
 
@@ -351,6 +352,13 @@ def status_zeile(st: dict, jetzt: datetime | None = None, start: datetime | None
     return " · ".join(teile)
 
 
+def fehlt_meldung(pfad) -> str:
+    """Warum sich eine Datei nicht oeffnen laesst: geloescht oder Netzlaufwerk nicht erreichbar (#488)."""
+    if pfad and not erreichbar(pfad):
+        return tr("Das Netzlaufwerk ist gerade nicht erreichbar.")
+    return tr("Die Datei existiert nicht mehr.")
+
+
 def dokument_html(d: dict, seiten: list[dict]) -> str:
     """Textvorschau eines Dokuments: Kopf, dann je Seite/Blatt der Text mit Fundstellen.
 
@@ -366,9 +374,13 @@ def dokument_html(d: dict, seiten: list[dict]) -> str:
     else:
         kopf.append(f"<p style='color:{farbe('grau_66')}; margin:0'>{escape(meta_zeile(d))} · "
                     f"Status: {escape(d.get('textstatus') or '')}</p>")
-        if d.get("datei") and not os.path.exists(d["datei"]):
-            kopf.append(css(tr("<p style='color:$rost_text'>Die Datei existiert nicht mehr – "
-                        "hier der im Index gespeicherte Text.</p>")))
+        if d.get("datei") and not existiert(d["datei"]):
+            if not erreichbar(d["datei"]):  # Issue #488: Freigabe antwortet nicht
+                kopf.append(css(tr("<p style='color:$rost_text'>Das Netzlaufwerk ist gerade nicht erreichbar – "
+                            "hier der im Index gespeicherte Text.</p>")))
+            else:
+                kopf.append(css(tr("<p style='color:$rost_text'>Die Datei existiert nicht mehr – "
+                            "hier der im Index gespeicherte Text.</p>")))
     teile = []
     anker_gesetzt = False
     for s in seiten:
@@ -1434,7 +1446,7 @@ class SearchView(QWidget):
 
     def _vorschau_zeigen(self, d: dict, seite: int) -> None:
         pfad = d.get("datei") or ""
-        if d.get("typ") == "pdf" and pfad and os.path.exists(pfad):
+        if d.get("typ") == "pdf" and pfad and existiert(pfad):
             self._pdf_pfad = Path(pfad)
             self._pending_seite = seite
             self.vorschau_stack.setCurrentWidget(self.pdf_vorschau)
@@ -1560,8 +1572,8 @@ class SearchView(QWidget):
             open_with_default_app(pfad)
             return
         pfad = d.get("datei") or ""
-        if not pfad or not os.path.exists(pfad):
-            self._meldung(tr("Die Datei existiert nicht mehr."))
+        if not pfad or not existiert(pfad):
+            self._meldung(fehlt_meldung(pfad))
             return
         if d.get("typ") == "pdf":
             self.open_pdf_requested.emit(Path(pfad))
@@ -1571,15 +1583,15 @@ class SearchView(QWidget):
     def _im_ordner_anzeigen(self, d: dict) -> None:
         """Treffer im Programm zeigen: Ordner in "PDFs" oeffnen, Datei auswaehlen."""
         pfad = d.get("datei") or ""
-        if not pfad or not os.path.exists(pfad):
-            self._meldung(tr("Die Datei existiert nicht mehr."))
+        if not pfad or not existiert(pfad):
+            self._meldung(fehlt_meldung(pfad))
             return
         self.im_ordner_anzeigen_requested.emit(Path(pfad))
 
     def _im_dateimanager_zeigen(self, d: dict) -> None:
         pfad = d.get("datei") or ""
-        if not pfad or not os.path.exists(pfad):
-            self._meldung(tr("Die Datei existiert nicht mehr."))
+        if not pfad or not existiert(pfad):
+            self._meldung(fehlt_meldung(pfad))
             return
         im_dateimanager_zeigen(pfad)
 
@@ -1604,7 +1616,10 @@ class SearchView(QWidget):
     def _anhaenge_in_scan_ordner(self, d: dict) -> None:
         """PDF-Anhaenge der Mail in den Scan-Ordner kopieren; die Ordner-Beobachtung macht Kacheln daraus (Issue #327)."""
         ordner = self.config.get_scan_folder() if self.config is not None else None
-        if ordner is None or not ordner.is_dir():
+        if ordner is None or not ist_ordner(ordner):
+            if ordner is not None and not erreichbar(ordner):
+                self._meldung(tr("Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist."))
+                return
             self._meldung(tr("Kein Scan-Ordner eingestellt oder der Ordner fehlt."))
             return
         try:

@@ -233,6 +233,18 @@ msgstr "The PDF has no pages."
 
 #: src/core/ki_trennen.py
 #: src/gui/chat_view.py
+msgid "In den Einstellungen zeigen:"
+msgstr "Show in settings:"
+
+#: src/gui/chat_view.py
+msgid "Öffnet die Einstellungen und markiert die Stelle rot"
+msgstr "Opens Settings and highlights the spot in red"
+
+#: src/gui/einstellungen_suche.py
+msgid "Hier: {name}"
+msgstr "Here: {name}"
+
+#: src/gui/chat_view.py
 #: src/rag/rag_controller.py
 msgid "Abgebrochen."
 msgstr "Cancelled."
@@ -1747,6 +1759,52 @@ msgstr "(no suggestions yet)"
 msgid "Anderen Ordner wählen …"
 msgstr "Choose another folder …"
 
+#: src/gui/doppelte.py
+msgid "Netzlaufwerk nicht erreichbar"
+msgstr "Network drive unreachable"
+
+#: src/gui/doppelte.py
+msgid "Das Netzlaufwerk antwortet gerade nicht:\n{pfad}\n\nEs wurde nichts verschoben."
+msgstr "The network drive is not responding right now:\n{pfad}\n\nNothing was moved."
+
+#: src/gui/folder_tree_widget.py
+msgid "nicht erreichbar"
+msgstr "unreachable"
+
+#: src/gui/folder_tree_widget.py
+msgid "{pfad}\nDas Netzlaufwerk antwortet gerade nicht."
+msgstr "{pfad}\nThe network drive is not responding right now."
+
+#: src/gui/main_window.py
+msgid "Netzlaufwerk wieder erreichbar: {name}"
+msgstr "Network drive reachable again: {name}"
+
+#: src/gui/main_window.py
+msgid ""
+"Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist.\n\n"
+"Ordner: {scan_folder}\n\n"
+"Sobald das Laufwerk wieder antwortet: „Aktualisieren“ (F5)."
+msgstr ""
+"The scan folder is on a network drive that is currently unreachable.\n\n"
+"Folder: {scan_folder}\n\n"
+"Once the drive responds again: click \"Refresh\" (F5)."
+
+#: src/gui/main_window.py
+msgid "Netzlaufwerk nicht erreichbar: {name}"
+msgstr "Network drive unreachable: {name}"
+
+#: src/gui/search_view.py
+msgid "Das Netzlaufwerk ist gerade nicht erreichbar."
+msgstr "The network drive is currently unreachable."
+
+#: src/gui/search_view.py
+msgid "<p style='color:$rost_text'>Das Netzlaufwerk ist gerade nicht erreichbar – hier der im Index gespeicherte Text.</p>"
+msgstr "<p style='color:$rost_text'>The network drive is currently unreachable — here is the text stored in the search index.</p>"
+
+#: src/gui/search_view.py
+msgid "Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist."
+msgstr "The scan folder is on a network drive that is currently unreachable."
+
 #: src/gui/folder_tree_widget.py
 msgid "\n\nEinfachklick: ausgewählte PDF hierher verschieben.\nDoppelklick oder Pfeil rechts klappt auf, * klappt alle Unterordner auf.\nRechtsklick: weitere Aktionen."
 msgstr "\n\nSingle click: move the selected PDF here.\nDouble-click or right arrow expands, * expands all subfolders.\nRight-click: more actions."
@@ -1860,6 +1918,102 @@ msgid "ℹ️ {name}: {pdfs}, {others}, {dirs} Unterordner"
 msgstr "ℹ️ {name}: {pdfs}, {others}, {dirs} subfolders"
 
 #: src/gui/folder_tree_widget.py
+#: src/core/pdf_extern.py
+msgid "Die PDF ist mit einem Passwort geschützt."
+msgstr "The PDF is password-protected."
+
+#: src/core/pdf_extern.py
+msgid "bearbeitet"
+msgstr "edited"
+
+#: src/core/pdf_extern.py
+msgid "Die Angaben ließen sich nicht in die bearbeitete PDF schreiben."
+msgstr "Could not write the metadata to the edited PDF."
+
+#: src/core/pdf_extern.py
+msgid "Die PDF hat keine Seiten."
+msgstr "The PDF has no pages."
+
+#: src/gui/pdf_extern.py
+msgid "PDF bearbeiten"
+msgstr "Edit PDF"
+
+#: src/gui/pdf_extern.py
+msgid "Zum Bearbeiten einer PDF wird LibreOffice gebraucht. Es ist auf diesem Rechner nicht zu finden."
+msgstr "LibreOffice is required to edit a PDF. It could not be found on this computer."
+
+#: src/gui/pdf_extern.py
+msgid ""
+"LibreOffice ist kostenlos. So geht es weiter:\n"
+"1. Download-Seite öffnen und LibreOffice herunterladen.\n"
+"2. Die heruntergeladene Datei starten und die Installation mit den Vorgaben durchklicken.\n"
+"3. Hier noch einmal „PDF bearbeiten“ wählen. Einzurichten ist nichts weiter.\n\n"
+"Download-Seite: {url}"
+msgstr ""
+"LibreOffice is free. Here is how to proceed:\n"
+"1. Open the download page and download LibreOffice.\n"
+"2. Run the downloaded file and complete the installation with the default settings.\n"
+"3. Choose \"Edit PDF\" here again. No further setup is needed.\n\n"
+"Download page: {url}"
+
+#: src/gui/pdf_extern.py
+msgid "Die Seite ließ sich nicht öffnen: {url}"
+msgstr "Could not open the page: {url}"
+
+#: src/gui/pdf_extern.py
+msgid "LibreOffice konnte nicht gestartet werden:\n{e}"
+msgstr "Could not start LibreOffice:\n{e}"
+
+#: src/gui/pdf_extern.py
+msgid "„{name}“ wird in LibreOffice Draw geöffnet."
+msgstr "\"{name}\" will be opened in LibreOffice Draw."
+
+#: src/gui/pdf_extern.py
+msgid ""
+"So kommt die Änderung zurück: In LibreOffice „Datei > Exportieren als PDF…“ wählen, Ordner und Namen so lassen, wie sie vorgeschlagen werden, und das Überschreiben bestätigen. PDF Sortier Meister ersetzt dann die PDF durch die neue Fassung und trägt seine Angaben (Kategorie, Betrag, Steuerjahr …) wieder ein. Strg+Z holt die alte Fassung zurück.\n\n"
+"LibreOffice arbeitet mit einer Kopie. Bis zum Exportieren bleibt Ihre PDF unverändert. Speichern Sie unter einem anderen Namen oder in einem anderen Ordner, entsteht dort eine eigene Datei ohne diese Angaben.\n\n"
+"Gescannte Seiten sind Bilder: Dort können Sie etwas darüber zeichnen oder schreiben, den gescannten Text selbst aber nicht ändern."
+msgstr ""
+"How the changes come back: In LibreOffice, choose \"File > Export as PDF…\", keep the suggested folder and file name, and confirm overwriting. PDF Sortmeister then replaces the PDF with the new version and writes back its metadata (category, amount, tax year …). Ctrl+Z restores the previous version.\n\n"
+"LibreOffice works on a copy. Until you export, your PDF remains unchanged. If you save under a different name or into another folder, a separate file without this metadata is created there.\n\n"
+"Scanned pages are images: you can draw or write on top of them, but you cannot edit the scanned text itself."
+
+#: src/gui/pdf_extern.py
+msgid "{name} ist in LibreOffice geöffnet. Nach „Exportieren als PDF“ wird die Änderung übernommen."
+msgstr "{name} is open in LibreOffice. After \"Export as PDF\", the changes will be applied."
+
+#: src/gui/pdf_extern.py
+msgid "{name} liegt nicht mehr am alten Ort. Die bearbeitete Fassung liegt hier: {pfad}"
+msgstr "{name} is no longer at its previous location. The edited version is saved here: {pfad}"
+
+#: src/gui/pdf_extern.py
+msgid "{name}: Die Datei ist geöffnet oder gesperrt. Die Änderung wird gleich noch einmal übernommen."
+msgstr "{name}: The file is open or locked. The changes will be applied again shortly."
+
+#: src/gui/pdf_extern.py
+msgid "{name}: Die Änderung aus LibreOffice ließ sich nicht übernehmen ({e})."
+msgstr "{name}: Could not apply the changes from LibreOffice ({e})."
+
+#: src/gui/pdf_extern.py
+msgid "{name} ist signiert und bleibt unverändert. Die bearbeitete Fassung liegt daneben: {kopie}"
+msgstr "{name} is signed and remains unchanged. The edited version is saved next to it: {kopie}"
+
+#: src/gui/pdf_extern.py
+msgid "{name}: in LibreOffice bearbeitet"
+msgstr "{name}: edited in LibreOffice"
+
+#: src/gui/pdf_extern.py
+msgid "Der Text der Seiten ist nicht mehr durchsuchbar: Rechtsklick > „OCR neu durchführen“."
+msgstr "The text on the pages is no longer searchable: Right-click > \"Re-run OCR\"."
+
+#: src/gui/pdf_thumbnail.py
+msgid "PDF bearbeiten (LibreOffice)…"
+msgstr "Edit PDF (LibreOffice)…"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Text ändern, schwärzen oder etwas einfügen: öffnet die PDF in LibreOffice Draw"
+msgstr "Edit text, redact, or insert content: opens the PDF in LibreOffice Draw"
+
 #: src/gui/pdf_thumbnail.py
 msgid "{anzahl} PDFs"
 msgstr "{anzahl} PDFs"
@@ -2709,6 +2863,38 @@ msgid "Hintergrund-Analyse"
 msgstr "Background analysis"
 
 #: src/gui/main_window.py
+#: src/search/textebene.py
+msgid "Seite {nr}: sichtbarer Inhalt verändert"
+msgstr "Page {nr}: visible content changed"
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid "Auch als Textebene in die PDF legen"
+msgstr "Also embed as a text layer in the PDF"
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid ""
+"Legt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben und im Explorer erhalten bleibt.\n"
+"Einzelne Wörter liegen nicht an der genauen Bildstelle: Suchen und Kopieren funktionieren, punktgenaues Markieren nicht."
+msgstr ""
+"Embeds the transcribed text invisibly in the PDF itself so it stays with the file when shared or searched in Explorer.\n"
+"Individual words are not placed at exact image coordinates: searching and copying work, exact word highlighting does not."
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid "{name}: KI-Textebene geschrieben"
+msgstr "{name}: AI text layer written"
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid "Textebene in PDF geschrieben (ohne Suchindex)."
+msgstr "Text layer written to PDF (without search index)."
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid "Entzifferter Text gespeichert und in PDF geschrieben ({0} Seite(n))"
+msgstr "Transcribed text saved and written to PDF ({0} page(s))"
+
+#: src/gui/ocr_schwer_lesbar.py
+msgid "Entzifferter Text im Index gespeichert (PDF unverändert: {0})"
+msgstr "Transcribed text saved to index (PDF unchanged: {0})"
+
 #: src/gui/ocr_schwer_lesbar.py
 msgid "Einstellungen öffnen"
 msgstr "Open settings"

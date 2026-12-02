@@ -40,6 +40,8 @@ from src.gui.farben import css, melder, stil
 from src.gui.lupe import lupen_symbol
 from src.utils.config import get_config
 from src.utils.database import get_database
+from src.utils import netzpfad
+from src.utils.netzpfad import erreichbar, existiert, ist_datei, ist_ordner
 from src.gui.pdf_thumbnail import PDFThumbnailWidget
 from src.gui.favoriten_leiste import FavoritenLeiste, aktuellen_ordner_menue
 from src.gui.ordner_suchfeld import OrdnerSuchfeld
@@ -112,6 +114,7 @@ from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
 from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
+from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
 from src.gui.entsperren import EntsperrenMixin
@@ -223,6 +226,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     _ollama_start_ergebnis = pyqtSignal(bool, str)  # (ok, Meldung) aus dem Start-Thread, Issue #432
     _metadaten_nicht_geschrieben = pyqtSignal(str, str)  # (Dateiname, Grund), Issue #414
     _vorab_listen_geladen = pyqtSignal(object)  # dict fuer DetailPanel.vorab_listen_setzen
+    _freigabe_wieder_da = pyqtSignal(str)  # Freigabe antwortet nach der Wartezeit doch, Issue #488
     METADATEN_HINWEIS_MS = 60_000  # so lange bleibt der Hinweis rechts in der Statusleiste stehen
     LLM_CHECK_INTERVAL_MS = 60_000
 
@@ -306,6 +310,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Kachelgroesse im Scan-Bereich: Klein / Mittel / Gross (Issue #117)
         self._tile_view = tile_view(self.config.get("tile_view"))
         self._sortierung = sortierung_id(self.config.get("kachel_sortierung"))  # Issue #33
+
+        # Issue #488: ein Netzlaufwerk, das beim Start nicht rechtzeitig antwortet, wird nachgeladen
+        self._scan_ordner_nicht_erreichbar = False
+        self._freigabe_wieder_da.connect(self._on_freigabe_wieder_da)
+        self._freigabe_melder = self._freigabe_wieder_da.emit
+        netzpfad.bei_wiederkehr(self._freigabe_melder)
 
         self.setup_ui()
         self.setup_menu()
@@ -419,6 +429,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
         self.chat_view.handbuch_requested.connect(self.show_handbuch_stelle)  # Issue #365
+        # Issue #336: Antwort auf eine Frage zum Programm führt zur Einstellung
+        self._einstellungs_orte_liste: Optional[list] = None
+        self.chat_view.einstellungs_orte = self._einstellungs_orte
+        self.chat_view.einstellung_requested.connect(self.zeige_einstellung)
         self._chat_quelle_seite: Optional[tuple[Path, int]] = None
         self.left_tabs = QTabWidget()
         self.left_tabs.addTab(pdf_panel, tr("PDFs"))
@@ -542,7 +556,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Ordnervorschlaege, Felder, Vorschau): Verschieben, Kopieren, Umbenennen, Lernen und
         Rueckgaengig sind dieselben wie fuer eine PDF im Eingangsordner.
         """
-        pfade = [p for p in (dokument_pfad(d) for d in doks) if p.is_file() and ist_sortierbar(p)]
+        pfade = [p for p in (dokument_pfad(d) for d in doks) if ist_datei(p) and ist_sortierbar(p)]
         if not pfade:
             if doks:
                 self.statusbar.showMessage(tr("Diese Dokumente lassen sich hier nicht bearbeiten (Mail oder Datei fehlt)"), 4000)
@@ -595,8 +609,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._pdf_auswahl_gemerkt = None
         self._end_analysis_wait()
         self.korrespondenten_view.auswahl_aufheben()
-        self.selected_pdf = Path(pdf) if pdf is not None and Path(pdf).exists() else None
-        self.selected_pdfs = [Path(p) for p in pdfs if Path(p).exists()]
+        self.selected_pdf = Path(pdf) if pdf is not None and existiert(pdf) else None
+        self.selected_pdfs = [Path(p) for p in pdfs if existiert(p)]
         self._detail_panel_zuruecksetzen()
 
     def _korr_auswahl_verwerfen(self) -> None:
@@ -614,7 +628,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _detail_panel_zuruecksetzen(self) -> None:
         """Detailbereich wieder fuer die ausgewaehlte PDF fuellen (oder leeren)."""
-        if self.selected_pdf is not None and Path(self.selected_pdf).exists():
+        if self.selected_pdf is not None and existiert(self.selected_pdf):
             self._auswahl_anzeigen()
         else:
             self.selected_pdf = None
@@ -663,13 +677,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not bezug or not ordner_pfad:
             return
         bezug = Path(bezug)
-        if not bezug.exists():
+        if not existiert(bezug):
             self.statusbar.showMessage(tr("{name} liegt nicht mehr im Scan-Ordner").format(name=bezug.name), 4000)
             return
         self.move_pdf_to_folder_and_learn(bezug, Path(ordner_pfad))
-        if not bezug.exists():
+        if not existiert(bezug):
             neu = Path(ordner_pfad) / bezug.name
-            self.chat_view.vorschlag_erledigt("verschieben", str(bezug), str(neu) if neu.exists() else "")
+            self.chat_view.vorschlag_erledigt("verschieben", str(bezug), str(neu) if existiert(neu) else "")
             self.chat_view.set_bezug(None)
             self.left_tabs.setCurrentIndex(0)
 
@@ -684,19 +698,19 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Datei ueber das Verschieben mehrerer Dateien (Rueckfrage, Lernen aus dem
         gecachten Text, Rueckgaengig) - ohne die Auswahl aufzuheben.
         """
-        if not pfad.is_file():
+        if not ist_datei(pfad):
             self.statusbar.showMessage(tr("„{name}“ gibt es nicht mehr unter {parent}").format(name=pfad.name, parent=pfad.parent), 5000)
             return
-        if not ziel.is_dir():
+        if not ist_ordner(ziel):
             self.statusbar.showMessage(tr("Den Ordner {ziel} gibt es nicht mehr").format(ziel=ziel), 5000)
             return
         if self.selected_pdf is not None and Path(self.selected_pdf) == pfad:
             self.move_pdf_to_folder_and_learn(pfad, ziel)
         else:
             self.move_multiple_pdfs_to_folder([pfad], ziel, auswahl_behalten=True)
-        if not pfad.exists():
+        if not existiert(pfad):
             neu = ziel / pfad.name
-            self.chat_view.vorschlag_erledigt("verschieben", str(pfad), str(neu) if neu.exists() else "")
+            self.chat_view.vorschlag_erledigt("verschieben", str(pfad), str(neu) if existiert(neu) else "")
 
     def _on_chat_umbenennen(self, quelle: str, name: str) -> None:
         """Vorschlag „Umbenennen in …“ aus dem Chat (Baustein 2).
@@ -705,7 +719,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Umbenennung lernen (mit dem gecachten Text), Kachel und Bezug nachziehen.
         """
         pfad = Path(quelle)
-        if not name or not pfad.is_file():
+        if not name or not ist_datei(pfad):
             self.statusbar.showMessage(tr("„{name}“ gibt es nicht mehr unter {parent}").format(name=pfad.name, parent=pfad.parent), 5000)
             return
         try:
@@ -753,7 +767,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Zeigt das Detail-Panel diese PDF ohne eigene Eingaben, liest es die Werte neu.
         """
         pfad = Path(quelle)
-        if not pfad.is_file():
+        if not ist_datei(pfad):
             self.statusbar.showMessage(tr("„{name}“ gibt es nicht mehr unter {parent}").format(name=pfad.name, parent=pfad.parent), 5000)
             return
         if ist_office_datei(pfad) or pfad.suffix.lower() != ".pdf":
@@ -798,7 +812,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if len(self.selected_pdfs) > 1:
             return None
         path = self.selected_pdf
-        if path is None or not Path(path).exists():
+        if path is None or not existiert(path):
             return None
         return Path(path)
 
@@ -872,7 +886,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not file_path:
             return
         pfad = Path(file_path)
-        if pfad.suffix.lower() != ".pdf" or not pfad.is_file():
+        if pfad.suffix.lower() != ".pdf" or not ist_datei(pfad):
             return
         seite = int(seite) if seite and int(seite) > 0 else 0
         vorschau = self.detail_panel.preview
@@ -1270,7 +1284,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Lädt die initialen Daten nach dem Start."""
         # Scan-Ordner laden
         scan_folder = self.config.get_scan_folder()
-        if scan_folder and scan_folder.exists():
+        # Issue #488: Antwortet das Netzlaufwerk nicht, bleibt der Ordner eingestellt;
+        # load_pdfs zeigt dann den Hinweis, statt auf die Freigabe zu warten
+        if scan_folder and (existiert(scan_folder) or not erreichbar(scan_folder)):
             self.file_manager.set_scan_folder(scan_folder)
             self.load_pdfs()
 
@@ -1278,6 +1294,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         target_folders = self.config.get_target_folders()
         self.folder_manager.load_folders(target_folders)
         self.load_folders()
+
+    def _on_freigabe_wieder_da(self, wurzel: str):
+        """Ein Netzlaufwerk antwortet erst nach der Wartezeit: Fehlendes nachladen (Issue #488)."""
+        nachgeladen = False
+        scan_folder = self.file_manager.scan_folder
+        if self._scan_ordner_nicht_erreichbar and scan_folder and netzpfad.netz_wurzel(scan_folder) == wurzel:
+            self.load_pdfs()
+            self._erste_kachel_auswaehlen()
+            nachgeladen = True
+        if any(netzpfad.netz_wurzel(f) == wurzel for f in self.folder_manager.nicht_erreichbar):
+            self.folder_manager.load_folders(self.config.get_target_folders())
+            self.load_folders()
+            nachgeladen = True
+        if nachgeladen:
+            self.statusbar.showMessage(tr("Netzlaufwerk wieder erreichbar: {name}").format(name=wurzel), 5000)
 
     # Issue #435: Beim Ordnerwechsel entstehen so viele Kacheln sofort; der Rest folgt in
     # Portionen von hoechstens KACHEL_PORTION_MS, dazwischen bleibt das Fenster bedienbar
@@ -1346,13 +1377,31 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.pdf_widgets.clear()
         self.folder_tiles = []
 
+        # Issue #488: Antwortet das Netzlaufwerk nicht, wird der Ordner gar nicht erst gelesen
+        self._scan_ordner_nicht_erreichbar = bool(
+            self.file_manager.scan_folder and not erreichbar(self.file_manager.scan_folder)
+        )
+        if self._scan_ordner_nicht_erreichbar:
+            self._update_breadcrumb(self.file_manager.scan_folder)
+            self.empty_label.setText(
+                tr("Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist.\n\n"
+                   "Ordner: {scan_folder}\n\n"
+                   "Sobald das Laufwerk wieder antwortet: „Aktualisieren“ (F5).").format(
+                    scan_folder=self.file_manager.scan_folder)
+            )
+            self.empty_label.show()
+            self.pdf_scroll_area.hide()
+            self.pdf_count_label.setText(tr("PDFs: 0"))
+            self.pdf_folder_count_label.setText(tr("0 Dateien"))
+            return
+
         # PDFs und Unterordner laden (Explorer-Gefuehl, Issue #29)
         pdf_files = self.file_manager.get_pdf_files()
         office_files = self.file_manager.get_office_files()
         scan_folder = self.file_manager.scan_folder
         subfolders = self.folder_manager.get_subfolders(scan_folder) if scan_folder else []
         parent_folder = None
-        if scan_folder and scan_folder.parent != scan_folder and scan_folder.parent.exists():
+        if scan_folder and scan_folder.parent != scan_folder and existiert(scan_folder.parent):
             parent_folder = scan_folder.parent
         self._update_breadcrumb(scan_folder)
         self.favoriten_leiste.set_aktueller_ordner(scan_folder)
@@ -1492,6 +1541,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.batch_rename_requested.connect(self.on_batch_rename)
         widget.split_requested.connect(self.on_pdf_split)
         widget.seiten_requested.connect(self.on_pdf_seiten)  # Issue #280
+        widget.extern_requested.connect(self.on_pdf_extern)  # Issue #335
         widget.ki_split_requested.connect(self.on_pdf_ki_split)
         widget.merge_requested.connect(self.on_pdf_merge)
         widget.duplex_requested.connect(self.on_pdf_duplex)  # Issue #492
@@ -2410,7 +2460,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Ordner laden
         folders = self.folder_manager.target_folders
 
-        # Baumansicht aktualisieren
+        # Baumansicht aktualisieren (Issue #488: Zielordner auf einem Netzlaufwerk,
+        # das nicht antwortet, stehen grau darunter)
+        self.folder_tree.set_nicht_erreichbar(self.folder_manager.nicht_erreichbar)
         self.folder_tree.set_root_folders(folders)
 
         # Alte Grid-Ansicht auch aktualisieren (für Kompatibilität)
@@ -2472,7 +2524,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         target_folders = self.config.get_target_folders()
 
         # Prüfen welche noch existieren
-        existing_folders = [f for f in target_folders if f.exists()]
+        # Issue #488: Ein Zielordner auf einem Netzlaufwerk, das gerade nicht antwortet,
+        # ist nicht geloescht - er bleibt eingetragen
+        existing_folders = [f for f in target_folders if existiert(f) or not erreichbar(f)]
         removed_count = len(target_folders) - len(existing_folders)
 
         # Ordner neu laden
@@ -2973,6 +3027,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.config.set("window_height", size.height(), auto_save=True)
 
     def closeEvent(self, event):
+        netzpfad.abmelden(self._freigabe_melder)
         app = QApplication.instance()
         if app is not None:
             app.removeEventFilter(self)
@@ -2988,7 +3043,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # verzoegerter Callback (Pre-Caching, Modell-Warten, Raster-Relayout)
         # mehr auf ein halb zerstoertes Fenster treffen.
         for name in ("_precache_timer", "_model_wait_timer", "_grid_relayout_timer",
-                     "_activity_timer"):
+                     "_activity_timer", "_pdf_extern_timer"):
             timer = getattr(self, name, None)
             if timer is not None:
                 timer.stop()
@@ -3714,7 +3769,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _new_folder_suggestion_for(self, folder_path: Path):
         """Der angezeigte Neuer-Ordner-Vorschlag fuer diesen Pfad (oder None, Issue #116)."""
-        if Path(folder_path).exists():
+        if existiert(folder_path):
             return None  # inzwischen angelegt: wie ein bestehender Vorschlag
         for s in getattr(self, "_shown_suggestions", None) or []:
             if getattr(s, "new_source", "") and Path(s.folder_path) == Path(folder_path):
@@ -4116,7 +4171,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         from src.core.pdf_metadata import PDFMetadata, ist_pdf, write_metadata
 
         pdf_path = Path(pdf_path)
-        if not pdf_path.exists() or not ist_pdf(pdf_path):
+        if not existiert(pdf_path) or not ist_pdf(pdf_path):
             return  # schon verschoben/geloescht (dann schreibt das Verschieben sie) oder keine PDF
         self._wait_for_metadata_writes([pdf_path])
         if not write_metadata(pdf_path, PDFMetadata(notiz=notiz)):
@@ -4152,7 +4207,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def _on_save_metadata_in_place(self):
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""
         pdf_path = self.detail_panel.get_current_pdf()
-        if not pdf_path or not pdf_path.exists():
+        if not pdf_path or not existiert(pdf_path):
             self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
@@ -4190,7 +4245,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if len(self.selected_pdfs) > 1 and pdf_path in self.selected_pdfs:
             self.stapel_umbenennen_speichern(list(self.selected_pdfs))
             return
-        if not pdf_path or not pdf_path.exists():
+        if not pdf_path or not existiert(pdf_path):
             self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
         if ist_office_datei(pdf_path):
@@ -4259,7 +4314,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _rename_selected_pdf(self):
         """F2-Shortcut: Öffnet den Umbenennungsdialog für die ausgewählte PDF."""
-        if self.selected_pdf and self.selected_pdf.exists():
+        if self.selected_pdf and existiert(self.selected_pdf):
             self.on_pdf_rename(self.selected_pdf)
         else:
             self.statusbar.showMessage(tr("Keine PDF ausgewählt zum Umbenennen"), 2000)
@@ -4663,7 +4718,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
             # Falls Datei bereits existiert, nummerieren
             counter = 2
-            while new_path.exists():
+            while existiert(new_path):
                 new_name = f"{pdf_path.stem}_kopie_{counter}{pdf_path.suffix}"
                 new_path = pdf_path.parent / new_name
                 counter += 1
@@ -4728,6 +4783,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def on_pdf_seiten(self, pdf_path: Path):
         """Kontextmenue "Seiten bearbeiten…": einzelne Seiten loeschen, umsortieren, drehen (Issue #280)."""
         seiten_bearbeiten.bearbeiten(self, pdf_path)
+
+    def on_pdf_extern(self, pdf_path: Path):
+        """Kontextmenue "PDF bearbeiten (LibreOffice)…": Inhalt einer Seite in LibreOffice Draw aendern (Issue #335)."""
+        pdf_extern_gui.bearbeiten(self, pdf_path)
 
     def on_pdf_duplex(self):
         """Kontextmenue "Vorder- und Rückseiten zusammensetzen…" fuer zwei markierte PDFs (Issue #492)."""
@@ -4794,7 +4853,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Loescht Stapel-Sicherungen, die aelter als STACK_BACKUP_DAYS sind."""
         import shutil
         root = self._stack_backup_root()
-        if not root.is_dir():
+        if not ist_ordner(root):
             return
         cutoff = time.time() - self.STACK_BACKUP_DAYS * 86400
         for entry in root.iterdir():
@@ -4948,7 +5007,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Dreht die PDFs zurueck (Gegenrotation)."""
         self._undo_stack.pop()
         self._update_undo_ui()
-        vorhanden = [p for p in entry["paths"] if Path(p).exists()]
+        vorhanden = [p for p in entry["paths"] if existiert(p)]
         fehlen = len(entry["paths"]) - len(vorhanden)
         if vorhanden:
             self._rotate_pdfs(vorhanden, gegenrichtung(entry["grad"]), undo=False)
@@ -5029,7 +5088,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             for path, seiten in entry["seiten"].items():
                 path = Path(path)
                 try:
-                    ok = path.exists() and bool(ausrichtung_zuruecknehmen(path, seiten))
+                    ok = existiert(path) and bool(ausrichtung_zuruecknehmen(path, seiten))
                 except Exception:  # noqa: BLE001 - je Datei zaehlen
                     ok = False
                 if ok:
@@ -5199,7 +5258,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         papierkorb = Path(entry["papierkorb"])
         self._undo_stack.pop()
         self._update_undo_ui()
-        if not papierkorb.exists():
+        if not existiert(papierkorb):
             QMessageBox.warning(
                 self, tr("Rückgängig nicht möglich"),
                 tr(
@@ -5209,7 +5268,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 ).format(name=original.name)
             )
             return
-        if original.exists():
+        if existiert(original):
             QMessageBox.warning(
                 self, tr("Rückgängig nicht möglich"),
                 tr("Am ursprünglichen Ort existiert bereits eine Datei '{name}'.").format(name=original.name)
@@ -5232,7 +5291,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         desc = entry["description"]
 
         # Prüfen ob die Datei noch am neuen Ort existiert
-        if not new_path.exists():
+        if not existiert(new_path):
             QMessageBox.warning(
                 self, tr("Rückgängig nicht möglich"),
                 tr(
@@ -5245,7 +5304,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
 
         # Prüfen ob der alte Name schon vergeben ist
-        if old_path.exists():
+        if existiert(old_path):
             QMessageBox.warning(
                 self, tr("Rückgängig nicht möglich"),
                 tr("Eine Datei mit dem Namen '{name}' existiert bereits.").format(name=old_path.name)
@@ -5296,7 +5355,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._wait_for_metadata_writes([dest for _, dest in moves])
 
         # Prüfen ob alle Dateien noch existieren (am Zielort)
-        missing = [dest for _, dest in moves if not dest.exists()]
+        missing = [dest for _, dest in moves if not existiert(dest)]
         if missing:
             names = "\n".join(p.name for p in missing)
             QMessageBox.warning(
@@ -5338,7 +5397,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             try:
                 # Zurück zum ursprünglichen Ordner verschieben
                 target_dir = source_orig.parent
-                if not target_dir.exists():
+                if not existiert(target_dir):
                     target_dir.mkdir(parents=True, exist_ok=True)
                 # Mit dem alten Namen zurueck (beim Verschieben ggf. umbenannt, Issue #218);
                 # ist der inzwischen wieder vergeben, mit Zusatz "(1)"
@@ -5441,7 +5500,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
             try:
                 # Prüfen ob PDF noch existiert
-                if not pdf_path.exists():
+                if not existiert(pdf_path):
                     skipped_count += 1
                     continue
 
@@ -5580,14 +5639,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             p = Path(external_path)
         except OSError:
             return
-        if not p.exists():
+        if not existiert(p):
             return
 
-        if p.is_dir():
+        if ist_ordner(p):
             self._navigate_to_folder(p.resolve())
             return
 
-        if p.is_file() and p.suffix.lower() == ".pdf":
+        if ist_datei(p) and p.suffix.lower() == ".pdf":
             pdf = p.resolve()
             parent = pdf.parent
 
@@ -5611,7 +5670,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         from src.rag.bezug import gleicher_pfad
 
         pfad = Path(pfad)
-        if not pfad.is_file():
+        if not ist_datei(pfad):
             self.statusbar.showMessage(tr("Datei nicht gefunden: {pfad}").format(pfad=pfad), 5000)
             return
         aktuell = self.config.get_scan_folder()
@@ -5682,7 +5741,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Hilfsmethode fuer handle_external_path: selektiert eine PDF
         im Thumbnail-Grid und oeffnet danach den Umbenennungsdialog.
         """
-        if not pdf_path.exists():
+        if not existiert(pdf_path):
             return
         # Pruefen ob die PDF tatsaechlich im aktuellen Ordner ist
         # (z.B. weil load_pdfs noch nicht durch ist).
@@ -5788,7 +5847,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
         self.config.set("favoriten_vorbelegt", True, auto_save=False)
         scan = self.config.get_scan_folder()
-        if scan and Path(scan).is_dir() and not self.config.get("favoriten"):
+        if scan and ist_ordner(scan) and not self.config.get("favoriten"):
             self.config.set("favoriten", [{"pfad": str(scan), "name": ""}])
         else:
             self.config.save()
@@ -5850,7 +5909,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         previous_folder = self._folder_history.pop()
 
-        if previous_folder.exists():
+        if existiert(previous_folder):
             self._navigate_to_folder(previous_folder, add_to_history=False)
             self.statusbar.showMessage(tr("Zurück zu: {name}").format(name=previous_folder.name), 3000)
         else:
@@ -5879,7 +5938,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def on_folder_tile_double_clicked(self, folder_path: Path):
         """Doppelklick auf eine Ordner-Kachel im Scan-Bereich: hineinwechseln."""
-        if not folder_path.exists():
+        if not existiert(folder_path):
+            if not erreichbar(folder_path):  # Issue #488: nicht geloescht, nur gerade nicht da
+                self.statusbar.showMessage(
+                    tr("Netzlaufwerk nicht erreichbar: {name}").format(name=folder_path), 5000)
+                return
             self.statusbar.showMessage(tr("Ordner existiert nicht mehr: {folder_path}").format(folder_path=folder_path), 3000)
             self.load_pdfs()
             return
@@ -5963,7 +6026,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         parent_folder = current_scan_folder.parent
 
         # Prüfen ob wir noch höher navigieren können
-        if parent_folder.exists() and parent_folder != current_scan_folder:
+        if existiert(parent_folder) and parent_folder != current_scan_folder:
             self._navigate_to_folder(parent_folder)
             self.statusbar.showMessage(tr("Navigiert zu: {name}").format(name=parent_folder.name), 3000)
         else:
@@ -5995,7 +6058,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Die ausgewaehlte Datei bekommt wie beim Klick auf einen Ordner ihren Namen (Issue #218);
         # Dateien von aussen (Explorer) werden wie bisher nur verschoben
         # Auf einen vorgeschlagenen, noch nicht angelegten Ordner: dort wird er angelegt
-        if (pdf_path == self.selected_pdf and not self.selected_pdfs) or not Path(folder_path).exists():
+        if (pdf_path == self.selected_pdf and not self.selected_pdfs) or not existiert(folder_path):
             self.stapel_verschieben([pdf_path], folder_path)
             return
         pdfs_to_move = [pdf_path]
@@ -6133,11 +6196,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
         # Issue #339: vor dem Start in den Scan-Ordner wechseln (mit Rueckfrage), damit die
         # Frage nicht hinter dem Fenster des Scanprogramms liegt
-        scan_ordner = self._scan_eingang.vor_dem_scannen() if Path(pfad).exists() else None
+        scan_ordner = self._scan_eingang.vor_dem_scannen() if existiert(pfad) else None
         try:
             schon_offen = scan_programm.starten(pfad)
         except scan_programm.ScanprogrammFehler as e:
-            fehler = str(e) if Path(pfad).exists() else tr("Die Datei wurde nicht gefunden.")
+            fehler = str(e) if existiert(pfad) else tr("Die Datei wurde nicht gefunden.")
             QMessageBox.warning(
                 self,
                 tr("Jetzt scannen"),
@@ -6171,7 +6234,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _zielordner_aufnehmen(self, folder_path: Path):
         """Nimmt den Ordner in die Zielordner auf und zeigt ihn im Baum."""
-        if not folder_path.is_dir():
+        if not ist_ordner(folder_path):
+            if not erreichbar(folder_path):  # Issue #488
+                self.statusbar.showMessage(
+                    tr("Netzlaufwerk nicht erreichbar: {name}").format(name=folder_path), 5000)
+                return
             self.statusbar.showMessage(tr("Ordner nicht gefunden: {name}").format(name=folder_path), 5000)
             return
         if folder_path in self.folder_manager.target_folders:
@@ -6451,7 +6518,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Uebersicht der doppelten Dateien in ``ordner`` (Standard: geoeffneter Scan-Ordner), Issue #299."""
         from src.gui.doppelte_aufraeumen import DoppelteAufraeumenDialog
         ordner = Path(ordner) if ordner else self.file_manager.scan_folder
-        if not ordner or not Path(ordner).is_dir():
+        if not ordner or not ist_ordner(ordner):
             self.statusbar.showMessage(tr("Kein Ordner geöffnet"), 3000)
             return
         DoppelteAufraeumenDialog(self, Path(ordner)).exec()
@@ -7035,12 +7102,33 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Einstellungen direkt auf dem Tab "Dateinamen" (Muster bearbeiten)."""
         self._open_settings_dialog(tab=tr("Dateinamen"))
 
-    def _open_settings_dialog(self, tab: str | None = None):
+    def _open_settings_dialog(self, tab: str | None = None, zeigen: tuple[str, str, str] | None = None):
         dialog = SettingsDialog(self, example_values_provider=self._settings_example_values)
         dialog.settings_changed.connect(self._on_settings_changed)
         if tab:
             dialog.show_tab(tab)
+        if zeigen:
+            dialog.zeige_einstellung(*zeigen)
         dialog.exec()
+
+    def zeige_einstellung(self, reiter: str, gruppe: str = "", feld: str = "") -> None:
+        """Öffnet die Einstellungen an einer Stelle und markiert sie rot (Issue #336)."""
+        self._open_settings_dialog(zeigen=(reiter, gruppe, feld))
+
+    def _einstellungs_orte(self) -> list:
+        """Reiter, Gruppen und Beschriftungen der Einstellungen, einmal je Sitzung gelesen.
+
+        Dafür wird das Einstellungsfenster einmal gebaut, aber nicht gezeigt.
+        """
+        if self._einstellungs_orte_liste is None:
+            from src.gui.einstellungen_suche import orte_sammeln
+
+            dialog = SettingsDialog(self)
+            try:
+                self._einstellungs_orte_liste = orte_sammeln(dialog.tab_widget)
+            finally:
+                dialog.deleteLater()
+        return self._einstellungs_orte_liste
 
     def _settings_example_values(self):
         """Platzhalter-Werte der ausgewaehlten PDF fuer die Muster-Vorschau

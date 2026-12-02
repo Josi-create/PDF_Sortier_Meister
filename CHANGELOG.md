@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **PDF bearbeiten mit LibreOffice Draw** (#335): Im Rechtsklick-Menü der Kachel öffnet **PDF
+  bearbeiten (LibreOffice)…** die Datei in LibreOffice Draw, damit sich Text ändern, schwärzen
+  oder etwas einfügen lässt. Nach „Exportieren als PDF…“ übernimmt das Programm die neue
+  Fassung automatisch und trägt seine Metadaten wieder ein; Strg+Z holt den alten Stand zurück.
+  Fehlt LibreOffice, erklärt ein Hinweis den kostenlosen Download. Signierte PDFs werden als
+  Kopie daneben abgelegt; verschlüsselte PDFs bleiben geschützt.
 - **Vorder- und Rückseiten aus zwei Scans zusammensetzen** (#492): Wer beidseitig bedruckte
   Blätter mit einem Einzug scannt, der nur eine Seite liest, bekommt zwei PDFs: eine mit den
   Vorderseiten (1, 3, 5) und eine mit den Rückseiten des gewendeten Stapels (6, 4, 2). Sind genau
@@ -26,6 +32,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   eingefügt (z. B. OpenClaw, Claude Desktop, Hermes Agent), richtet dieser die PDF-Suche
   selbst ein und prüft sie mit einer Suche. Der Text enthält nur den Startbefehl auf diesem
   Rechner, keine persönlichen Angaben und keine Schlüssel.
+- **Hilfe mit KI-Suche: passende Einstellung direkt zeigen** (#336): Fragt man unter
+  *Hilfe › Frage zum Programm…* nach einer Einstellung (oder verweist die Antwort darauf),
+  erscheint unter der Antwort der Link **In den Einstellungen zeigen: …**. Ein Klick öffnet
+  das Einstellungsfenster direkt am passenden Reiter und Feld, rahmt es rot ein und blendet
+  den Tooltip als Hinweis darunter ein.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
@@ -74,6 +85,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   abgelegt wurde. Hat sich das Programm einen falschen Ordner gemerkt, entfernt „Löschen“ in der
   Zeile diese Zuordnung nach einer Rückfrage; der Ordner wird für die Einheit dann nicht mehr
   vorgeschlagen. Dokumente und Ordner bleiben dabei unverändert.
+- **Mit KI entzifferten Text als Textebene in die PDF schreiben** (#450): Im Ergebnisfenster
+  von „Handschrift mit KI entziffern“ gibt es neben „Als Text übernehmen“ jetzt das Kästchen
+  **Auch als Textebene in die PDF schreiben** (Standard: an; die Wahl wird gemerkt). Ist es
+  gesetzt, legt das Programm den entzifferten Text mit denselben Sicherungen wie im Indexlauf
+  (Sicherungskopie, sichtbare Bildprüfung, Strg+Z) als unsichtbare Textebene in die PDF, sodass
+  er beim Weitergeben und im Explorer erhalten bleibt. Eine früher selbst aufgelegte Textebene
+  wird ersetzt; Seiten mit anderem Text bleiben unverändert.
 - **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
   nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
   es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während
@@ -93,6 +111,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **Netzlaufwerke: kein Einfrieren bei nicht erreichbaren Freigaben** (#488): Liegen
+  Scan-Ordner, Zielordner oder Suchtreffer auf einem Netzlaufwerk (`Z:\`) oder einer
+  Freigabe (`\\server\freigabe`), die gerade nicht antwortet, wartet die Oberfläche nur kurz
+  im Hintergrund, statt sekundenlang einzufrieren. Nicht erreichbare Zielordner bleiben
+  eingetragen und stehen grau am Ende des Ordnerbaums; sobald das Laufwerk wieder antwortet,
+  lädt das Programm sie selbst nach.
+- **Zielordner-Suchfeld: Netzwerkpfade eintippen** (#318): Im Suchfeld über dem Ordnerbaum
+  lassen sich jetzt auch Netzwerkpfade ab `\\server\freigabe\…` eintippen; solange nur der
+  Servername getippt wird, startet noch kein Netzwerkzugriff.
 - **KI-Vorschläge in der Sprache der Oberfläche** (#454): Mit englischer Oberfläche schlägt die KI
   Dateiname, Kategorie (Invoice, Contract, Tax …), Zusammenfassung und Begründung jetzt englisch
   vor; bisher kamen sie immer deutsch. Unter **Einstellungen › Allgemein › Sprache der

@@ -52,6 +52,15 @@ damit beide mitdrehen), mit demselben Schutz, einer Sicherungskopie und
 einem Protokolleintrag. Das gilt auch fuer Scans, deren Textebene schon das
 Scanprogramm geschrieben hat. Danach ist die Vormerkung erledigt, auch nach
 Rueckgaengig; eine von Hand ausgerichtete Seite bleibt, wie sie ist.
+
+Mit KI entzifferter Text (Issue #450): "Handschrift mit KI entziffern" liefert
+Text ohne Wortpositionen. ``ki_auftrag`` macht daraus einen Auftrag fuer
+denselben Schreibschritt (``seiten`` mit ``text`` statt ``ebene``,
+``ersetzen``); die Text-PDF baut ``textebene_ki.text_pdf``. Mit ``ersetzen``
+wird eine Textebene, die PDFSM frueher selbst aufgelegt hat, abgehaengt und
+durch die neue ersetzt; Seiten mit anderem Text bleiben unveraendert
+(``belassen``). Die Pruefung vergleicht dann zusaetzlich das gerenderte
+Seitenbild vorher und nachher.
 """
 
 from __future__ import annotations
@@ -67,6 +76,7 @@ from pathlib import Path
 
 from src.search import db, extract, plattform
 from src.search import gerade as geraderichten
+from src.search import textebene_ki
 from src.i18n import tr
 
 log = logging.getLogger("pdf_sortier_meister.suche")
@@ -230,6 +240,10 @@ def _vorbereiten(pfad: str, a: dict, erg: dict) -> tuple[dict[int, tuple[bytes, 
     ``drehung`` die vorgemerkte Drehung der Seite (Issue #151), ``winkel``
     die vorgemerkte Schraeglage (Issue #165; Seiten, die schon ausgerichtet
     sind, fallen weg). Bei einem Grund steht er in ``erg["grund"]``.
+
+    Mit ``a["ersetzen"]`` (Issue #450) kommen nach ``erg["ersetzt"]`` die
+    Seiten, deren bisherige eigene Textebene der neuen weicht, und nach
+    ``erg["belassen"]`` die, deren Text sich nicht ersetzen laesst.
     """
     import pymupdf
 
@@ -268,16 +282,29 @@ def _vorbereiten(pfad: str, a: dict, erg: dict) -> tuple[dict[int, tuple[bytes, 
                 erg["grund"] = "geaendert"
                 return {}, {}, {}
             seite = doc[nr - 1]
-            if extract.hat_ocr_textebene(seite):
+            eigene = 0
+            if a.get("ersetzen"):
+                # Issue #450: eine frueher von PDFSM aufgelegte Textebene weicht der neuen (hier nur im Speicher,
+                # um zu sehen, was sonst an Text in der Seite steht); anderer Text wird nie angefasst
+                eigene = textebene_ki.ebenen_abhaengen(doc, seite)
+                if seite.get_text("text").strip():
+                    erg["belassen"].append(nr)
+                    continue
+            elif extract.hat_ocr_textebene(seite):
                 continue                    # schon erkannt (von uns oder einem anderen Programm)
-            if len(seite.get_text("text").strip()) >= a.get("min_zeichen", 25):
+            elif len(seite.get_text("text").strip()) >= a.get("min_zeichen", 25):
                 continue                    # die Seite hat inzwischen eigenen Text
             if info.get("hash") and extract._bild_hash(doc, seite) != info["hash"]:
                 erg["grund"] = "geaendert"  # anderes Bild: die Text-PDF passt nicht mehr
                 return {}, {}, {}
             lage = (seite.rotation + int(info.get("drehung") or 0)) % 360
             daten = info.get("ebene")
-            if daten is not None and geraderichten.ist_ausgerichtet(doc, seite):
+            if info.get("text") is not None:
+                # Text ohne Wortpositionen (KI): Text-PDF in der Groesse der angezeigten Seite
+                daten = textebene_ki.text_pdf(seite.rect.width, seite.rect.height, info["text"])
+                if daten is None:
+                    continue
+            elif daten is not None and geraderichten.ist_ausgerichtet(doc, seite):
                 # Schon ausgerichtet (Issue #165, z. B. von Hand): die Text-PDF im Cache stammt womoeglich aus der
                 # Seite davor und laege um den Winkel schief; aus der angezeigten Seite neu erkennen
                 daten = None
@@ -293,19 +320,37 @@ def _vorbereiten(pfad: str, a: dict, erg: dict) -> tuple[dict[int, tuple[bytes, 
                 erg["texte"][nr] = extract._saeubern(text)
             if ebene_hat_text(daten):
                 ebenen[nr] = (daten, lage)
+                if eigene:
+                    erg["ersetzt"].append(nr)
         return ebenen, drehen, gerade
     finally:
         doc.close()
 
 
+def _in_ausrichtung_einordnen(doc, seite) -> None:
+    """Den zuletzt angehaengten Inhalts-Stream vor das Ende einer Ausrichtung (Issue #165) setzen."""
+    inhalte = list(seite.get_contents())
+    if (len(inhalte) >= 3 and geraderichten.ist_ausgerichtet(doc, seite)
+            and (doc.xref_stream(inhalte[-2]) or b"") == geraderichten.ENDE):
+        neu = inhalte[:-2] + [inhalte[-1], inhalte[-2]]
+        doc.xref_set_key(seite.xref, "Contents", "[" + " ".join(f"{x} 0 R" for x in neu) + "]")
+
+
 def _schreiben_tmp(pfad: str, tmp: str, ebenen: dict[int, tuple[bytes, int]],
-                   drehen: dict[int, int] | None = None, gerade: dict[int, float] | None = None) -> dict[int, str]:
+                   drehen: dict[int, int] | None = None, gerade: dict[int, float] | None = None,
+                   ersetzen: list[int] | None = None) -> dict[int, str]:
     """Kopie anlegen, Seiten drehen, Textebenen auflegen, gerade ausrichten, inkrementell speichern.
 
     Das Original bleibt bytegleich der Anfang der neuen Datei. Ausgerichtet
     wird zuletzt, damit die Textebene mitdreht (Issue #165). Liefert die neuen
     Bild-Hashes der gedrehten Seiten (die Drehung gehoert zum Hash,
     ``extract._bild_hash``; das Ausrichten nicht).
+
+    ``ersetzen`` (Issue #450, nicht None = Textebenen ohne Wortpositionen):
+    Auf diesen Seiten wird vorher die bisherige eigene Textebene abgehaengt.
+    Auf einer schon ausgerichteten Seite (Issue #165) kommt die neue Ebene
+    vor den hinteren Stream der Ausrichtung, damit sich die Ausrichtung
+    weiter zuruecknehmen laesst (``gerade.ausrichtung_entfernen``).
     """
     import pymupdf
 
@@ -318,8 +363,12 @@ def _schreiben_tmp(pfad: str, tmp: str, ebenen: dict[int, tuple[bytes, int]],
         for nr, grad in sorted(drehen.items()):
             seite = doc[nr - 1]
             seite.set_rotation((seite.rotation + grad) % 360)
+        for nr in sorted(ersetzen or ()):
+            textebene_ki.ebenen_abhaengen(doc, doc[nr - 1])
         for nr, (daten, lage) in sorted(ebenen.items()):
             ebene_auflegen(doc[nr - 1], daten, lage)
+            if ersetzen is not None:
+                _in_ausrichtung_einordnen(doc, doc[nr - 1])
         for nr, winkel in sorted(gerade.items()):
             geraderichten.ausrichten(doc, doc[nr - 1], winkel)
         for nr in sorted(drehen):
@@ -358,14 +407,21 @@ def _rechteck(r) -> tuple:
     return tuple(round(v, 2) for v in (r.x0, r.y0, r.x1, r.y1))
 
 
+def _seitenbild(seite) -> bytes:
+    """Das gerenderte Seitenbild (72 dpi) zum Vergleich vorher/nachher."""
+    return seite.get_pixmap(alpha=False).samples
+
+
 def pruefen(original: str, neu: str, ebenen, drehen: dict[int, int] | None = None,
-            gerade: dict[int, float] | None = None) -> None:
+            gerade: dict[int, float] | None = None, sichtbar=()) -> None:
     """Die neue Datei gegen das Original pruefen; ``PruefungFehlgeschlagen`` bei jeder Abweichung.
 
     ``drehen`` (Issue #151): Diese Seiten muessen um so viel gedreht sein,
     alle anderen ungedreht wie im Original. ``gerade`` (Issue #165): Diese
     Seiten muessen um genau diesen Winkel ausgerichtet sein, alle anderen wie
-    im Original.
+    im Original. ``sichtbar`` (Issue #450): Diese Seiten muessen gerendert
+    genau so aussehen wie im Original (eine ersetzte Textebene darf nichts
+    Sichtbares mitnehmen).
     """
     drehen = drehen or {}
     gerade = gerade or {}
@@ -402,6 +458,9 @@ def pruefen(original: str, neu: str, ebenen, drehen: dict[int, int] | None = Non
             seite = b[nr - 1]
             if not seite.get_text("text").strip() or not extract.hat_ocr_textebene(seite):
                 raise PruefungFehlgeschlagen(tr("Seite {nr}: Textebene fehlt").format(nr=nr))
+        for nr in sichtbar:
+            if _seitenbild(a[nr - 1]) != _seitenbild(b[nr - 1]):
+                raise PruefungFehlgeschlagen(tr("Seite {nr}: sichtbarer Inhalt verändert").format(nr=nr))
     finally:
         b.close()
         a.close()
@@ -416,7 +475,9 @@ def datei_schreiben(a: dict) -> dict:
     Tesseract mit ``ocr``, sonst bleibt die Seite aus), ``drehen`` (Issue #151:
     ``{seite: {"hash": str|None, "grad": int}}``), ``gerade`` (Issue #165:
     ``{seite: {"hash": str|None, "winkel": float}}``), ``sicherung_ordner``,
-    ``min_zeichen``.
+    ``min_zeichen``. Issue #450 (``ki_auftrag``): Eine Seite kann statt
+    ``ebene`` einen ``text`` ohne Wortpositionen tragen, und ``ersetzen``
+    laesst eine frueher von PDFSM aufgelegte Textebene der neuen weichen.
 
     Ergebnis: ``status`` ``'geschrieben'`` | ``'vorhanden'`` (nichts zu tun, die
     Seiten tragen schon Text) | ``'uebersprungen'`` (``grund``, siehe
@@ -424,14 +485,16 @@ def datei_schreiben(a: dict) -> dict:
     ``gedreht`` (``{seite: grad}``) mit den neuen Bild-Hashes ``hashes``,
     ``gerade`` (``{seite: winkel}``), neu erkannte ``texte``, Groesse und
     Aenderungszeit vorher/nachher und ``sicherung``. ``gerade_hashes`` und
-    ``mit_ebene`` geben den Auftrag an ``ergebnis_eintragen`` weiter.
+    ``mit_ebene`` geben den Auftrag an ``ergebnis_eintragen`` weiter. Mit
+    ``ersetzen``: ``ersetzt`` (Seiten, deren bisherige Textebene ersetzt
+    wurde) und ``belassen`` (Seiten mit anderem Text, unveraendert).
     """
     pfad = a["pfad"]
     erg: dict = {"pfad": pfad, "status": "uebersprungen", "grund": None, "fehler": None, "seiten": [],
                  "gedreht": {}, "hashes": {}, "gerade": {}, "texte": {}, "groesse_vorher": None,
                  "mtime_ns_vorher": None, "groesse": None, "mtime_ns": None, "sicherung": None,
                  "gerade_hashes": [v.get("hash") for v in (a.get("gerade") or {}).values() if v.get("hash")],
-                 "mit_ebene": bool(a.get("seiten"))}
+                 "mit_ebene": bool(a.get("seiten")), "ersetzt": [], "belassen": []}
     try:
         st = os.stat(pfad)
     except OSError:
@@ -451,8 +514,12 @@ def datei_schreiben(a: dict) -> dict:
         if not ebenen and not drehen and not gerade:
             erg["status"] = "vorhanden"
             return erg
-        hashes = _schreiben_tmp(pfad, tmp, ebenen, drehen, gerade)
-        pruefen(pfad, tmp, ebenen, drehen, gerade)
+        if a.get("ersetzen"):
+            hashes = _schreiben_tmp(pfad, tmp, ebenen, drehen, gerade, erg["ersetzt"])
+            pruefen(pfad, tmp, ebenen, drehen, gerade, sorted(ebenen))
+        else:
+            hashes = _schreiben_tmp(pfad, tmp, ebenen, drehen, gerade)
+            pruefen(pfad, tmp, ebenen, drehen, gerade)
         sicherung = sichern(pfad, a["sicherung_ordner"])
         jetzt = os.stat(pfad)
         if (jetzt.st_size, jetzt.st_mtime_ns) != (st.st_size, st.st_mtime_ns):
@@ -575,6 +642,22 @@ def auftrag(con, d, konfig, ocr: dict | None, altbestand: bool = False) -> dict 
         return None
     return {"pfad": d["datei"], "groesse": d["groesse"], "mtime_ns": d["mtime_ns"], "seiten": seiten,
             "drehen": drehen, "gerade": gerade, "ocr": ocr, "sicherung_ordner": str(konfig.sicherung_ordner),
+            "min_zeichen": konfig.ocr_min_zeichen}
+
+
+def ki_auftrag(pfad: str, texte: dict[int, str], konfig) -> dict:
+    """Auftrag fuer ``datei_schreiben``: mit KI entzifferten Text als Textebene schreiben (Issue #450).
+
+    ``texte``: ``{seite: text}``. Der Text hat keine Wortpositionen; je Seite
+    entsteht eine unsichtbare Textebene ueber die ganze Seite
+    (``textebene_ki.text_pdf``). Eine fruehere eigene Textebene der Seite wird
+    ersetzt. Der Stand im Index wird nicht verglichen: Der Auftrag kommt aus
+    der Oberflaeche und gilt der Datei, wie sie jetzt ist.
+    """
+    seiten = {int(nr): {"hash": None, "ebene": None, "text": t, "drehung": 0}
+              for nr, t in texte.items() if t and t.strip()}
+    return {"pfad": pfad, "groesse": None, "mtime_ns": None, "seiten": seiten, "drehen": {}, "gerade": {},
+            "ocr": None, "ersetzen": True, "sicherung_ordner": str(konfig.sicherung_ordner),
             "min_zeichen": konfig.ocr_min_zeichen}
 
 
