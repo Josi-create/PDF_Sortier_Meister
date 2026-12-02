@@ -11184,3 +11184,19 @@ msgstr "The file with the back pages has more pages ({rueck}) than the one with 
 #: src/core/pdf_seiten.py
 msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
+
+#: src/gui/detail_panel.py
+msgid "Absetzbar"
+msgstr "Deductible"
+
+#: src/gui/detail_panel.py
+msgid "teilweise"
+msgstr "partly"
+
+#: src/gui/detail_panel.py
+msgid ""
+"Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt den\n"
+"Bruttobetrag bei „ja“ unter „Summe absetzbar“, bei „teilweise“ in einer eigenen Spalte."
+msgstr ""
+"Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\n"
+"under “Deductible total” for “yes”, and in a separate column for “partly”."

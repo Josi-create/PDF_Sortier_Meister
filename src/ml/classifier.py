@@ -362,6 +362,7 @@ class PDFClassifier:
         detected_date: str = None,
         new_filename: str = None,
         relative_path: str = None,
+        metadata: dict = None,
     ):
         """
         Lernt aus einer Benutzerentscheidung.
@@ -374,6 +375,8 @@ class PDFClassifier:
             detected_date: Erkanntes Datum
             new_filename: Neuer Dateiname
             relative_path: Relativer Pfad (z.B. "Steuer 2026/Banken")
+            metadata: Angaben des Detailbereichs (Steuerjahr, Betrag, Absetzbar ...) fuer
+                die Steuerauswertung (Issue #511)
         """
         # In Datenbank speichern
         self.db.add_sorting_entry(
@@ -387,6 +390,7 @@ class PDFClassifier:
             new_filename=new_filename,
             confidence=1.0,
             target_relative_path=relative_path,
+            metadata=metadata,
         )
 
         # Modell im Hintergrund neu trainieren (entprellt) - das Verschieben

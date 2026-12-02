@@ -274,6 +274,7 @@ class HierhinKopierenMixin:
                 extracted_text=text,
                 keywords=keywords,
                 relative_path=relative_path,
+                metadata=metadata,  # Issue #511: Steuerjahr, Betrag, Absetzbar fuer die Steuerauswertung
             )
 
         # Umbenennung lernen (falls Name geaendert)

@@ -8,6 +8,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **„Absetzbar“ im Detailbereich** (#511): Neben den übrigen Steuerangaben gibt es das
+  Auswahlfeld **Absetzbar** mit ja, teilweise und nein. Es zeigt den Wert, der schon am Dokument
+  notiert ist, und wird wie die anderen Felder mit „Metadaten speichern“ bzw. beim Ablegen
+  übernommen. Die **Steuerauswertung** (Extras) zählt abgelegte Belege mit „ja“ unter „Summe
+  absetzbar“ und mit „teilweise“ in der eigenen Spalte. Dafür übernimmt das Programm beim Ablegen
+  jetzt auch Steuerjahr, Beträge und Kategorie aus dem Detailbereich in die Auswertung; bisher
+  blieb sie dadurch meist leer. Belege, die schon vorher abgelegt wurden, erscheinen dort weiter
+  nicht.
 - **PDF bearbeiten mit LibreOffice Draw** (#335): Im Rechtsklick-Menü der Kachel öffnet **PDF
   bearbeiten (LibreOffice)…** die Datei in LibreOffice Draw, damit sich Text ändern, schwärzen
   oder etwas einfügen lässt. Nach „Exportieren als PDF…“ übernimmt das Programm die neue

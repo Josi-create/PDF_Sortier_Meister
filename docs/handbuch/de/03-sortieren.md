@@ -83,7 +83,9 @@ Damit PDFSM dich selbst nicht für den Korrespondenten hält, trägst du deinen 
 
 **Extras › Steuerauswertung...** zeigt je Steuerjahr und Kategorie die Anzahl der Dokumente und
 die Summen brutto, netto und absetzbar. Grundlage sind alle sortierten Dokumente, bei denen ein
-Steuerjahr gespeichert ist.
+Steuerjahr gespeichert ist. Ob ein Beleg absetzbar ist, wählen Sie vor dem Ablegen im
+Detailbereich im Feld **„Absetzbar“** (ja, teilweise oder nein); mit „Metadaten speichern“ wird
+die Angabe am Dokument notiert.
 
 - **„Summe absetzbar“** enthält nur Belege, die als absetzbar markiert sind.
 - **„Summe teilweise absetzbar“** nennt den Bruttobetrag der Belege, die als „teilweise“
