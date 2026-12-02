@@ -60,13 +60,19 @@ def wort_einfuegen(name: str, wort: str) -> str:
     return f"{p.stem}_{wort}{p.suffix}"
 
 
+def _wortsprache() -> str:
+    """Sprache der Woerter im Prompt: wie die uebrigen KI-Vorschlaege (Issue #454)."""
+    from src.core import ki_sprache
+    return "englisch (in English)" if ki_sprache.ki_sprache() == ki_sprache.ENGLISCH else "deutsch"
+
+
 def ki_prompt(name: str, texte: Sequence[str]) -> str:
     """Bittet um je ein Unterscheidungswort fuer Dokumente, die denselben Namen bekaemen."""
     teile = [
         f"Die folgenden {len(texte)} Dokumente sollen alle den Dateinamen \"{name}\" bekommen.",
         "Finde heraus, worin sie sich inhaltlich unterscheiden (z.B. Objekt, Gebaeudeteil, "
         "Leistung, Zeitraum, Vertragsnummer), und nenne fuer jedes Dokument EIN kurzes "
-        "Unterscheidungswort (1-3 Woerter, deutsch, keine Wiederholung des Dateinamens).",
+        f"Unterscheidungswort (1-3 Woerter, {_wortsprache()}, keine Wiederholung des Dateinamens).",
         "Die Woerter muessen sich voneinander unterscheiden.",
         'Antworte nur mit JSON: {"unterschiede": ["Wort fuer Dokument 1", "Wort fuer Dokument 2", ...]}',
         "",
