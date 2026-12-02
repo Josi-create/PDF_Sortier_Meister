@@ -11,6 +11,11 @@ Scanned PDFs often contain only an image. PDFSM recognises the text itself (OCR)
 scan, the first five pages are read immediately, the rest in the background by the document
 search.
 
+Text recognition on clicking has a time limit of three minutes per file. If it takes longer,
+PDFSM carries on with the text recognised so far, and the middle column says e.g. "Text
+recognition took too long, suggestions without pages 3 to 5". Waiting for the AI's answer does
+not count towards this limit.
+
 ## The first analysis with Ollama takes long
 
 On the first call after start, Ollama loads the model into memory. This takes one to two minutes,
@@ -56,6 +61,11 @@ data?"). The full path is also shown in the "Background analysis" window, in the
 file:"; it opens with a double-click on the AI indicator at the bottom right of the status bar.
 The last 30 to 50 lines are usually enough. The file contains file names, so have a quick look
 at the lines before you post them publicly.
+
+If the window does not respond for more than 10 seconds ("Not responding"), PDFSM writes to the
+log by itself where in the program it currently is, and afterwards how long the standstill
+lasted. If the program was closed in the meantime, the entry is in the log after the next
+start. So for a freeze the log file helps in particular.
 
 ## Support
 

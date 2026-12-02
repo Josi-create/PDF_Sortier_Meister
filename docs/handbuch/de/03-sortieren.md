@@ -50,6 +50,11 @@ landen sie im Suchindex.
   Suche und vom Chat gefunden.
 - **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
   „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden.
+- Zur **Einheit** merkt sich PDFSM beim Ablegen den Ordner und schlägt ihn beim nächsten
+  Dokument derselben Einheit oben vor. **Extras › Gelernte Einheiten...** zeigt diese
+  Zuordnungen als Liste: Einheit, Zähler / Vertragskonto, Ordner und wie oft dorthin abgelegt
+  wurde. Stimmt eine Zeile nicht, entfernt „Löschen“ sie nach einer Rückfrage; der Ordner wird
+  für diese Einheit dann nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert.
 
 ## Korrespondenten
 

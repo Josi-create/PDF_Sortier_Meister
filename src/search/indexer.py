@@ -323,6 +323,7 @@ class Indexer:
 
     # mbox-Zwischenstand (bis wohin lueckenlos gelesen) hoechstens alle 30 s sichern
     MBOX_STAND_INTERVALL_S = 30
+    POOL_ENDE_WARTEN_S = 5      # so lange wartet _pool_beenden hoechstens auf das Einsammeln der Arbeitsprozesse
 
     def __init__(self, konfig: SearchConfig, hintergrund: bool = False, max_minuten: float = 0,
                  synchron: bool = False, nur_leerlauf: bool = False):
@@ -363,18 +364,31 @@ class Indexer:
     def _pool_beenden(self) -> None:
         if self.pool is None:
             return
+        # Der Verwaltungs-Thread des Pools sammelt die beendeten Arbeitsprozesse ein. Auf ihn wird
+        # unten kurz gewartet: Erst danach sind die Prozesse wirklich weg (unter Linux/macOS sonst
+        # fuer einen Moment noch nicht abgeholt, ``is_alive()`` meldet sie dann faelschlich als lebend),
+        # und ein neuer Pool startet nicht neben den Resten des alten.
+        verwalter = getattr(self.pool, "_executor_manager_thread", None)
         try:
             if hasattr(self.pool, "kill_workers"):          # ab Python 3.14
                 self.pool.kill_workers()
             else:                                            # Python 3.11: Arbeitsprozesse selbst beenden
-                for p in list(getattr(self.pool, "_processes", {}).values()):
-                    p.kill()
+                for p in list((getattr(self.pool, "_processes", None) or {}).values()):
+                    try:
+                        p.kill()
+                    except Exception:                        # einer schon weg: die uebrigen trotzdem beenden
+                        pass
         except Exception:
             pass
         try:
             self.pool.shutdown(wait=False, cancel_futures=True)
         except Exception:
             pass
+        if verwalter is not None:
+            try:
+                verwalter.join(self.POOL_ENDE_WARTEN_S)      # begrenzt: ein Haenger hier darf den Lauf nicht anhalten
+            except Exception:
+                pass
         self.pool = None
 
     def _einreichen(self, a: Auftrag) -> None:
