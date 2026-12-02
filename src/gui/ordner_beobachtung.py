@@ -268,12 +268,14 @@ class OrdnerBeobachtung(QObject):
                 return
             self._unterordner_anwenden(lauf)
 
-        ende = time.monotonic() + self.PORTION_MS / 1000.0
+        # perf_counter, nicht monotonic: Unter Windows zaehlt monotonic in Schritten von rund 16 ms,
+        # eine Portion von 15 ms war damit zufaellig zwischen 0 und 16 ms lang
+        ende = time.perf_counter() + self.PORTION_MS / 1000.0
         kacheln = {w.pdf_path: w for w in fenster.pdf_widgets}
 
         # 1) Verschwundene Dateien
         anzahl = 0
-        while self._weg and anzahl < self.KACHELN_JE_PORTION and time.monotonic() < ende:
+        while self._weg and anzahl < self.KACHELN_JE_PORTION and time.perf_counter() < ende:
             name = next(iter(self._weg))
             del self._weg[name]
             pfad = lauf.ordner / name
@@ -294,7 +296,7 @@ class OrdnerBeobachtung(QObject):
             fenster._doppelte_im_ordner.anstossen()  # Issue #245
 
         # 2) Geaenderte Dateien (z. B. hat der Scanner Seiten angehaengt): Bild und Analyse neu
-        while self._geaendert and time.monotonic() < ende and not self._gedrosselt():
+        while self._geaendert and time.perf_counter() < ende and not self._gedrosselt():
             name = next(iter(self._geaendert))
             del self._geaendert[name]
             self._auffrischen(lauf.ordner / name, kacheln)
@@ -313,7 +315,7 @@ class OrdnerBeobachtung(QObject):
             self._scan_auswaehlen(lauf, neue)
             return
         anzahl = 0
-        while (self._neu and anzahl < self.KACHELN_JE_PORTION and time.monotonic() < ende
+        while (self._neu and anzahl < self.KACHELN_JE_PORTION and time.perf_counter() < ende
                and not self._gedrosselt()):
             name = next(iter(self._neu))
             del self._neu[name]
