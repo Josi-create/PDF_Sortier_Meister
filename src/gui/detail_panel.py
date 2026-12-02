@@ -546,7 +546,7 @@ class DetailPanel(QWidget):
                 input_field.setPlaceholderText(f"{field_label}...")
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
                 if field_key == "buchungsdatum":
-                    input_field.setPlaceholderText("z. B. 3.5.24")
+                    input_field.setPlaceholderText(tr("z. B. 3.5.24"))
                     # Vor dem allgemeinen textChanged-Handler: Steuerjahr nachziehen
                     input_field.textChanged.connect(self._on_date_field_changed)
                     input_field.editingFinished.connect(self._normalize_date_field)
@@ -897,7 +897,8 @@ class DetailPanel(QWidget):
             if kategorie:
                 details.append(kategorie)
             if betrag:
-                details.append(f"{betrag} EUR")
+                # Issue #485: die Waehrung des Dokuments, nicht fest EUR
+                details.append(f"{betrag} {r.get('waehrung') or ''}".strip())
             if steuerjahr:
                 details.append(f"SJ {steuerjahr}")
             line2 = " | ".join(details) if details else ""
