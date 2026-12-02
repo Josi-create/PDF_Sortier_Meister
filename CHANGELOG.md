@@ -63,6 +63,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   absetzbar markiert sind, zählten bisher still mit 0,00. Jetzt steht ihr Bruttobetrag in einer
   eigenen Spalte, in der Tabelle und in der CSV-Datei. Den absetzbaren Anteil kennt das Programm
   nicht; „Summe absetzbar“ enthält weiter nur die Belege mit „ja“.
+- **Fristen aus Dokumenten erkennen und in den Kalender übernehmen** (#393): Unter
+  *Einstellungen › Allgemein › KI-Assistent* lässt sich optional „Fristen aus Dokumenten
+  erkennen“ einschalten (Standard: aus). Bei der normalen KI-Analyse nennt die KI dann ein im
+  Dokument stehendes Fristdatum samt kurzem Grund (z. B. Zahlungsziel, Einspruch bis). Im
+  Detailbereich erscheint das Feld **Frist** mit dem Knopf **In den Kalender** (erzeugt eine
+  `.ics`-Datei mit Erinnerung am Vortag für das Standard-Kalenderprogramm); im Reiter „Suche“
+  gibt es den Filter **Frist in den nächsten 30 Tagen**.
 - **Einstellungen: Suchfeld und Reiter „Erweitert“** (#317): Über den Reitern des
   Einstellungsfensters steht jetzt das Feld **Einstellung suchen** (auch mit Strg+F). Es
   durchsucht die Überschriften der Gruppen und die Beschriftungen der Felder aller Reiter, Groß-

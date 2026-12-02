@@ -25,6 +25,7 @@ from PyQt6.QtCore import QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
@@ -45,6 +46,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from src.core import fristen
 from src.core.office_convert import ist_sortierbar
 from src.gui import farben
 from src.gui.farben import css, farbe, stil
@@ -234,6 +236,9 @@ def metadaten_zeile(d: dict) -> str:
             teile.append(str(d["betrag"]))
     if d.get("buchungsdatum"):
         teile.append(str(d["buchungsdatum"]))
+    frist = fristen.anzeige(d.get("frist"), d.get("frist_text") or "")
+    if frist:  # Issue #393
+        teile.append(tr("Frist {frist}").format(frist=frist))
     return " · ".join(str(x) for x in teile if x)
 
 
@@ -795,6 +800,16 @@ class SearchView(QWidget):
         filter3.addWidget(self.betrag_bis_spin)
         lay.addLayout(filter3)
 
+        # Issue #393: nur Dokumente, deren Frist bald ablaeuft (sichtbar nur mit eingeschalteter Erkennung)
+        self.frist_check = QCheckBox(
+            tr("Frist in den nächsten {tage} Tagen").format(tage=fristen.FILTER_TAGE))
+        self.frist_check.setToolTip(
+            tr("Nur Dokumente zeigen, deren Frist von heute bis in {tage} Tagen abläuft;\n"
+               "ohne Suchbegriff steht die nächste Frist oben.").format(tage=fristen.FILTER_TAGE))
+        self.frist_check.toggled.connect(lambda _an: self._filter_geaendert())
+        self.frist_check.setVisible(fristen.aktiv(self.config))
+        lay.addWidget(self.frist_check)
+
         self.count_label = QLabel("")
         stil(self.count_label, "color: $grau_66;")
         self.count_label.setWordWrap(True)
@@ -971,6 +986,11 @@ class SearchView(QWidget):
         for b in (self.index_button, self.index_all_button, self.refresh_button):
             b.setEnabled(aktiv)
         self.web_button.setVisible(aktiv and bool(self.konfig.web_aktiv))
+        if not fristen.aktiv(self.config) and self.frist_check.isChecked():
+            self.frist_check.blockSignals(True)
+            self.frist_check.setChecked(False)  # Issue #393: kein unsichtbarer Filter
+            self.frist_check.blockSignals(False)
+        self.frist_check.setVisible(fristen.aktiv(self.config))
         self._generation += 1
         self._vorschau_generation += 1
         self._status_timer.stop()
@@ -1067,6 +1087,8 @@ class SearchView(QWidget):
             args["betrag_von"] = self.betrag_von_spin.value()
         if self.betrag_bis_spin.value() > 0:
             args["betrag_bis"] = self.betrag_bis_spin.value()
+        if self.frist_check.isChecked():
+            args["frist_tage"] = fristen.FILTER_TAGE  # Issue #393
         return args
 
     def _hat_filter(self) -> bool:
@@ -1115,7 +1137,7 @@ class SearchView(QWidget):
         """Suchfeld, Filter und Trefferliste zuruecksetzen (Werkzeugleiste „Suche leeren“)."""
         self._tipp_timer.stop()
         felder = (self.search_edit, self.ordner_edit, self.zeitraum_edit, self.betrag_von_spin,
-                  self.betrag_bis_spin, *self.meta_combos.values())
+                  self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1126,6 +1148,7 @@ class SearchView(QWidget):
                 combo.setCurrentIndex(0)
             for spin in (self.betrag_von_spin, self.betrag_bis_spin):
                 spin.setValue(0.0)
+            self.frist_check.setChecked(False)
             self._zeitraum_zuruecksetzen()
         finally:
             for w in felder:
@@ -1152,7 +1175,7 @@ class SearchView(QWidget):
         Konfiguration) werden uebergangen.
         """
         felder = (self.search_edit, self.sort_combo, self.ordner_edit, self.zeitraum_edit,
-                  self.betrag_von_spin, self.betrag_bis_spin, *self.meta_combos.values())
+                  self.betrag_von_spin, self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1172,6 +1195,8 @@ class SearchView(QWidget):
                     spin.setValue(float(zustand.get(feld) or 0))
                 except (TypeError, ValueError):
                     spin.setValue(0.0)
+            # Issue #393: ohne eingeschaltete Erkennung bleibt der (dann unsichtbare) Filter aus
+            self.frist_check.setChecked(bool(zustand.get("frist_tage")) and fristen.aktiv(self.config))
         finally:
             for w in felder:
                 w.blockSignals(False)

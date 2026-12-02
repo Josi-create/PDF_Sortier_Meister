@@ -41,6 +41,7 @@ from PyQt6.QtWidgets import (
 logger = logging.getLogger(__name__)
 
 from src.core import datum_eingabe
+from src.core import fristen
 from src.core import schlagwoerter as schlagwort_regeln
 from src.core.document_date import bezugsjahr, is_iso_date, parse_user_date
 from src.gui.farben import css, melder, qfarbe, stil
@@ -200,6 +201,8 @@ class DetailPanel(QWidget):
     korrespondent_dokumente_requested = pyqtSignal(str)
     # Issue #382: geaenderte Notiz von selbst speichern (PDF, Notiztext; "" = entfernen)
     notiz_speichern_requested = pyqtSignal(Path, str)
+    # Issue #393: Knopf „In den Kalender“ - Termin (frist, titel, beschreibung, kennung) als .ics oeffnen
+    frist_kalender_requested = pyqtSignal(dict)
     # Welches Dokument die Vorschau gerade zeigt (Auswahl oder Chat-Quelle), None = keins.
     # Der Chat links zeigt damit oben Name und Ordner an.
     vorschau_dokument_geaendert = pyqtSignal(object)
@@ -450,6 +453,7 @@ class DetailPanel(QWidget):
             ("mwst_satz", tr("MwSt-Satz")),
             ("iban", "IBAN"),
             ("einheit", tr("Einheit")),  # Issue #257
+            ("frist", tr("Frist")),  # Issue #393: eigene Zeile mit Text und Knopf, nur bei eingeschaltetem Schalter
             ("schlagwoerter", tr("Schlagwörter")),  # Issue #231
             ("description", tr("Zusammenfassung")),
             ("notiz", tr("Notiz")),  # Issue #298
@@ -477,6 +481,11 @@ class DetailPanel(QWidget):
                 "Beim Ablegen merkt sich das Programm den Ordner dieser Einheit.")
             ),
             "steuerjahr": tr("Steuerjahr, dem dieses Dokument zugeordnet wird."),
+            "frist": (
+                tr("Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\n"
+                "Die KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\n"
+                "Frei eintippen wie beim Datum (15.12.26); gespeichert wird JJJJ-MM-TT.")
+            ),
             "schlagwoerter": (
                 tr("Zusätzliche Themen neben dem Ordner, mehrere durch Komma getrennt.\n"
                 "Ebenen mit Schrägstrich: „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden.\n"
@@ -492,7 +501,8 @@ class DetailPanel(QWidget):
 
         # Zweispaltig, damit unten mehr Platz fuer die PDF-Vorschau bleibt:
         # Datum|Steuerjahr, Kategorie|Korrespondent, Netto|Brutto, Waehrung|MwSt,
-        # IBAN|Einheit; Schlagwoerter und Zusammenfassung laufen ueber die volle Breite.
+        # IBAN|Einheit, Frist (Issue #393, volle Breite); Schlagwoerter und Zusammenfassung
+        # laufen ueber die volle Breite.
         grid = QGridLayout()
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(3)
@@ -555,6 +565,8 @@ class DetailPanel(QWidget):
                     self._date_hint.setVisible(False)
                     cell_layout.addWidget(self._date_hint)
                     grid.addWidget(cell, row_idx, col * 2 + 1, 1, span)
+                elif field_key == "frist":
+                    grid.addWidget(self._frist_zeile_bauen(label, input_field), row_idx, col * 2 + 1, 1, span)
                 else:
                     grid.addWidget(input_field, row_idx, col * 2 + 1, 1, span)
 
@@ -571,6 +583,7 @@ class DetailPanel(QWidget):
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
         metadata_layout.addLayout(grid)
+        self._frist_zeigen(fristen.aktiv())
 
         # Buttons: KI + Speichern
         btn_row = QHBoxLayout()
@@ -985,9 +998,13 @@ class DetailPanel(QWidget):
                 value = input_field.toPlainText().strip()
             else:
                 value = input_field.text().strip()
-            if field_key == "buchungsdatum":
+            if field_key in ("frist", "frist_text") and not self._frist_aktiv:
+                continue  # Issue #393: ausgeschaltet - die Frist der Datei bleibt unberuehrt
+            if field_key in ("buchungsdatum", "frist"):
                 # Nur ein lesbares Datum wird gespeichert - als JJJJ-MM-TT
                 value = _datum_iso(value) or ""
+            elif field_key == "frist_text":
+                value = fristen.text_saeubern(value)
             elif field_key == "schlagwoerter":
                 # Normalform: "Steuer/Werbungskosten, Haus" (ohne doppelte, ohne leere Eintraege)
                 # Neu getippte Eintraege in der schon vorhandenen Schreibweise (Issue #314); was das
@@ -997,6 +1014,8 @@ class DetailPanel(QWidget):
                     behalten=self._saved_metadata_snapshot.get("schlagwoerter")))
             if value:
                 metadata[field_key] = value
+        if "frist" not in metadata:
+            metadata.pop("frist_text", None)  # ohne Frist kein Text zur Frist
         return metadata
 
     def current_date(self) -> Optional[str]:
@@ -1023,6 +1042,99 @@ class DetailPanel(QWidget):
     def hat_gespeicherte_notiz(self) -> bool:
         """Steht in der angezeigten PDF eine Notiz? Dann heisst ein leeres Feld "entfernen" (Issue #298)."""
         return bool(self._saved_metadata_snapshot.get("notiz"))
+
+    # --- Feld "Frist" (Issue #393) --------------------------------------- #
+
+    def _frist_zeile_bauen(self, label: QLabel, datum_feld: QLineEdit) -> QWidget:
+        """Zeile "Frist": Datum, kurzer Text ("Einspruch bis") und der Knopf „In den Kalender“."""
+        zelle = QWidget()
+        zeile = QHBoxLayout(zelle)
+        zeile.setContentsMargins(0, 0, 0, 0)
+        zeile.setSpacing(4)
+        datum_feld.setPlaceholderText(tr("z. B. 15.12.26"))
+        datum_feld.setMaximumWidth(96)
+        datum_feld.editingFinished.connect(self._frist_normalisieren)
+        datum_feld.textChanged.connect(self._frist_knopf_aktualisieren)
+        zeile.addWidget(datum_feld)
+
+        text_feld = QLineEdit()
+        text_feld.setPlaceholderText(tr("wofür, z. B. Einspruch bis"))
+        text_feld.setMaxLength(fristen.TEXT_MAX_ZEICHEN)
+        text_feld.setStyleSheet("font-size: 10px; padding: 2px;")
+        text_feld.setToolTip(tr("Kurz, was bis zu diesem Tag zu tun ist, z. B. „Zahlung bis“ oder „Einspruch bis“.\n"
+                                "Steht im Titel des Kalendertermins."))
+        text_feld.textChanged.connect(self._on_metadata_user_edit)
+        self._metadata_inputs["frist_text"] = text_feld
+        self._field_base_styles["frist_text"] = text_feld.styleSheet()
+        zeile.addWidget(text_feld, 1)
+
+        self.frist_kalender_btn = QPushButton(tr("In den Kalender"))
+        self.frist_kalender_btn.setToolTip(
+            tr("Erzeugt einen ganztägigen Termin am Tag der Frist mit Erinnerung am Vortag (Datei .ics)\n"
+               "und öffnet ihn im Kalenderprogramm dieses Rechners, z. B. Outlook, Apple Kalender\n"
+               "oder Thunderbird. Dort bestätigen Sie den Termin.")
+        )
+        self.frist_kalender_btn.setStyleSheet("font-size: 10px; padding: 2px 8px;")
+        self.frist_kalender_btn.setEnabled(False)
+        self.frist_kalender_btn.clicked.connect(self._frist_in_kalender)
+        zeile.addWidget(self.frist_kalender_btn)
+        self._frist_widgets = (label, zelle)
+        return zelle
+
+    def _frist_zeigen(self, aktiv: bool) -> None:
+        """Zeile "Frist" nur zeigen, wenn die Fristen-Erkennung in den Einstellungen an ist."""
+        self._frist_aktiv = bool(aktiv)
+        for widget in getattr(self, "_frist_widgets", ()):
+            widget.setVisible(self._frist_aktiv)
+
+    def _frist_normalisieren(self) -> None:
+        """Nach der Eingabe: "15.12.26" -> "2026-12-15"; Unlesbares bleibt stehen."""
+        widget = self._metadata_inputs.get("frist")
+        iso = _datum_iso(widget.text()) if widget is not None else None
+        if iso and widget.text().strip() != iso:
+            widget.setText(iso)
+
+    def _frist_knopf_aktualisieren(self, *_args) -> None:
+        widget = self._metadata_inputs.get("frist")
+        self.frist_kalender_btn.setEnabled(
+            self._current_pdf is not None and widget is not None and _datum_iso(widget.text()) is not None)
+
+    def frist_termin(self) -> Optional[dict]:
+        """Angaben fuer den Kalendertermin zur Frist im Feld; None ohne Dokument oder lesbares Datum."""
+        widget = self._metadata_inputs.get("frist")
+        iso = _datum_iso(widget.text()) if widget is not None else None
+        if not iso or self._current_pdf is None or not self._frist_aktiv:
+            return None
+        pdf = self._current_pdf
+        name = self.get_new_name() or pdf.name
+        return {
+            "frist": iso,
+            "titel": fristen.termin_titel(self._metadata_inputs["frist_text"].text(),
+                                          self._metadata_inputs["korrespondent"].text(), name),
+            "beschreibung": tr("Dokument: {name}\nOrdner: {ordner}").format(name=name, ordner=pdf.parent),
+            "kennung": name,
+        }
+
+    def _frist_in_kalender(self) -> None:
+        termin = self.frist_termin()
+        if termin:
+            self.frist_kalender_requested.emit(termin)
+
+    def hat_gespeicherte_frist(self) -> bool:
+        """Steht in der angezeigten PDF eine Frist? Dann heisst ein leeres Feld "entfernen"."""
+        return self._frist_aktiv and bool(self._saved_metadata_snapshot.get("frist"))
+
+    def mit_frist_leerung(self, metadata: dict) -> dict:
+        """Metadaten zum Speichern: eine geleerte Frist bzw. ihr geleerter Text als ``""`` (= entfernen)."""
+        metadata = dict(metadata or {})
+        if not self._frist_aktiv:
+            return metadata
+        if "frist" not in metadata:
+            if self._saved_metadata_snapshot.get("frist"):
+                metadata["frist"] = ""
+        elif "frist_text" not in metadata and self._saved_metadata_snapshot.get("frist_text"):
+            metadata["frist_text"] = ""
+        return metadata
 
     # --- Notiz speichert sich von selbst (Issue #382; Feld verlassen: eventFilter) --- #
 
@@ -1185,6 +1297,9 @@ class DetailPanel(QWidget):
             "schlagwoerter": pdf_meta.schlagwoerter,
             "notiz": pdf_meta.notiz,  # Issue #298
         }
+        if self._frist_aktiv:  # Issue #393
+            field_map["frist"] = pdf_meta.frist
+            field_map["frist_text"] = pdf_meta.frist_text
         pdf_keys = set()
         for key, value in field_map.items():
             if value:
@@ -1762,6 +1877,9 @@ class DetailPanel(QWidget):
             enabled = bool(get_config().get("folder_naming_enabled", False))
         except Exception:
             enabled = False
+        if fristen.aktiv() != self._frist_aktiv:  # Issue #393: Schalter in den Einstellungen
+            self._frist_zeigen(fristen.aktiv())
+            self._refresh_save_btn()
         self.folder_naming_checkbox.blockSignals(True)
         self.folder_naming_checkbox.setChecked(enabled)
         self.folder_naming_checkbox.blockSignals(False)

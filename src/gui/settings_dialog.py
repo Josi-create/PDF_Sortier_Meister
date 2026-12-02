@@ -1204,6 +1204,18 @@ class SettingsDialog(QDialog):
         )
         display_layout.addRow(self.doppelte_hinweis_check)
 
+        # Issue #393: Fristen aus Dokumenten erkennen (Standard aus)
+        self.fristen_erkennen_check = QCheckBox(tr("Fristen aus Dokumenten erkennen (Zahlungsziel, Einspruch)"))
+        self.fristen_erkennen_check.setChecked(False)
+        self.fristen_erkennen_check.setToolTip(
+            tr("Die KI nennt bei der normalen Analyse zusätzlich den Tag, bis zu dem ein Dokument\n"
+            "etwas verlangt, z. B. Zahlung oder Einspruch – ohne zusätzliche KI-Anfrage und nur,\n"
+            "wenn der Tag als Datum im Dokument steht. Rechts erscheint das Feld „Frist“ mit dem\n"
+            "Knopf „In den Kalender“, im Reiter „Suche“ der Filter „Frist in den nächsten 30 Tagen“.\n"
+            "Das Programm erinnert nicht selbst; das übernimmt Ihr Kalender.")
+        )
+        display_layout.addRow(self.fristen_erkennen_check)
+
         layout.addWidget(display_group)
 
         # Issue #270: Scanprogramm fuer den Knopf „Jetzt scannen“
@@ -3176,6 +3188,7 @@ class SettingsDialog(QDialog):
         self.suggest_new_folders_check.setChecked(bool(self.config.get("suggest_new_folders", True)))
         self.scan_ordner_beobachten_check.setChecked(bool(self.config.get("scan_ordner_beobachten", True)))
         self.doppelte_hinweis_check.setChecked(bool(self.config.get("doppelte_hinweis", True)))
+        self.fristen_erkennen_check.setChecked(bool(self.config.get("fristen_erkennen", False)))
         self.scan_programm_input.setText(self.config.get("scan_programm", "") or "")
         self.scan_eingang_input.setText(self.config.get(scan_eingang.KONFIG_ORDNER, "") or "")
         self.scan_eingang_auto_check.setChecked(bool(self.config.get(scan_eingang.KONFIG_AUTOMATISCH, False)))
@@ -3298,6 +3311,7 @@ class SettingsDialog(QDialog):
         self.config.set("suggest_new_folders", self.suggest_new_folders_check.isChecked())
         self.config.set("scan_ordner_beobachten", self.scan_ordner_beobachten_check.isChecked())
         self.config.set("doppelte_hinweis", self.doppelte_hinweis_check.isChecked())
+        self.config.set("fristen_erkennen", self.fristen_erkennen_check.isChecked())
         self.config.set("scan_programm", scan_programm.bereinigt(self.scan_programm_input.text()))
         self.config.set(scan_eingang.KONFIG_ORDNER, scan_programm.bereinigt(self.scan_eingang_input.text()))
         self.config.set(scan_eingang.KONFIG_AUTOMATISCH, self.scan_eingang_auto_check.isChecked())

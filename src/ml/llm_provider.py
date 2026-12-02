@@ -125,6 +125,14 @@ METADATA_KEY_ALIASES: dict[str, str] = {
     "zaehlernummer": "einheit_kennung",
     "zählernummer": "einheit_kennung",
     "vertragskonto": "einheit_kennung",
+    # Frist aus dem Dokument (Issue #393): Tag und kurzer Text ("Einspruch bis")
+    "frist": "frist",
+    "fristdatum": "frist",
+    "frist_datum": "frist",
+    "deadline": "frist",
+    "frist_text": "frist_text",
+    "fristtext": "frist_text",
+    "frist_art": "frist_text",
 }
 
 # So viele der meistbenutzten Schlagwoerter nennt der Prompt der KI zur Auswahl (Issue #231)
@@ -202,6 +210,26 @@ def normalize_metadata_date(metadata: dict) -> dict:
         result["buchungsdatum"] = iso
     else:
         del result["buchungsdatum"]
+    return result
+
+
+def normalize_metadata_frist(metadata: dict) -> dict:
+    """Bringt ``frist`` auf ``JJJJ-MM-TT`` und ``frist_text`` auf eine kurze Zeile (Issue #393).
+
+    Eine unlesbare Frist faellt weg, ein Text ohne Frist ebenso.
+    """
+    if not isinstance(metadata, dict) or not ("frist" in metadata or "frist_text" in metadata):
+        return metadata
+    from src.core import fristen
+    from src.core.document_date import parse_user_date
+
+    result = dict(metadata)
+    iso = parse_user_date(str(result.pop("frist", "") or ""))
+    text = fristen.text_saeubern(result.pop("frist_text", ""))
+    if iso:
+        result["frist"] = iso
+        if text:
+            result["frist_text"] = text
     return result
 
 
@@ -768,6 +796,11 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
         from src.core import einheiten
         einheit_info = einheiten.fuer_prompt()
 
+        # Issue #393: Frist nur abfragen, wenn der Schalter in den Einstellungen an ist
+        from src.core import fristen
+        frist_regel = fristen.PROMPT_REGEL if fristen.aktiv() else ""
+        frist_field = fristen.PROMPT_FELDER if fristen.aktiv() else ""
+
         # Issue #454: Sprache der Vorschlaege (fuer Deutsch bleibt der Prompt unveraendert)
         englisch = ki_sprache.ki_sprache() == ki_sprache.ENGLISCH
         sprach_info = ki_sprache.sprachanweisung(
@@ -831,7 +864,7 @@ REGELN FÜR DEN DATEINAMEN:
    Weicht die Einheit von der Rechnungsanschrift ab oder gehört das Dokument zu einer oben
    genannten bekannten Einheit des Nutzers, nimm die Wohnung bzw. Lage kurz in den Dateinamen
    auf (z.B. Whg-2), soweit Muster und Beispiele des Nutzers das zulassen.
-{korrespondent_regel}{sprach_info}
+{frist_regel}{korrespondent_regel}{sprach_info}
 Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
 {{
   "filename": "{name_beispiel}",
@@ -848,7 +881,7 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
     "datum": "JJJJ-MM-TT (Datum des Dokuments) oder UNBEKANNT",
     "steuerjahr": "JJJJ oder UNBEKANNT",
     "einheit": "Verbrauchsstelle/Lieferanschrift kurz (Regel 8) oder UNBEKANNT",
-    "einheit_kennung": "Zählernummer oder Vertragskonto der Einheit oder UNBEKANNT",{zielordner_field}{schlagwort_field}
+    "einheit_kennung": "Zählernummer oder Vertragskonto der Einheit oder UNBEKANNT",{frist_field}{zielordner_field}{schlagwort_field}
     "beschreibung": "{summary_hint}"
   }}
 }}"""
@@ -1011,9 +1044,9 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
 
             # Metadaten-Schluessel vereinheitlichen (beschreibung -> description, ...)
             if "metadata" in data:
-                data["metadata"] = normalize_metadata_date(drop_unsupported_mwst(
+                data["metadata"] = normalize_metadata_frist(normalize_metadata_date(drop_unsupported_mwst(
                     normalize_llm_metadata(data.get("metadata")), document_text
-                ))
+                )))
 
             return data, None
         except json.JSONDecodeError as e:

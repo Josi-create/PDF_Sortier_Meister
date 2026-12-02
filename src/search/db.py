@@ -170,8 +170,14 @@ PRUEFSUMME_SPALTEN = {
     "original_groesse": "INTEGER",
     "original_pruefsumme": "TEXT",
 }
+# Issue #393: Frist aus dem Dokument. Wie die Pruefsumme nicht in V2_SPALTEN (die Schema-Version haengt
+# daran); ``ergaenze_schema`` legt die Spalten an, ein noch nicht ergaenzter Index hat sie nicht.
+FRIST_SPALTEN = {
+    "frist": "TEXT",             # Tag, bis zu dem etwas zu tun ist (ISO JJJJ-MM-TT)
+    "frist_text": "TEXT",        # kurzer Text dazu, z. B. "Einspruch bis"
+}
 METADATEN_FELDER = ("korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-                    "schlagwoerter", "notiz")
+                    "schlagwoerter", "notiz", "frist", "frist_text")
 _META_FTS = "korrespondent, kategorie, zusammenfassung, schlagwoerter, notiz"
 _META_FTS_NEU = ", ".join(f"coalesce(new.{f}, '')" for f in _META_FTS.split(", "))
 _META_FTS_ALT = ", ".join(f"coalesce(old.{f}, '')" for f in _META_FTS.split(", "))
@@ -306,13 +312,15 @@ def ergaenze_schema(con) -> bool:
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
-    for name, typ in PRUEFSUMME_SPALTEN.items():
+    for name, typ in (*PRUEFSUMME_SPALTEN.items(), *FRIST_SPALTEN.items()):
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
     # Issue #245: Dokumente gleicher Groesse schnell finden (nur sie koennen inhaltsgleich sein)
     con.execute("CREATE INDEX IF NOT EXISTS ix_dok_groesse ON dokumente(groesse)")
     con.execute("CREATE INDEX IF NOT EXISTS ix_dok_original_groesse ON dokumente(original_groesse)")
+    # Issue #393: "Frist in den naechsten 30 Tagen" - nur die wenigen Dokumente mit Frist ansehen
+    con.execute("CREATE INDEX IF NOT EXISTS ix_dok_frist ON dokumente(frist) WHERE frist IS NOT NULL")
     if "bild_hash" not in _spalten(con, "seiten"):
         con.execute("ALTER TABLE seiten ADD COLUMN bild_hash TEXT")
         geaendert = True
@@ -480,6 +488,11 @@ def _meta_wert(feld: str, wert):
         return _betrag(wert)
     if wert is None:
         return None
+    if feld == "frist":
+        # Issue #393: nur ein ganzer Tag JJJJ-MM-TT, damit Filter und Sortierung stimmen
+        from src.core.fristen import als_datum
+        tag = als_datum(wert)
+        return tag.isoformat() if tag else None
     s = str(wert).strip()
     return s or None
 
@@ -499,13 +512,16 @@ def metadaten_setzen(con, dok_id: int, felder: dict, pdf_id: str | None = None, 
     elif not gefuellt:
         # Nur leere Werte: nichts ueberschreiben und keinen Vorrang beanspruchen (z. B. reiner pdf_id-Nachtrag).
         # Ausnahme: eine ausdruecklich geleerte Notiz ("") verschwindet auch allein (Issue #382)
-        werte = {"notiz": None} if (felder or {}).get("notiz") == "" else {}
+        # und ebenso eine geleerte Frist samt ihrem Text (Issue #393)
+        werte = {k: None for k in ("notiz", "frist", "frist_text") if (felder or {}).get(k) == ""}
     if pdf_id:
         werte["pdf_id"] = str(pdf_id)
     if not werte:
         return False
     if gefuellt:
         werte["metadaten_quelle"] = quelle
+    if "frist" in werte and werte["frist"] is None:
+        werte["frist_text"] = None  # ohne Frist kein Text zur Frist (Issue #393)
     cur = con.execute("UPDATE dokumente SET " + ", ".join(f"{k} = ?" for k in werte) + " WHERE id = ?",
                       (*werte.values(), dok_id))
     return cur.rowcount > 0
@@ -808,8 +824,13 @@ def fts_abfrage(text: str) -> str:
 
 def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=None, kategorie=None,
             korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-            steuerjahr_bis=None, schlagwort=None) -> tuple[str, list]:
+            steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> tuple[str, list]:
     sql, args = [], []
+    if frist_tage:
+        # Issue #393: Frist von heute bis in ``frist_tage`` Tagen (ISO-Text sortiert wie das Datum)
+        from src.core.fristen import filter_grenzen
+        sql.append("d.frist >= ? AND d.frist <= ?")
+        args += list(filter_grenzen(int(frist_tage)))
     schlagwort = _schlagwort_sauber(schlagwort)
     if schlagwort:
         # Issue #231: das Schlagwort selbst oder eine Unterebene (Steuer -> Steuer/Werbungskosten);
@@ -930,7 +951,7 @@ def _felder_im_text(con, abfrage: str) -> tuple[str, dict]:
 def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortierung="relevanz",
           anzahl=30, start=0, max_stellen=3, nur_namen=False, steuerjahr=None, kategorie=None,
           korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-          steuerjahr_bis=None, schlagwort=None) -> dict:
+          steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> dict:
     """Volltextsuche. Liefert ``{'treffer': [...], 'gesamt': n, 'mehr': bool, 'abfrage': fts, 'dauer_ms': ms}``.
 
     Ausschnitte enthalten die Marker ``\\x02`` (Beginn) und ``\\x03`` (Ende) um Fundstellen.
@@ -940,7 +961,12 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
     Dokumente, die zu den Filtern passen (neueste zuerst bzw. nach ``sortierung``).
     Felder im Suchtext (``steuerjahr:2025``, siehe :mod:`src.search.suchfelder`, Issue #442)
     setzen dieselben Filter und gehen einem gleichnamigen Argument vor.
+    ``frist_tage`` (Issue #393) laesst nur Dokumente durch, deren Frist von heute bis in
+    so vielen Tagen ablaeuft; ohne Suchbegriff stehen sie nach der Frist sortiert, die naechste zuerst.
     """
+    if frist_tage and "frist" not in _spalten(con, "dokumente"):
+        # Index noch ohne die Spalte (wird beim naechsten Schreiben ergaenzt): kein Dokument hat eine Frist
+        return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": "", "dauer_ms": 0}
     abfrage, aus_text = _felder_im_text(con, abfrage or "")
     if aus_text:
         typ = aus_text.get("typ", typ)
@@ -951,10 +977,11 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         if "von" in aus_text:
             von, bis = aus_text["von"], aus_text["bis"]
     filt, fargs = _filter(typ, ordner, von, bis, None, steuerjahr, kategorie, korrespondent, betrag_von, betrag_bis,
-                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort)
+                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort, frist_tage)
     t0 = time.perf_counter()
     if not (abfrage or "").strip():
-        return _nur_filter(con, filt, fargs, sortierung, anzahl, start, t0)
+        return _nur_filter(con, filt, fargs, "frist" if frist_tage and sortierung == "relevanz" else sortierung,
+                           anzahl, start, t0)
     hat_meta_fts = _tabelle_vorhanden(con, "metadaten_fts")
 
     def ausfuehren(fts: str):
@@ -1075,6 +1102,8 @@ def _nur_filter(con, filt: str, fargs: list, sortierung: str, anzahl: int, start
         # Datum am Namensanfang (Issue #352), sonst das Dokumentdatum - wie bei den Kacheln (#296)
         con.create_function("pdfsm_namensdatum", 1, datum_aus_namen, deterministic=True)
         reihenfolge = f"coalesce(pdfsm_namensdatum(d.name), d.datum) {richtung}"
+    if sortierung == "frist":
+        reihenfolge = "d.frist ASC"  # Issue #393: die naechste Frist zuerst
     gesamt = con.execute(f"SELECT count(*) FROM dokumente d WHERE 1 = 1 {filt}", fargs).fetchone()[0]
     zeilen = con.execute(
         f"SELECT * FROM dokumente d WHERE 1 = 1 {filt} ORDER BY {reihenfolge}, d.name LIMIT ? OFFSET ?",
@@ -1091,7 +1120,7 @@ def _kurz(r: dict) -> dict:
         "id", "pfad", "datei", "name", "ordner", "typ", "format", "groesse", "datum", "seiten",
         "textstatus", "ocr_seiten", "mail_von", "mail_an", "mail_datum", "mail_betreff", "mail_anhaenge", "fehler",
         "pdf_id", "korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-        "schlagwoerter", "notiz", "metadaten_quelle",
+        "schlagwoerter", "notiz", "metadaten_quelle", "frist", "frist_text",
     )}
 
 

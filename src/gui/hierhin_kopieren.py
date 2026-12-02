@@ -157,7 +157,8 @@ class HierhinKopierenMixin:
         # laufende Analyse): sonst gingen die Felder eines anderen Dokuments an die falsche Datei
         if self.detail_panel.get_current_pdf() == pdf_path:
             new_name = self.detail_panel.get_new_name()
-            metadata = self.detail_panel.get_metadata()
+            # Issue #393: eine geleerte Frist verschwindet auch beim Ablegen
+            metadata = self.detail_panel.mit_frist_leerung(self.detail_panel.get_metadata())
             if "notiz" not in metadata and self.detail_panel.hat_gespeicherte_notiz():
                 metadata["notiz"] = ""  # Issue #382: geleertes Feld entfernt die Notiz auch beim Ablegen
             dates = self.selected_pdf_dates
