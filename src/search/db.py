@@ -447,6 +447,36 @@ def gleiche_groesse(con, groesse: int) -> list[dict]:
     return erg
 
 
+def doppelte_kandidaten(con) -> list[dict]:
+    """Dateien, deren Pruefsumme (oder die ihres Originals, Issue #307) im Index mehrfach vorkommt (Issue #469).
+
+    Je Datei ``{"pfad", "pruefsumme", "pruefsumme_stand", "original_groesse", "original_pruefsumme"}``.
+    Mails (auch einzelne ``.eml``/``.msg``) fehlen: Es geht um Dateien in den Ordnern.
+    Ob die Dateien noch so auf der Platte liegen, prueft ``src.core.duplikate.doppelte_im_index``.
+    In einer Datenbank ohne die Spalten ist die Liste leer.
+    """
+    try:
+        zeilen = con.execute(
+            """
+            WITH schluessel AS (
+                SELECT id, pruefsumme AS summe FROM dokumente
+                 WHERE typ != 'mail' AND pruefsumme IS NOT NULL
+                UNION
+                SELECT id, original_pruefsumme FROM dokumente
+                 WHERE typ != 'mail' AND original_pruefsumme IS NOT NULL
+            ), mehrfach AS (
+                SELECT summe FROM schluessel GROUP BY summe HAVING COUNT(*) > 1
+            )
+            SELECT pfad, pruefsumme, pruefsumme_stand, original_groesse, original_pruefsumme
+              FROM dokumente
+             WHERE id IN (SELECT id FROM schluessel WHERE summe IN (SELECT summe FROM mehrfach))
+             ORDER BY pfad
+            """).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [dict(r) for r in zeilen]
+
+
 def loesche(con: sqlite3.Connection, dok_ids) -> None:
     ids = list(dok_ids)
     for i in range(0, len(ids), 500):

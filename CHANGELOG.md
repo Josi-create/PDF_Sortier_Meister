@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Doppelte Dateien in der ganzen Ablage finden** (#469): Unter *Extras › Doppelte in der
+  ganzen Ablage suchen …* durchsucht das Programm die Prüfsummen des Suchindex nach
+  inhaltsgleichen Dateien über alle Ordner hinweg (z. B. Kopien in zwei verschiedenen
+  Hauptordnern), ohne jede Datei erneut zu lesen. Vor dem Verschieben in den Papierkorb werden
+  Größe, Änderungszeit und Inhalt zur Sicherheit noch einmal direkt geprüft; Strg+Z holt
+  gelöschte Dateien zurück.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
