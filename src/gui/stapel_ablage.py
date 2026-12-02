@@ -375,6 +375,7 @@ class StapelAblageMixin:
                 QMessageBox.critical(self, tr("Fehler"), tr("Ordner konnte nicht angelegt werden:\n{ex}").format(ex=ex))
                 return
             self._invalidate_folder_caches()
+            self._neuen_zielordner_aufnehmen(folder_path)
 
         original_selected = self.selected_pdf
         paare: list[tuple[Path, Path]] = []

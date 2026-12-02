@@ -247,3 +247,26 @@ def test_ki_ordner_folgt_steuerjahr_der_ki_ohne_bezugsjahr_im_text(main_window, 
     out = main_window._with_ki_folder(pdf, [], "2022-03-14")
 
     assert out[0].folder_path == ablage / "Steuer 2020"
+
+
+def test_neuer_jahres_zielordner_wird_zielordner(main_window, fresh_singletons, monkeypatch):
+    """Issue #513: "Steuer 2026/Werbungskosten 2026" neben dem Zielordner "Steuer 2025"."""
+    tmp = fresh_singletons["tmp_path"]
+    scan = _make_scan_folder(tmp, ["a.pdf"])
+    alt = tmp / "Steuer 2025"
+    (alt / "Werbungskosten 2025").mkdir(parents=True)
+    main_window.config.add_target_folder(alt)
+    main_window.folder_manager.add_folder(alt)
+    main_window.load_folders()
+    pdf = _select(main_window, scan, "a.pdf")
+    ziel = tmp / "Steuer 2026" / "Werbungskosten 2026"
+    main_window.display_suggestions([_neu(ziel, "Steuer 2026/Werbungskosten 2026")])
+    from src.gui import main_window as mw_mod
+    monkeypatch.setattr(mw_mod.QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+
+    main_window.on_suggestion_clicked(ziel)
+
+    assert (ziel / "a.pdf").exists() and not pdf.exists()
+    assert tmp / "Steuer 2026" in main_window.config.get_target_folders()
+    assert tmp / "Steuer 2026" in main_window.folder_manager.target_folders
+    assert alt in main_window.config.get_target_folders()

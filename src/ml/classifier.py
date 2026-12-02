@@ -619,7 +619,8 @@ class PDFClassifier:
             # Issue #308: "Steuer 2010" bei einem Bescheid fuer 2020 nicht mehr anbieten -
             # der Ordner kam nur ueber aehnlichen Text eines alten Bescheids dazu
             original_passt = self._ordnerjahr_passt(relative_path, bezug, datum_jahr)
-            variant = self._year_variant(s.folder_path, relative_path, target_year)
+            variant = self._year_variant(s.folder_path, relative_path, target_year,
+                                         root_folders=root_folders)
             if variant is None:
                 if original_passt:
                     _add(original)
@@ -720,41 +721,54 @@ class PDFClassifier:
         relative_path: str,
         target_year: int,
         must_exist: bool = True,
+        root_folders: Optional[list[Path]] = None,
     ) -> Optional[tuple[Path, str]]:
         """
         Liefert die Jahres-Variante eines Ordners, falls sie existiert (Issue #30).
 
-        Jahreszahlen (20xx) in den Pfadsegmenten unterhalb des Laufwerks werden
-        durch ``target_year`` ersetzt. Es wird NICHT automatisch umgeschrieben -
-        der Aufrufer bietet die Variante zusaetzlich zum gelernten Ordner an,
-        denn ein Dokument mit Datum 2026 kann trotzdem zu "Steuer 2025" gehoeren
-        (z.B. Lohnsteuerbescheinigung 2025 im Januar 2026).
+        Jahreszahlen (20xx) unterhalb des Zielordners werden durch
+        ``target_year`` ersetzt, der Zielordner selbst nur nach
+        :func:`src.core.similar_documents.jahr_umschreiben` (Issue #513).
+        Es wird NICHT automatisch umgeschrieben - der Aufrufer bietet die
+        Variante zusaetzlich zum gelernten Ordner an, denn ein Dokument mit
+        Datum 2026 kann trotzdem zu "Steuer 2025" gehoeren (z.B. Lohnsteuerbescheinigung 2025 im Januar 2026).
 
         Args:
             must_exist: False liefert die Variante auch, wenn es den Ordner noch
                 nicht gibt (Vorschlag "neuer Ordner", Issue #116).
+            root_folders: Zielordner; ist er angegeben, kommt eine bestehende
+                Variante mit anderem Zielordnernamen nur, wenn auch dieser
+                Zielordner ist.
 
         Returns:
             (variant_path, variant_relative_path) oder None, wenn der Pfad keine
             andere Jahreszahl enthaelt oder der Variantenordner nicht existiert.
         """
-        year_re = re.compile(r"(?<!\d)20\d{2}(?!\d)")
+        from src.core.similar_documents import jahr_umschreiben
+
+        # Issue #513: nur ab dem Zielordner umschreiben; was darueber liegt
+        # (Benutzername, "Archiv 2015", Temp-Ordner), bleibt, wie es ist
+        rel_teile = (relative_path or folder_path.name).replace("\\", "/").rstrip("/").split("/")
         parts = list(folder_path.parts)
-        changed = False
-        for i in range(1, len(parts)):  # Teil 0 ist Laufwerk/Wurzel
-            new_part = year_re.sub(str(target_year), parts[i])
-            if new_part != parts[i]:
-                parts[i] = new_part
-                changed = True
-        if not changed:
+        wurzel = len(parts) - len(rel_teile)  # Index des Zielordners in parts
+        if wurzel < 1:
+            wurzel = len(parts) - 1
+            rel_teile = [folder_path.name]
+        neu = jahr_umschreiben(parts[wurzel:], target_year)
+        if neu == parts[wurzel:]:
             return None
 
-        variant_path = Path(*parts)
+        variant_path = Path(*parts[:wurzel], *neu)
         if variant_path == folder_path or (must_exist and not variant_path.is_dir()):
+            return None
+        # Ein umbenannter Zielordner muss selbst Zielordner sein; nur "neu"
+        # (must_exist=False) darf einen neuen Zielordner daneben vorschlagen
+        if (must_exist and root_folders is not None and neu[0] != parts[wurzel]
+                and Path(*parts[:wurzel], neu[0]) not in [Path(r) for r in root_folders]):
             return None
 
         variant_relative = (
-            year_re.sub(str(target_year), relative_path) if relative_path else variant_path.name
+            "/".join(jahr_umschreiben(rel_teile, target_year)) if relative_path else variant_path.name
         )
         return variant_path, variant_relative
 
