@@ -70,6 +70,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Suchindex ist nicht nötig.
 
 ### Geändert
+- **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten
+  PDFs blieb das Fenster bisher stehen, bis alle Kacheln angelegt waren (bei 400 Dateien
+  1,5 Sekunden, beim ersten Besuch fast 5). Jetzt erscheinen die ersten Kacheln sofort, die
+  übrigen folgen nach und nach, und das Fenster bleibt dabei bedienbar. Die Vorschaubilder
+  laden nicht mehr alle gleichzeitig, sondern wenige auf einmal, sichtbare Kacheln zuerst.
+  Am Aussehen der Kacheln ändert sich nichts.
 - **Bilder in PDF umwandeln: jede Seite im Format DIN A4** (#348): Ein Foto oder Bild wird beim
   Umwandeln auf eine A4-Seite gesetzt, hoch oder quer je nach Bild, eingepasst mit 1 cm Rand.
   Bisher war die Seite so groß wie das Bild, und zusammen mit einer A4-Rechnung entstand ein
