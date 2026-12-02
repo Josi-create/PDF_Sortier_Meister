@@ -111,7 +111,7 @@ from src.core.bild_convert import ist_bild_datei, pdf_lesbar
 from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
 from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
 from src.gui import original_wegraeumen
-from src.gui import seiten_bearbeiten
+from src.gui import duplex_zusammensetzen, seiten_bearbeiten
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
 from src.gui.entsperren import EntsperrenMixin
@@ -1493,6 +1493,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.seiten_requested.connect(self.on_pdf_seiten)  # Issue #280
         widget.ki_split_requested.connect(self.on_pdf_ki_split)
         widget.merge_requested.connect(self.on_pdf_merge)
+        widget.duplex_requested.connect(self.on_pdf_duplex)  # Issue #492
         widget.stack_requested.connect(self.on_pdf_stacked)
         widget.rotate_requested.connect(self.on_pdf_rotate)
         widget.reocr_requested.connect(self.on_pdf_reocr)
@@ -4696,6 +4697,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def on_pdf_seiten(self, pdf_path: Path):
         """Kontextmenue "Seiten bearbeiten…": einzelne Seiten loeschen, umsortieren, drehen (Issue #280)."""
         seiten_bearbeiten.bearbeiten(self, pdf_path)
+
+    def on_pdf_duplex(self):
+        """Kontextmenue "Vorder- und Rückseiten zusammensetzen…" fuer zwei markierte PDFs (Issue #492)."""
+        duplex_zusammensetzen.zusammensetzen(self)
 
     def on_pdf_merge(self):
         """Wird aufgerufen wenn ausgewählte PDFs zusammengefügt werden sollen."""

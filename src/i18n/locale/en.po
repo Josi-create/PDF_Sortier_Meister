@@ -10720,3 +10720,95 @@ msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe fol
 #: src/gui/einheiten_dialog.py
 msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
 msgstr "The link could not be deleted:\n{e}"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Vorder- und Rückseiten zusammensetzen…"
+msgstr "Combine front and back pages…"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Zwei einseitige Scans (erst alle Vorderseiten, dann die Rückseiten) zu einem Dokument in der richtigen Seitenfolge verbinden"
+msgstr "Join two single-sided scans (all front pages first, then the back pages) into one document with the pages in the right order"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Vorder- und Rückseiten zusammensetzen"
+msgstr "Combine front and back pages"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Für Blätter, die beidseitig bedruckt sind und in zwei Durchgängen gescannt wurden: erst alle Vorderseiten, dann der gewendete Stapel. Unten siehst du die Seiten in der neuen Reihenfolge. Die beiden Dateien selbst werden nicht geändert."
+msgstr "For sheets printed on both sides that were scanned in two passes: all front pages first, then the pile turned over. Below you see the pages in the new order. The two files themselves are not changed."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Welche Datei enthält die Vorderseiten?"
+msgstr "Which file contains the front pages?"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{name} ({anzahl} Seite(n))"
+msgstr "{name} ({anzahl} page(s))"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Rückseiten wurden in umgekehrter Reihenfolge gescannt"
+msgstr "Back pages were scanned in reverse order"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Der übliche Fall: Der Stapel wurde gewendet, die Rückseite des letzten Blattes kam zuerst."
+msgstr "The usual case: the pile was turned over, so the back of the last sheet came first."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Name der neuen Datei:"
+msgstr "Name of the new file:"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen"
+msgstr "Combine"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Vorderseite"
+msgstr "Page {nr} – front"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Rückseite"
+msgstr "Page {nr} – back"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} aus {name}"
+msgstr "Page {nr} of {name}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Seite(n) im neuen Dokument"
+msgstr "{anzahl} page(s) in the new document"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Blatt am Ende ohne Rückseite"
+msgstr "{anzahl} sheet(s) at the end without a back page"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "So geht es nicht: {rueck} hat mehr Seiten ({anzahl_r}) als {vorder} ({anzahl_v}). Die Datei mit den Rückseiten darf höchstens so viele Seiten haben wie die mit den Vorderseiten. Wähle oben die andere Datei als Vorderseiten."
+msgstr "This does not work: {rueck} has more pages ({anzahl_r}) than {vorder} ({anzahl_v}). The file with the back pages may have at most as many pages as the one with the front pages. Choose the other file as front pages above."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Bitte genau 2 PDFs mit Ctrl+Klick auswählen."
+msgstr "Please select exactly 2 PDFs with Ctrl+click."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen fehlgeschlagen:\n{e}"
+msgstr "Combining failed:\n{e}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}, {anzahl} Einzel-PDFs im Papierkorb (Strg+Z holt sie zurück)"
+msgstr "Combined: {name}, {anzahl} single PDFs in the Recycle Bin (Ctrl+Z brings them back)"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}"
+msgstr "Combined: {name}"
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Vorderseiten hat keine Seite."
+msgstr "The file with the front pages has no page."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Rückseiten hat mehr Seiten ({rueck}) als die mit den Vorderseiten ({vorder})."
+msgstr "The file with the back pages has more pages ({rueck}) than the one with the front pages ({vorder})."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei gibt es schon"
+msgstr "The file already exists"

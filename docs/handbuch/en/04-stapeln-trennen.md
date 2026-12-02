@@ -9,6 +9,25 @@ the stacking.
 You can also select several PDFs and join them into a new file with **right-click › "Merge PDFs
 (…)…"**. PDFSM asks for the name of the new file first.
 
+### Front and back pages from two scans
+
+If the feeder of your scanner reads only one side per sheet, you scan sheets printed on both
+sides in two passes: all front pages first, then the pile turned over. That gives two PDFs, one
+with pages 1, 3, 5 and one with 6, 4, 2. Select exactly these two PDFs and choose
+**right-click › "Combine front and back pages…"**. The window shows the pages in the new order
+and asks:
+
+- **Which file contains the front pages?** The older of the two is preselected.
+- **"Back pages were scanned in reverse order":** the box is ticked, which is the usual case for
+  a pile that was turned over. Untick it if the back pages were scanned in the same order as the
+  front pages.
+
+"Combine" creates a new PDF in the same folder; the two scans are not changed. Afterwards PDFSM
+asks, as after merging, whether the two single PDFs should go to the Recycle Bin (`Ctrl+Z` brings
+them back). If the file with the back pages has fewer pages, the last sheets stay without a back
+page. If it has more pages than the one with the front pages, nothing can be combined. Signed
+and encrypted PDFs are not used.
+
 ## Splitting a PDF
 
 - **Right-click a tile › "Split PDF...":** in the window, choose "Save all … pages separately"

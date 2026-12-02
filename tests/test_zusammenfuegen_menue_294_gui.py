@@ -19,7 +19,8 @@ def test_zwei_pdfs_markiert_zusammenfuegen_steht_vor_trennen(thumbnail, monkeypa
     _auswahl(monkeypatch, thumbnail, ["a.pdf", "b.pdf"])
     texte = _texte(thumbnail._build_context_menu())
     assert texte[0] == "PDF öffnen"
-    assert texte.index("PDFs zusammenfügen (2)…") == texte.index("PDF trennen...") - 1
+    # dazwischen steht bei genau zwei PDFs "Vorder- und Rückseiten zusammensetzen…" (Issue #492)
+    assert texte.index("PDFs zusammenfügen (2)…") == texte.index("PDF trennen...") - 2
     # nur einmal im Menue, der alte Eintrag weiter unten ist weg
     assert sum("zusammenfügen" in t for t in texte) == 1
 

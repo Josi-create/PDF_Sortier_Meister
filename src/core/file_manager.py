@@ -352,6 +352,34 @@ class FileManager:
 
         return output_path
 
+    def duplex_zusammensetzen(
+        self,
+        vorder: Path | str,
+        rueck: Path | str,
+        target_folder: Path | str,
+        output_name: str,
+        umgekehrt: bool = True,
+    ) -> Path:
+        """
+        Setzt zwei einseitige Scans (Vorderseiten, Rückseiten) zu einer neuen PDF
+        mit abwechselnden Seiten zusammen (Issue #492). Die Quellen bleiben liegen.
+
+        Returns:
+            Pfad der neuen PDF (bei Namensgleichheit mit Nummer)
+        """
+        from src.core import pdf_seiten
+
+        target_folder = Path(target_folder)
+        if not target_folder.exists():
+            raise ValueError(tr("Zielordner existiert nicht: {target_folder}").format(target_folder=target_folder))
+        output_name = str(output_name)
+        if not output_name.lower().endswith('.pdf'):
+            output_name += '.pdf'
+        output_path = self._get_unique_path(target_folder / output_name)
+        pdf_seiten.duplex_schreiben(vorder, rueck, output_path, umgekehrt)
+        index_melden("datei_aufnehmen", str(output_path))
+        return output_path
+
     def stack_pdfs(
         self,
         target: Path | str,
