@@ -122,12 +122,15 @@ def starten(soffice: str, datei: Path | str) -> None:
     Gewartet wird nicht: Laeuft LibreOffice schon, reicht der Aufruf die Datei
     nur weiter und endet sofort.
     """
+    from src.utils.platform_paths import neutraler_startordner
+
     optionen = {}
     if sys.platform == "win32":
         optionen["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     subprocess.Popen(  # noqa: S603 - Pfad stammt aus finde_libreoffice, kein Shell-Aufruf
         [str(soffice), str(datei)],
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        cwd=neutraler_startordner(),
         **optionen,
     )
 
