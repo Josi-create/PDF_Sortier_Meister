@@ -24,7 +24,8 @@ all configured folders, drives and mailboxes.
 `Ctrl+Shift+F` opens the **"Search"** tab next to "Sort". Results show the match highlighted and
 with its page; the preview jumps to the matching page. You can filter by type, folder, period and
 the PDFSM metadata (tax year, category, correspondent, tag, amount). The "Sort by:" choice orders
-by relevance, date or the date in the file name.
+by relevance, date or the date in the file name. If deadline detection is switched on, there is
+also the filter "Deadline in the next 30 days" (see [Sorting and naming](03-sortieren.md)).
 
 Search syntax:
 
@@ -118,6 +119,8 @@ answer is then based on this manual and not on your documents.
 
 - Without AI set up, the chat shows the matching passage of the manual as text.
 - If the manual has nothing on the question, the chat says so and offers "Open the manual".
+- If you ask about a setting or the answer points to one, "Show in settings: …" appears below
+  it. Clicking it opens the settings at the right tab and outlines the place in red.
 - Each question stands on its own; here the chat does not refer to earlier questions.
 - The selected PDF plays no part in this. It is the reference again once you have ended with ✕.
 
@@ -129,8 +132,12 @@ be reached from this computer and can start at sign-in.
 ## AI assistants (MCP)
 
 Programs such as Claude Code, Claude Desktop or Hermes Agent can search the index directly. Set it
-up under **Settings › Search › AI assistants (MCP)**: for each assistant it shows whether it is
-installed and set up, with a button to set it up. Restart the assistant afterwards. All tools are
+up under **Settings › Search › AI assistants (MCP)**: for Claude Code, Claude Desktop and Hermes
+Agent it shows whether they are installed and set up, with a button to set them up. For any other
+assistant that supports MCP (e.g. OpenClaw), "Copy setup prompt" at "Other assistants:" copies a
+ready-made text to the clipboard. Paste it into the assistant; it then adds the service itself
+and checks it with a search. The text only contains the start command on this computer, no
+personal details and no keys. Restart the assistant afterwards. All tools are
 read-only; none of them moves or changes anything. With a result, the assistant also sees the
 note you gave the document.
 
