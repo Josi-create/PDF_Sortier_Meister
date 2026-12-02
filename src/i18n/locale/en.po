@@ -10726,15 +10726,15 @@ msgid "Seite {nr}: sichtbarer Inhalt verändert"
 msgstr "Page {nr}: visible content changed"
 
 #: src/gui/ocr_schwer_lesbar.py
-msgid "Auch als Textebene in die PDF schreiben"
-msgstr "Also write as a text layer into the PDF"
+msgid "Auch als Textebene in die PDF legen"
+msgstr "Also embed as a text layer in the PDF"
 
 #: src/gui/ocr_schwer_lesbar.py
 msgid ""
-"Schreibt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben und im Explorer erhalten bleibt.\n"
+"Legt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben und im Explorer erhalten bleibt.\n"
 "Einzelne Wörter liegen nicht an der genauen Bildstelle: Suchen und Kopieren funktionieren, punktgenaues Markieren nicht."
 msgstr ""
-"Writes the transcribed text invisibly into the PDF itself so it stays with the file when shared or searched in Explorer.\n"
+"Embeds the transcribed text invisibly in the PDF itself so it stays with the file when shared or searched in Explorer.\n"
 "Individual words are not placed at exact image coordinates: searching and copying work, exact word highlighting does not."
 
 #: src/gui/ocr_schwer_lesbar.py

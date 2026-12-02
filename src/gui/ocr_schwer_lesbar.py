@@ -96,10 +96,10 @@ class HandschriftErgebnisDialog(QDialog):
         self.text_edit.setReadOnly(True)   # markier- und kopierbar
         self.text_edit.setPlainText(handschrift_ki.gesamttext(texte))
         layout.addWidget(self.text_edit)
-        self.textebene_check = QCheckBox(tr("Auch als Textebene in die PDF schreiben"))
+        self.textebene_check = QCheckBox(tr("Auch als Textebene in die PDF legen"))
         self.textebene_check.setChecked(bool(textebene))
         self.textebene_check.setToolTip(
-            tr("Schreibt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben "
+            tr("Legt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben "
                "und im Explorer erhalten bleibt.\nEinzelne Wörter liegen nicht an der genauen Bildstelle: "
                "Suchen und Kopieren funktionieren, punktgenaues Markieren nicht.")
         )
