@@ -22,6 +22,7 @@ from typing import Optional
 from PyQt6.QtCore import QObject, QThread, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QLabel,
@@ -81,7 +82,7 @@ def zeige_vision_hilfe(parent, grund: str) -> bool:
 class HandschriftErgebnisDialog(QDialog):
     """Zeigt den entzifferten Text (kopierbar); "Als Text übernehmen" speichert ihn wie OCR-Text."""
 
-    def __init__(self, texte: dict, hinweis: str = "", parent=None):
+    def __init__(self, texte: dict, hinweis: str = "", parent=None, textebene: bool = True):
         super().__init__(parent)
         self.setWindowTitle(tr("Handschrift entziffert"))
         self.resize(640, 520)
@@ -95,6 +96,14 @@ class HandschriftErgebnisDialog(QDialog):
         self.text_edit.setReadOnly(True)   # markier- und kopierbar
         self.text_edit.setPlainText(handschrift_ki.gesamttext(texte))
         layout.addWidget(self.text_edit)
+        self.textebene_check = QCheckBox(tr("Auch als Textebene in die PDF schreiben"))
+        self.textebene_check.setChecked(bool(textebene))
+        self.textebene_check.setToolTip(
+            tr("Schreibt den entzifferten Text unsichtbar in die PDF selbst, damit er beim Weitergeben "
+               "und im Explorer erhalten bleibt.\nEinzelne Wörter liegen nicht an der genauen Bildstelle: "
+               "Suchen und Kopieren funktionieren, punktgenaues Markieren nicht.")
+        )
+        layout.addWidget(self.textebene_check)
         self.buttons = QDialogButtonBox()
         self.kopieren_button = self.buttons.addButton(tr("Alles kopieren"), QDialogButtonBox.ButtonRole.ActionRole)
         self.uebernehmen_button = self.buttons.addButton(tr("Als Text übernehmen"), QDialogButtonBox.ButtonRole.AcceptRole)
@@ -310,12 +319,16 @@ class OcrSchwerLesbar(QObject):
             hinweis += tr(" Die PDF hat {gesamt} Seiten, gelesen wurden nur die ersten {MAX_SEITEN}.").format(gesamt=erg['gesamt'], MAX_SEITEN=handschrift_ki.MAX_SEITEN)
         if erg.get("fehler"):
             hinweis += tr("\nAbgebrochen: {fehler}").format(fehler=erg['fehler'])
-        dialog = HandschriftErgebnisDialog(texte, hinweis, fenster)
+        dialog = HandschriftErgebnisDialog(
+            texte, hinweis, fenster, textebene=fenster.config.get("ki_textebene", True)
+        )
         dialog.exec()
         if dialog.uebernehmen:
-            self._uebernehmen(pdf_path, texte)
+            als_ebene = dialog.textebene_check.isChecked()
+            fenster.config.set("ki_textebene", als_ebene)
+            self._uebernehmen(pdf_path, texte, als_textebene=als_ebene)
 
-    def _uebernehmen(self, pdf_path: Path, texte: dict):
+    def _uebernehmen(self, pdf_path: Path, texte: dict, als_textebene: bool = False):
         """Entzifferten Text als OCR-Text speichern; vorhandenen Text nur nach Rueckfrage ersetzen."""
         fenster = self.fenster
         titel = tr("Als Text übernehmen")
@@ -326,10 +339,23 @@ class OcrSchwerLesbar(QObject):
                 "Ersetzen?"))
             if antwort != QMessageBox.StandardButton.Yes:
                 return
+        ebene_erg = None
+        if als_textebene:
+            ebene_erg = handschrift_ki.textebene_schreiben(pdf_path, texte)
+            if ebene_erg.get("status") == "geschrieben" and ebene_erg.get("sicherung"):
+                fenster._push_undo({
+                    "type": "seiten",
+                    "path": pdf_path,
+                    "sicherung": Path(ebene_erg["sicherung"]),
+                    "description": tr("{name}: KI-Textebene geschrieben").format(name=pdf_path.name),
+                })
         erg = handschrift_ki.text_uebernehmen(pdf_path, texte)
         if erg.get("fehler"):
             QMessageBox.warning(fenster, titel, erg["fehler"])
         elif not erg.get("index"):
+            if ebene_erg and ebene_erg.get("status") == "geschrieben":
+                fenster.statusbar.showMessage(tr("Textebene in PDF geschrieben (ohne Suchindex)."), 6000)
+                return
             QMessageBox.information(
                 fenster, titel,
                 tr("Der Text wird im Suchindex gespeichert, und der ist nicht eingerichtet. "
@@ -338,7 +364,22 @@ class OcrSchwerLesbar(QObject):
             widget = fenster._pdf_widget_for(pdf_path)
             if widget is not None:
                 widget.ocr_schlecht = False
-            fenster.statusbar.showMessage(tr("Entzifferter Text gespeichert ({0} Seite(n))").format(erg.get('seiten', 0)), 6000)
+            if ebene_erg and ebene_erg.get("status") == "geschrieben":
+                fenster.statusbar.showMessage(
+                    tr("Entzifferter Text gespeichert und in PDF geschrieben ({0} Seite(n))").format(
+                        erg.get("seiten", 0)),
+                    6000,
+                )
+            elif ebene_erg and ebene_erg.get("grund"):
+                fenster.statusbar.showMessage(
+                    tr("Entzifferter Text im Index gespeichert (PDF unverändert: {0})").format(
+                        ebene_erg["grund"]),
+                    6000,
+                )
+            else:
+                fenster.statusbar.showMessage(
+                    tr("Entzifferter Text gespeichert ({0} Seite(n))").format(erg.get("seiten", 0)), 6000
+                )
             # Danach automatisch "KI-Metadaten neu generieren" (laedt die Analyse neu)
             self._ki_metadaten_nach_analyse(pdf_path)
 

@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Mit KI entzifferten Text als Textebene in die PDF schreiben** (#450): Im Ergebnisfenster
+  von „Handschrift mit KI entziffern“ gibt es neben „Als Text übernehmen“ jetzt das Kästchen
+  **Auch als Textebene in die PDF schreiben** (Standard: an; die Wahl wird gemerkt). Ist es
+  gesetzt, legt das Programm den entzifferten Text mit denselben Sicherungen wie im Indexlauf
+  (Sicherungskopie, sichtbare Bildprüfung, Strg+Z) als unsichtbare Textebene in die PDF, sodass
+  er beim Weitergeben und im Explorer erhalten bleibt. Eine früher selbst aufgelegte Textebene
+  wird ersetzt; Seiten mit anderem Text bleiben unverändert.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,

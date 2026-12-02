@@ -97,6 +97,7 @@ class Config:
         "suggest_new_folders": True,
         "scan_ordner_beobachten": True,  # Issue #232: neue Dateien im Scan-Ordner erscheinen von selbst
         "doppelte_hinweis": True,  # Issue #306: Hinweis bei doppelten Dateien (Kacheln, Statusleiste, Rueckfrage)
+        "ki_textebene": True,  # Issue #450: entzifferten Text als unsichtbare Textebene in die PDF schreiben
         "scan_programm": "",  # Issue #270: Pfad zum Scanprogramm fuer den Knopf „Jetzt scannen“
         # Issue #339: Ordner, in dem das Scanprogramm neue Scans ablegt ("" = beim ersten
         # „Jetzt scannen“ einmal fragen); danach ohne Rueckfrage dorthin wechseln?
