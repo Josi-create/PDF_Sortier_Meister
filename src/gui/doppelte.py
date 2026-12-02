@@ -38,6 +38,7 @@ from PyQt6.QtWidgets import QMessageBox, QProgressDialog
 from src.core import duplikate
 from src.core.file_manager import PapierkorbNichtVerfuegbar
 from src.i18n import tr
+from src.utils.netzpfad import erreichbar
 
 logger = logging.getLogger(__name__)
 
