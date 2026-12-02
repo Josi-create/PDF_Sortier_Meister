@@ -68,6 +68,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **KI-Vorschläge in der Sprache der Oberfläche** (#454): Mit englischer Oberfläche schlägt die KI
+  Dateiname, Kategorie (Invoice, Contract, Tax …), Zusammenfassung und Begründung jetzt englisch
+  vor; bisher kamen sie immer deutsch. Unter **Einstellungen › Allgemein › Sprache der
+  KI-Vorschläge** lässt sich das unabhängig von der Oberfläche festlegen: „Wie die Oberfläche“
+  (Standard), Deutsch oder English. Die Wahl gilt sofort für neue Vorschläge; schon berechnete
+  bleiben, bis unter „Erweitert“ der Cache geleert wird. Ihre Ordnernamen, Schlagwörter und
+  Korrespondenten bleiben, wie sie sind, und schon vergebene deutsche Kategorien werden nicht
+  umbenannt; die Auswahlliste „Kategorie“ zeigt sie neben den englischen. Das gilt auch für die
+  Namen beim Trennen eines Stapels mit KI und für Unterscheidungswörter bei gleichen Namen. Wer
+  Deutsch benutzt, merkt keinen Unterschied.
 
 ### Geändert
 - **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten

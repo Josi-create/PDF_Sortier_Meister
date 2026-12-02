@@ -19,7 +19,9 @@ import re
 
 # Woerter, die im Dateinamen nichts aussagen und durch eine vom Nutzer
 # eingetragene Kategorie ersetzt werden duerfen
-FALLBACK_CATEGORY_TOKENS = ("Sonstiges", "Unbekannt")
+from src.core.ki_sprache import PLATZHALTER_KATEGORIEN
+
+FALLBACK_CATEGORY_TOKENS = PLATZHALTER_KATEGORIEN  # "Sonstiges"/"Other", "Unbekannt"/"Unknown" (Issue #454)
 
 # Zeichen, die innerhalb eines Tokens vorkommen (alles andere trennt Tokens)
 _WORD = r"A-Za-z0-9ÄÖÜäöüß"

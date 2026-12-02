@@ -5852,6 +5852,18 @@ msgid "Eine andere Sprache gilt nach dem Neustart des Programms."
 msgstr "A different language takes effect after restarting the program."
 
 #: src/gui/settings_dialog.py
+msgid "Wie die Oberfläche"
+msgstr "Same as the interface"
+
+#: src/gui/settings_dialog.py
+msgid "In dieser Sprache schlägt die KI Dateiname, Kategorie und Zusammenfassung vor.\nIhre Ordnernamen, Schlagwörter und Korrespondenten bleiben, wie sie sind.\nGilt sofort für neue Vorschläge; schon berechnete bleiben, bis unter\n„Erweitert“ der Cache geleert wird."
+msgstr "The AI suggests file name, category and summary in this language.\nYour folder names, tags and correspondents stay as they are.\nApplies to new suggestions right away; suggestions already computed\nstay until the cache is cleared under “Advanced”."
+
+#: src/gui/settings_dialog.py
+msgid "Sprache der KI-Vorschläge:"
+msgstr "Language of AI suggestions:"
+
+#: src/gui/settings_dialog.py
 msgid "Darstellung"
 msgstr "Display"
 
