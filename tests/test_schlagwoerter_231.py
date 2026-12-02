@@ -161,9 +161,8 @@ def test_filter_schlagwort_schliesst_unterebenen_ein(index):
 
 
 def test_benutzte_schlagwoerter_aus_dem_index(index):
-    assert index.schlagwoerter() == [
-        "Haus", "Steuer", "Steuer/Sonderausgaben", "Steuer/Werbungskosten", "Steuer/Werbungskosten/Fahrt",
-        "Steuerberater"]
+    # nur was in mindestens zwei Dokumenten steht (Issue #314; Einzelheiten in test_schlagwoerter_314)
+    assert index.schlagwoerter() == ["Steuer", "Steuer/Werbungskosten"]
     assert index.schlagwoerter(haeufigste=2) == ["Steuer", "Steuer/Werbungskosten"]
 
 

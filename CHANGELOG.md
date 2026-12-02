@@ -80,6 +80,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   kennt.
 
 ### Geändert
+- **Schlagwörter: ruhigere Listen, einheitliche Schreibweise** (#314): Fremde PDFs (Handbücher,
+  Fachartikel, Formulare) bringen oft eigene Stichwörter mit. Sie stehen nicht mehr in der
+  Filterliste „Schlagwort“, in der Vorschlagsliste beim Tippen und in der Auswahl für die KI.
+  Dort erscheint ein Schlagwort jetzt, wenn es in mindestens zwei Dokumenten steht oder im
+  Programm gespeichert wurde. An den Dateien ändert sich nichts, und die Suche mit
+  `schlagwort:` findet auch die übrigen. Außerdem stellt das Programm ein neu getipptes
+  Schlagwort beim Speichern auf die schon vorhandene Schreibweise um: Aus
+  `steuer/werbungskosten` wird `Steuer/Werbungskosten`, wenn es das schon gibt. Schlagwörter,
+  die ein Dokument bereits trägt, bleiben, wie sie sind. Unverändert: Wer das Feld leert und die
+  Datei verschiebt, behält die Schlagwörter in der Datei; entfernen geht über „Metadaten
+  speichern“.
 - **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten
   PDFs blieb das Fenster bisher stehen, bis alle Kacheln angelegt waren (bei 400 Dateien
   1,5 Sekunden, beim ersten Besuch fast 5). Jetzt erscheinen die ersten Kacheln sofort, die
