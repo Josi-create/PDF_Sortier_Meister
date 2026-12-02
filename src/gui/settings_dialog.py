@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QPlainTextEdit, QScrollArea, QStyle, QCompleter, QMenu
 )
 from PyQt6.QtCore import QObject, QSize, Qt, pyqtSignal, pyqtSlot
+from PyQt6.QtGui import QKeySequence, QShortcut
 
 import sys
 import threading
@@ -23,6 +24,8 @@ from src.core import scan_programm
 from src.gui import scan_eingang
 from src.gui import farben
 from src.gui.farben import stil
+from src.gui.einstellungen_suche import EinklappGruppe, EinstellungsSuche
+from src.gui.mausrad_schutz import mausrad_schuetzen
 from src.i18n import AUTO, available_languages, tr
 from src.core.entzerren import TONWERT_NAMEN, TONWERT_STANDARD, TONWERTE
 from src.gui.original_wegraeumen import AKTIONEN, antwort_speichern, gespeicherte_antwort
@@ -171,6 +174,15 @@ class SettingsDialog(QDialog):
         search_tab = self._create_search_tab()
         tab_widget.addTab(search_tab, tr("Suche"))
 
+        # Selten Gebrauchtes, einklappbar (Issue #317)
+        tab_widget.addTab(self._create_advanced_tab(), tr("Erweitert"))
+
+        # Issue #317: Suchfeld ueber allen Reitern, Strg+F setzt den Cursor hinein
+        self.einstellungs_suche = EinstellungsSuche(tab_widget)
+        layout.addWidget(self.einstellungs_suche)
+        suchen_kuerzel = QShortcut(QKeySequence(QKeySequence.StandardKey.Find), self)
+        suchen_kuerzel.activated.connect(self.einstellungs_suche.feld.setFocus)
+
         layout.addWidget(tab_widget)
         self.tab_widget = tab_widget
         # Claude Code/Desktop erst pruefen, wenn der Reiter „Suche“ sichtbar wird
@@ -209,6 +221,9 @@ class SettingsDialog(QDialog):
 
         layout.addLayout(button_layout)
 
+        # Issue #381: Scrollen ueber Auswahl- und Zahlenfelder verstellt sie nicht
+        mausrad_schuetzen(self)
+
     # Konfigurationsschluessel der gemerkten Fenstergroesse [Breite, Hoehe]
     _SIZE_KEY = "settings_dialog_size"
 
@@ -233,6 +248,8 @@ class SettingsDialog(QDialog):
             extra = bar + 2 * page.frameWidth() if isinstance(page, QScrollArea) else 0
             width = max(width, size.width() + extra)
             height = max(height, size.height())
+        # Alle Reiter nebeneinander, ohne Pfeile zum Blaettern (Issue #317: sechster Reiter)
+        width = max(width, self.tab_widget.tabBar().sizeHint().width())
         return QSize(frame_w + width, frame_h + height)
 
     def _set_initial_size(self) -> None:
@@ -1219,70 +1236,6 @@ class SettingsDialog(QDialog):
         scan_layout.addRow(self.scan_eingang_auto_check)
         layout.addWidget(scan_group)
 
-        # Cache-Einstellungen
-        cache_group = QGroupBox(tr("PDF-Analyse-Cache"))
-        cache_layout = QVBoxLayout(cache_group)
-
-        self.persist_cache_checkbox = QCheckBox(tr("Cache über Programmende hinaus speichern"))
-        self.persist_cache_checkbox.setToolTip(
-            tr("Wenn aktiviert, werden PDF-Analysen auf der Festplatte gespeichert.\n"
-            "Beim nächsten Start sind bereits analysierte PDFs sofort verfügbar.\n"
-            "Dies beschleunigt besonders große Ordner erheblich.")
-        )
-        cache_layout.addWidget(self.persist_cache_checkbox)
-
-        self.llm_precache_checkbox = QCheckBox(tr("LLM-Vorschläge im Hintergrund vorladen (Pre-Caching)"))
-        self.llm_precache_checkbox.setToolTip(
-            tr("Wenn aktiviert, werden LLM-Namensvorschläge bereits im Hintergrund\n"
-            "abgerufen, bevor Sie den Umbenennen-Dialog öffnen.\n"
-            "Dies beschleunigt den Dialog, verursacht aber mehr API-Aufrufe.\n"
-            "Deaktivieren für Debugging oder um API-Kosten zu sparen.")
-        )
-        cache_layout.addWidget(self.llm_precache_checkbox)
-
-        # Cache leeren Button
-        cache_buttons_layout = QHBoxLayout()
-
-        self.clear_cache_button = QPushButton(tr("Cache leeren"))
-        self.clear_cache_button.setToolTip(tr("Löscht alle gecachten PDF-Analysen"))
-        self.clear_cache_button.clicked.connect(self._clear_cache)
-        cache_buttons_layout.addWidget(self.clear_cache_button)
-
-        self.cache_stats_label = QLabel("")
-        cache_buttons_layout.addWidget(self.cache_stats_label)
-        cache_buttons_layout.addStretch()
-
-        cache_layout.addLayout(cache_buttons_layout)
-
-        layout.addWidget(cache_group)
-
-        # Windows-Explorer-Integration (nur unter Windows sinnvoll)
-        if sys.platform == "win32":
-            explorer_group = QGroupBox(tr("Windows-Explorer-Integration"))
-            explorer_layout = QVBoxLayout(explorer_group)
-
-            self.explorer_menu_checkbox = QCheckBox(
-                tr("Im Rechtsklick-Menü des Explorers anzeigen "
-                "(\"PDF Sortier Meister von hier öffnen\")")
-            )
-            self.explorer_menu_checkbox.setToolTip(
-                tr("Fügt einen Eintrag zum Kontextmenü hinzu für:\n"
-                "  - Ordner (Rechtsklick auf Ordner-Icon)\n"
-                "  - Ordner-Hintergrund (Rechtsklick in den leeren Bereich)\n"
-                "  - PDF-Dateien (Ordner wird gewechselt, PDF selektiert,\n"
-                "    Umbenennungs-Dialog mit KI-Vorschlag öffnet sich)\n"
-                "Läuft das Programm bereits, wird der Pfad an die offene\n"
-                "Instanz übergeben statt eine zweite zu starten.")
-            )
-            explorer_layout.addWidget(self.explorer_menu_checkbox)
-
-            self.explorer_info_label = QLabel("")
-            stil(self.explorer_info_label, "color: $grau_hinweis;")
-            self.explorer_info_label.setWordWrap(True)
-            explorer_layout.addWidget(self.explorer_info_label)
-
-            layout.addWidget(explorer_group)
-
         # PDF oeffnen (Issues #74/#76)
         open_group = QGroupBox(tr("PDF öffnen (Doppelklick auf ein Thumbnail)"))
         open_layout = QFormLayout(open_group)
@@ -1354,6 +1307,96 @@ class SettingsDialog(QDialog):
             original_layout.addRow(f"{label}:", combo)
         layout.addWidget(original_group)
 
+        layout.addStretch()
+
+        # Der Reiter ist hoeher als viele Bildschirme (Issue #235): ohne
+        # Scrollbereich quetscht Qt die Gruppen zusammen, bis die Texte
+        # unleserlich uebereinander liegen. Wie im KI-Reiter scrollen lassen.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(tab)
+        from PyQt6.QtWidgets import QAbstractScrollArea
+        scroll.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
+        return scroll
+
+    def _create_advanced_tab(self) -> QWidget:
+        """Erstellt den Reiter „Erweitert“: selten gebrauchte Gruppen, einklappbar (Issue #317)."""
+        tab = QWidget()
+        layout = QVBoxLayout(tab)
+
+        advanced_hint = QLabel(tr(
+            "Selten gebrauchte Einstellungen. Ein Klick auf eine Überschrift klappt die Gruppe auf."
+        ))
+        stil(advanced_hint, "color: $grau_hinweis;")
+        advanced_hint.setWordWrap(True)
+        layout.addWidget(advanced_hint)
+
+
+        # Cache-Einstellungen
+        cache_group = QGroupBox(tr("PDF-Analyse-Cache"))
+        cache_layout = QVBoxLayout(cache_group)
+
+        self.persist_cache_checkbox = QCheckBox(tr("Cache über Programmende hinaus speichern"))
+        self.persist_cache_checkbox.setToolTip(
+            tr("Wenn aktiviert, werden PDF-Analysen auf der Festplatte gespeichert.\n"
+            "Beim nächsten Start sind bereits analysierte PDFs sofort verfügbar.\n"
+            "Dies beschleunigt besonders große Ordner erheblich.")
+        )
+        cache_layout.addWidget(self.persist_cache_checkbox)
+
+        self.llm_precache_checkbox = QCheckBox(tr("LLM-Vorschläge im Hintergrund vorladen (Pre-Caching)"))
+        self.llm_precache_checkbox.setToolTip(
+            tr("Wenn aktiviert, werden LLM-Namensvorschläge bereits im Hintergrund\n"
+            "abgerufen, bevor Sie den Umbenennen-Dialog öffnen.\n"
+            "Dies beschleunigt den Dialog, verursacht aber mehr API-Aufrufe.\n"
+            "Deaktivieren für Debugging oder um API-Kosten zu sparen.")
+        )
+        cache_layout.addWidget(self.llm_precache_checkbox)
+
+        # Cache leeren Button
+        cache_buttons_layout = QHBoxLayout()
+
+        self.clear_cache_button = QPushButton(tr("Cache leeren"))
+        self.clear_cache_button.setToolTip(tr("Löscht alle gecachten PDF-Analysen"))
+        self.clear_cache_button.clicked.connect(self._clear_cache)
+        cache_buttons_layout.addWidget(self.clear_cache_button)
+
+        self.cache_stats_label = QLabel("")
+        cache_buttons_layout.addWidget(self.cache_stats_label)
+        cache_buttons_layout.addStretch()
+
+        cache_layout.addLayout(cache_buttons_layout)
+
+        layout.addWidget(EinklappGruppe(cache_group))
+
+        # Windows-Explorer-Integration (nur unter Windows sinnvoll)
+        if sys.platform == "win32":
+            explorer_group = QGroupBox(tr("Windows-Explorer-Integration"))
+            explorer_layout = QVBoxLayout(explorer_group)
+
+            self.explorer_menu_checkbox = QCheckBox(
+                tr("Im Rechtsklick-Menü des Explorers anzeigen "
+                "(\"PDF Sortier Meister von hier öffnen\")")
+            )
+            self.explorer_menu_checkbox.setToolTip(
+                tr("Fügt einen Eintrag zum Kontextmenü hinzu für:\n"
+                "  - Ordner (Rechtsklick auf Ordner-Icon)\n"
+                "  - Ordner-Hintergrund (Rechtsklick in den leeren Bereich)\n"
+                "  - PDF-Dateien (Ordner wird gewechselt, PDF selektiert,\n"
+                "    Umbenennungs-Dialog mit KI-Vorschlag öffnet sich)\n"
+                "Läuft das Programm bereits, wird der Pfad an die offene\n"
+                "Instanz übergeben statt eine zweite zu starten.")
+            )
+            explorer_layout.addWidget(self.explorer_menu_checkbox)
+
+            self.explorer_info_label = QLabel("")
+            stil(self.explorer_info_label, "color: $grau_hinweis;")
+            self.explorer_info_label.setWordWrap(True)
+            explorer_layout.addWidget(self.explorer_info_label)
+
+            layout.addWidget(EinklappGruppe(explorer_group))
+
         # Update-Pruefung (Issue #73)
         update_group = QGroupBox(tr("Updates"))
         update_layout = QVBoxLayout(update_group)
@@ -1374,7 +1417,7 @@ class SettingsDialog(QDialog):
         update_info.setWordWrap(True)
         update_layout.addWidget(update_info)
 
-        layout.addWidget(update_group)
+        layout.addWidget(EinklappGruppe(update_group))
 
         # Backup-Erinnerung (Issue #14)
         backup_group = QGroupBox(tr("Backup-Erinnerung"))
@@ -1390,7 +1433,7 @@ class SettingsDialog(QDialog):
         backup_layout.addWidget(self.backup_days_spin)
         backup_layout.addWidget(QLabel(tr("nach einem Backup fragen (0 = aus)")))
         backup_layout.addStretch()
-        layout.addWidget(backup_group)
+        layout.addWidget(EinklappGruppe(backup_group))
 
         # Unterstuetzen-Hinweis (Issue #115)
         support_group = QGroupBox(tr("Unterstützen"))
@@ -1401,7 +1444,7 @@ class SettingsDialog(QDialog):
             "lässt sich der Dialog jederzeit öffnen.")
         )
         support_layout.addWidget(self.support_hint_disabled_checkbox)
-        layout.addWidget(support_group)
+        layout.addWidget(EinklappGruppe(support_group))
 
         # Debug-Bereich
         debug_group = QGroupBox(tr("Debug / Zurücksetzen"))
@@ -1431,19 +1474,14 @@ class SettingsDialog(QDialog):
         debug_layout.addWidget(self.learning_stats_label)
         self._update_learning_stats()
 
-        layout.addWidget(debug_group)
+        layout.addWidget(EinklappGruppe(debug_group))
 
         layout.addStretch()
 
-        # Der Reiter ist hoeher als viele Bildschirme (Issue #235): ohne
-        # Scrollbereich quetscht Qt die Gruppen zusammen, bis die Texte
-        # unleserlich uebereinander liegen. Wie im KI-Reiter scrollen lassen.
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setWidget(tab)
-        from PyQt6.QtWidgets import QAbstractScrollArea
-        scroll.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
         return scroll
 
     # ------------------------------------------------------------------ Dokumentensuche (Registerkarte „Suche“)
