@@ -180,6 +180,7 @@ class PDFThumbnailWidget(QFrame):
     batch_rename_requested = pyqtSignal()  # Batch-Umbenennung für ausgewählte PDFs
     split_requested = pyqtSignal(Path)  # PDF trennen angefordert
     seiten_requested = pyqtSignal(Path)  # "Seiten bearbeiten…" (Issue #280)
+    extern_requested = pyqtSignal(Path)  # "PDF bearbeiten (LibreOffice)…" (Issue #335)
     ki_split_requested = pyqtSignal(Path)  # Stapel per KI in Dokumente trennen
     merge_requested = pyqtSignal()  # Ausgewählte PDFs zusammenfügen
     duplex_requested = pyqtSignal()  # zwei markierte PDFs: Vorder- und Rückseiten zusammensetzen (Issue #492)
@@ -817,6 +818,10 @@ class PDFThumbnailWidget(QFrame):
         seiten_action = menu.addAction(tr("Seiten bearbeiten…"))
         seiten_action.setToolTip(tr("Einzelne Seiten löschen, drehen oder umsortieren, leere Rückseiten entfernen"))
         seiten_action.triggered.connect(lambda: self.seiten_requested.emit(self.pdf_path))
+        # Issue #335: Inhalt einer Seite aendern (Text, Schwaerzen, Einfuegen) - in LibreOffice Draw
+        extern_action = menu.addAction(tr("PDF bearbeiten (LibreOffice)…"))
+        extern_action.setToolTip(tr("Text ändern, schwärzen oder etwas einfügen: öffnet die PDF in LibreOffice Draw"))
+        extern_action.triggered.connect(lambda: self.extern_requested.emit(self.pdf_path))
 
         # Issue #150: ganze PDF verlustfrei drehen, Texterkennung neu. Bei
         # Mehrfachauswahl (diese Kachel gehoert dazu) gilt es fuer alle.

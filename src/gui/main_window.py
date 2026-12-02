@@ -112,6 +112,7 @@ from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
 from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
+from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
 from src.gui.entsperren import EntsperrenMixin
@@ -1491,6 +1492,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.batch_rename_requested.connect(self.on_batch_rename)
         widget.split_requested.connect(self.on_pdf_split)
         widget.seiten_requested.connect(self.on_pdf_seiten)  # Issue #280
+        widget.extern_requested.connect(self.on_pdf_extern)  # Issue #335
         widget.ki_split_requested.connect(self.on_pdf_ki_split)
         widget.merge_requested.connect(self.on_pdf_merge)
         widget.duplex_requested.connect(self.on_pdf_duplex)  # Issue #492
@@ -2987,7 +2989,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # verzoegerter Callback (Pre-Caching, Modell-Warten, Raster-Relayout)
         # mehr auf ein halb zerstoertes Fenster treffen.
         for name in ("_precache_timer", "_model_wait_timer", "_grid_relayout_timer",
-                     "_activity_timer"):
+                     "_activity_timer", "_pdf_extern_timer"):
             timer = getattr(self, name, None)
             if timer is not None:
                 timer.stop()
@@ -4697,6 +4699,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def on_pdf_seiten(self, pdf_path: Path):
         """Kontextmenue "Seiten bearbeiten…": einzelne Seiten loeschen, umsortieren, drehen (Issue #280)."""
         seiten_bearbeiten.bearbeiten(self, pdf_path)
+
+    def on_pdf_extern(self, pdf_path: Path):
+        """Kontextmenue "PDF bearbeiten (LibreOffice)…": Inhalt einer Seite in LibreOffice Draw aendern (Issue #335)."""
+        pdf_extern_gui.bearbeiten(self, pdf_path)
 
     def on_pdf_duplex(self):
         """Kontextmenue "Vorder- und Rückseiten zusammensetzen…" fuer zwei markierte PDFs (Issue #492)."""

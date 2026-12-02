@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **PDF bearbeiten mit LibreOffice Draw** (#335): Im Rechtsklick-Menü der Kachel öffnet **PDF
+  bearbeiten (LibreOffice)…** die Datei in LibreOffice Draw, damit sich Text ändern, schwärzen
+  oder etwas einfügen lässt. Nach „Exportieren als PDF…“ übernimmt das Programm die neue
+  Fassung automatisch und trägt seine Metadaten wieder ein; Strg+Z holt den alten Stand zurück.
+  Fehlt LibreOffice, erklärt ein Hinweis den kostenlosen Download. Signierte PDFs werden als
+  Kopie daneben abgelegt; verschlüsselte PDFs bleiben geschützt.
 - **Vorder- und Rückseiten aus zwei Scans zusammensetzen** (#492): Wer beidseitig bedruckte
   Blätter mit einem Einzug scannt, der nur eine Seite liest, bekommt zwei PDFs: eine mit den
   Vorderseiten (1, 3, 5) und eine mit den Rückseiten des gewendeten Stapels (6, 4, 2). Sind genau
