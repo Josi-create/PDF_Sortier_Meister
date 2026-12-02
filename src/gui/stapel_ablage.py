@@ -36,7 +36,7 @@ from src.gui.hierhin_kopieren import AblageNamen
 from src.gui.stapel_rueckfrage import UMBENENNEN
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 
 def erkanntes_datum(dates) -> Optional[str]:

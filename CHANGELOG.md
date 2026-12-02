@@ -208,6 +208,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Protokolldatei vollständig, ohne Schlüsselteile** (#512): Meldungen aus mehreren
+  Programmteilen (u. a. KI-Trennen, Seiten bearbeiten, Doppelte Dateien, Stapel-Ablage,
+  Korrespondenten, Ordner-Beobachtung, Detailbereich) landeten bisher nicht in
+  `pdf_sortier_meister.log` und fehlten damit in Fehlerberichten. Lehnt OpenAI den API-Key beim
+  Namensvorschlag ab, heißt die Meldung jetzt „Ungültiger OpenAI API-Key.“ wie beim
+  Ordnervorschlag, statt den gekürzten Schlüssel zu zeigen. Teile von API-Schlüsseln
+  (`sk-…`) werden im Protokoll grundsätzlich durch `sk-***` ersetzt.
 - **Englische Oberfläche: deutsche Reste bereinigt** (#485): Im Einrichtungs-Assistenten („PDF
   Collection“ statt „PDF-Sammlung“, „unknown“ statt „unbekannt“ beim Grafikspeicher), im
   Detailbereich („e.g. 3.5.24“) und bei der Laufzeit-Anzeige der KI („for …“) erschienen auf

@@ -272,6 +272,12 @@ class OpenAIProvider(OpenAIWerkzeugMixin, LLMProvider):
                 metadata=parsed.get("metadata"),
             )
 
+        except self._openai.AuthenticationError:
+            # Die Meldung des Anbieters enthaelt den Schluessel gekuerzt (Issue #512).
+            return LLMResponse(
+                success=False,
+                error_message=tr("Ungültiger {API_NAME} API-Key.").format(API_NAME=self.API_NAME)
+            )
         except Exception as e:
             return LLMResponse(
                 success=False,

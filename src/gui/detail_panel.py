@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
     QToolButton,
 )
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 from src.core import datum_eingabe
 from src.core import fristen

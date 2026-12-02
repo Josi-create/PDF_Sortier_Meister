@@ -32,7 +32,7 @@ ANTWORT_TOKENS_VERSUCHE = (ANTWORT_TOKENS, 12000, 16000)  # unlesbare Antwort: n
 AUFRUFE_GLEICHZEITIG = 3
 NAME_MAX = 90
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 
 @dataclass
