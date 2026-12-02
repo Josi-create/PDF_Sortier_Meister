@@ -7,10 +7,14 @@ like a file manager.
 
 - **Change the scan folder:** **File › Open scan folder...** (`Ctrl+O`) or the "Scan folder"
   button in the toolbar.
-- **Subfolders** appear as tiles; double-click opens them. The path bar takes you back, as do
-  `Alt+↑` (parent folder) and `Alt+←` (back).
-- **Tile size:** Small, Medium or Large as in Explorer. Small and medium tiles show a large
-  preview on hover.
+- **Subfolders** are listed as rows above the tiles; a double-click opens them. The row
+  ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
+  goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
+  out.
+- **Tile size and order:** Above the tiles you find the folder name, the count and two
+  selection boxes: one for the tile size (Small, Medium or Large as in Explorer), one for the
+  order of the files. If the left column is narrow, the two selection boxes move to a second
+  line below the folder name. Small and medium tiles show a large preview on hover.
 - **New scans** appear as tiles by themselves. `F5` refreshes the view manually.
 - **Start from Explorer (Windows):** right-click a folder or a PDF › "Open PDF Sortmeister
   here".
@@ -64,6 +68,12 @@ changes.
   selection with `Esc`.
 - **Drag and drop:** PDFs can be dragged onto a target folder.
 - **Delete:** `Del` moves the selected files to the Recycle Bin.
+- **Right-click a PDF tile:** The menu has five groups, separated by lines. At the top, viewing
+  ("Open PDF", "Show in Explorer", "Copy path"), then the file ("Rename...", "Move to...",
+  "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
+  "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
+  ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at
+  the very bottom, deleting.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
 
 ## Duplicate files

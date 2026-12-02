@@ -22,6 +22,11 @@ from typing import Iterable
 TRENNER = ", "
 EBENE = "/"
 
+# Issue #314: In Listen (Filter, Vorschlaege, Auswahl fuer die KI) erscheint ein Schlagwort erst,
+# wenn es in so vielen Dokumenten steht - oder wenn es im Programm gespeichert wurde. So bleiben
+# Stichwoerter draussen, die eine einzelne fremde PDF mitbringt.
+MINDEST_DOKUMENTE = 2
+
 # Feste Stichwoerter der Analyse (Schluessel von pdf_analyzer.KEYWORD_PATTERNS;
 # ein Test haelt beide Listen gleich). Genau so geschrieben (klein) sind sie
 # keine Schlagwoerter des Nutzers.
@@ -102,6 +107,33 @@ def passt(keywords, schlagwort: str) -> bool:
     if not gesucht:
         return False
     return any(w == gesucht or w.startswith(gesucht + EBENE) for w in eigene(keywords))
+
+
+def angleichen(schlagwoerter, bekannte: Iterable[str], behalten: Iterable[str] = ()) -> list[str]:
+    """Schlagwoerter auf die schon vorhandene Schreibweise umstellen (Issue #314).
+
+    ``steuer/werbungskosten`` wird zu ``Steuer/Werbungskosten``, wenn es das so schon gibt; bei
+    einer neuen Unterebene gilt die Schreibweise der laengsten bekannten Oberebene
+    (``steuer/Neu`` -> ``Steuer/Neu``). Was genau so in ``bekannte`` oder in ``behalten`` steht
+    (etwa die Schlagwoerter, die das Dokument schon traegt), bleibt, wie es ist. Gibt es mehrere
+    Schreibweisen, gilt die erste in ``bekannte``.
+    """
+    genau = set(bekannte or ())
+    nach_klein: dict[str, str] = {}
+    for wort in bekannte or ():
+        nach_klein.setdefault(wort.casefold(), wort)
+    fest = set(_liste(behalten, genau=True))
+    erg = []
+    for wort in _liste(schlagwoerter):
+        if wort not in fest and wort not in genau:
+            teile = wort.split(EBENE)
+            for i in range(len(teile), 0, -1):
+                treffer = nach_klein.get(EBENE.join(teile[:i]).casefold())
+                if treffer:
+                    wort = EBENE.join([treffer] + teile[i:])
+                    break
+        erg.append(wort)
+    return _liste(erg)
 
 
 def zaehlen(keyword_werte: Iterable) -> dict[str, int]:

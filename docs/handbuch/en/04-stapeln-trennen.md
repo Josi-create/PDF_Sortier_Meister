@@ -38,9 +38,13 @@ and encrypted PDFs are not used.
   its own, pages and file name can be changed. "Split document …" divides a row, "Merge with the
   document before" removes a boundary again. Nothing is split until you click "Split".
 - After splitting, PDFSM asks whether the original should go to the Recycle Bin; after merging,
-  whether the single PDFs should. You can have the answer remembered with "Do not ask again" and change it later under
-  **Settings › General › Original after converting and splitting**. `Ctrl+Z` brings back an
-  original that was cleared away.
+  whether the single PDFs should. You can have the answer remembered with "Do not ask again"
+  and change it later under **Settings › General › Original after converting and splitting**.
+  `Ctrl+Z` brings back an original that was cleared away.
+- If you only took out single pages, the original still contains all pages. PDFSM then asks
+  every time, even if "Move to the Recycle Bin" is remembered, and this question has no "Do not
+  ask again": otherwise the remaining pages would only be left in the Recycle Bin. If "Keep" is
+  remembered, the original stays without a question.
 
 ## Editing pages
 
@@ -78,5 +82,27 @@ copy is made first. Signed, encrypted and PDF/A files are left untouched.
 
 You set this under **Settings › Search › Improve scanned PDFs** at "Write text layer:". There,
 "Show changed PDFs / undo…" lists all changed PDFs; single changes can be taken back.
+
+## Converting images and Office files
+
+Images, Word and Excel files and text files appear as tiles on the left as well. A right-click
+turns them into a PDF; it is created next to the file.
+
+- **"Convert to PDF"** on an image creates a searchable PDF (with text recognition). The image
+  is placed on an A4 page, portrait or landscape depending on the image, fitted with a 1 cm
+  margin. The image itself is not downscaled or recalculated. A scan that is already A4 size
+  and a perspective-corrected photo of an A4 letter stay without a margin.
+- **Photos of documents:** "Convert to PDF and correct perspective automatically" detects the
+  sheet in the photo, straightens it and adjusts the tones; if the detection is uncertain, the
+  perspective correction window opens. With "Convert to PDF and correct perspective by hand"
+  you set the four corners of the sheet yourself. Choose the tones under **Settings › General ›
+  Correct perspective of photos (right-click on an image)**.
+- **Several images selected:** "Convert to separate PDFs (… images)" makes a PDF of its own from
+  each image, "Merge into one PDF (… images)" a joint one, in the order of the view. Perspective
+  correction is then in the submenu "Correct perspective of photos (… images)".
+- **Word, Excel and text files:** "Convert to PDF"; for Word and Excel there is also "Convert to
+  PDF/A (long-term archive)".
+- Afterwards PDFSM asks whether the original should go to the Recycle Bin. The answer can be
+  remembered as with splitting.
 
 Next: [Search, mails and chat](05-suche-chat.md)

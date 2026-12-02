@@ -42,6 +42,10 @@ zusammensetzen. Signierte und verschlüsselte PDFs werden nicht verwendet.
   ob die einzelnen PDFs dorthin sollen. Die Antwort lässt sich mit „Nicht mehr fragen“ merken
   und unter **Einstellungen › Allgemein › Original nach dem Umwandeln und Trennen** wieder
   ändern. `Strg+Z` holt ein weggeräumtes Original zurück.
+- Hast du nur einzelne Seiten herausgeholt, enthält das Original weiterhin alle Seiten. Dann
+  fragt PDFSM jedes Mal, auch wenn „In den Papierkorb verschieben“ gemerkt ist, und diese Frage
+  hat kein „Nicht mehr fragen“: Die übrigen Seiten lägen sonst nur noch im Papierkorb. Ist
+  „Behalten“ gemerkt, bleibt das Original ohne Frage liegen.
 
 ## Seiten bearbeiten
 
@@ -81,5 +85,27 @@ PDF/A-Dateien bleiben unberührt.
 Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbessern** bei „Textebene
 schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;
 einzelne Änderungen lassen sich zurücknehmen.
+
+## Bilder und Office-Dateien umwandeln
+
+Auch Bilder, Word- und Excel-Dateien und Textdateien erscheinen links als Kacheln. Per
+Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
+
+- **„In PDF umwandeln“** bei einem Bild erzeugt eine durchsuchbare PDF (mit Texterkennung). Das
+  Bild kommt auf eine Seite im Format DIN A4, hoch oder quer je nach Bild, eingepasst mit 1 cm
+  Rand. Das Bild selbst wird dabei nicht verkleinert oder neu berechnet. Ein Scan, der schon A4
+  groß ist, und ein entzerrtes Foto eines A4-Briefs bleiben ohne Rand.
+- **Fotos von Dokumenten:** „In PDF umwandeln und automatisch entzerren“ erkennt das Blatt im
+  Foto, zieht es gerade und gleicht die Tonwerte an; ist die Erkennung unsicher, öffnet sich das
+  Entzerren-Fenster. Mit „In PDF umwandeln und von Hand entzerren“ setzt du die vier Ecken des
+  Blatts selbst. Die Tonwerte wählst du unter **Einstellungen › Allgemein › Fotos entzerren
+  (Rechtsklick auf ein Bild)**.
+- **Mehrere Bilder markiert:** „Einzeln in PDFs umwandeln (… Bilder)“ macht aus jedem Bild eine
+  eigene PDF, „Zu einem PDF zusammenfügen (… Bilder)“ eine gemeinsame, in der Reihenfolge der
+  Ansicht. Das Entzerren steht dann im Untermenü „Fotos entzerren (… Bilder)“.
+- **Word, Excel und Textdateien:** „In PDF umwandeln“; bei Word und Excel gibt es außerdem „In
+  PDF/A umwandeln (Langzeitarchiv)“.
+- Danach fragt PDFSM, ob das Original in den Papierkorb soll. Die Antwort lässt sich merken wie
+  beim Trennen.
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)
