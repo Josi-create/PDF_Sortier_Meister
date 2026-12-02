@@ -118,6 +118,14 @@ def pytest_configure(config):
         "echtes_fenster: braucht ein sichtbares Fenster auf dem Bildschirm; laeuft nur in der CI "
         "oder mit PDFSM_TESTS_SICHTBAR=1",
     )
+    # Eigener Temp-Ordner je Lauf statt ``pytest-of-<Benutzer>/pytest-<Nummer>``:
+    # (1) Die laufende Nummer sah zwischen 2000 und 2099 wie eine Jahreszahl aus; die
+    #     Ordnervorschlaege lesen Jahre aus dem Pfad, und rund 24 Tests zu Jahresordnern fielen.
+    # (2) Laufen mehrere Testlaeufe gleichzeitig, raeumt pytest sonst die Ordner der anderen ab.
+    # Ein ausdruecklich angegebenes ``--basetemp`` gilt weiter. Der Ordner liegt im Temp-Ordner
+    # dieses Laufs (oben) und verschwindet mit ihm am Ende.
+    if not config.option.basetemp:
+        config.option.basetemp = str(_ABSCHOTTUNG["temp"] / "tmp")
 
 
 def pytest_collection_modifyitems(config, items):
