@@ -88,6 +88,9 @@ class Config:
         # (Deutsch bleibt Deutsch, alles andere wird Englisch), sonst ein Kuerzel
         # wie "de" oder "en" (siehe src/i18n). Wirkt nach dem Neustart.
         "language": "auto",
+        # Sprache der KI-Vorschlaege (Issue #454): "auto" = wie die Oberflaeche,
+        # sonst "de" oder "en" (siehe src/core/ki_sprache.py). Wirkt sofort.
+        "llm_output_language": "auto",
         "theme": "light",
         # Farbschema (Issue #238): "system" (wie Windows/macOS), "hell" oder "dunkel"
         "farbschema": "system",
