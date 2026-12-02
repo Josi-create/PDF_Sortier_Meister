@@ -137,9 +137,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Namen beim Trennen eines Stapels mit KI und für Unterscheidungswörter bei gleichen Namen. Wer
   Deutsch benutzt, merkt keinen Unterschied.
 - **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
-  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
-  Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
-  kennt.
+  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch).
+- **Englisches Startbild unter Windows** (#359): Wer das Setup auf Englisch durchläuft, bekommt
+  das Programm mit dem englischen Startbild. Unter Windows erscheint das Bild, bevor das Programm
+  die Sprache kennt; deshalb richtet es sich nach der Sprache des Setups und nicht nach der
+  Einstellung im Programm. Wer die Sprache später umstellt, behält das Bild bis zur nächsten
+  Installation. Das portable Zip zeigt das deutsche Bild.
 
 ### Geändert
 - **Schlagwörter: ruhigere Listen, einheitliche Schreibweise** (#314): Fremde PDFs (Handbücher,

@@ -35,6 +35,10 @@ OutputDir=dist\installer
 OutputBaseFilename=PDF_Sortier_Meister_Setup
 Compression=lzma2/max
 SolidCompression=yes
+; 64 MB Woerterbuch (Issue #359): Das Hauptprogramm liegt zweimal im Setup (deutsches und
+; englisches Startbild, je rund 33 MB, sonst gleicher Inhalt). Nur wenn das Woerterbuch
+; groesser ist als eine .exe, speichert die Kompression den gleichen Inhalt einmal.
+LZMADictionarySize=65536
 WizardStyle=modern
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -58,7 +62,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; Kompletten PyInstaller-onedir-Ordner mitnehmen
-Source: "dist\PDF_Sortier_Meister\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\PDF_Sortier_Meister\*"; DestDir: "{app}"; Excludes: "\{#MyAppExeName}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Hauptprogramm je Setup-Sprache (Issue #359): Das Startbild mit Titel und Spruch steht
+; fest in der .exe und erscheint, bevor das Programm die Sprache kennt. Der Build legt
+; dieselbe .exe mit englischem Bild unter dist\startbild ab; ein englisches Setup
+; installiert sie unter dem gewohnten Namen. Die beiden Zeilen stehen direkt
+; hintereinander, damit die Kompression den gleichen Inhalt nur einmal speichert.
+Source: "dist\PDF_Sortier_Meister\{#MyAppExeName}"; DestDir: "{app}"; Languages: german; Flags: ignoreversion
+Source: "dist\startbild\PDF_Sortier_Meister_en.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Languages: english; Flags: ignoreversion
 ; Lizenztext (GPL-3.0-or-later) gut sichtbar neben der EXE
 Source: "LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
