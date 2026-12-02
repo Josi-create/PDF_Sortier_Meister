@@ -233,6 +233,18 @@ msgstr "The PDF has no pages."
 
 #: src/core/ki_trennen.py
 #: src/gui/chat_view.py
+msgid "In den Einstellungen zeigen:"
+msgstr "Show in settings:"
+
+#: src/gui/chat_view.py
+msgid "Öffnet die Einstellungen und markiert die Stelle rot"
+msgstr "Opens Settings and highlights the spot in red"
+
+#: src/gui/einstellungen_suche.py
+msgid "Hier: {name}"
+msgstr "Here: {name}"
+
+#: src/gui/chat_view.py
 #: src/rag/rag_controller.py
 msgid "Abgebrochen."
 msgstr "Cancelled."
