@@ -8,6 +8,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Netzlaufwerke: kein Einfrieren bei nicht erreichbaren Freigaben** (#488): Liegen
+  Scan-Ordner, Zielordner oder Suchtreffer auf einem Netzlaufwerk (`Z:\`) oder einer
+  Freigabe (`\\server\freigabe`), die gerade nicht antwortet, wartet die Oberfläche nur kurz
+  im Hintergrund, statt sekundenlang einzufrieren. Nicht erreichbare Zielordner bleiben
+  eingetragen und stehen grau am Ende des Ordnerbaums; sobald das Laufwerk wieder antwortet,
+  lädt das Programm sie selbst nach.
+- **Zielordner-Suchfeld: Netzwerkpfade eintippen** (#318): Im Suchfeld über dem Ordnerbaum
+  lassen sich jetzt auch Netzwerkpfade ab `\\server\freigabe\…` eintippen; solange nur der
+  Servername getippt wird, startet noch kein Netzwerkzugriff.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,

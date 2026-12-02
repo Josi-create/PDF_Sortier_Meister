@@ -28,6 +28,7 @@ from PyQt6.QtCore import QFile
 from src.search.meldungen import melden as index_melden
 from src.core.ordner_beobachter import ist_zwischendatei, ordner_lesen
 from src.i18n import tr
+from src.utils.netzpfad import erreichbar, existiert
 
 
 class PapierkorbNichtVerfuegbar(OSError):
@@ -74,10 +75,13 @@ class FileManager:
             ValueError: Wenn der Ordner nicht existiert
         """
         folder = Path(folder)
-        if not folder.exists():
-            raise ValueError(tr("Ordner existiert nicht: {folder}").format(folder=folder))
-        if not folder.is_dir():
-            raise ValueError(tr("Pfad ist kein Ordner: {folder}").format(folder=folder))
+        # Issue #488: Antwortet das Netzlaufwerk nicht, wird der Ordner ungeprueft uebernommen
+        # (die Oberflaeche zeigt ihn als nicht erreichbar, statt auf die Freigabe zu warten)
+        if erreichbar(folder):
+            if not folder.exists():
+                raise ValueError(tr("Ordner existiert nicht: {folder}").format(folder=folder))
+            if not folder.is_dir():
+                raise ValueError(tr("Pfad ist kein Ordner: {folder}").format(folder=folder))
         self._scan_folder = folder
 
     def get_pdf_files(self) -> list[Path]:
@@ -712,11 +716,17 @@ class FolderManager:
     def __init__(self):
         """Initialisiert den FolderManager."""
         self._target_folders: list[Path] = []
+        self._nicht_erreichbar: list[Path] = []
 
     @property
     def target_folders(self) -> list[Path]:
         """Gibt die Liste der Zielordner zurück."""
         return self._target_folders.copy()
+
+    @property
+    def nicht_erreichbar(self) -> list[Path]:
+        """Zielordner auf einem Netzlaufwerk, das beim Laden nicht geantwortet hat (Issue #488)."""
+        return self._nicht_erreichbar.copy()
 
     def add_folder(self, folder: Path | str) -> None:
         """
@@ -727,7 +737,7 @@ class FolderManager:
         """
         folder = Path(folder)
 
-        if not folder.exists():
+        if not existiert(folder):
             raise ValueError(tr("Ordner existiert nicht: {folder}").format(folder=folder))
 
         if folder not in self._target_folders:
@@ -753,12 +763,15 @@ class FolderManager:
             folders: Liste von Ordnerpfaden
         """
         self._target_folders.clear()
+        self._nicht_erreichbar.clear()
         for folder in folders:
             try:
                 self.add_folder(folder)
             except ValueError:
-                # Ordner existiert nicht mehr, überspringen
-                pass
+                # Ordner existiert nicht mehr: ueberspringen. Antwortet nur das
+                # Netzlaufwerk nicht, merken (Issue #488)
+                if not erreichbar(folder) and Path(folder) not in self._nicht_erreichbar:
+                    self._nicht_erreichbar.append(Path(folder))
 
     def get_folder_info(self, folder: Path | str) -> dict:
         """

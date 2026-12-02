@@ -10720,3 +10720,49 @@ msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe fol
 #: src/gui/einheiten_dialog.py
 msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
 msgstr "The link could not be deleted:\n{e}"
+
+#: src/gui/doppelte.py
+msgid "Netzlaufwerk nicht erreichbar"
+msgstr "Network drive unreachable"
+
+#: src/gui/doppelte.py
+msgid "Das Netzlaufwerk antwortet gerade nicht:\n{pfad}\n\nEs wurde nichts verschoben."
+msgstr "The network drive is not responding right now:\n{pfad}\n\nNothing was moved."
+
+#: src/gui/folder_tree_widget.py
+msgid "nicht erreichbar"
+msgstr "unreachable"
+
+#: src/gui/folder_tree_widget.py
+msgid "{pfad}\nDas Netzlaufwerk antwortet gerade nicht."
+msgstr "{pfad}\nThe network drive is not responding right now."
+
+#: src/gui/main_window.py
+msgid "Netzlaufwerk wieder erreichbar: {name}"
+msgstr "Network drive reachable again: {name}"
+
+#: src/gui/main_window.py
+msgid ""
+"Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist.\n\n"
+"Ordner: {scan_folder}\n\n"
+"Sobald das Laufwerk wieder antwortet: „Aktualisieren“ (F5)."
+msgstr ""
+"The scan folder is on a network drive that is currently unreachable.\n\n"
+"Folder: {scan_folder}\n\n"
+"Once the drive responds again: click \"Refresh\" (F5)."
+
+#: src/gui/main_window.py
+msgid "Netzlaufwerk nicht erreichbar: {name}"
+msgstr "Network drive unreachable: {name}"
+
+#: src/gui/search_view.py
+msgid "Das Netzlaufwerk ist gerade nicht erreichbar."
+msgstr "The network drive is currently unreachable."
+
+#: src/gui/search_view.py
+msgid "<p style='color:$rost_text'>Das Netzlaufwerk ist gerade nicht erreichbar – hier der im Index gespeicherte Text.</p>"
+msgstr "<p style='color:$rost_text'>The network drive is currently unreachable — here is the text stored in the search index.</p>"
+
+#: src/gui/search_view.py
+msgid "Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist."
+msgstr "The scan folder is on a network drive that is currently unreachable."

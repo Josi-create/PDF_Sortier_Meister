@@ -309,6 +309,14 @@ class DoppelteMixin:
         ging in den Papierkorb).
         """
         dateien = [Path(p) for p in dateien]
+        # Issue #488: Antwortet das Netzlaufwerk von Ziel oder Quelle nicht, gar nicht erst anfangen
+        fehlt = next((p for p in [Path(folder_path), *dateien[:1]] if not erreichbar(p)), None)
+        if fehlt is not None:
+            QMessageBox.warning(
+                self, tr("Netzlaufwerk nicht erreichbar"),
+                tr("Das Netzlaufwerk antwortet gerade nicht:\n{pfad}\n\nEs wurde nichts verschoben.").format(pfad=fehlt),
+            )
+            return []
         if not AUTOMATISCH or not dateien or not self.config.get(KONFIG_SCHLUESSEL, True):
             return dateien
         doppelt = self._doppelte_suchen(dateien, Path(folder_path))

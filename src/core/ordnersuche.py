@@ -142,13 +142,15 @@ _NUR_LAUFWERK = re.compile(r"[A-Za-z]:")
 
 
 def pfad_eingabe(text: str, max_treffer: int = MAX_TREFFER) -> Optional[PfadEingabe]:
-    """Deutet den Suchtext als Pfad (Laufwerk oder vollstaendiger Pfad).
+    """Deutet den Suchtext als Pfad (Laufwerk, vollstaendiger Pfad oder Netzwerkfreigabe).
 
     None: kein Pfad, es gilt die Namenssuche. Gelesen wird nur ein Ordner,
-    direkt und ohne Index - der Pfad muss kein Zielordner sein. Netzwerkpfade
-    (zwei Schraegstriche am Anfang) bleiben aussen vor: sie koennen beim
-    Tippen sekundenlang blockieren.
+    direkt und ohne Index - der Pfad muss kein Zielordner sein. Ein halber
+    UNC-Pfad ohne Freigabe (``\\\\server``) bleibt aussen vor; ab ``\\\\server\\freigabe``
+    wird zuerst die Erreichbarkeit geprueft (Issue #318).
     """
+    from src.utils.netzpfad import erreichbar, ist_ordner, netz_wurzel, unc_teile
+
     text = text.strip().strip('"').strip()
     if not text:
         return None
@@ -156,15 +158,20 @@ def pfad_eingabe(text: str, max_treffer: int = MAX_TREFFER) -> Optional[PfadEing
         text += os.sep
     if text.startswith("~"):
         text = os.path.expanduser(text)
-    if not os.path.isabs(text) or text.startswith(("\\\\", "//")):
+    if unc_teile(text) is not None:
+        if netz_wurzel(text) is None:
+            return None  # erst ab \\server\freigabe pruefen, solange Servername getippt wird
+    elif not os.path.isabs(text) or text.startswith("//"):
         return None
     pfad = Path(text)
     if len(pfad.drive) == 2 and pfad.drive[0].islower():  # "i:" -> "I:"
         pfad = Path(pfad.drive.upper() + str(pfad)[2:])
+    if not erreichbar(pfad):
+        return PfadEingabe(None, [])
     try:
-        if pfad.is_dir():
+        if ist_ordner(pfad):
             return PfadEingabe(pfad, (_unterordner(pfad) or [])[:max_treffer])
-        if text.endswith(("/", os.sep)) or not pfad.parent.is_dir():
+        if text.endswith(("/", os.sep)) or not ist_ordner(pfad.parent):
             return PfadEingabe(None, [])
     except OSError:
         return PfadEingabe(None, [])
