@@ -513,3 +513,56 @@ def test_hermes_neue_konfiguration_ohne_sicherung(hermes):
 def test_conftest_sperrt_echtes_hermes():
     assert me.hermes_programm() is None
     assert me.hermes_status().zustand == me.NICHT_GEFUNDEN
+
+
+# --------------------------------------------------------------------------- Einrichtungs-Prompt (#462)
+
+UMLAUT = me.DienstAufruf(r"C:\Programme\Büro Müller\PDF Sortier Meister\pdfsm-dienst.exe", ("mcp",))
+
+
+def _json_block(prompt: str) -> dict:
+    """Der JSON-Abschnitt des Prompts (von der ersten Zeile „{“ bis zur Zeile „}“)."""
+    zeilen = prompt.splitlines()
+    return json.loads("\n".join(zeilen[zeilen.index("{"):zeilen.index("}") + 1]))
+
+
+def test_prompt_nennt_startbefehl_server_und_pruefschritt():
+    prompt = me.einrichtungs_prompt(GEBAUT)
+    assert _json_block(prompt) == {"mcpServers": {"pdfsuche": {"command": GEBAUT.programm, "args": ["mcp"]}}}
+    assert GEBAUT.befehlszeile() in prompt.splitlines()
+    assert "„pdfsuche“" in prompt and "stdio" in prompt
+    assert "Sicherungskopie" in prompt and "index_status" in prompt and "„suche“" in prompt
+    assert "sql_abfrage" not in prompt and "{" not in prompt.replace(me.claude_desktop_eintrag_json(GEBAUT), "")
+
+
+def test_prompt_zitiert_pfad_mit_leerzeichen_und_umlauten():
+    prompt = me.einrichtungs_prompt(UMLAUT)
+    assert _json_block(prompt)["mcpServers"]["pdfsuche"]["command"] == UMLAUT.programm
+    assert "Büro Müller" in prompt                      # Umlaute lesbar, nicht als Escape-Folge
+    zeile = next(z for z in prompt.splitlines() if z.endswith(" mcp"))
+    if sys.platform == "win32":
+        assert zeile == f'"{UMLAUT.programm}" mcp'
+    else:
+        import shlex
+        assert shlex.split(zeile) == [UMLAUT.programm, "mcp"]
+
+
+def test_prompt_im_entwicklungsmodus_mit_umgebung_und_sql_werkzeug():
+    entwicklung = me.DienstAufruf("python", ("pdfsm_dienst.py", "mcp"), {"PYTHONPATH": "/quelle"}, gebaut=False)
+    prompt = me.einrichtungs_prompt(entwicklung, sql_erlaubt=True)
+    assert _json_block(prompt)["mcpServers"]["pdfsuche"]["env"] == {"PYTHONPATH": "/quelle"}
+    assert "Zusätzliche Umgebungsvariablen: PYTHONPATH=/quelle" in prompt
+    assert "sql_abfrage" in prompt
+
+
+def test_prompt_folgt_der_sprache_der_oberflaeche():
+    from src import i18n
+
+    i18n.set_language("en")
+    try:
+        prompt = me.einrichtungs_prompt(UMLAUT)
+    finally:
+        i18n.set_language("de")
+    assert prompt.startswith("Please set up the local MCP server “pdfsuche”")
+    assert _json_block(prompt)["mcpServers"]["pdfsuche"]["command"] == UMLAUT.programm
+    assert "index_status" in prompt and "Bitte" not in prompt

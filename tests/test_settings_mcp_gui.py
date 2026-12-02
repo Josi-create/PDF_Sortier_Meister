@@ -250,3 +250,24 @@ def test_desktop_defekte_konfiguration(qtbot, monkeypatch, tmp_path):
     dlg.show_tab("Suche")
     assert "nicht lesbar" in dlg.mcp_desktop_status_label.text()
     assert not dlg.mcp_desktop_write_button.isEnabled()
+
+
+def test_einrichtungs_prompt_kopieren(qtbot, monkeypatch, tmp_path):
+    """#462: Knopf neben Hermes kopiert den Prompt mit dem Startbefehl und bestaetigt es."""
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    QApplication.clipboard().setText("alt")
+    dlg.mcp_prompt_copy_button.click()
+    text = QApplication.clipboard().text()
+    assert text == me.einrichtungs_prompt(GEBAUT)
+    assert json.dumps(GEBAUT.programm) in text and "sql_abfrage" not in text
+    assert "Einrichtungs-Prompt kopiert" in dlg.mcp_meldung_label.text()
+
+    dlg.mcp_sql_check.setChecked(True)                      # Werkzeugliste folgt dem Schalter
+    dlg.mcp_prompt_copy_button.click()
+    assert "sql_abfrage" in QApplication.clipboard().text()
+
+
+def test_suchfeld_findet_den_einrichtungs_prompt(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.einstellungs_suche.feld.setText("prompt")
+    assert "Suche › KI-Assistenten (MCP) › Einrichtungs-Prompt kopieren" in dlg.einstellungs_suche.treffer_texte()

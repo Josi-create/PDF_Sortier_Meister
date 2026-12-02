@@ -8,7 +8,8 @@ nicht aus dem PNG.
 Zwei Wege fuehren zum selben Bild:
 
 - Start aus dem Quelltext und macOS: ``qt_startbild()`` malt den Text zur
-  Laufzeit mit Qt (scharf bei jeder Bildschirmskalierung).
+  Laufzeit mit Qt (scharf bei jeder Bildschirmskalierung). Das Bild dazu
+  waehlt ``bild_fuer_sprache()`` nach der Sprache der Oberflaeche.
 - Installierte Windows-Fassung: Das Startbild zeigt der PyInstaller-Bootloader,
   bevor Python laeuft. Dort laesst sich zur Laufzeit nichts malen, deshalb
   brennt ``schreibe_bild_mit_version()`` den Text beim Build ins Bild
@@ -39,6 +40,32 @@ _TEXTFARBE = (88, 88, 88)    # dezentes Grau
 # Die Ecke ist halb helles Papier, halb dunkler Anzugaermel: Ein heller,
 # leicht durchscheinender Grund haelt das Grau ueberall lesbar.
 _GRUNDFARBE = (247, 238, 216, 215)
+
+
+BILD_NAME = "SplashScreen3.png"
+
+
+def bild_fuer_sprache(ordner, sprache: str = "") -> Path | None:
+    """Sucht das Startbild zur Sprache der Oberflaeche (Issue #359).
+
+    Titel und Spruch sind Teil des Bildes. Gibt es in einem der ``ordner``
+    eine Fassung ``SplashScreen3_<sprache>.png`` (z. B. ``_en``), gewinnt sie;
+    sonst gilt das deutsche ``SplashScreen3.png``. ``None``, wenn nichts da ist.
+
+    Gilt nur dort, wo das Programm sein Startbild selbst zeigt (macOS, Start
+    aus dem Quelltext). Das Bild des Windows-Bootloaders steht fest in der
+    .exe, bevor Python laeuft und die Sprache bekannt ist.
+    """
+    ordner = [Path(o) for o in ordner]
+    namen = [BILD_NAME]
+    kuerzel = (sprache or "").strip().lower()
+    if kuerzel.isalnum() and kuerzel != "de":
+        namen.insert(0, f"SplashScreen3_{kuerzel}.png")
+    for name in namen:
+        for eintrag in ordner:
+            if (eintrag / name).is_file():
+                return eintrag / name
+    return None
 
 
 def git_kurz_hash(wurzel: Path) -> str:
