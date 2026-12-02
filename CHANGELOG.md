@@ -135,6 +135,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Englische Oberfläche: deutsche Reste bereinigt** (#485): Im Einrichtungs-Assistenten („PDF
+  Collection“ statt „PDF-Sammlung“, „unknown“ statt „unbekannt“ beim Grafikspeicher), im
+  Detailbereich („e.g. 3.5.24“) und bei der Laufzeit-Anzeige der KI („for …“) erschienen auf
+  Englisch noch deutsche Texte. Das englische README nennt jetzt durchgehend den Namen **PDF
+  Sortmeister**.
 - **Mausrad verstellt beim Scrollen keine Einstellungen mehr** (#381): Stand der Mauszeiger
   beim Scrollen im Einstellungsfenster über einem Auswahl- oder Zahlenfeld (z. B. „Öffnen mit“),
   drehte das Mausrad dessen Wert weiter, statt die Seite zu rollen. Jetzt rollt die Seite; ein

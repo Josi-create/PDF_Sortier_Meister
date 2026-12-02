@@ -269,6 +269,10 @@ msgstr "approx. {0} s"
 msgid "ca. {0} min"
 msgstr "approx. {0} min"
 
+#: src/core/llm_activity.py
+msgid "seit {0}"
+msgstr "for {0}"
+
 #: src/core/namen_unterscheiden.py
 msgid "Die KI hat keine eindeutigen Unterscheidungen genannt."
 msgstr "The AI did not name any clear distinctions."
@@ -1103,6 +1107,10 @@ msgstr "Short summary of the document's content."
 #: src/gui/detail_panel.py
 msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
+
+#: src/gui/detail_panel.py
+msgid "z. B. 3.5.24"
+msgstr "e.g. 3.5.24"
 
 #: src/gui/detail_panel.py
 #: src/gui/stapel_ablage.py
@@ -7125,6 +7133,10 @@ msgid "Willkommen bei PDF Sortier Meister!"
 msgstr "Welcome to PDF Sortmeister!"
 
 #: src/gui/setup_wizard.py
+msgid "PDF-Sammlung"
+msgstr "PDF Collection"
+
+#: src/gui/setup_wizard.py
 msgid "Dieses kurze Setup dauert etwa 2 Minuten.\nSie können jeden Schritt überspringen und später ändern."
 msgstr "This short setup takes about 2 minutes.\nYou can skip any step and change it later."
 
@@ -9374,6 +9386,10 @@ msgstr " Note: on Windows, Ollama only supports newer AMD cards (Radeon RX 6000/
 #: src/utils/hardware.py
 msgid "Keine Empfehlung möglich."
 msgstr "No recommendation possible."
+
+#: src/utils/hardware.py
+msgid "unbekannt"
+msgstr "unknown"
 
 #: src/utils/pdf_open.py
 msgid "Integrierte Vorschau (schnell, empfohlen)"
