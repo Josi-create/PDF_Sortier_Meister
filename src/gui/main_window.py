@@ -419,6 +419,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
         self.chat_view.handbuch_requested.connect(self.show_handbuch_stelle)  # Issue #365
+        # Issue #336: Antwort auf eine Frage zum Programm führt zur Einstellung
+        self._einstellungs_orte_liste: Optional[list] = None
+        self.chat_view.einstellungs_orte = self._einstellungs_orte
+        self.chat_view.einstellung_requested.connect(self.zeige_einstellung)
         self._chat_quelle_seite: Optional[tuple[Path, int]] = None
         self.left_tabs = QTabWidget()
         self.left_tabs.addTab(pdf_panel, tr("PDFs"))
@@ -6999,12 +7003,33 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Einstellungen direkt auf dem Tab "Dateinamen" (Muster bearbeiten)."""
         self._open_settings_dialog(tab=tr("Dateinamen"))
 
-    def _open_settings_dialog(self, tab: str | None = None):
+    def _open_settings_dialog(self, tab: str | None = None, zeigen: tuple[str, str, str] | None = None):
         dialog = SettingsDialog(self, example_values_provider=self._settings_example_values)
         dialog.settings_changed.connect(self._on_settings_changed)
         if tab:
             dialog.show_tab(tab)
+        if zeigen:
+            dialog.zeige_einstellung(*zeigen)
         dialog.exec()
+
+    def zeige_einstellung(self, reiter: str, gruppe: str = "", feld: str = "") -> None:
+        """Öffnet die Einstellungen an einer Stelle und markiert sie rot (Issue #336)."""
+        self._open_settings_dialog(zeigen=(reiter, gruppe, feld))
+
+    def _einstellungs_orte(self) -> list:
+        """Reiter, Gruppen und Beschriftungen der Einstellungen, einmal je Sitzung gelesen.
+
+        Dafür wird das Einstellungsfenster einmal gebaut, aber nicht gezeigt.
+        """
+        if self._einstellungs_orte_liste is None:
+            from src.gui.einstellungen_suche import orte_sammeln
+
+            dialog = SettingsDialog(self)
+            try:
+                self._einstellungs_orte_liste = orte_sammeln(dialog.tab_widget)
+            finally:
+                dialog.deleteLater()
+        return self._einstellungs_orte_liste
 
     def _settings_example_values(self):
         """Platzhalter-Werte der ausgewaehlten PDF fuer die Muster-Vorschau

@@ -20,20 +20,24 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QPoint, Qt, QTimer
+from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
 from PyQt6.QtWidgets import (
-    QAbstractButton, QFrame, QGroupBox, QLabel, QLineEdit, QListWidget,
+    QAbstractButton, QFormLayout, QFrame, QGroupBox, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QScrollArea, QSizePolicy, QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from src.gui.farben import stil
 from src.i18n import tr
+from src.rag.einstellung_finden import EinstellungsOrt
 
 # So viele Treffer zeigt die Liste, ohne selbst zu rollen
 SICHTBARE_TREFFER = 8
 # Laengere Beschriftungen (Hinweissaetze) werden im Treffer gekuerzt
 TEXT_LAENGE = 60
 HERVORHEBEN_MS = 1500
+# Hinweis an der roten Markierung (Issue #336): Breite und Laenge des uebernommenen Tooltips
+HINWEIS_BREITE = 340
+TIPP_LAENGE = 240
 
 _UMLAUT_AUS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 _TAGS = re.compile(r"<[^>]+>")
@@ -111,6 +115,8 @@ class Eintrag:
     ziel: QWidget
     gruppe: str = ""
     texte: list[str] = field(default_factory=list)
+    # Das Widget zu jeder Beschriftung in ``texte`` (gleiche Reihenfolge), fuer den Sprung zum Feld
+    widgets: list[QWidget] = field(default_factory=list)
 
 
 def eintraege_sammeln(reiter: QTabWidget) -> list[Eintrag]:
@@ -135,10 +141,118 @@ def eintraege_sammeln(reiter: QTabWidget) -> list[Eintrag]:
             eltern = widget.parentWidget()
             while eltern is not None and eltern is not inhalt and eltern not in je_ziel:
                 eltern = eltern.parentWidget()
-            je_ziel.get(eltern, allgemein).texte.append(text)
+            eintrag = je_ziel.get(eltern, allgemein)
+            eintrag.texte.append(text)
+            eintrag.widgets.append(widget)
         eintraege.append(allgemein)
         eintraege.extend(je_ziel.values())
     return eintraege
+
+
+def orte_sammeln(reiter: QTabWidget) -> list[EinstellungsOrt]:
+    """Reiter, Gruppen und Beschriftungen als reine Daten (Issue #336: Frage zum Programm)."""
+    return [EinstellungsOrt(e.reiter_titel, e.gruppe, list(e.texte)) for e in eintraege_sammeln(reiter)]
+
+
+def _feld_bereich(widget: QWidget) -> QRect:
+    """Flaeche des Felds in den Koordinaten seines Eltern-Widgets.
+
+    Bei einer Beschriftung in einer Formularzeile gehoert das Eingabefeld daneben dazu.
+    """
+    bereich = widget.geometry()
+    eltern = widget.parentWidget()
+    if eltern is None or not isinstance(widget, QLabel):
+        return bereich
+    partner = widget.buddy()
+    if partner is not None and partner.parentWidget() is eltern:
+        return bereich.united(partner.geometry())
+    for formular in eltern.findChildren(QFormLayout):
+        zeile, rolle = formular.getWidgetPosition(widget)
+        if zeile >= 0 and rolle == QFormLayout.ItemRole.LabelRole and formular.parentWidget() is eltern:
+            feld = formular.itemAt(zeile, QFormLayout.ItemRole.FieldRole)
+            if feld is not None and not feld.geometry().isEmpty():
+                return bereich.united(feld.geometry())
+    return bereich
+
+
+class Markierung(QObject):
+    """Roter Rahmen um eine Einstellung, darunter ein Hinweis (Issue #336).
+
+    Bleibt stehen, bis das Fenster schliesst, der Hinweis angeklickt oder eine andere
+    Stelle gezeigt wird, und folgt der Groesse des Fensters.
+    """
+
+    def __init__(self, ziel: QWidget, flaeche: QWidget, text: str, ganz: bool):
+        super().__init__(ziel)
+        self._ziel = ziel
+        self._ganz = ganz  # True: das ganze Ziel (Gruppe) einrahmen, sonst das Feld
+        self._eltern = ziel if ganz else (ziel.parentWidget() or ziel)
+        self._flaeche = flaeche
+        self.rahmen = QFrame(self._eltern)
+        self.rahmen.setObjectName("einstellungMarke")
+        self.rahmen.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        stil(self.rahmen, "QFrame#einstellungMarke { border: 2px solid $rot; border-radius: 4px; "
+                          "background: transparent; }")
+        self.hinweis = QLabel(text, flaeche)
+        self.hinweis.setObjectName("einstellungHinweis")
+        self.hinweis.setWordWrap(True)
+        self.hinweis.setTextFormat(Qt.TextFormat.PlainText)
+        self.hinweis.setCursor(Qt.CursorShape.PointingHandCursor)
+        stil(self.hinweis, "QLabel#einstellungHinweis { background: $rot_flaeche; color: $rot_text_dunkel; "
+                           "border: 1px solid $rot; border-radius: 4px; padding: 4px 6px; }")
+        self.hinweis.installEventFilter(self)
+        self._eltern.installEventFilter(self)
+        flaeche.installEventFilter(self)
+        self.anpassen()
+        self.rahmen.show()
+        self.rahmen.raise_()
+        self.hinweis.show()
+        self.hinweis.raise_()
+
+    def bereich(self) -> QRect:
+        """Eingerahmte Flaeche in den Koordinaten des Rahmen-Elterns."""
+        if self._ganz:
+            return self._ziel.rect()
+        return _feld_bereich(self._ziel).adjusted(-4, -3, 4, 3).intersected(self._eltern.rect())
+
+    def anpassen(self) -> None:
+        bereich = self.bereich()
+        self.rahmen.setGeometry(bereich)
+        breite = max(160, min(HINWEIS_BREITE, self._flaeche.width() - 16))
+        self.hinweis.setFixedWidth(breite)
+        self.hinweis.adjustSize()
+        ecke = bereich.bottomLeft()
+        if self._eltern is not self._flaeche:
+            ecke = self._eltern.mapTo(self._flaeche, ecke)
+        x = max(4, min(ecke.x(), self._flaeche.width() - breite - 4))
+        y = ecke.y() + 5
+        if y + self.hinweis.height() > self._flaeche.height():  # kein Platz darunter: darueber
+            y = max(0, ecke.y() - bereich.height() - self.hinweis.height() - 5)
+        self.hinweis.move(x, y)
+
+    def entfernen(self) -> None:
+        if sip.isdeleted(self):
+            return
+        for teil in (self.rahmen, self.hinweis):
+            if not sip.isdeleted(teil):
+                teil.hide()
+                teil.deleteLater()
+        self.deleteLater()
+
+    def eventFilter(self, obj, event):  # noqa: N802 - Qt-Name
+        art = event.type()
+        if obj is self.hinweis:
+            if art == QEvent.Type.MouseButtonPress:
+                self.entfernen()
+                return True
+        elif art in (QEvent.Type.Resize, QEvent.Type.LayoutRequest):
+            QTimer.singleShot(0, self._spaeter_anpassen)
+        return super().eventFilter(obj, event)
+
+    def _spaeter_anpassen(self) -> None:
+        if sip.isdeleted(self) or sip.isdeleted(self.rahmen) or sip.isdeleted(self.hinweis):
+            return
+        self.anpassen()
 
 
 def _kurz(text: str) -> str:
@@ -165,6 +279,8 @@ class EinstellungsSuche(QWidget):
     def __init__(self, reiter: QTabWidget, parent: QWidget | None = None):
         super().__init__(parent)
         self._reiter = reiter
+        # Rote Markierung nach „Einstellung zeigen“ aus dem Chat (Issue #336)
+        self.markierung: Markierung | None = None
         # Nur so hoch wie Feld und Trefferliste; den Rest bekommen die Reiter
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         layout = QVBoxLayout(self)
@@ -231,6 +347,62 @@ class EinstellungsSuche(QWidget):
             ziel.aufklappen()
         # Erst nach dem naechsten Layout-Durchlauf stimmen Lage und Groesse
         QTimer.singleShot(0, lambda: self._zeigen(eintrag))
+
+    def zeige_ort(self, reiter_titel: str, gruppe: str = "", feld: str = "") -> bool:
+        """Springt zu einer Einstellung und markiert sie rot, mit Hinweis (Issue #336).
+
+        ``feld`` ist die Beschriftung des Felds; fehlt sie oder gibt es sie nicht (mehr),
+        wird die Gruppe markiert, ohne Gruppe nur der Reiter gezeigt. False, wenn es
+        nicht einmal den Reiter gibt.
+        """
+        eintraege = [e for e in eintraege_sammeln(self._reiter) if e.reiter_titel == reiter_titel]
+        eintrag = next((e for e in eintraege if e.gruppe == gruppe), None)
+        if eintrag is None:
+            eintrag = next((e for e in eintraege if not e.gruppe), None)
+            feld = ""
+        if eintrag is None:
+            return False
+        self._reiter.setCurrentIndex(eintrag.reiter)
+        if isinstance(eintrag.ziel, EinklappGruppe):
+            eintrag.ziel.aufklappen()
+        widget = next((w for t, w in zip(eintrag.texte, eintrag.widgets) if t == feld), None) if feld else None
+        self._marke_entfernen()
+        # Erst nach dem naechsten Layout-Durchlauf stimmen Lage und Groesse
+        QTimer.singleShot(0, lambda: self._markieren(eintrag, widget))
+        return True
+
+    def _marke_entfernen(self) -> None:
+        marke = self.markierung
+        self.markierung = None
+        if marke is not None and not sip.isdeleted(marke):
+            marke.entfernen()
+
+    def _markieren(self, eintrag: Eintrag, widget: QWidget | None) -> None:
+        if sip.isdeleted(self) or sip.isdeleted(eintrag.ziel):
+            return  # Fenster inzwischen geschlossen
+        if widget is not None and (sip.isdeleted(widget) or widget.isHidden()):
+            widget = None  # z. B. ein Feld, das es nur bei einem anderen Anbieter gibt
+        seite = self._reiter.widget(eintrag.reiter)
+        rollt = isinstance(seite, QScrollArea)
+        inhalt = seite.widget() if rollt else seite
+        ziel = widget or eintrag.ziel
+        if ziel is inhalt:  # der Reiter selbst: nichts zu markieren
+            if rollt:
+                seite.verticalScrollBar().setValue(0)
+            return
+        if inhalt.layout() is not None:
+            inhalt.layout().activate()
+        if rollt:
+            oben = eintrag.ziel.mapTo(inhalt, QPoint(0, 0)).y() if eintrag.ziel is not inhalt else 0
+            seite.verticalScrollBar().setValue(max(0, oben - 8))
+            seite.ensureWidgetVisible(ziel, 0, 70)
+        name = _lesbar(widget.text()) if widget is not None else eintrag.gruppe
+        text = tr("Hier: {name}").format(name=_kurz(name))
+        tipp = _LEERRAUM.sub(" ", _TAGS.sub(" ", ziel.toolTip() or "")).strip()
+        if tipp:
+            text += "\n" + (tipp if len(tipp) <= TIPP_LAENGE else tipp[:TIPP_LAENGE - 1].rstrip() + "…")
+        self._marke_entfernen()
+        self.markierung = Markierung(ziel, inhalt, text, ganz=widget is None)
 
     def _zeigen(self, eintrag: Eintrag) -> None:
         ziel = eintrag.ziel

@@ -8,6 +8,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Hilfe mit KI-Suche: passende Einstellung direkt zeigen** (#336): Fragt man unter
+  *Hilfe › Frage zum Programm…* nach einer Einstellung (oder verweist die Antwort darauf),
+  erscheint unter der Antwort der Link **In den Einstellungen zeigen: …**. Ein Klick öffnet
+  das Einstellungsfenster direkt am passenden Reiter und Feld, rahmt es rot ein und blendet
+  den Tooltip als Hinweis darunter ein.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,

@@ -138,6 +138,10 @@ class SettingsDialog(QDialog):
                 return True
         return False
 
+    def zeige_einstellung(self, reiter: str, gruppe: str = "", feld: str = "") -> bool:
+        """Springt zu einer Einstellung und markiert sie rot, mit Hinweis (Issue #336)."""
+        return self.einstellungs_suche.zeige_ort(reiter, gruppe, feld)
+
     def _setup_ui(self):
         """Erstellt die Benutzeroberfläche."""
         self.setWindowTitle(tr("Einstellungen"))

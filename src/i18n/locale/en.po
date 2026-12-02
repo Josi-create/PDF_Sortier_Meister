@@ -10720,3 +10720,15 @@ msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe fol
 #: src/gui/einheiten_dialog.py
 msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
 msgstr "The link could not be deleted:\n{e}"
+
+#: src/gui/chat_view.py
+msgid "In den Einstellungen zeigen:"
+msgstr "Show in settings:"
+
+#: src/gui/chat_view.py
+msgid "Öffnet die Einstellungen und markiert die Stelle rot"
+msgstr "Opens Settings and highlights the spot in red"
+
+#: src/gui/einstellungen_suche.py
+msgid "Hier: {name}"
+msgstr "Here: {name}"
