@@ -2737,6 +2737,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.doppelte_action.triggered.connect(lambda: self.doppelte_aufraeumen())
         extras_menu.addAction(self.doppelte_action)
 
+        # Issue #469: Doppelte in allen Ordnern des Suchindex (Liste aus seinen Pruefsummen)
+        self.doppelte_ablage_action = QAction(tr("Doppelte in der ganzen Ablage suchen …"), self)
+        self.doppelte_ablage_action.triggered.connect(lambda: self.doppelte_in_ablage())
+        extras_menu.addAction(self.doppelte_ablage_action)
+        extras_menu.setToolTipsVisible(True)  # der Hinweis, warum der Eintrag grau ist, muss zu sehen sein
+        extras_menu.aboutToShow.connect(self._doppelte_ablage_action_nachfuehren)
+        self._doppelte_ablage_action_nachfuehren()
+
         # Issue #313: gelernte Zuordnungen Einheit -> Ordner ansehen und loeschen
         self.einheiten_action = QAction(tr("Gelernte Einheiten..."), self)
         self.einheiten_action.setToolTip(
@@ -6522,6 +6530,23 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.statusbar.showMessage(tr("Kein Ordner geöffnet"), 3000)
             return
         DoppelteAufraeumenDialog(self, Path(ordner)).exec()
+
+    def _doppelte_ablage_action_nachfuehren(self):
+        """Issue #469: Ohne Suchindex ist der Menuepunkt grau; der Tooltip sagt, warum."""
+        bereit = self.db.suchindex.vorhanden()
+        self.doppelte_ablage_action.setEnabled(bereit)
+        self.doppelte_ablage_action.setToolTip(
+            tr("Dateien mit gleichem Inhalt in allen Ordnern des Suchindex finden und aufräumen") if bereit else
+            tr("Geht erst mit Suchindex: Er kennt die Dateien der ganzen Ablage. Im Reiter „Suche“ einrichten "
+               "und einmal laufen lassen."))
+
+    def doppelte_in_ablage(self):
+        """Uebersicht der doppelten Dateien in allen Ordnern des Suchindex (Issue #469)."""
+        from src.gui.doppelte_aufraeumen import DoppelteImIndexDialog
+        if not self.db.suchindex.vorhanden():
+            self.statusbar.showMessage(tr("Der Suchindex ist noch nicht eingerichtet"), 4000)
+            return
+        DoppelteImIndexDialog(self, self.db.suchindex).exec()
 
     def _open_steuerauswertung(self):
         """Oeffnet den Steuerauswertungs-Dialog."""

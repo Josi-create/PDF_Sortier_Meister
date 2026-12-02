@@ -14,6 +14,11 @@ Datei bleiben.
 
 Gesucht wird in einem Hintergrund-Thread; die Oberflaeche holt nur Fortschritt
 und Ergebnis ab (wie ``DoppelteImOrdner`` in ``src.gui.doppelte``).
+
+Issue #469: ``DoppelteImIndexDialog`` zeigt im selben Fenster die Doppelten der
+ganzen Ablage. Die Liste kommt aus den Pruefsummen des Suchindex (nichts wird
+neu gelesen); vor dem Loeschen wird jede markierte Datei noch einmal gegen die
+Dateien geprueft, die von ihrer Gruppe bleiben.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from typing import Optional
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
+    QApplication,
     QDialog,
     QHBoxLayout,
     QHeaderView,
@@ -72,10 +78,10 @@ class DoppelteAufraeumenDialog(QDialog):
 
     ABHOL_MS = 100
 
-    def __init__(self, fenster, ordner: Path):
+    def __init__(self, fenster, ordner: Optional[Path]):
         super().__init__(fenster)
         self.fenster = fenster
-        self.ordner = Path(ordner)
+        self.ordner = Path(ordner) if ordner is not None else None
         self._lauf: Optional[dict] = None
         self.gruppen: list[list[Path]] = []
         self.entfernt: list[Path] = []  # in diesem Dialog in den Papierkorb gelegt
@@ -84,8 +90,7 @@ class DoppelteAufraeumenDialog(QDialog):
         self.resize(820, 520)
         layout = QVBoxLayout(self)
 
-        kopf = QLabel(tr("Dateien mit genau demselben Inhalt in „{ordner}“ und seinen Unterordnern.").format(
-            ordner=str(self.ordner)))
+        kopf = QLabel(self._kopf_text())
         kopf.setWordWrap(True)
         layout.addWidget(kopf)
 
@@ -137,27 +142,52 @@ class DoppelteAufraeumenDialog(QDialog):
         self._knoepfe_nachfuehren()
         self.suchen()
 
+    # ------------------------------------------------------------------ Was die Unterklasse (#469) aendert
+
+    def _kopf_text(self) -> str:
+        return tr("Dateien mit genau demselben Inhalt in „{ordner}“ und seinen Unterordnern.").format(
+            ordner=str(self.ordner))
+
+    def _suche(self):
+        """``suche(abbrechen, fortschritt) -> Gruppen``; laeuft im Hintergrund-Thread, fasst kein Qt an."""
+        ordner = self.ordner
+        return lambda abbrechen, fortschritt: duplikate.doppelte_unter(
+            ordner, abbrechen=abbrechen, fortschritt=fortschritt)
+
+    def _fortschritt_text(self, gelesen: int, gesamt: int) -> str:
+        return tr("Vergleiche Dateien gleicher Größe: {gelesen} von {gesamt} …").format(
+            gelesen=gelesen, gesamt=gesamt)
+
+    def _ordner_spalte(self, pfad: Path) -> str:
+        return _ordner_text(pfad, self.ordner)
+
+    def _status_zusatz(self) -> str:
+        return ""
+
+    def _nachpruefen(self, markiert: list[Path]) -> tuple[list[Path], list[Path]]:
+        """``(loeschen, nicht_bestaetigt)``; hier ist die Liste frisch gelesen, also alles bestaetigt."""
+        return markiert, []
+
     # ------------------------------------------------------------------ Suche im Hintergrund
 
     def suchen(self):
-        lauf = {"ordner": self.ordner, "abbrechen": False, "stand": (0, 0), "ergebnis": None}
+        lauf = {"abbrechen": False, "stand": (0, 0), "ergebnis": None}
         self._lauf = lauf
         self.liste.clear()
         self.status_label.setText(tr("Suche doppelte Dateien …"))
         self.fortschritt.setRange(0, 0)
         self.fortschritt.show()
         self._knoepfe_nachfuehren()
-        threading.Thread(target=self._rechnen, args=(lauf,), name="doppelte-aufraeumen", daemon=True).start()
+        threading.Thread(target=self._rechnen, args=(lauf, self._suche()), name="doppelte-aufraeumen", daemon=True).start()
         self._abholen.start()
 
     @staticmethod
-    def _rechnen(lauf: dict):
+    def _rechnen(lauf: dict, suche):
         """Im Hintergrund-Thread; fasst keine Qt-Objekte an (der Dialog kann schon zu sein)."""
         def stand(gelesen, gesamt):
             lauf["stand"] = (gelesen, gesamt)
         try:
-            lauf["ergebnis"] = duplikate.doppelte_unter(
-                lauf["ordner"], abbrechen=lambda: lauf["abbrechen"], fortschritt=stand)
+            lauf["ergebnis"] = suche(lambda: lauf["abbrechen"], stand)
         except Exception:  # noqa: BLE001 - leere Liste statt Absturz
             logger.exception("Doppelte Dateien aufraeumen: Suche fehlgeschlagen")
             lauf["ergebnis"] = []
@@ -175,8 +205,7 @@ class DoppelteAufraeumenDialog(QDialog):
             if gesamt:
                 self.fortschritt.setRange(0, gesamt)
                 self.fortschritt.setValue(gelesen)
-                self.status_label.setText(tr("Vergleiche Dateien gleicher Größe: {gelesen} von {gesamt} …").format(
-                    gelesen=gelesen, gesamt=gesamt))
+                self.status_label.setText(self._fortschritt_text(gelesen, gesamt))
             return
         self._abholen.stop()
         self._lauf = None
@@ -209,7 +238,7 @@ class DoppelteAufraeumenDialog(QDialog):
             kopf.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.liste.addTopLevelItem(kopf)
             for pfad in gruppe:
-                zeile = QTreeWidgetItem([pfad.name, _ordner_text(pfad, self.ordner), _datum(pfad)])
+                zeile = QTreeWidgetItem([pfad.name, self._ordner_spalte(pfad), _datum(pfad)])
                 zeile.setData(0, PFAD_ROLLE, str(pfad))
                 zeile.setToolTip(0, str(pfad))
                 zeile.setToolTip(1, str(pfad.parent))
@@ -220,13 +249,14 @@ class DoppelteAufraeumenDialog(QDialog):
             kopf.setExpanded(True)
         self.liste.blockSignals(False)
         if not self.gruppen:
-            self.status_label.setText(tr("Keine doppelten Dateien gefunden."))
+            status = tr("Keine doppelten Dateien gefunden.")
         elif len(self.gruppen) == 1:
-            self.status_label.setText(tr("Eine Gruppe mit {dateien} gleichen Dateien gefunden.").format(
-                dateien=len(self.gruppen[0])))
+            status = tr("Eine Gruppe mit {dateien} gleichen Dateien gefunden.").format(dateien=len(self.gruppen[0]))
         else:
-            self.status_label.setText(tr("{gruppen} Gruppen mit zusammen {dateien} gleichen Dateien gefunden.").format(
-                gruppen=len(self.gruppen), dateien=sum(len(g) for g in self.gruppen)))
+            status = tr("{gruppen} Gruppen mit zusammen {dateien} gleichen Dateien gefunden.").format(
+                gruppen=len(self.gruppen), dateien=sum(len(g) for g in self.gruppen))
+        zusatz = self._status_zusatz()
+        self.status_label.setText(f"{status} {zusatz}" if zusatz else status)
         self._knoepfe_nachfuehren()
 
     def _zeilen(self):
@@ -307,10 +337,13 @@ class DoppelteAufraeumenDialog(QDialog):
             return
         if not self._rueckfrage(markiert):
             return
+        markiert, unbestaetigt = self._nachpruefen(markiert)
 
         eintraege: list[tuple[Path, Path]] = []
         entfernt: list[Path] = []
-        fehler: list[str] = []
+        fehler: list[str] = [
+            tr("{name}: nicht mehr gleich oder nicht prüfbar (geändert oder nur online)").format(name=p.name)
+            for p in unbestaetigt]
         for pfad in markiert:
             try:
                 papierkorb = self.fenster.file_manager.delete_file(pfad)
@@ -348,3 +381,66 @@ class DoppelteAufraeumenDialog(QDialog):
             QMessageBox.warning(self, tr("Teilweise fehlgeschlagen"),
                                 tr("Nicht in den Papierkorb gelegt (die Dateien bleiben, wo sie sind):\n{0}").format(
                                     "\n".join(fehler)))
+
+
+class DoppelteImIndexDialog(DoppelteAufraeumenDialog):
+    """Doppelte der ganzen Ablage aus den Pruefsummen des Suchindex (Issue #469).
+
+    ``suchindex`` ist ``fenster.db.suchindex``. Die Liste entsteht ohne Lesen der Dateien
+    (``duplikate.doppelte_im_index``); der Index kann aber veraltet sein, deshalb wird vor
+    dem Papierkorb jede markierte Datei gelesen und mit den bleibenden ihrer Gruppe verglichen.
+    """
+
+    def __init__(self, fenster, suchindex):
+        self.suchindex = suchindex
+        self._zusatz = {"veraltet": 0}  # schreibt der Hintergrund-Thread, liest die Oberflaeche danach
+        super().__init__(fenster, None)
+        self.setWindowTitle(tr("Doppelte Dateien in der ganzen Ablage"))
+
+    def _kopf_text(self) -> str:
+        return tr("Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste "
+                  "stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal "
+                  "mit den Dateien verglichen, die von ihrer Gruppe bleiben.")
+
+    def _suche(self):
+        suchindex, zusatz = self.suchindex, self._zusatz
+
+        def suche(abbrechen, fortschritt):
+            gruppen, zusatz["veraltet"] = duplikate.doppelte_im_index(
+                suchindex.doppelte_kandidaten(), abbrechen=abbrechen, fortschritt=fortschritt)
+            return gruppen
+
+        return suche
+
+    def _fortschritt_text(self, gelesen: int, gesamt: int) -> str:
+        return tr("Prüfe Einträge des Suchindex: {gelesen} von {gesamt} …").format(gelesen=gelesen, gesamt=gesamt)
+
+    def _ordner_spalte(self, pfad: Path) -> str:
+        return str(pfad.parent)
+
+    def _status_zusatz(self) -> str:
+        veraltet = self._zusatz.get("veraltet", 0)
+        if not veraltet:
+            return ""
+        if veraltet == 1:
+            return tr("Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert oder entfernt.")
+        return tr("{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert "
+                  "oder entfernt.").format(anzahl=veraltet)
+
+    def _nachpruefen(self, markiert: list[Path]) -> tuple[list[Path], list[Path]]:
+        """Liest die markierten Dateien und je Gruppe die bleibenden (kurz, mit Sanduhr)."""
+        gewaehlt = {os.path.normcase(str(p)) for p in markiert}
+        bestaetigt: set[str] = set()
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            for _, zeilen in self._zeilen():
+                pfade = [Path(z.data(0, PFAD_ROLLE)) for z in zeilen]
+                weg = [p for p in pfade if os.path.normcase(str(p)) in gewaehlt]
+                bleiben = [p for p in pfade if os.path.normcase(str(p)) not in gewaehlt]
+                if weg:
+                    bestaetigt.update(os.path.normcase(str(p)) for p in duplikate.bestaetigt_doppelt(weg, bleiben))
+        finally:
+            QApplication.restoreOverrideCursor()
+        ja = [p for p in markiert if os.path.normcase(str(p)) in bestaetigt]
+        nein = [p for p in markiert if os.path.normcase(str(p)) not in bestaetigt]
+        return ja, nein

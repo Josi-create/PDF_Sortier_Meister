@@ -10311,6 +10311,46 @@ msgid "Die markierten PDFs zu einer Datei zusammenfügen, der Name wird vorher a
 msgstr "Merge the selected PDFs into one file; you are asked for the name first"
 
 #: src/gui/doppelte_aufraeumen.py
+msgid "{name}: nicht mehr gleich oder nicht prüfbar (geändert oder nur online)"
+msgstr "{name}: no longer identical or cannot be checked (changed or online-only)"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Doppelte Dateien in der ganzen Ablage"
+msgstr "Duplicate files across the entire archive"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben."
+msgstr "Files with the exact same content across all folders in the search index (excluding emails). The list comes from the last index run; before moving to the recycle bin, each selected file is compared again with the files kept in its group."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Prüfe Einträge des Suchindex: {gelesen} von {gesamt} …"
+msgstr "Checking search index entries: {gelesen} of {gesamt} …"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert oder entfernt."
+msgstr "One file is missing from the list: it was modified or removed since the last index run."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert oder entfernt."
+msgstr "{anzahl} files are missing from the list: they were modified or removed since the last index run."
+
+#: src/gui/main_window.py
+msgid "Doppelte in der ganzen Ablage suchen …"
+msgstr "Find duplicates across the entire archive …"
+
+#: src/gui/main_window.py
+msgid "Dateien mit gleichem Inhalt in allen Ordnern des Suchindex finden und aufräumen"
+msgstr "Find and clean up files with identical content across all folders in the search index"
+
+#: src/gui/main_window.py
+msgid "Geht erst mit Suchindex: Er kennt die Dateien der ganzen Ablage. Im Reiter „Suche“ einrichten und einmal laufen lassen."
+msgstr "Requires the search index: it knows the files across your entire archive. Set it up on the Search tab and run it once."
+
+#: src/gui/main_window.py
+msgid "Der Suchindex ist noch nicht eingerichtet"
+msgstr "The search index is not set up yet"
+
+#: src/gui/doppelte_aufraeumen.py
 msgid "Dateien mit genau demselben Inhalt in „{ordner}“ und seinen Unterordnern."
 msgstr "Files with exactly the same content in “{ordner}” and its subfolders."
 

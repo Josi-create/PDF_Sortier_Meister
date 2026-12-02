@@ -48,6 +48,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   im Chat und für KI-Assistenten über MCP. Ein Feld im Suchtext geht dem gleichen Filter der
   Oberfläche vor; die Filter-Knöpfe stellen sich dabei nicht um. Unbekannte Felder bleiben
   normaler Suchtext. Die Hilfe am „?“ neben dem Suchfeld und das Handbuch nennen die Felder.
+- **Doppelte Dateien in der ganzen Ablage finden** (#469): Unter *Extras › Doppelte in der
+  ganzen Ablage suchen …* durchsucht das Programm die Prüfsummen des Suchindex nach
+  inhaltsgleichen Dateien über alle Ordner hinweg (z. B. Kopien in zwei verschiedenen
+  Hauptordnern), ohne jede Datei erneut zu lesen. Vor dem Verschieben in den Papierkorb werden
+  Größe, Änderungszeit und Inhalt zur Sicherheit noch einmal direkt geprüft; Strg+Z holt
+  gelöschte Dateien zurück.
 - **Suche: Anhänge einer Mail auf einen Blick** (#384): Eine Mail mit PDF-Anhang trägt in der
   Trefferliste das Zeichen „📎 PDF“. Unter der Ansicht der Mail steht eine Zeile mit Anzahl und
   Namen aller Anhänge. Hat die Mail PDF-Anhänge, gibt es dort und in der Knopfzeile über der

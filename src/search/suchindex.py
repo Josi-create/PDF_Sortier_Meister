@@ -359,6 +359,16 @@ class Suchindex:
         finally:
             con.close()
 
+    def doppelte_kandidaten(self) -> list[dict]:
+        """Dateien, deren Pruefsumme im Index mehrfach vorkommt (Issue #469); ohne Datenbank leer."""
+        con = self._lesen()
+        if con is None:
+            return []
+        try:
+            return db.doppelte_kandidaten(con)
+        finally:
+            con.close()
+
     def status(self) -> dict:
         """Indexstand; ohne Datenbank nur Nullwerte und ``vorhanden = False``."""
         con = self._lesen()

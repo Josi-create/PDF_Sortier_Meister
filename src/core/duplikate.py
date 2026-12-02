@@ -593,3 +593,110 @@ def gleiche_anderswo(quelle: Path | str, zielordner: Optional[Path | str | dict]
         if not any(selbe_datei(pfad, t) for t in treffer):
             treffer.append(pfad)
     return treffer
+
+
+def _datei_schluessel(pfad: Path | str, st: os.stat_result):
+    """Woran dieselbe Datei ueber zwei Schreibweisen ihres Pfads zu erkennen ist (Junction, #220)."""
+    if st.st_ino:
+        return (st.st_dev, st.st_ino)
+    return os.path.normcase(str(pfad))
+
+
+def doppelte_im_index(zeilen: Iterable[dict], abbrechen: Optional[Callable[[], bool]] = None,
+                      fortschritt: Optional[Callable[[int, int], None]] = None
+                      ) -> tuple[list[list[Path]], int]:
+    """Gruppen gleicher Dateien aus den Pruefsummen des Suchindex (Issue #469), ohne eine Datei zu lesen.
+
+    ``zeilen`` kommen aus ``Suchindex.doppelte_kandidaten``. Eine Zeile zaehlt nur, wenn die
+    Datei noch genau den Stand (Groesse, Aenderungszeit) hat, zu dem der Indexlauf ihre
+    Pruefsumme gebildet hat; sonst ist der Index fuer sie veraltet, und sie fehlt in der Liste
+    (der naechste Indexlauf holt sie nach). Gleich sind Dateien mit derselben Pruefsumme und
+    PDFs, die auf dasselbe Original zurueckgehen (Issue #307). Dieselbe Datei unter zwei
+    Schreibweisen ihres Pfads (Junction) erscheint einmal. Auch Dateien, die nur online
+    liegen, sind dabei - gelesen wird hier nichts.
+
+    Zurueck: ``(gruppen, veraltet)`` - die Gruppen wie bei :func:`doppelte_unter` (je Gruppe
+    die aelteste Datei zuerst) und die Zahl der Zeilen, die nicht mehr zum Index passen.
+    """
+    zeilen = list(zeilen)
+    dateien: list[tuple[Path, os.stat_result]] = []
+    eltern: list[int] = []
+    nach_schluessel: dict[tuple[int, str], int] = {}
+    gesehen: set = set()
+    veraltet = 0
+
+    def wurzel(i: int) -> int:
+        while eltern[i] != i:
+            eltern[i] = eltern[eltern[i]]
+            i = eltern[i]
+        return i
+
+    for nr, zeile in enumerate(zeilen, 1):
+        if abbrechen is not None and abbrechen():
+            break
+        if fortschritt is not None:
+            fortschritt(nr, len(zeilen))
+        pfad = zeile.get("pfad")
+        if not pfad:
+            continue
+        try:
+            st = os.stat(pfad)
+        except (OSError, ValueError):
+            veraltet += 1  # im Index, aber nicht mehr auf der Platte
+            continue
+        if not stat_modul.S_ISREG(st.st_mode) or st.st_size <= 0:
+            continue
+        if zeile.get("pruefsumme_stand") != stand_text(st.st_size, st.st_mtime_ns):
+            veraltet += 1
+            continue
+        datei = _datei_schluessel(pfad, st)
+        if datei in gesehen:
+            continue
+        gesehen.add(datei)
+        schluessel = []
+        if zeile.get("pruefsumme"):
+            schluessel.append((st.st_size, str(zeile["pruefsumme"])))
+        if zeile.get("original_groesse") and zeile.get("original_pruefsumme"):
+            schluessel.append((int(zeile["original_groesse"]), str(zeile["original_pruefsumme"])))
+        i = len(dateien)
+        dateien.append((Path(pfad), st))
+        eltern.append(i)
+        for s in schluessel:
+            if s in nach_schluessel:
+                a, b = wurzel(i), wurzel(nach_schluessel[s])
+                if a != b:
+                    eltern[max(a, b)] = min(a, b)
+            else:
+                nach_schluessel[s] = i
+
+    gruppen: dict[int, list[tuple[Path, os.stat_result]]] = {}
+    for i, eintrag in enumerate(dateien):
+        gruppen.setdefault(wurzel(i), []).append(eintrag)
+    ergebnis = [[p for p, _st in sorted(g, key=lambda e: (e[1].st_mtime_ns, str(e[0]).lower()))]
+                for g in gruppen.values() if len(g) > 1]
+    ergebnis.sort(key=lambda g: str(g[0]).lower())
+    return ergebnis, veraltet
+
+
+def bestaetigt_doppelt(weg: Iterable[Path | str], bleiben: Iterable[Path | str],
+                       speicher: Optional[Pruefsummen] = None) -> list[Path]:
+    """Die Dateien aus ``weg``, zu denen unter ``bleiben`` wirklich eine gleiche liegt (Issue #469).
+
+    Nachpruefung vor dem Loeschen, wenn die Gruppe aus dem Suchindex stammt: Die Dateien
+    werden jetzt gelesen und wie in :func:`gleiche_im_ordner` verglichen. Nicht bestaetigt
+    wird eine Datei, die sich geaendert hat, die sich nicht lesen laesst (nur online) oder
+    deren einziges Gegenstueck dieselbe Datei unter anderem Pfad ist.
+    """
+    weg = [Path(p) for p in weg]
+    bleiben = [Path(p) for p in bleiben]
+    if not weg or not bleiben:
+        return []
+    gruppen = gleiche_im_ordner([*bleiben, *weg], speicher)
+    bestaetigt: list[Path] = []
+    for pfad in weg:
+        gruppe = next((g for g in gruppen if pfad in g), None)
+        if gruppe is None:
+            continue
+        if any(b in gruppe and not selbe_datei(b, pfad) for b in bleiben):
+            bestaetigt.append(pfad)
+    return bestaetigt
