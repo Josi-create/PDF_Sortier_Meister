@@ -7,10 +7,14 @@ einen Dateimanager.
 
 - **Scan-Ordner wechseln:** **Datei › Scan-Ordner öffnen...** (`Strg+O`) oder der Knopf
   „Scan-Ordner“ in der Werkzeugleiste.
-- **Unterordner** erscheinen als Kacheln; Doppelklick öffnet sie. Über die Pfadzeile geht es
-  zurück, ebenso mit `Alt+↑` (übergeordneter Ordner) und `Alt+←` (zurück).
-- **Kachelgröße:** Klein, Mittel oder Groß wie im Explorer. Kleine und mittlere Kacheln zeigen
-  beim Überfahren eine große Vorschau.
+- **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
+  „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
+  Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
+- **Kachelgröße und Reihenfolge:** Über den Kacheln stehen der Ordnername, die Anzahl und zwei
+  Auswahlfelder: eines für die Kachelgröße (Klein, Mittel oder Groß wie im Explorer), eines für
+  die Reihenfolge der Dateien. Ist die linke Spalte schmal, stehen die beiden Auswahlfelder in
+  einer zweiten Zeile unter dem Ordnernamen. Kleine und mittlere Kacheln zeigen beim Überfahren
+  eine große Vorschau.
 - **Neue Scans** erscheinen von selbst als Kachel. `F5` aktualisiert die Ansicht von Hand.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
   „PDF Sortier Meister von hier öffnen“.
@@ -65,6 +69,13 @@ gelb auf, wenn er sich ändert.
   Auswahl aufheben mit `Esc`.
 - **Ziehen und Ablegen:** PDFs lassen sich auf einen Zielordner ziehen.
 - **Löschen:** `Entf` legt die markierten Dateien in den Papierkorb.
+- **Rechtsklick auf eine PDF-Kachel:** Das Menü hat fünf Gruppen, durch Linien getrennt. Oben
+  das Ansehen („PDF öffnen“, „Im Explorer anzeigen“, „Pfad kopieren“), dann die Datei
+  („Umbenennen...“, „Verschieben nach...“, „Kopie erstellen“), dann alles, was die Seiten ändert
+  (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „Drehen“; siehe [Stapeln, Trennen und
+  Seiten](04-stapeln-trennen.md)), dann die Texterkennung („OCR neu durchführen“, „OCR
+  wiederholen mit …“, „Handschrift mit KI entziffern (Bilderkennung)“) und ganz unten das
+  Löschen.
 - **Rückgängig:** `Strg+Z` nimmt die letzte Aktion zurück, z. B. Verschieben, Umbenennen oder
   Stapeln.
 

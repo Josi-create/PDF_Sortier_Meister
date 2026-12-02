@@ -10,6 +10,11 @@ geschützt“ auf „Weitere Informationen“ und dann „Trotzdem ausführen“
 Gescannte PDFs enthalten oft nur ein Bild. PDFSM erkennt den Text selbst (OCR). Beim Anklicken
 werden die ersten fünf Seiten sofort gelesen, die übrigen im Hintergrund von der Dokumentensuche.
 
+Die Texterkennung beim Anklicken hat eine Zeitgrenze von drei Minuten je Datei. Dauert sie
+länger, arbeitet PDFSM mit dem bis dahin erkannten Text weiter, und in der Mitte steht z. B.
+„Texterkennung dauerte zu lange, Vorschläge ohne Seiten 3 bis 5“. Die Wartezeit auf die Antwort
+der KI zählt nicht zu dieser Grenze.
+
 ## Die erste Analyse mit Ollama dauert lange
 
 Beim ersten Aufruf nach dem Start lädt Ollama das Modell in den Speicher. Das dauert ein bis zwei
@@ -56,6 +61,11 @@ liegen meine Daten?“). Den vollen Pfad zeigt auch das Fenster „Hintergrund-A
 „Log-Datei:“; es öffnet sich mit einem Doppelklick auf die KI-Anzeige rechts unten in der
 Statusleiste. Meist reichen die letzten 30 bis 50 Zeilen. Die Datei enthält Dateinamen; sieh die
 Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst.
+
+Reagiert das Fenster länger als 10 Sekunden nicht („Keine Rückmeldung“), schreibt PDFSM von
+selbst ins Protokoll, an welcher Stelle im Programm es gerade steht, und danach, wie lange der
+Stillstand gedauert hat. Wurde das Programm währenddessen beendet, steht der Eintrag nach dem
+nächsten Start im Protokoll. Bei einem Hänger hilft die Protokolldatei deshalb besonders.
 
 ## Unterstützen
 
