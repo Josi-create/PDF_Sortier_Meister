@@ -55,7 +55,10 @@ class PDFClassifier:
         self._model: tuple[Optional[Any], Any, list[SortingHistory]] = (None, None, [])
         self._model_ready = threading.Event()
         self._retrain_timer: Optional[threading.Timer] = None
-        self._retrain_lock = threading.Lock()
+        self._retrain_lock = threading.Lock()      # haelt ein laufendes Training (kann dauern)
+        # Eigene, nur kurz gehaltene Sperre fuer Vormerkung und Timer: learn() darf nicht auf ein
+        # gerade laufendes Hintergrund-Training warten (sonst blockiert das Verschieben doch wieder).
+        self._plan_lock = threading.Lock()
         self._retrain_pending = False
         self._folder_cache_lock = threading.Lock()
         self._folder_cache_building = False
@@ -272,7 +275,8 @@ class PDFClassifier:
         trainierten Zustand sieht.
         """
         with self._retrain_lock:
-            self._retrain_pending = False
+            with self._plan_lock:
+                self._retrain_pending = False
             entries = self.db.get_entries_with_text()
 
             if not entries:
@@ -293,7 +297,7 @@ class PDFClassifier:
 
     def _schedule_retrain(self):
         """Entprellt: mehrere Verschiebungen kurz nacheinander -> ein Training."""
-        with self._retrain_lock:
+        with self._plan_lock:
             self._retrain_pending = True
             if self._retrain_timer is not None:
                 self._retrain_timer.cancel()
