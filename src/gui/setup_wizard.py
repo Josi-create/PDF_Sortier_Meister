@@ -96,8 +96,8 @@ def default_scan_folder() -> Path:
 
 def default_target_folder() -> Path:
     """Vorschlag fuer den Zielordner (Issue #64), solange noch keiner
-    konfiguriert ist."""
-    return _documents_dir() / "PDF-Sammlung"
+    konfiguriert ist. Der Ordnername folgt der Sprache der Oberflaeche (Issue #485)."""
+    return _documents_dir() / tr("PDF-Sammlung")
 
 
 def detect_ollama_environment() -> dict:

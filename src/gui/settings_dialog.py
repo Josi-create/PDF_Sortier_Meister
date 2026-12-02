@@ -26,6 +26,7 @@ from src.gui import farben
 from src.gui.farben import stil
 from src.gui.einstellungen_suche import EinklappGruppe, EinstellungsSuche
 from src.gui.mausrad_schutz import mausrad_schuetzen
+from src.core import ki_sprache
 from src.i18n import AUTO, available_languages, tr
 from src.core.entzerren import TONWERT_NAMEN, TONWERT_STANDARD, TONWERTE
 from src.gui.original_wegraeumen import AKTIONEN, antwort_speichern, gespeicherte_antwort
@@ -1124,6 +1125,18 @@ class SettingsDialog(QDialog):
         stil(language_hint, "color: $grau_hinweis;")
         language_hint.setWordWrap(True)
         language_layout.addRow(language_hint)
+        # Issue #454: Sprache, in der die KI Dateiname, Kategorie und Zusammenfassung vorschlaegt
+        self.ki_sprache_combo = QComboBox()
+        self.ki_sprache_combo.addItem(tr("Wie die Oberfläche"), ki_sprache.WIE_OBERFLAECHE)
+        self.ki_sprache_combo.addItem("Deutsch", ki_sprache.DEUTSCH)
+        self.ki_sprache_combo.addItem("English", ki_sprache.ENGLISCH)
+        self.ki_sprache_combo.setToolTip(tr(
+            "In dieser Sprache schlägt die KI Dateiname, Kategorie und Zusammenfassung vor.\n"
+            "Ihre Ordnernamen, Schlagwörter und Korrespondenten bleiben, wie sie sind.\n"
+            "Gilt sofort für neue Vorschläge; schon berechnete bleiben, bis unter\n"
+            "„Erweitert“ der Cache geleert wird."
+        ))
+        language_layout.addRow(tr("Sprache der KI-Vorschläge:"), self.ki_sprache_combo)
         layout.addWidget(language_group)
 
         # Darstellung
@@ -3153,6 +3166,9 @@ class SettingsDialog(QDialog):
         self.max_suggestions_spin.setValue(self.config.get("max_suggestions", 5))
         sprache_index = self.language_combo.findData(self.config.get("language", AUTO) or AUTO)
         self.language_combo.setCurrentIndex(max(sprache_index, 0))
+        ki_sprache_index = self.ki_sprache_combo.findData(
+            self.config.get(ki_sprache.KONFIG_SCHLUESSEL, ki_sprache.WIE_OBERFLAECHE))
+        self.ki_sprache_combo.setCurrentIndex(max(ki_sprache_index, 0))
         self.suggest_new_folders_check.setChecked(bool(self.config.get("suggest_new_folders", True)))
         self.scan_ordner_beobachten_check.setChecked(bool(self.config.get("scan_ordner_beobachten", True)))
         self.doppelte_hinweis_check.setChecked(bool(self.config.get("doppelte_hinweis", True)))
@@ -3273,6 +3289,8 @@ class SettingsDialog(QDialog):
             farben.anwenden(farbschema)  # gilt sofort, ohne Neustart
         self.config.set("max_suggestions", self.max_suggestions_spin.value())
         self.config.set("language", self.language_combo.currentData() or AUTO)
+        self.config.set(ki_sprache.KONFIG_SCHLUESSEL,
+                        self.ki_sprache_combo.currentData() or ki_sprache.WIE_OBERFLAECHE)
         self.config.set("suggest_new_folders", self.suggest_new_folders_check.isChecked())
         self.config.set("scan_ordner_beobachten", self.scan_ordner_beobachten_check.isChecked())
         self.config.set("doppelte_hinweis", self.doppelte_hinweis_check.isChecked())

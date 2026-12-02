@@ -182,6 +182,7 @@ class PDFThumbnailWidget(QFrame):
     seiten_requested = pyqtSignal(Path)  # "Seiten bearbeiten…" (Issue #280)
     ki_split_requested = pyqtSignal(Path)  # Stapel per KI in Dokumente trennen
     merge_requested = pyqtSignal()  # Ausgewählte PDFs zusammenfügen
+    duplex_requested = pyqtSignal()  # zwei markierte PDFs: Vorder- und Rückseiten zusammensetzen (Issue #492)
     stack_requested = pyqtSignal(list, Path)  # (abgelegte PDFs, diese PDF): Seiten davorlegen
     rotate_requested = pyqtSignal(Path, int)  # Drehen um Grad im Uhrzeigersinn (Issue #150)
     reocr_requested = pyqtSignal(Path)  # "OCR neu durchführen" (Issue #150)
@@ -799,6 +800,13 @@ class PDFThumbnailWidget(QFrame):
             merge_action = menu.addAction(tr("PDFs zusammenfügen ({anzahl})…").format(anzahl=anzahl_pdfs))
             merge_action.setToolTip(tr("Die markierten PDFs zu einer Datei zusammenfügen, der Name wird vorher abgefragt"))
             merge_action.triggered.connect(lambda: self.merge_requested.emit())
+        # Issue #492: genau zwei PDFs - Vorderseiten und Rückseiten getrennt gescannt
+        if anzahl_pdfs == 2:
+            duplex_action = menu.addAction(tr("Vorder- und Rückseiten zusammensetzen…"))
+            duplex_action.setToolTip(tr(
+                "Zwei einseitige Scans (erst alle Vorderseiten, dann die Rückseiten) zu einem "
+                "Dokument in der richtigen Seitenfolge verbinden"))
+            duplex_action.triggered.connect(lambda: self.duplex_requested.emit())
         # PDF trennen
         split_action = menu.addAction(tr("PDF trennen..."))
         split_action.triggered.connect(lambda: self.split_requested.emit(self.pdf_path))

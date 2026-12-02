@@ -1,6 +1,9 @@
-# PDF Sortier Meister
+# PDF Sortmeister
 
 *Deutsch: [README.md](README.md)*
+
+*PDF Sortmeister is the English name of “PDF Sortier Meister”. The installer, the program folder
+and this repository carry the German name.*
 
 **Sort, rename and find scanned PDFs — on your own PC (Windows & macOS), without a server, with local AI.**
 
@@ -13,7 +16,7 @@
 
 ![Main window: PDF preview on the left, suggestions and metadata in the middle, target folders on the right](docs/screenshots/hauptfenster-en.png)
 
-Your scanner saves `scan_0042.pdf` — and then? PDF Sortier Meister shows the scans as previews,
+Your scanner saves `scan_0042.pdf` — and then? PDF Sortmeister shows the scans as previews,
 suggests a target folder and a meaningful file name, writes category, amount and tax year as
 metadata **into the PDF itself**, and learns from every decision. Your files stay ordinary PDFs in
 ordinary folders (OneDrive works too) — no database silo, no Docker, no server. It also includes a
@@ -28,9 +31,13 @@ The program is available in German and English. If Windows or macOS is set to Ge
 in German; with any other system language it starts in English. You can change this under
 *Settings → General → Language* (takes effect after a restart).
 
-Still German in the English version for now: file names, categories and summaries suggested by
-the AI, the file name placeholders and templates, and the quick questions in the chat. The search
-keywords (`ODER`, `NICHT`, `ab`, `bis`) are the same in both languages.
+The AI suggests file names, categories and summaries in the language of the interface. To get
+them in the other language, set *Settings → General → Language of AI suggestions*. Your own folder
+names, tags and correspondents stay as they are.
+
+Still German in the English version for now: the file name placeholders and templates, and the
+quick questions in the chat. The search keywords (`ODER`, `NICHT`, `ab`, `bis`) are the same in
+both languages.
 
 ## Installation
 
@@ -70,7 +77,7 @@ one; settings and learned data are kept. A portable ZIP is on the
 - **Target folder suggestions** from the PDF content, learning locally and offline
 - **One click** on a target folder moves the file, renames it and saves the metadata in one go
 - Drag & drop, multiple selection, **undo** (`Ctrl+Z`), copying into several folders
-- Explorer context menu: right-click a folder or PDF → open it in PDF Sortier Meister
+- Explorer context menu: right-click a folder or PDF → open it in PDF Sortmeister
 - **“Scan now”** in the toolbar starts the scanning program set under *Settings → General → Scanning*. You scan
   there; the new scan then appears as a tile by itself. Which program? We recommend
   [VueScan](https://www.hamrick.com/) (paid, Windows and macOS); any other program that saves PDFs to a folder works too.
