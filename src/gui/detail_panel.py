@@ -989,7 +989,11 @@ class DetailPanel(QWidget):
                 value = _datum_iso(value) or ""
             elif field_key == "schlagwoerter":
                 # Normalform: "Steuer/Werbungskosten, Haus" (ohne doppelte, ohne leere Eintraege)
-                value = schlagwort_regeln.als_text(schlagwort_regeln.aus_eingabe(value))
+                # Neu getippte Eintraege in der schon vorhandenen Schreibweise (Issue #314); was das
+                # Dokument schon traegt, bleibt unveraendert
+                value = schlagwort_regeln.als_text(schlagwort_regeln.angleichen(
+                    schlagwort_regeln.aus_eingabe(value), self._schlagwort_wahl or [],
+                    behalten=self._saved_metadata_snapshot.get("schlagwoerter")))
             if value:
                 metadata[field_key] = value
         return metadata
@@ -1205,6 +1209,8 @@ class DetailPanel(QWidget):
         # Als "gespeichert" gilt nur, was wirklich im PDF steht. Werte aus
         # Analyse/KI, die daneben in den Feldern stehen, sind noch ungesichert.
         self._pdf_field_keys = pdf_keys
+        # Was die Datei traegt, stellt get_metadata nicht auf eine andere Schreibweise um (Issue #314)
+        self._saved_metadata_snapshot = {"schlagwoerter": pdf_meta.schlagwoerter or ""}
         current = self.get_metadata()
         self._saved_metadata_snapshot = {
             k: v for k, v in current.items() if k in pdf_keys
@@ -1220,6 +1226,7 @@ class DetailPanel(QWidget):
         self._metadata_source = "pdf"
         self._saved_metadata_snapshot = self.get_metadata()
         self._pdf_field_keys = set(self._saved_metadata_snapshot.keys())
+        self._show_saved_schlagwoerter()
         self._remember_category()
         self._remember_schlagwoerter()
         self._refresh_save_btn()
@@ -1613,6 +1620,20 @@ class DetailPanel(QWidget):
         widget = self._metadata_inputs.get("schlagwoerter")
         if isinstance(widget, SchlagwortFeld) and self._schlagwort_wahl is not None:
             widget.set_choices(self._schlagwort_wahl)
+
+    def _show_saved_schlagwoerter(self):
+        """Das Feld zeigt nach dem Speichern, was gespeichert wurde - etwa die vorhandene
+        Schreibweise statt der getippten (Issue #314)."""
+        widget = self._metadata_inputs.get("schlagwoerter")
+        gespeichert = self._saved_metadata_snapshot.get("schlagwoerter", "")
+        if not isinstance(widget, SchlagwortFeld) or widget.text().strip() == gespeichert:
+            return
+        vorher = self._loading_metadata
+        self._loading_metadata = True
+        try:
+            widget.setText(gespeichert)
+        finally:
+            self._loading_metadata = vorher
 
     def _remember_schlagwoerter(self):
         """Gerade gespeicherte Schlagwoerter sofort in die Vorschlagsliste aufnehmen."""
