@@ -104,6 +104,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **Netzlaufwerke: kein Einfrieren bei nicht erreichbaren Freigaben** (#488): Liegen
+  Scan-Ordner, Zielordner oder Suchtreffer auf einem Netzlaufwerk (`Z:\`) oder einer
+  Freigabe (`\\server\freigabe`), die gerade nicht antwortet, wartet die Oberfläche nur kurz
+  im Hintergrund, statt sekundenlang einzufrieren. Nicht erreichbare Zielordner bleiben
+  eingetragen und stehen grau am Ende des Ordnerbaums; sobald das Laufwerk wieder antwortet,
+  lädt das Programm sie selbst nach.
+- **Zielordner-Suchfeld: Netzwerkpfade eintippen** (#318): Im Suchfeld über dem Ordnerbaum
+  lassen sich jetzt auch Netzwerkpfade ab `\\server\freigabe\…` eintippen; solange nur der
+  Servername getippt wird, startet noch kein Netzwerkzugriff.
 - **KI-Vorschläge in der Sprache der Oberfläche** (#454): Mit englischer Oberfläche schlägt die KI
   Dateiname, Kategorie (Invoice, Contract, Tax …), Zusammenfassung und Begründung jetzt englisch
   vor; bisher kamen sie immer deutsch. Unter **Einstellungen › Allgemein › Sprache der
