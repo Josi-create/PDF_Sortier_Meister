@@ -68,6 +68,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
+  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
+  Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
+  kennt.
 
 ### Geändert
 - **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten
