@@ -510,3 +510,54 @@ def hermes_einrichten(ersetzen: bool = False, aufruf: DienstAufruf | None = None
         text += tr(" Sicherungskopie: {name}.").format(name=sicherung.name)
     return tr("{text} In Hermes eine neue Sitzung beginnen oder /reload-mcp eingeben, damit die "
               "Werkzeuge erscheinen.").format(text=text)
+
+
+# --------------------------------------------------------------------------- Einrichtungs-Prompt
+
+
+def einrichtungs_prompt(aufruf: DienstAufruf | None = None, sql_erlaubt: bool = False) -> str:
+    """Text zum Einfuegen in einen beliebigen MCP-faehigen KI-Agenten (#462): Der Agent traegt
+    den Server ``pdfsuche`` damit selbst in seine Konfiguration ein und prueft ihn.
+
+    Enthaelt nur, was zur Laufzeit feststeht: Startbefehl dieses Rechners (als JSON und als
+    Befehlszeile, beides richtig zitiert, auch bei Leerzeichen und Umlauten im Pfad) und die
+    Namen der Werkzeuge. Die Sprache folgt der Oberflaeche.
+    """
+    aufruf = aufruf or dienst_aufruf()
+    zeile = aufruf.befehlszeile()
+    if aufruf.umgebung:
+        zeile += "\n" + tr("Zusätzliche Umgebungsvariablen: {variablen}").format(
+            variablen=", ".join(f"{k}={v}" for k, v in aufruf.umgebung.items()))
+    return tr(
+        "Bitte richte in deiner eigenen MCP-Konfiguration den lokalen MCP-Server „{name}“ ein. "
+        "Er gehört zum Programm PDF Sortier Meister auf diesem Rechner und durchsucht dessen "
+        "Volltextindex meiner Dokumente. Er liest nur; er verschiebt, ändert und löscht nichts.\n"
+        "\n"
+        "Verbindung: stdio (ein lokales Programm, kein Netzwerk, kein Schlüssel).\n"
+        "\n"
+        "Startbefehl als JSON (Programm, Argumente und, falls vorhanden, Umgebungsvariablen):\n"
+        "\n"
+        "{json}\n"
+        "\n"
+        "Derselbe Befehl als eine Zeile für die Kommandozeile:\n"
+        "\n"
+        "{befehl}\n"
+        "\n"
+        "So gehst du vor:\n"
+        "1. Finde heraus, wo deine MCP-Server eingetragen werden (Konfigurationsdatei oder ein "
+        "eigener Befehl dafür), und sag mir, was du ändern wirst, bevor du es tust.\n"
+        "2. Lege von einer Konfigurationsdatei vorher eine Sicherungskopie an.\n"
+        "3. Trage den Server unter dem Namen „{name}“ ein. Übernimm Programm und Argumente "
+        "unverändert, den Pfad vollständig und als einen einzigen Wert, auch wenn er Leerzeichen "
+        "oder Umlaute enthält. Passe nur die Schreibweise an dein Format an (zum Beispiel YAML "
+        "statt JSON). Andere Einträge bleiben, wie sie sind. Gibt es „{name}“ schon, ersetze "
+        "nur diesen Eintrag.\n"
+        "4. Sag mir, ob ich dich neu starten oder eine neue Sitzung beginnen muss, damit der "
+        "Server erscheint.\n"
+        "5. Prüfe danach die Verbindung: Rufe das Werkzeug „index_status“ auf und führe mit "
+        "„suche“ eine Suche nach einem Wort aus, das ich dir nenne. Zeige mir das Ergebnis.\n"
+        "\n"
+        "Der Server bietet diese Werkzeuge: {werkzeuge}.\n"
+        "Klappt etwas nicht, nenne mir die Fehlermeldung im Wortlaut und ändere nichts weiter."
+    ).format(name=SERVER_NAME, json=claude_desktop_eintrag_json(aufruf), befehl=zeile,
+             werkzeuge=", ".join(werkzeug_namen(sql_erlaubt)))

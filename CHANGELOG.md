@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Einstellungen: Einrichtungs-Prompt für beliebige KI-Assistenten** (#462): Unter
+  *Einstellungen › Suche › KI-Assistenten (MCP)* kopiert der Knopf **Einrichtungs-Prompt
+  kopieren** einen fertigen Text in die Zwischenablage. In einen MCP-fähigen Assistenten
+  eingefügt (z. B. OpenClaw, Claude Desktop, Hermes Agent), richtet dieser die PDF-Suche
+  selbst ein und prüft sie mit einer Suche. Der Text enthält nur den Startbefehl auf diesem
+  Rechner, keine persönlichen Angaben und keine Schlüssel.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
