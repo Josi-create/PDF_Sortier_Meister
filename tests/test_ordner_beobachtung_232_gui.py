@@ -361,6 +361,8 @@ def test_scrollposition_bleibt(qtbot, fenster, fresh_singletons):  # noqa: F811
     QWidget.setVisible(fenster, True)   # show() ist in der Fixture stillgelegt
     qtbot.waitExposed(fenster)
     fenster._navigate_to_folder(scan)
+    # 60 PDFs: Die Kacheln entstehen in Portionen (Issue #435), beobachtet wird erst danach
+    qtbot.waitUntil(lambda: not fenster.kacheln_im_aufbau(), timeout=20000)
     fenster.set_sortierung("name_auf")
     lesen(fenster)
     leiste = fenster.pdf_scroll_area.verticalScrollBar()

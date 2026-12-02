@@ -26,7 +26,7 @@ import fitz  # PyMuPDF
 from PyQt6.QtCore import QFile
 
 from src.search.meldungen import melden as index_melden
-from src.core.ordner_beobachter import ist_zwischendatei
+from src.core.ordner_beobachter import ist_zwischendatei, ordner_lesen
 from src.i18n import tr
 
 
@@ -90,14 +90,14 @@ class FileManager:
         if self._scan_folder is None:
             return []
 
-        # Alle Dateien mit .pdf Endung (case-insensitive)
-        pdf_files = [
-            f for f in self._scan_folder.iterdir()
-            if f.is_file() and f.suffix.lower() == ".pdf" and not ist_zwischendatei(f.name)
-        ]
+        # Alle Dateien mit .pdf Endung (case-insensitive). Art und Aenderungszeit kommen aus
+        # dem Verzeichnis selbst, ohne Abfrage je Datei: In einem Ordner mit Hunderten PDFs
+        # kosteten zwei Abfragen je Datei spuerbar Zeit (Issue #435)
+        dateien = ordner_lesen(self._scan_folder, (".pdf",))
+        pdf_files = [self._scan_folder / name for name in dateien]
 
         # Nach Änderungsdatum sortieren (neueste zuerst)
-        pdf_files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        pdf_files.sort(key=lambda p: dateien[p.name].mtime_ns, reverse=True)
 
         return pdf_files
 
@@ -123,7 +123,7 @@ class FileManager:
         endungen = sortierbare_endungen()
         dateien = [
             f for f in self._scan_folder.iterdir()
-            if f.is_file() and f.suffix.lower() in endungen and not f.name.startswith("~$")
+            if f.suffix.lower() in endungen and not f.name.startswith("~$") and f.is_file()
         ]
         dateien.sort(key=lambda p: p.name.lower())
         return dateien
@@ -812,10 +812,13 @@ class FolderManager:
             return []
 
         try:
-            folders = [
-                p for p in parent.iterdir()
-                if p.is_dir() and not p.name.startswith((".", "$", "~"))
-            ]
+            # scandir kennt die Art des Eintrags schon aus dem Verzeichnis: keine Abfrage
+            # je Datei (Issue #435; ein Ordner mit 400 PDFs kostete hier 400 Abfragen)
+            with os.scandir(parent) as eintraege:
+                folders = [
+                    Path(e.path) for e in eintraege
+                    if not e.name.startswith((".", "$", "~")) and e.is_dir()
+                ]
         except (PermissionError, OSError):
             return []
         folders.sort(key=lambda p: p.name.lower())

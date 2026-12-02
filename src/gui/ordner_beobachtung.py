@@ -40,6 +40,7 @@ from src.core.ordner_beobachter import (
     unterordner_lesen,
 )
 from src.core.pdf_analyzer import thumbnail_vergessen
+from src.gui.kachelbild_warteschlange import kachelbild_warteschlange
 from src.i18n import tr
 
 logger = logging.getLogger(__name__)
@@ -134,6 +135,10 @@ class OrdnerBeobachtung(QObject):
 
     def lauf_sichern(self) -> Optional[_Lauf]:
         """Der Lauf zum aktuellen Scan-Ordner; None, wenn nicht beobachtet wird."""
+        if not self._gestoppt and self.fenster.kacheln_im_aufbau():
+            # Issue #435: Ein grosser Ordner wird noch aufgebaut. Kacheln, die noch fehlen,
+            # sind keine neuen Dateien - beobachtet wird erst, wenn alle stehen
+            return None
         ordner = self.fenster.file_manager.scan_folder
         if self._gestoppt or ordner is None or not self.eingeschaltet():
             if self._lauf is not None:
@@ -446,7 +451,8 @@ class OrdnerBeobachtung(QObject):
         if widget is None:
             return
         thread = getattr(widget, "_loader_thread", None)
-        laedt = thread is not None and thread.isRunning()
+        # "laedt" heisst auch: wartet noch in der Schlange der Kachelbilder (Issue #435)
+        laedt = thread is not None and (thread.isRunning() or kachelbild_warteschlange().wartet(thread))
         if not (nur_ohne_bild and (laedt or getattr(widget, "_original_pixmap", None) is not None)):
             thumbnail_vergessen(pfad)
             widget.load_thumbnail()
