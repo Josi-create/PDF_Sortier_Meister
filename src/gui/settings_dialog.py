@@ -2062,6 +2062,25 @@ class SettingsDialog(QDialog):
         hermes_row.addWidget(self.mcp_hermes_button)
         form.addRow(tr("Hermes Agent:"), hermes_row)
 
+        # Jeder andere MCP-faehige Agent richtet sich mit diesem Text selbst ein (#462)
+        prompt_row = QHBoxLayout()
+        self.mcp_prompt_hint_label = QLabel(
+            tr("Text in den Assistenten einfügen; er trägt den Dienst dann selbst ein.")
+        )
+        self.mcp_prompt_hint_label.setWordWrap(True)
+        prompt_row.addWidget(self.mcp_prompt_hint_label, 1)
+        self.mcp_prompt_copy_button = QPushButton(tr("Einrichtungs-Prompt kopieren"))
+        self.mcp_prompt_copy_button.setToolTip(
+            tr("Kopiert einen fertigen Text in die Zwischenablage. In einen beliebigen "
+               "MCP-fähigen KI-Assistenten eingefügt (z. B. OpenClaw, Claude Desktop, Hermes), "
+               "richtet dieser die PDF-Suche selbst ein und prüft sie.\n"
+               "Der Text enthält den Startbefehl des Dienstes auf diesem Rechner, sonst keine "
+               "persönlichen Angaben und keine Schlüssel.")
+        )
+        self.mcp_prompt_copy_button.clicked.connect(self._mcp_prompt_kopieren)
+        prompt_row.addWidget(self.mcp_prompt_copy_button)
+        form.addRow(tr("Andere Assistenten:"), prompt_row)
+
         self.mcp_meldung_label = QLabel(
             tr("Nach dem Einrichten und nach Änderungen an diesen Einstellungen den Assistenten neu starten.")
         )
@@ -2199,6 +2218,17 @@ class SettingsDialog(QDialog):
             tr("Eintrag kopiert. In claude_desktop_config.json unter „mcpServers“ einfügen "
             "(Claude Desktop: Einstellungen › Entwickler › Konfiguration bearbeiten), "
             "dann Claude Desktop neu starten.")
+        )
+
+    def _mcp_prompt_kopieren(self) -> None:
+        from PyQt6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText(
+            mcp_einrichtung.einrichtungs_prompt(sql_erlaubt=self.mcp_sql_check.isChecked())
+        )
+        self.mcp_meldung_label.setText(
+            tr("Einrichtungs-Prompt kopiert. In den KI-Assistenten einfügen und absenden; "
+               "er trägt den Dienst „pdfsuche“ ein und prüft ihn mit einer Suche.")
         )
 
     def _mcp_desktop_eintragen(self) -> None:

@@ -894,19 +894,27 @@ def _schlagwort_sauber(schlagwort) -> str:
     return stufen[-1] if stufen else ""
 
 
-def schlagwoerter(con) -> list[tuple[str, int]]:
+def schlagwoerter(con, alle: bool = False) -> list[tuple[str, int]]:
     """Schlagwoerter des Nutzers samt Oberebenen mit ihrer Dokumentzahl, haeufigste zuerst (Issue #231).
 
     Die automatischen Stichwoerter der Analyse (``rechnung``, ``bank``, ...) zaehlen nicht mit.
+    Ohne ``alle`` nur Schlagwoerter, die in mindestens ``MINDEST_DOKUMENTE`` Dokumenten stehen
+    oder im Programm gespeichert wurden (Quelle ``'pdfsm'``): Stichwoerter, die eine einzelne
+    fremde PDF mitbringt, bleiben aus den Listen (Issue #314). Der Filter selbst findet sie weiter.
     """
-    from src.core.schlagwoerter import zaehlen
+    from src.core.schlagwoerter import MINDEST_DOKUMENTE, zaehlen
 
     anzahl: dict[str, int] = {}
-    for wert, n in con.execute(
-            "SELECT schlagwoerter, count(*) FROM dokumente WHERE schlagwoerter IS NOT NULL AND schlagwoerter != '' "
-            "GROUP BY schlagwoerter"):
+    eigene: set[str] = set()
+    for wert, n, im_programm in con.execute(
+            "SELECT schlagwoerter, count(*), max(metadaten_quelle = 'pdfsm') FROM dokumente "
+            "WHERE schlagwoerter IS NOT NULL AND schlagwoerter != '' GROUP BY schlagwoerter"):
         for wort in zaehlen([wert]):
             anzahl[wort] = anzahl.get(wort, 0) + n
+            if im_programm:
+                eigene.add(wort)
+    if not alle:
+        anzahl = {w: n for w, n in anzahl.items() if n >= MINDEST_DOKUMENTE or w in eigene}
     return sorted(anzahl.items(), key=lambda kv: (-kv[1], kv[0].casefold()))
 
 
@@ -935,7 +943,7 @@ def _felder_im_text(con, abfrage: str) -> tuple[str, dict]:
             felder[feld] = suchfelder.schreibweisen(felder[feld], werte(con, feld))
     if "schlagwort" in felder:
         gesucht = _schlagwort_sauber(felder["schlagwort"]).casefold()
-        felder["schlagwort"] = next((w for w, _n in schlagwoerter(con) if w.casefold() == gesucht),
+        felder["schlagwort"] = next((w for w, _n in schlagwoerter(con, alle=True) if w.casefold() == gesucht),
                                     felder["schlagwort"])
     return zerlegt.rest, felder
 

@@ -155,6 +155,44 @@ def test_qt_startbild_ohne_bild(qapp, tmp_path):
     assert qt_startbild(tmp_path / "fehlt.png", "v1", 1.0) is None
 
 
+# --- Startbild je Sprache (#359) --------------------------------------------
+
+def test_englische_oberflaeche_bekommt_das_englische_bild(tmp_path):
+    (tmp_path / "SplashScreen3.png").write_bytes(b"de")
+    (tmp_path / "SplashScreen3_en.png").write_bytes(b"en")
+    assert startbild.bild_fuer_sprache([tmp_path], "en").name == "SplashScreen3_en.png"
+    assert startbild.bild_fuer_sprache([tmp_path], "de").name == "SplashScreen3.png"
+    assert startbild.bild_fuer_sprache([tmp_path], "").name == "SplashScreen3.png"
+
+
+def test_sprache_ohne_eigenes_bild_bekommt_das_deutsche(tmp_path):
+    leer = tmp_path / "leer"
+    leer.mkdir()
+    (tmp_path / "SplashScreen3.png").write_bytes(b"de")
+    assert startbild.bild_fuer_sprache([leer, tmp_path], "fr") == tmp_path / "SplashScreen3.png"
+    # kein Pfad aus der Sprachangabe zusammengesetzt
+    assert startbild.bild_fuer_sprache([tmp_path], "../en").name == "SplashScreen3.png"
+    assert startbild.bild_fuer_sprache([leer], "en") is None
+
+
+def test_englisches_bild_liegt_bei_und_passt_zum_deutschen(qapp):
+    englisch = startbild.bild_fuer_sprache([WURZEL], "en")
+    assert englisch == WURZEL / "SplashScreen3_en.png"
+    assert Image.open(englisch).size == Image.open(BILD).size
+    assert Image.open(englisch).tobytes() != Image.open(BILD).tobytes()
+    bild = qt_startbild(englisch, "v0.27.0", 1.0)
+    assert (bild.width(), bild.height()) == (QT_BREITE, QT_HOEHE)
+    # der Build liefert alle Sprachfassungen mit (macOS zeigt das Bild selbst)
+    spec = (WURZEL / "pdf_sortier_meister.spec").read_text(encoding="utf-8")
+    assert 'ROOT_DIR.glob("SplashScreen3_*.png")' in spec
+
+
+def test_programmstart_waehlt_das_bild_nach_der_sprache():
+    quelle = (WURZEL / "src" / "main.py").read_text(encoding="utf-8")
+    assert "bild_fuer_sprache(" in quelle
+    assert "current_language()" in quelle
+
+
 # --- Bootloader-Startbild (installierte Windows-Fassung) --------------------
 
 def test_bootloader_bild_traegt_die_version_rechts_unten(tmp_path):

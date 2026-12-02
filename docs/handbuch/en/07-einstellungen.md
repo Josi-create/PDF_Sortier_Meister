@@ -1,6 +1,13 @@
 # Settings
 
-**Tools › Settings...** opens the settings. They have five tabs.
+**Tools › Settings...** opens the settings. They have six tabs.
+
+Above the tabs there is the field **"Search settings …"** (also `Ctrl+F`). It searches the
+headings and labels of all tabs; upper and lower case and umlauts do not matter. Clicking a
+result or pressing Enter opens the tab, scrolls to the group and briefly frames it.
+
+The mouse wheel scrolls the page. A selection or number field only follows the mouse wheel if
+you clicked it first.
 
 ## AI assistant (LLM)
 
@@ -21,8 +28,9 @@ correspondent is always the other party (company, authority, person).
 
 Here you set the pattern the AI follows when it suggests file names.
 
-- **Template:** ready-made patterns to choose from. If the pattern is empty, the AI decides
-  itself how to build the name.
+- **Template:** ready-made patterns to choose from, e.g. "Invoices & receipts" or "Case files &
+  projects". If the pattern is empty ("Default – AI decides on its own"), the AI decides itself
+  how to build the name.
 - **Pattern:** placeholders in curly braces with any separators in between, e.g.
   `{datum}_{kontakt}_{betreff}`. Clicking one of the placeholder buttons below inserts it at the
   cursor. "All placeholders" explains each one.
@@ -42,28 +50,34 @@ Here you set the pattern the AI follows when it suggests file names.
   and "Notice about duplicate files".
 - **Scanning:** scanning program (with "Browse…" and "Suggestions"), the folder "New scans are
   saved in:" and whether "Scan now" always switches to this folder automatically.
+- **Open PDF (double-click on a thumbnail):** built-in preview, the system's default program or
+  a program of your choice.
+- **Correct perspective of photos (right-click on an image):** the tones used when photographed
+  documents are converted.
+- **Original after converting and splitting:** for each action "Ask every time", "Move to the
+  Recycle Bin" or "Keep".
+
+## Search
+
+Document search: **Folders and drives**, **Mails**, **Text recognition (OCR)**, **Cloud files
+and limits**, **Background indexing** (time of the daily run), **Browser interface**,
+**Performance** (number of worker processes), **Improve scanned PDFs** (text layer, rotation,
+skew), **Storage location and import**, **Semantic search for the chat** and **AI assistants
+(MCP)** with the switch "Allow SQL queries on the search database (read-only)".
+
+## Advanced
+
+Rarely used settings. The groups are collapsed at first; click a heading to expand its group.
+
 - **PDF analysis cache:** whether analyses are kept beyond the end of the program and AI
   suggestions are preloaded in the background; "Clear cache".
 - **Windows Explorer integration** (Windows only): the entry "Open PDF Sortmeister here" in
   Explorer's right-click menu.
-- **Open PDF (double-click on a thumbnail):** built-in preview, the system's default program or
-  a program of your choice.
-- **Correct perspective of photos (right-click on an image):** the tonal values used when
-  photographed documents are converted.
-- **Original after converting and splitting:** whether PDFSM asks about the original every
-  time, moves it to the Recycle Bin or keeps it.
 - **Updates:** check for new versions at program start. Only the version number is fetched;
   nothing is downloaded or installed automatically.
 - **Backup reminder:** after how many days PDFSM asks whether a backup has been made (0 = off).
 - **Support the project** and **Debug / reset** ("Delete learned folder suggestions" cannot be
   undone).
-
-## Search
-
-Document search: **Folders and drives**, **Mails**, **Text recognition (OCR)**, **Background
-indexing** (time of the daily run), **Browser interface**, **Improve scanned PDFs** (text layer,
-rotation, skew) and **AI assistants (MCP)** with the switch "Allow SQL queries on the search
-database".
 
 ## Backing up data
 

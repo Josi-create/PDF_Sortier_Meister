@@ -36,9 +36,11 @@ Suchsyntax:
 | `Rechnung*` | Wörter, die so beginnen |
 | `Strom ODER Gas` | eines der Wörter |
 | `Rechnung NICHT Mahnung` | das erste ohne das zweite |
+| `NEAR(Kündigung Frist, 10)` | beide Wörter, höchstens 10 Wörter auseinander |
 | `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
 
-Umlaute sind dabei egal.
+Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht.
+Das „?“ neben dem Suchfeld zeigt diese Hilfe im Programm.
 
 **Felder im Suchtext:** Statt die Filter aufzuklappen, lässt sich die Suche gleich beim Tippen
 eingrenzen. Es gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail,
@@ -46,8 +48,13 @@ office, md), `jahr:2024` und `datum:2024-03` (Jahr, Monat oder Tag der Datei bzw
 Kleinschreibung ist egal, zwei Wörter kommen in Anführungszeichen:
 `korrespondent:"Stadtwerke Musterstadt"`. `korrespondent:stadtwerke` findet auch alle Absender, in
 deren Namen das Wort vorkommt. Ein Feld im Suchtext geht dem gleichen Filter in der Oberfläche vor;
-die Filter-Knöpfe selbst stellen sich dabei nicht um. Das gilt überall, wo gesucht wird: im Reiter
-„Suche“, im Feld oben, in der Browser-Oberfläche, im Chat und für KI-Assistenten.
+die Filter-Knöpfe selbst stellen sich dabei nicht um. Ein unbekanntes Feld bleibt normaler
+Suchtext. Das gilt überall, wo gesucht wird: im Reiter „Suche“, im Feld oben, in gespeicherten
+Suchen, in der Browser-Oberfläche, im Chat und für KI-Assistenten.
+
+**Gespeicherte Suchen:** „Suche speichern…“ merkt den Suchtext und alle Filter unter einem Namen.
+Die Auswahl „Gespeicherte Suchen …“ daneben setzt beides wieder und sucht sofort. Über „⋯“ lässt
+sich die gewählte Suche umbenennen oder löschen.
 
 **Die Knöpfe über dem Treffer:** Über der Ansicht des gewählten Treffers stehen „Öffnen“, „Im
 Ordner zeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“) und „Pfad kopieren“.
@@ -127,6 +134,6 @@ Programme wie Claude Code, Claude Desktop oder Hermes Agent können den Suchinde
 durchsuchen. Eingerichtet wird das unter **Einstellungen › Suche › KI-Assistenten (MCP)**: Dort
 steht je Assistent, ob er installiert und eingerichtet ist, mit einem Knopf zum Einrichten.
 Danach den Assistenten neu starten. Alle Werkzeuge lesen nur; keines verschiebt oder ändert
-etwas.
+etwas. Bei einem Treffer sieht der Assistent auch die Notiz, die du dem Dokument gegeben hast.
 
 Weiter: [KI-Anbieter](06-ki.md)

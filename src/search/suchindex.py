@@ -198,7 +198,8 @@ class Suchindex:
 
     def schlagwoerter(self, haeufigste: int | None = None) -> list[str]:
         """Schon benutzte Schlagwoerter samt Oberebenen (Issue #231), nach dem Alphabet;
-        mit ``haeufigste`` nur die meistbenutzten, haeufigste zuerst."""
+        mit ``haeufigste`` nur die meistbenutzten, haeufigste zuerst. Stichwoerter, die nur
+        eine einzelne fremde PDF mitbringt, fehlen (Issue #314, ``db.schlagwoerter``)."""
         con = self._lesen()
         if con is None:
             return []

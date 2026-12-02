@@ -35,9 +35,12 @@ Search syntax:
 | `invoice*` | words starting like this |
 | `electricity OR gas` | either word |
 | `invoice NOT reminder` | the first without the second |
+| `NEAR(notice period, 10)` | both words, at most 10 words apart |
 | `heating taxyear:2025 category:Utilities` | heating, only tax year 2025 and category Utilities |
 
-The German operators `ODER` and `NICHT` work as well. Umlauts do not matter.
+The German operators `ODER` and `NICHT` work as well. Umlauts do not matter. File names, folders
+and the subjects of mails are searched too. The "?" next to the search field shows this help in
+the program.
 
 **Fields in the search text:** Instead of opening the filters you can narrow the search while
 typing. Available are `taxyear:`, `category:`, `correspondent:`, `tag:`, `type:` (pdf, mail, office,
@@ -46,8 +49,13 @@ md), `year:2024` and `date:2024-03` (year, month or day of the file or mail); th
 well. Upper and lower case do not matter, two words go in quotation marks:
 `correspondent:"Stadtwerke Musterstadt"`. `correspondent:stadtwerke` also finds every sender whose
 name contains the word. A field in the search text takes precedence over the same filter in the
-interface; the filter controls themselves do not change. This works wherever you search: in the
-"Search" tab, in the field at the top, in the browser interface, in the chat and for AI assistants.
+interface; the filter controls themselves do not change. An unknown field stays normal search
+text. This works wherever you search: in the "Search" tab, in the field at the top, in saved
+searches, in the browser interface, in the chat and for AI assistants.
+
+**Saved searches:** "Save search…" remembers the search text and all filters under a name. The
+"Saved searches …" selection next to it sets both again and searches right away. Use "⋯" to
+rename or delete the selected search.
 
 **The buttons above the result:** Above the view of the selected result there are "Open", "Show
 in folder", "Show in Explorer" (on the Mac "Show in Finder") and "Copy path". Right-clicking a
@@ -123,6 +131,7 @@ be reached from this computer and can start at sign-in.
 Programs such as Claude Code, Claude Desktop or Hermes Agent can search the index directly. Set it
 up under **Settings › Search › AI assistants (MCP)**: for each assistant it shows whether it is
 installed and set up, with a button to set it up. Restart the assistant afterwards. All tools are
-read-only; none of them moves or changes anything.
+read-only; none of them moves or changes anything. With a result, the assistant also sees the
+note you gave the document.
 
 Next: [AI providers](06-ki.md)
