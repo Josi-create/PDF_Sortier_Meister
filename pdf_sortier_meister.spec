@@ -103,6 +103,11 @@ if SPLASH_IMG.exists():
     # Splashbild auch als Datei mitliefern, damit der Fallback-Qt-Splash
     # (z.B. bei Python-Direktstart) ebenfalls funktioniert.
     datas.append((str(SPLASH_IMG), "."))
+    # Fassungen in anderen Sprachen (SplashScreen3_en.png, Issue #359): Der
+    # Qt-Splash waehlt nach der Sprache der Oberflaeche. Das Bild des
+    # Windows-Bootloaders bleibt das deutsche, es steht fest in der .exe.
+    for _bild in sorted(ROOT_DIR.glob("SplashScreen3_*.png")):
+        datas.append((str(_bild), "."))
 if (ROOT_DIR / "icon.png").exists():
     # Fenster-/Taskleisten-Icon zur Laufzeit (app.setWindowIcon)
     datas.append((str(ROOT_DIR / "icon.png"), "."))

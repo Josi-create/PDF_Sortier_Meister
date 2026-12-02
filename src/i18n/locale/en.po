@@ -10721,6 +10721,34 @@ msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe fol
 msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
 msgstr "The link could not be deleted:\n{e}"
 
+#: src/gui/settings_dialog.py
+msgid "Text in den Assistenten einfügen; er trägt den Dienst dann selbst ein."
+msgstr "Paste the text into the assistant; it then adds the service itself."
+
+#: src/gui/settings_dialog.py
+msgid "Einrichtungs-Prompt kopieren"
+msgstr "Copy setup prompt"
+
+#: src/gui/settings_dialog.py
+msgid "Kopiert einen fertigen Text in die Zwischenablage. In einen beliebigen MCP-fähigen KI-Assistenten eingefügt (z. B. OpenClaw, Claude Desktop, Hermes), richtet dieser die PDF-Suche selbst ein und prüft sie.\nDer Text enthält den Startbefehl des Dienstes auf diesem Rechner, sonst keine persönlichen Angaben und keine Schlüssel."
+msgstr "Copies a ready-made text to the clipboard. Pasted into any MCP-capable AI assistant (e.g. OpenClaw, Claude Desktop, Hermes), it makes the assistant set up the PDF search itself and check it.\nThe text contains the start command of the service on this computer, but no other personal details and no keys."
+
+#: src/gui/settings_dialog.py
+msgid "Andere Assistenten:"
+msgstr "Other assistants:"
+
+#: src/gui/settings_dialog.py
+msgid "Einrichtungs-Prompt kopiert. In den KI-Assistenten einfügen und absenden; er trägt den Dienst „pdfsuche“ ein und prüft ihn mit einer Suche."
+msgstr "Setup prompt copied. Paste it into the AI assistant and send it; the assistant adds the “pdfsuche” service and checks it with a search."
+
+#: src/search/mcp_einrichtung.py
+msgid "Zusätzliche Umgebungsvariablen: {variablen}"
+msgstr "Additional environment variables: {variablen}"
+
+#: src/search/mcp_einrichtung.py
+msgid "Bitte richte in deiner eigenen MCP-Konfiguration den lokalen MCP-Server „{name}“ ein. Er gehört zum Programm PDF Sortier Meister auf diesem Rechner und durchsucht dessen Volltextindex meiner Dokumente. Er liest nur; er verschiebt, ändert und löscht nichts.\n\nVerbindung: stdio (ein lokales Programm, kein Netzwerk, kein Schlüssel).\n\nStartbefehl als JSON (Programm, Argumente und, falls vorhanden, Umgebungsvariablen):\n\n{json}\n\nDerselbe Befehl als eine Zeile für die Kommandozeile:\n\n{befehl}\n\nSo gehst du vor:\n1. Finde heraus, wo deine MCP-Server eingetragen werden (Konfigurationsdatei oder ein eigener Befehl dafür), und sag mir, was du ändern wirst, bevor du es tust.\n2. Lege von einer Konfigurationsdatei vorher eine Sicherungskopie an.\n3. Trage den Server unter dem Namen „{name}“ ein. Übernimm Programm und Argumente unverändert, den Pfad vollständig und als einen einzigen Wert, auch wenn er Leerzeichen oder Umlaute enthält. Passe nur die Schreibweise an dein Format an (zum Beispiel YAML statt JSON). Andere Einträge bleiben, wie sie sind. Gibt es „{name}“ schon, ersetze nur diesen Eintrag.\n4. Sag mir, ob ich dich neu starten oder eine neue Sitzung beginnen muss, damit der Server erscheint.\n5. Prüfe danach die Verbindung: Rufe das Werkzeug „index_status“ auf und führe mit „suche“ eine Suche nach einem Wort aus, das ich dir nenne. Zeige mir das Ergebnis.\n\nDer Server bietet diese Werkzeuge: {werkzeuge}.\nKlappt etwas nicht, nenne mir die Fehlermeldung im Wortlaut und ändere nichts weiter."
+msgstr "Please set up the local MCP server “{name}” in your own MCP configuration. It belongs to the program PDF Sortmeister on this computer and searches its full-text index of my documents. It only reads; it does not move, change or delete anything.\n\nConnection: stdio (a local program, no network, no key).\n\nStart command as JSON (program, arguments and, if present, environment variables):\n\n{json}\n\nThe same command as one line for the command line:\n\n{befehl}\n\nHow to proceed:\n1. Find out where your MCP servers are registered (a configuration file or a dedicated command), and tell me what you are going to change before you do it.\n2. Make a backup copy of a configuration file first.\n3. Add the server under the name “{name}”. Take over program and arguments unchanged, the path in full and as one single value, even if it contains spaces or umlauts. Only adapt the notation to your format (for example YAML instead of JSON). Leave other entries as they are. If “{name}” already exists, replace only that entry.\n4. Tell me whether I have to restart you or begin a new session for the server to appear.\n5. Then check the connection: call the tool “index_status” and use “suche” to run a search for a word that I give you. Show me the result.\n\nThe server offers these tools: {werkzeuge}.\nIf something does not work, quote the error message verbatim and change nothing else."
+
 #: src/gui/doppelte.py
 msgid "Netzlaufwerk nicht erreichbar"
 msgstr "Network drive unreachable"

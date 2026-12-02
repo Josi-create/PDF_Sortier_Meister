@@ -143,7 +143,9 @@ def test_reiter_suche_filter_schlagwort(qtbot, tmp_path, index_konfig):
         with qtbot.waitSignal(view.status_aktualisiert, timeout=10000):
             view.refresh_status()
         combo = view.meta_combos["schlagwort"]
-        assert _texte(combo) == ["Alle", "Steuer", "Steuer/Sonderausgaben", "Steuer/Werbungskosten"]
+        # "Steuer/Sonderausgaben" steht nur in einer Datei und wurde nicht im Programm gespeichert:
+        # nicht in der Liste (Issue #314), der Filter "Steuer" findet die Datei trotzdem
+        assert _texte(combo) == ["Alle", "Steuer", "Steuer/Werbungskosten"]
 
         with qtbot.waitSignal(view.suche_fertig, timeout=15000):
             combo.setCurrentIndex(combo.findData("Steuer"))
@@ -200,7 +202,7 @@ def hauptfenster(qtbot, tmp_path, monkeypatch, index_konfig):
 def test_filterleiste_schlagwort_wirkt_im_reiter_suche(qtbot, hauptfenster):
     win = hauptfenster
     win.filter_toggle_btn.setChecked(True)
-    assert _texte(win.filter_schlagwort) == ["Alle", "Steuer", "Steuer/Sonderausgaben", "Steuer/Werbungskosten"]
+    assert _texte(win.filter_schlagwort) == ["Alle", "Steuer", "Steuer/Werbungskosten"]
     assert not win._has_active_filters()
 
     win.filter_steuerjahr.blockSignals(True)
@@ -224,7 +226,7 @@ def test_metadaten_speichern_schreibt_und_entfernt_schlagwoerter(qtbot, hauptfen
     monkeypatch.setattr(type(win.detail_panel), "_start_metadata_reader", lambda self, pfad: None)
     monkeypatch.setattr(type(win.detail_panel), "_vorschau_laden", lambda self, pfad: None)
     # die Vorschlagsliste des Panels und die Auswahl der KI kommen aus dem Suchindex
-    assert sw.benutzte() == ["Steuer", "Steuer/Sonderausgaben", "Steuer/Werbungskosten"]
+    assert sw.benutzte() == ["Steuer", "Steuer/Werbungskosten"]
 
     pdf = tmp_path / "Ablage" / "ohne.pdf"
     win.detail_panel.set_pdf(pdf_path=pdf, suggestions=[], extracted_text="Dokument", keywords=["rechnung"])

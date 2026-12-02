@@ -150,6 +150,7 @@ def test_neu_erschienene_datei_wird_geprueft(fenster, qtbot):
     assert _hinweis(fenster, scan / "IMG-WA0001.jpg") == ""
     b = fenster._ordner_beobachtung
     b.RUHEZEIT = 0.0
+    b.PORTION_MS = 60_000   # ein Aufruf uebernimmt alles, unabhaengig vom Tempo der Maschine
 
     (scan / "IMG-WA0001 (1).jpg").write_bytes(FOTO)
     for _ in range(2):
