@@ -97,6 +97,8 @@ class Config:
         "suggest_new_folders": True,
         "scan_ordner_beobachten": True,  # Issue #232: neue Dateien im Scan-Ordner erscheinen von selbst
         "doppelte_hinweis": True,  # Issue #306: Hinweis bei doppelten Dateien (Kacheln, Statusleiste, Rueckfrage)
+        # Issue #393: Fristen (Zahlungsziel, Einspruch) von der KI mit auslesen, Feld „Frist“ zeigen
+        "fristen_erkennen": False,
         "scan_programm": "",  # Issue #270: Pfad zum Scanprogramm fuer den Knopf „Jetzt scannen“
         # Issue #339: Ordner, in dem das Scanprogramm neue Scans ablegt ("" = beim ersten
         # „Jetzt scannen“ einmal fragen); danach ohne Rueckfrage dorthin wechseln?

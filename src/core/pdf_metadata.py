@@ -49,6 +49,11 @@ class PDFMetadata:
     # Eigene Notiz zum Dokument (Issue #298), Freitext, auch mehrzeilig. Beim Schreiben:
     # None = die der Datei bleibt, "" = entfernen. Beim Lesen: None = keine.
     notiz: Optional[str] = None
+    # Frist aus dem Dokument (Issue #393): Tag als ISO YYYY-MM-DD und kurzer Text wie
+    # "Einspruch bis". Beim Schreiben: None = die der Datei bleibt, "" = entfernen
+    # (eine entfernte Frist nimmt ihren Text mit). Beim Lesen: None = keine.
+    frist: Optional[str] = None
+    frist_text: Optional[str] = None
 
     def has_any_data(self) -> bool:
         """Prüft ob mindestens ein Feld gesetzt ist."""
@@ -58,7 +63,8 @@ class PDFMetadata:
             self.betrag, self.betrag_netto, self.betrag_brutto,
             self.iban, self.waehrung, self.mwst_satz,
             self.steuerlich_absetzbar, self.einheit,
-        ]) or self.schlagwoerter is not None or self.notiz is not None
+        ]) or any(wert is not None for wert in (
+            self.schlagwoerter, self.notiz, self.frist, self.frist_text))
 
     def to_dict(self) -> dict:
         """Gibt alle gesetzten Felder als Dictionary zurück."""
@@ -68,6 +74,7 @@ class PDFMetadata:
             "korrespondent", "buchungsdatum", "steuerjahr",
             "betrag", "betrag_netto", "betrag_brutto", "iban",
             "waehrung", "mwst_satz", "steuerlich_absetzbar", "einheit", "notiz",
+            "frist", "frist_text",
         ]:
             value = getattr(self, field_name)
             if value:
@@ -257,6 +264,22 @@ def _write_custom_fields(pdf, metadata: PDFMetadata):
         elif "/Notiz" in info:
             del info["/Notiz"]
 
+    # Frist (Issue #393): wie die Notiz; ohne Frist bleibt auch kein Text zur Frist stehen
+    if metadata.frist is not None:
+        frist = str(metadata.frist).strip()
+        if frist:
+            info["/Frist"] = frist
+        else:
+            for key in ("/Frist", "/FristText"):
+                if key in info:
+                    del info[key]
+    if metadata.frist_text is not None and (metadata.frist is None or str(metadata.frist).strip()):
+        frist_text = str(metadata.frist_text).strip()
+        if frist_text:
+            info["/FristText"] = frist_text
+        elif "/FristText" in info:
+            del info["/FristText"]
+
     pdf.docinfo = info
 
 
@@ -279,6 +302,8 @@ def _read_custom_fields(pdf, metadata: PDFMetadata):
         "/SteuerlichAbsetzbar": "steuerlich_absetzbar",
         "/Einheit": "einheit",
         "/Notiz": "notiz",  # Issue #298
+        "/Frist": "frist",  # Issue #393
+        "/FristText": "frist_text",
     }
 
     for pdf_key, attr_name in field_mapping.items():

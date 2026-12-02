@@ -10720,3 +10720,93 @@ msgstr "Delete the learned link?\n\nUnit: {einheit}\nFolder: {ordner}\n\nThe fol
 #: src/gui/einheiten_dialog.py
 msgid "Die Zuordnung konnte nicht gelöscht werden:\n{e}"
 msgstr "The link could not be deleted:\n{e}"
+
+#: src/gui/detail_panel.py
+msgid "Frist"
+msgstr "Deadline"
+
+#: src/gui/detail_panel.py
+msgid ""
+"Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\n"
+"Die KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\n"
+"Frei eintippen wie beim Datum (15.12.26); gespeichert wird JJJJ-MM-TT."
+msgstr ""
+"Date by which this document requires action, e.g. payment or objection.\n"
+"The AI fills it in if it appears as a date in the document; it does not calculate deadlines.\n"
+"Enter freely like a date (15.12.26); saved as YYYY-MM-DD."
+
+#: src/gui/detail_panel.py
+msgid "z. B. 15.12.26"
+msgstr "e.g. 15.12.26"
+
+#: src/gui/detail_panel.py
+msgid "wofür, z. B. Einspruch bis"
+msgstr "purpose, e.g. Objection due"
+
+#: src/gui/detail_panel.py
+msgid ""
+"Kurz, was bis zu diesem Tag zu tun ist, z. B. „Zahlung bis“ oder „Einspruch bis“.\n"
+"Steht im Titel des Kalendertermins."
+msgstr ""
+"Short note on what is due by this date, e.g. \"Payment due\" or \"Objection due\".\n"
+"Appears in the title of the calendar event."
+
+#: src/gui/detail_panel.py
+msgid "In den Kalender"
+msgstr "Add to calendar"
+
+#: src/gui/detail_panel.py
+msgid ""
+"Erzeugt einen ganztägigen Termin am Tag der Frist mit Erinnerung am Vortag (Datei .ics)\n"
+"und öffnet ihn im Kalenderprogramm dieses Rechners, z. B. Outlook, Apple Kalender\n"
+"oder Thunderbird. Dort bestätigen Sie den Termin."
+msgstr ""
+"Creates an all-day event on the deadline date with a reminder the day before (.ics file)\n"
+"and opens it in this computer's calendar app, e.g. Outlook, Apple Calendar\n"
+"or Thunderbird, where you confirm the event."
+
+#: src/gui/detail_panel.py
+msgid "Dokument: {name}\nOrdner: {ordner}"
+msgstr "Document: {name}\nFolder: {ordner}"
+
+#: src/gui/detail_panel.py
+msgid "Der Kalendertermin konnte nicht geöffnet werden – ist ein Kalenderprogramm für .ics-Dateien eingerichtet?"
+msgstr "Could not open the calendar event — is a calendar app set up for .ics files?"
+
+#: src/gui/detail_panel.py
+msgid "Termin „{titel}“ am {tag} an das Kalenderprogramm übergeben"
+msgstr "Sent event \"{titel}\" on {tag} to calendar app"
+
+#: src/gui/search_view.py
+msgid "Frist {frist}"
+msgstr "Deadline {frist}"
+
+#: src/gui/search_view.py
+msgid "Frist in den nächsten {tage} Tagen"
+msgstr "Deadline in the next {tage} days"
+
+#: src/gui/search_view.py
+msgid ""
+"Nur Dokumente zeigen, deren Frist von heute bis in {tage} Tagen abläuft;\n"
+"ohne Suchbegriff steht die nächste Frist oben."
+msgstr ""
+"Show only documents whose deadline expires between today and {tage} days from now;\n"
+"without a search query, the earliest deadline appears first."
+
+#: src/gui/settings_dialog.py
+msgid "Fristen aus Dokumenten erkennen (Zahlungsziel, Einspruch)"
+msgstr "Detect deadlines in documents (payment due, objection)"
+
+#: src/gui/settings_dialog.py
+msgid ""
+"Die KI nennt bei der normalen Analyse zusätzlich den Tag, bis zu dem ein Dokument\n"
+"etwas verlangt, z. B. Zahlung oder Einspruch – ohne zusätzliche KI-Anfrage und nur,\n"
+"wenn der Tag als Datum im Dokument steht. Rechts erscheint das Feld „Frist“ mit dem\n"
+"Knopf „In den Kalender“, im Reiter „Suche“ der Filter „Frist in den nächsten 30 Tagen“.\n"
+"Das Programm erinnert nicht selbst; das übernimmt Ihr Kalender."
+msgstr ""
+"During normal analysis, the AI also extracts the date by which a document\n"
+"requires action, e.g. payment or objection — without an extra AI request and only\n"
+"if that date is written in the document. On the right, the \"Deadline\" field appears\n"
+"with the \"Add to calendar\" button, and on the Search tab the \"Deadline in the next\n"
+"30 days\" filter. The program does not send reminders itself; your calendar does."

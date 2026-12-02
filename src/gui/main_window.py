@@ -444,6 +444,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.save_metadata_requested.connect(self._on_save_metadata_in_place)
         self.detail_panel.rename_and_save_metadata_requested.connect(self._on_rename_and_save_metadata)
         self.detail_panel.notiz_speichern_requested.connect(self._on_notiz_speichern)  # Issue #382
+        self.detail_panel.frist_kalender_requested.connect(self._on_frist_in_kalender)  # Issue #393
         self.detail_panel.open_pdf_requested.connect(self.open_pdf)
         self.detail_panel.open_pdf_external_requested.connect(self.open_pdf_external)
         self.detail_panel.office_preview_requested.connect(self._on_office_preview_requested)
@@ -4015,6 +4016,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 if "notiz" in dialog_metadata:
                     # Issue #298: wie die Schlagwoerter - "" entfernt die Notiz, ohne Schluessel bleibt sie
                     metadata.notiz = str(dialog_metadata["notiz"] or "").strip()
+                # Issue #393: Frist und ihr Text ebenso - "" entfernt, ohne Schluessel bleibt, was in der Datei steht
+                if "frist" in dialog_metadata:
+                    metadata.frist = str(dialog_metadata["frist"] or "").strip()
+                if "frist_text" in dialog_metadata:
+                    metadata.frist_text = str(dialog_metadata["frist_text"] or "").strip()
 
             # Eine Kategorie, keine abgeschriebene KI-Auswahlliste - auch fuer den Suchindex
             metadata.subject = clean_category(metadata.subject) or None
@@ -4076,10 +4082,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 "zusammenfassung": metadata.description,
                 "schlagwoerter": metadata.keywords,
                 "notiz": metadata.notiz,
+                "frist": metadata.frist,
+                "frist_text": metadata.frist_text,
             }
-            # Geleerte Schlagwoerter (Issue #231) und eine entfernte Notiz (Issue #298) muessen
-            # auch im Index verschwinden
-            geleert = set()
+            # Geleerte Schlagwoerter (Issue #231), eine entfernte Notiz (Issue #298) und eine
+            # entfernte Frist (Issue #393) muessen auch im Index verschwinden
+            geleert = {k for k in ("frist", "frist_text") if getattr(metadata, k) == ""}
             if metadata.schlagwoerter is not None and not metadata.keywords:
                 geleert.add("schlagwoerter")
             if metadata.notiz is not None and not metadata.notiz:
@@ -4117,6 +4125,29 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.notiz_gespeichert(pdf_path, notiz)
         self.statusbar.showMessage(tr("Notiz gespeichert"), 2000)
 
+    def _on_frist_in_kalender(self, termin: dict):
+        """Issue #393: Termin zur Frist als .ics-Datei schreiben und mit dem Kalenderprogramm oeffnen.
+
+        Das Programm selbst traegt nichts in einen Kalender ein und merkt sich keinen Termin:
+        Das Kalenderprogramm des Rechners zeigt den Termin, der Nutzer bestaetigt ihn dort.
+        """
+        from src.core import fristen
+        from src.utils.platform_paths import open_with_default_app
+
+        try:
+            datei = fristen.ics_datei(termin["frist"], termin.get("titel", ""), termin.get("beschreibung", ""),
+                                      termin.get("kennung", ""))
+            open_with_default_app(datei)
+        except Exception as e:  # noqa: BLE001 - kein Kalenderprogramm, Temp-Ordner nicht beschreibbar
+            print(f"Frist: Kalendertermin nicht geoeffnet: {e}")
+            self.statusbar.showMessage(
+                tr("Der Kalendertermin konnte nicht geöffnet werden – ist ein Kalenderprogramm "
+                   "für .ics-Dateien eingerichtet?"), 8000)
+            return
+        self.statusbar.showMessage(
+            tr("Termin „{titel}“ am {tag} an das Kalenderprogramm übergeben").format(
+                titel=termin.get("titel", ""), tag=fristen.anzeige(termin["frist"])), 6000)
+
     def _on_save_metadata_in_place(self):
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""
         pdf_path = self.detail_panel.get_current_pdf()
@@ -4127,7 +4158,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
             return
 
-        metadata = self.detail_panel.get_metadata()
+        metadata = self.detail_panel.mit_frist_leerung(self.detail_panel.get_metadata())
         if not metadata and not (self.detail_panel.hat_gespeicherte_schlagwoerter()
                                  or self.detail_panel.hat_gespeicherte_notiz()):
             self.statusbar.showMessage(tr("Keine Metadaten eingegeben"), 2000)
@@ -4166,7 +4197,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
 
         new_name = self.detail_panel.get_new_name()
-        metadata = self.detail_panel.get_metadata()
+        metadata = self.detail_panel.mit_frist_leerung(self.detail_panel.get_metadata())
 
         if not new_name:
             self.statusbar.showMessage(tr("Kein Dateiname eingegeben"), 2000)

@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Fristen aus Dokumenten erkennen und in den Kalender übernehmen** (#393): Unter
+  *Einstellungen › Allgemein › KI-Assistent* lässt sich optional „Fristen aus Dokumenten
+  erkennen“ einschalten (Standard: aus). Bei der normalen KI-Analyse nennt die KI dann ein im
+  Dokument stehendes Fristdatum samt kurzem Grund (z. B. Zahlungsziel, Einspruch bis). Im
+  Detailbereich erscheint das Feld **Frist** mit dem Knopf **In den Kalender** (erzeugt eine
+  `.ics`-Datei mit Erinnerung am Vortag für das Standard-Kalenderprogramm); im Reiter „Suche“
+  gibt es den Filter **Frist in den nächsten 30 Tagen**.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
