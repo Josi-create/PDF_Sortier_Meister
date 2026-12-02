@@ -81,7 +81,7 @@ class EinheitenDialog(QDialog):
 
         knopfzeile = QHBoxLayout()
         knopfzeile.addStretch()
-        schliessen = QPushButton(tr("Schliessen"))
+        schliessen = QPushButton(tr("Schließen"))
         schliessen.clicked.connect(self.accept)
         knopfzeile.addWidget(schliessen)
         layout.addLayout(knopfzeile)
