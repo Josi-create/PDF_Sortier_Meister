@@ -73,6 +73,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   abgelegt wurde. Hat sich das Programm einen falschen Ordner gemerkt, entfernt „Löschen“ in der
   Zeile diese Zuordnung nach einer Rückfrage; der Ordner wird für die Einheit dann nicht mehr
   vorgeschlagen. Dokumente und Ordner bleiben dabei unverändert.
+- **Mit KI entzifferten Text als Textebene in die PDF schreiben** (#450): Im Ergebnisfenster
+  von „Handschrift mit KI entziffern“ gibt es neben „Als Text übernehmen“ jetzt das Kästchen
+  **Auch als Textebene in die PDF schreiben** (Standard: an; die Wahl wird gemerkt). Ist es
+  gesetzt, legt das Programm den entzifferten Text mit denselben Sicherungen wie im Indexlauf
+  (Sicherungskopie, sichtbare Bildprüfung, Strg+Z) als unsichtbare Textebene in die PDF, sodass
+  er beim Weitergeben und im Explorer erhalten bleibt. Eine früher selbst aufgelegte Textebene
+  wird ersetzt; Seiten mit anderem Text bleiben unverändert.
 - **Hänger werden im Protokoll sichtbar** (#407): Reagiert das Fenster länger als 10 Sekunden
   nicht („Keine Rückmeldung“), schreibt das Programm von selbst ins Protokoll, an welcher Stelle
   es gerade steht, und danach, wie lange der Stillstand gedauert hat. Wird das Programm während

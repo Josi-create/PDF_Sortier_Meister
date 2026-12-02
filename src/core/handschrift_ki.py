@@ -167,3 +167,24 @@ def text_uebernehmen(pdf_path: Path | str, texte: dict[int, str]) -> dict:
     lesbarkeit = {nr: (n, n) for nr, t in texte.items() for n in [sum(ch.isalnum() for ch in t)]}
     erg["seiten"] = index.ocr_eintragen(pfad, texte, ersetzen=True, lesbarkeit=lesbarkeit, sprachen="ki")
     return erg
+
+
+def textebene_schreiben(pdf_path: Path | str, texte: dict[int, str], konfig=None) -> dict:
+    """Schreibt mit KI entzifferten Text als unsichtbare Textebene in ``pdf_path`` (Issue #450).
+
+    Nutzt denselben gesicherten Weg wie der Indexlauf (``textebene.datei_schreiben`` mit
+    Sicherungskopie, Pruefung des Seitenbilds und Protokoll). Eine frueher von PDFSM
+    aufgelegte Textebene weicht der neuen; Seiten mit anderem Text bleiben unveraendert.
+    """
+    from src.search import textebene
+    from src.search.konfig import SearchConfig
+
+    if konfig is None:
+        from src.core import pdf_analyzer
+
+        index = pdf_analyzer.suchindex_fuer_analyse()
+        konfig = index.konfig if index is not None else SearchConfig()
+    auftrag = textebene.ki_auftrag(str(pdf_path), texte, konfig)
+    if not auftrag["seiten"]:
+        return {"status": "vorhanden", "ersetzt": [], "belassen": [], "sicherung": None, "grund": None, "fehler": None}
+    return textebene.datei_schreiben(auftrag)
