@@ -9,6 +9,25 @@ auf einen Stapel. Die gezogene PDF wird Seite 1, die Ziel-PDF behält ihren Name
 Du kannst auch mehrere PDFs markieren und per **Rechtsklick › „PDFs zusammenfügen (…)…“** zu
 einer neuen Datei verbinden. Den Namen der neuen Datei fragt PDFSM vorher ab.
 
+### Vorder- und Rückseiten aus zwei Scans
+
+Liest dein Scanner im Einzug nur eine Seite je Blatt, scannst du beidseitig bedruckte Blätter in
+zwei Durchgängen: erst alle Vorderseiten, dann den gewendeten Stapel. Das ergibt zwei PDFs, eine
+mit den Seiten 1, 3, 5 und eine mit 6, 4, 2. Markiere genau diese zwei PDFs und wähle
+**Rechtsklick › „Vorder- und Rückseiten zusammensetzen…“**. Das Fenster zeigt die Seiten in der
+neuen Reihenfolge und fragt:
+
+- **Welche Datei enthält die Vorderseiten?** Vorbelegt ist die ältere der beiden.
+- **„Rückseiten wurden in umgekehrter Reihenfolge gescannt“:** Der Haken ist gesetzt, das ist der
+  übliche Fall beim gewendeten Stapel. Nimm ihn heraus, wenn die Rückseiten in derselben
+  Reihenfolge wie die Vorderseiten gescannt wurden.
+
+„Zusammensetzen“ legt eine neue PDF im selben Ordner an; die beiden Scans werden nicht geändert.
+Danach fragt PDFSM wie beim Zusammenfügen, ob die zwei einzelnen PDFs in den Papierkorb sollen
+(`Strg+Z` holt sie zurück). Hat die Datei mit den Rückseiten weniger Seiten, bleiben die letzten
+Blätter ohne Rückseite. Hat sie mehr Seiten als die mit den Vorderseiten, lässt sich nichts
+zusammensetzen. Signierte und verschlüsselte PDFs werden nicht verwendet.
+
 ## PDF trennen
 
 - **Rechtsklick auf eine Kachel › „PDF trennen...“:** Im Fenster wählst du „Alle … Seiten einzeln

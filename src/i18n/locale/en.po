@@ -10748,3 +10748,95 @@ msgstr "Additional environment variables: {variablen}"
 #: src/search/mcp_einrichtung.py
 msgid "Bitte richte in deiner eigenen MCP-Konfiguration den lokalen MCP-Server „{name}“ ein. Er gehört zum Programm PDF Sortier Meister auf diesem Rechner und durchsucht dessen Volltextindex meiner Dokumente. Er liest nur; er verschiebt, ändert und löscht nichts.\n\nVerbindung: stdio (ein lokales Programm, kein Netzwerk, kein Schlüssel).\n\nStartbefehl als JSON (Programm, Argumente und, falls vorhanden, Umgebungsvariablen):\n\n{json}\n\nDerselbe Befehl als eine Zeile für die Kommandozeile:\n\n{befehl}\n\nSo gehst du vor:\n1. Finde heraus, wo deine MCP-Server eingetragen werden (Konfigurationsdatei oder ein eigener Befehl dafür), und sag mir, was du ändern wirst, bevor du es tust.\n2. Lege von einer Konfigurationsdatei vorher eine Sicherungskopie an.\n3. Trage den Server unter dem Namen „{name}“ ein. Übernimm Programm und Argumente unverändert, den Pfad vollständig und als einen einzigen Wert, auch wenn er Leerzeichen oder Umlaute enthält. Passe nur die Schreibweise an dein Format an (zum Beispiel YAML statt JSON). Andere Einträge bleiben, wie sie sind. Gibt es „{name}“ schon, ersetze nur diesen Eintrag.\n4. Sag mir, ob ich dich neu starten oder eine neue Sitzung beginnen muss, damit der Server erscheint.\n5. Prüfe danach die Verbindung: Rufe das Werkzeug „index_status“ auf und führe mit „suche“ eine Suche nach einem Wort aus, das ich dir nenne. Zeige mir das Ergebnis.\n\nDer Server bietet diese Werkzeuge: {werkzeuge}.\nKlappt etwas nicht, nenne mir die Fehlermeldung im Wortlaut und ändere nichts weiter."
 msgstr "Please set up the local MCP server “{name}” in your own MCP configuration. It belongs to the program PDF Sortmeister on this computer and searches its full-text index of my documents. It only reads; it does not move, change or delete anything.\n\nConnection: stdio (a local program, no network, no key).\n\nStart command as JSON (program, arguments and, if present, environment variables):\n\n{json}\n\nThe same command as one line for the command line:\n\n{befehl}\n\nHow to proceed:\n1. Find out where your MCP servers are registered (a configuration file or a dedicated command), and tell me what you are going to change before you do it.\n2. Make a backup copy of a configuration file first.\n3. Add the server under the name “{name}”. Take over program and arguments unchanged, the path in full and as one single value, even if it contains spaces or umlauts. Only adapt the notation to your format (for example YAML instead of JSON). Leave other entries as they are. If “{name}” already exists, replace only that entry.\n4. Tell me whether I have to restart you or begin a new session for the server to appear.\n5. Then check the connection: call the tool “index_status” and use “suche” to run a search for a word that I give you. Show me the result.\n\nThe server offers these tools: {werkzeuge}.\nIf something does not work, quote the error message verbatim and change nothing else."
+
+#: src/gui/pdf_thumbnail.py
+msgid "Vorder- und Rückseiten zusammensetzen…"
+msgstr "Combine front and back pages…"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Zwei einseitige Scans (erst alle Vorderseiten, dann die Rückseiten) zu einem Dokument in der richtigen Seitenfolge verbinden"
+msgstr "Join two single-sided scans (all front pages first, then the back pages) into one document with the pages in the right order"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Vorder- und Rückseiten zusammensetzen"
+msgstr "Combine front and back pages"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Für Blätter, die beidseitig bedruckt sind und in zwei Durchgängen gescannt wurden: erst alle Vorderseiten, dann der gewendete Stapel. Unten siehst du die Seiten in der neuen Reihenfolge. Die beiden Dateien selbst werden nicht geändert."
+msgstr "For sheets printed on both sides that were scanned in two passes: all front pages first, then the pile turned over. Below you see the pages in the new order. The two files themselves are not changed."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Welche Datei enthält die Vorderseiten?"
+msgstr "Which file contains the front pages?"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{name} ({anzahl} Seite(n))"
+msgstr "{name} ({anzahl} page(s))"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Rückseiten wurden in umgekehrter Reihenfolge gescannt"
+msgstr "Back pages were scanned in reverse order"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Der übliche Fall: Der Stapel wurde gewendet, die Rückseite des letzten Blattes kam zuerst."
+msgstr "The usual case: the pile was turned over, so the back of the last sheet came first."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Name der neuen Datei:"
+msgstr "Name of the new file:"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen"
+msgstr "Combine"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Vorderseite"
+msgstr "Page {nr} – front"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Rückseite"
+msgstr "Page {nr} – back"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} aus {name}"
+msgstr "Page {nr} of {name}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Seite(n) im neuen Dokument"
+msgstr "{anzahl} page(s) in the new document"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Blatt am Ende ohne Rückseite"
+msgstr "{anzahl} sheet(s) at the end without a back page"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "So geht es nicht: {rueck} hat mehr Seiten ({anzahl_r}) als {vorder} ({anzahl_v}). Die Datei mit den Rückseiten darf höchstens so viele Seiten haben wie die mit den Vorderseiten. Wähle oben die andere Datei als Vorderseiten."
+msgstr "This does not work: {rueck} has more pages ({anzahl_r}) than {vorder} ({anzahl_v}). The file with the back pages may have at most as many pages as the one with the front pages. Choose the other file as front pages above."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Bitte genau 2 PDFs mit Ctrl+Klick auswählen."
+msgstr "Please select exactly 2 PDFs with Ctrl+click."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen fehlgeschlagen:\n{e}"
+msgstr "Combining failed:\n{e}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}, {anzahl} Einzel-PDFs im Papierkorb (Strg+Z holt sie zurück)"
+msgstr "Combined: {name}, {anzahl} single PDFs in the Recycle Bin (Ctrl+Z brings them back)"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}"
+msgstr "Combined: {name}"
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Vorderseiten hat keine Seite."
+msgstr "The file with the front pages has no page."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Rückseiten hat mehr Seiten ({rueck}) als die mit den Vorderseiten ({vorder})."
+msgstr "The file with the back pages has more pages ({rueck}) than the one with the front pages ({vorder})."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei gibt es schon"
+msgstr "The file already exists"

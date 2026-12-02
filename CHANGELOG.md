@@ -8,6 +8,18 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Vorder- und Rückseiten aus zwei Scans zusammensetzen** (#492): Wer beidseitig bedruckte
+  Blätter mit einem Einzug scannt, der nur eine Seite liest, bekommt zwei PDFs: eine mit den
+  Vorderseiten (1, 3, 5) und eine mit den Rückseiten des gewendeten Stapels (6, 4, 2). Sind genau
+  diese zwei PDFs markiert, steht im Rechtsklick-Menü der Kachel bei „PDFs zusammenfügen“ der
+  neue Eintrag **Vorder- und Rückseiten zusammensetzen…**. Ein Fenster zeigt die Seiten in der
+  neuen Reihenfolge und fragt, welche Datei die Vorderseiten enthält (vorbelegt: die ältere) und
+  ob die Rückseiten in umgekehrter Reihenfolge gescannt wurden (vorbelegt: ja). Das Ergebnis ist
+  eine neue PDF im selben Ordner mit den Seiten 1 bis 6; Scanbild und Textebene bleiben
+  unverändert. Danach kommt dieselbe Rückfrage wie beim Zusammenfügen, ob die beiden Einzel-PDFs
+  in den Papierkorb sollen (Strg+Z holt sie zurück). Fehlen hinten Rückseiten, bleiben die
+  letzten Blätter einseitig; hat die Rückseiten-Datei mehr Seiten als die andere, sagt das
+  Fenster das und ändert nichts. Signierte und verschlüsselte PDFs werden nicht verwendet.
 - **Einstellungen: Einrichtungs-Prompt für beliebige KI-Assistenten** (#462): Unter
   *Einstellungen › Suche › KI-Assistenten (MCP)* kopiert der Knopf **Einrichtungs-Prompt
   kopieren** einen fertigen Text in die Zwischenablage. In einen MCP-fähigen Assistenten
