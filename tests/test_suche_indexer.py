@@ -454,6 +454,57 @@ def test_zeitueberschreitung_beendet_arbeitsprozesse_unter_python_311(tmp_path):
         ix.con.close()
 
 
+def test_pool_beenden_wartet_bis_die_arbeitsprozesse_eingesammelt_sind(tmp_path):
+    """Nach ``_pool_beenden`` ist der Verwaltungs-Thread des Pools fertig, die Prozesse sind abgeholt.
+
+    Ohne das Warten holte der Verwaltungs-Thread die beendeten Prozesse erst spaeter ab; unter Linux
+    meldete ``is_alive()`` sie in diesem Moment noch als lebend (CI-Wackler, Buendel M).
+    """
+    pfad = tmp_path / "langsam.md"
+    pfad.write_text("x", encoding="utf-8")
+    ix = Indexer(h.konfig_fuer(tmp_path))
+    try:
+        ix._einreichen(Auftrag("datei", h.haengt, (str(pfad),), {"pfad": str(pfad), "basis": _basis(pfad)}, zeitlimit=60))
+        verwalter = ix.pool._executor_manager_thread
+        prozesse = list(ix.pool._processes.values())
+        assert verwalter is not None and prozesse
+        ix._pool_beenden()
+        assert ix.pool is None
+        assert not verwalter.is_alive()
+        assert not any(p.is_alive() for p in prozesse)      # sofort, ohne weiteres Warten
+    finally:
+        ix._pool_beenden()
+        ix.con.close()
+
+
+def test_pool_beenden_beendet_die_uebrigen_prozesse_wenn_einer_nicht_mehr_geht(tmp_path):
+    class _Prozess:
+        def __init__(self, kaputt):
+            self.kaputt, self.beendet = kaputt, False
+
+        def kill(self):
+            if self.kaputt:
+                raise OSError("schon weg")
+            self.beendet = True
+
+    class _Pool:
+        def __init__(self):
+            self._processes = {1: _Prozess(True), 2: _Prozess(False), 3: _Prozess(False)}
+            self.zu = False
+
+        def shutdown(self, wait=True, cancel_futures=False):
+            self.zu = True
+
+    ix = Indexer(h.konfig_fuer(tmp_path), synchron=True)
+    try:
+        pool = ix.pool = _Pool()
+        ix._pool_beenden()
+        assert ix.pool is None and pool.zu
+        assert [p.beendet for p in pool._processes.values()] == [False, True, True]
+    finally:
+        ix.con.close()
+
+
 def test_icloud_platzhalter_nur_mit_namen(tmp_path, ablage):
     """macOS: ``.Name.pdf.icloud`` steht fuer eine ausgelagerte Datei; sie kommt nur mit Namen in den Index."""
     (ablage / ".Bericht.pdf.icloud").write_bytes(b"<plist/>")

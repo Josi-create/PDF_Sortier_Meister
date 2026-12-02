@@ -49,6 +49,44 @@ def test_learn_returns_fast_and_trains_in_background(classifier, tmp_path):
     assert classifier.tfidf_matrix is not None
 
 
+def test_learn_wartet_nicht_auf_ein_laufendes_training(classifier, tmp_path):
+    """Laeuft gerade ein Hintergrund-Training, kehrt learn() trotzdem sofort zurueck.
+
+    Frueher teilten sich Training und Vormerkung eine Sperre: Ein learn() waehrend des Trainings
+    wartete bis zu dessen Ende (so fiel auch die Zeitgrenze im Test oben auf macOS, Buendel M).
+    """
+    import threading
+
+    classifier.RETRAIN_DELAY_S = 60          # kein Training von selbst
+    folder = tmp_path / "Steuer 2026"; folder.mkdir()
+    im_training, weiter = threading.Event(), threading.Event()
+    echt = classifier.db.get_entries_with_text
+
+    def langsam():
+        im_training.set()
+        assert weiter.wait(30)
+        return echt()
+
+    classifier.db.get_entries_with_text = langsam
+    training = threading.Thread(target=classifier._retrain, daemon=True)
+    training.start()
+    try:
+        assert im_training.wait(10)          # das Training haelt jetzt seine Sperre
+        lernen = threading.Thread(
+            target=_learn, args=(classifier, tmp_path, 1, folder, "rechnung steuer finanzamt " * 20), daemon=True)
+        lernen.start()
+        lernen.join(10)
+        assert not lernen.is_alive(), "learn() wartet auf das laufende Training"
+        assert training.is_alive()
+        assert classifier._retrain_pending   # das Gelernte ist fuer das naechste Training vorgemerkt
+    finally:
+        weiter.set()
+        training.join(30)
+        classifier.db.get_entries_with_text = echt
+    classifier.flush_training()
+    assert len(classifier.training_entries) == 1
+
+
 def test_suggest_sees_new_training_after_flush(classifier, tmp_path):
     classifier.RETRAIN_DELAY_S = 0.05
     folder = tmp_path / "Banken"; folder.mkdir()

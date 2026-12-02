@@ -48,6 +48,11 @@ survives copying and moving. In addition it goes into the search index.
   find it.
 - Separate **Tags** with commas. Write levels with a slash: "Tax/Work expenses" is also found
   under "Tax".
+- For the **Unit**, PDFSM remembers the folder when you file a document and suggests it at the
+  top for the next document of the same unit. **Tools › Learned units...** shows these links as
+  a list: Unit, Meter / contract account, Folder and how often documents were filed there. If a
+  row is wrong, "Delete" removes it after a confirmation; the folder is then no longer suggested
+  for this unit. Documents and folders stay unchanged.
 
 ## Correspondents
 

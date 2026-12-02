@@ -1,6 +1,14 @@
 # Einstellungen
 
-**Extras › Einstellungen...** öffnet die Einstellungen. Sie haben fünf Reiter.
+**Extras › Einstellungen...** öffnet die Einstellungen. Sie haben sechs Reiter.
+
+Über den Reitern steht das Feld **„Einstellung suchen …“** (auch `Strg+F`). Es durchsucht die
+Überschriften und Beschriftungen aller Reiter; Groß- und Kleinschreibung und Umlaute spielen
+keine Rolle. Ein Klick auf einen Treffer oder die Eingabetaste öffnet den Reiter, rollt zur
+Gruppe und rahmt sie kurz ein.
+
+Das Mausrad rollt die Seite. Ein Auswahl- oder Zahlenfeld folgt dem Mausrad nur, wenn du es
+vorher angeklickt hast.
 
 ## KI-Assistent (LLM)
 
@@ -23,8 +31,9 @@ der Korrespondent ist immer die andere Seite (Firma, Behörde, Person).
 
 Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 
-- **Vorlage:** fertige Muster zur Auswahl. Bleibt das Muster leer, entscheidet die KI selbst,
-  wie sie den Namen aufbaut.
+- **Vorlage:** fertige Muster zur Auswahl, z. B. „Rechnungen & Belege“ oder „Akten & Projekte“.
+  Bleibt das Muster leer („Standard – KI entscheidet selbst“), entscheidet die KI selbst, wie
+  sie den Namen aufbaut.
 - **Muster:** Platzhalter in geschweiften Klammern, dazwischen beliebige Trennzeichen, z. B.
   `{datum}_{kontakt}_{betreff}`. Ein Klick auf einen der Platzhalter-Knöpfe darunter fügt ihn
   an der Stelle des Cursors ein. „Alle Platzhalter“ erklärt jeden einzelnen.
@@ -44,29 +53,37 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
   von selbst)“ und „Hinweis bei doppelten Dateien“.
 - **Scannen:** Scanprogramm (mit „Durchsuchen…“ und „Vorschläge“), der Ordner „Neue Scans
   landen in:“ und ob nach „Jetzt scannen“ immer automatisch in diesen Ordner gewechselt wird.
-- **PDF-Analyse-Cache:** ob Analysen über das Programmende hinaus gespeichert und KI-Vorschläge
-  im Hintergrund vorgeladen werden; „Cache leeren“.
-- **Windows-Explorer-Integration** (nur Windows): der Eintrag „PDF Sortier Meister von hier
-  öffnen“ im Rechtsklick-Menü des Explorers.
 - **PDF öffnen (Doppelklick auf ein Thumbnail):** integrierte Vorschau, Standardprogramm des
   Systems oder ein eigenes Programm.
 - **Fotos entzerren (Rechtsklick auf ein Bild):** die Tonwerte beim Umwandeln fotografierter
   Dokumente.
-- **Original nach dem Umwandeln und Trennen:** ob das Original jedes Mal erfragt, in den
-  Papierkorb verschoben oder behalten wird.
+- **Original nach dem Umwandeln und Trennen:** je Aktion „Jedes Mal fragen“, „In den Papierkorb
+  verschieben“ oder „Behalten“.
+
+## Suche
+
+Die Dokumentensuche: **Ordner und Laufwerke**, **Mails**, **Texterkennung (OCR)**,
+**Cloud-Dateien und Grenzen**, **Hintergrundindexierung** (Zeit des täglichen Laufs),
+**Browser-Oberfläche**, **Leistung** (Zahl der Arbeitsprozesse), **Gescannte PDFs verbessern**
+(Textebene, Drehung, Schräglage), **Speicherort und Übernahme**, **Bedeutungssuche für den
+Chat** und **KI-Assistenten (MCP)** mit dem Schalter „SQL-Abfragen auf der Suchdatenbank
+erlauben (nur lesend)“.
+
+## Erweitert
+
+Selten gebrauchte Einstellungen. Die Gruppen sind anfangs eingeklappt; ein Klick auf eine
+Überschrift klappt die Gruppe auf.
+
+- **PDF-Analyse-Cache:** ob Analysen über das Programmende hinaus gespeichert und KI-Vorschläge
+  im Hintergrund vorgeladen werden; „Cache leeren“.
+- **Windows-Explorer-Integration** (nur Windows): der Eintrag „PDF Sortier Meister von hier
+  öffnen“ im Rechtsklick-Menü des Explorers.
 - **Updates:** beim Programmstart auf neue Versionen prüfen. Dabei wird nur die Versionsnummer
   abgerufen; heruntergeladen und installiert wird nichts von selbst.
 - **Backup-Erinnerung:** nach wie vielen Tagen PDFSM fragt, ob ein Backup gemacht wurde (0 =
   aus).
 - **Unterstützen** und **Debug / Zurücksetzen** („Gelernte Ordnervorschläge löschen“ lässt sich
   nicht rückgängig machen).
-
-## Suche
-
-Die Dokumentensuche: **Ordner und Laufwerke**, **Mails**, **Texterkennung (OCR)**,
-**Hintergrundindexierung** (Zeit des täglichen Laufs), **Browser-Oberfläche**, **Gescannte PDFs
-verbessern** (Textebene, Drehung, Schräglage) und **KI-Assistenten (MCP)** mit dem Schalter
-„SQL-Abfragen auf der Suchdatenbank erlauben“.
 
 ## Daten sichern
 

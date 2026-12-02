@@ -31,6 +31,12 @@ def fenster(main_window, monkeypatch):  # noqa: F811
     """Hauptfenster; Analyse und KI werden nicht gestartet, sondern nur notiert."""
     b = main_window._ordner_beobachtung
     b.RUHEZEIT = 0.0   # eine Datei gilt beim zweiten Lesen als zur Ruhe gekommen
+    # Die Tests rufen ``_anwenden`` einmal auf und sehen sofort nach. Mit den echten 15 ms je Portion
+    # hinge das Ergebnis vom Tempo der Maschine ab: Ist die Zeit um, folgt der Rest erst ueber den
+    # Portions-Timer (so fiel test_waehrend_ein_dialog_offen_ist_bleibt_die_ansicht_stehen einmal in
+    # der CI). Die Zeitgrenze selbst prueft test_ist_die_zeit_einer_portion_um_folgt_der_rest_von_selbst,
+    # die Stueckzahl je Portion test_viele_neue_dateien_werden_in_portionen_angelegt.
+    b.PORTION_MS = 60_000
     main_window.vorab = []
     # load_pdfs stoesst 500 ms spaeter die Vorab-Analyse aller Kacheln an. Laeuft die Ereignisschleife
     # so lange (qtbot.waitUntil auf einer langsamen Maschine), landeten die alten Dateien in ``vorab``
@@ -298,6 +304,32 @@ def test_waehrend_ein_dialog_offen_ist_bleibt_die_ansicht_stehen(fenster, fresh_
     monkeypatch.setattr(b, "_nutzer_beschaeftigt", lambda: False)
     b._anwenden()   # das macht der naechste Takt
     assert namen(fenster) == ["alt_001.pdf", "alt_002.pdf", "neu.pdf"]
+
+
+def test_ist_die_zeit_einer_portion_um_folgt_der_rest_von_selbst(qtbot, fenster, fresh_singletons, monkeypatch):  # noqa: F811
+    """Dauert schon das Entfernen laenger als eine Portion, kommt die neue Kachel im naechsten Durchlauf."""
+    from types import SimpleNamespace
+
+    from src.gui import ordner_beobachtung as modul
+
+    scan = _ordner(fresh_singletons["tmp_path"])
+    fenster._navigate_to_folder(scan)
+    lesen(fenster)
+    b = fenster._ordner_beobachtung
+    b.PORTION_MS = 15
+    uhr = [100.0]
+    monkeypatch.setattr(modul, "time", SimpleNamespace(monotonic=modul.time.monotonic, perf_counter=lambda: uhr[0]))
+    echt = fenster.remove_pdf_widget
+    monkeypatch.setattr(fenster, "remove_pdf_widget", lambda pfad: (echt(pfad), uhr.__setitem__(0, uhr[0] + 0.02))[0])
+    monkeypatch.setattr(b, "_nutzer_beschaeftigt", lambda: True)
+    (scan / "neu.pdf").write_bytes(PDF)
+    (scan / "alt_000.pdf").unlink()
+    lesen(fenster)
+    monkeypatch.setattr(b, "_nutzer_beschaeftigt", lambda: False)
+
+    b._anwenden()
+    assert namen(fenster) == ["alt_001.pdf", "alt_002.pdf"]            # Zeit um: erst nur das Entfernen
+    qtbot.waitUntil(lambda: namen(fenster) == ["alt_001.pdf", "alt_002.pdf", "neu.pdf"], timeout=5000)
 
 
 def test_datei_wird_ersetzt_waehrend_ein_dialog_offen_ist(fenster, fresh_singletons, monkeypatch):  # noqa: F811

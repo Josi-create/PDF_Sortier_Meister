@@ -15,6 +15,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   (Sicherungskopie, sichtbare Bildprüfung, Strg+Z) als unsichtbare Textebene in die PDF, sodass
   er beim Weitergeben und im Explorer erhalten bleibt. Eine früher selbst aufgelegte Textebene
   wird ersetzt; Seiten mit anderem Text bleiben unverändert.
+- **Einstellungen: Einrichtungs-Prompt für beliebige KI-Assistenten** (#462): Unter
+  *Einstellungen › Suche › KI-Assistenten (MCP)* kopiert der Knopf **Einrichtungs-Prompt
+  kopieren** einen fertigen Text in die Zwischenablage. In einen MCP-fähigen Assistenten
+  eingefügt (z. B. OpenClaw, Claude Desktop, Hermes Agent), richtet dieser die PDF-Suche
+  selbst ein und prüft sie mit einer Suche. Der Text enthält nur den Startbefehl auf diesem
+  Rechner, keine persönlichen Angaben und keine Schlüssel.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
@@ -75,8 +81,23 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
+  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
+  Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
+  kennt.
 
 ### Geändert
+- **Schlagwörter: ruhigere Listen, einheitliche Schreibweise** (#314): Fremde PDFs (Handbücher,
+  Fachartikel, Formulare) bringen oft eigene Stichwörter mit. Sie stehen nicht mehr in der
+  Filterliste „Schlagwort“, in der Vorschlagsliste beim Tippen und in der Auswahl für die KI.
+  Dort erscheint ein Schlagwort jetzt, wenn es in mindestens zwei Dokumenten steht oder im
+  Programm gespeichert wurde. An den Dateien ändert sich nichts, und die Suche mit
+  `schlagwort:` findet auch die übrigen. Außerdem stellt das Programm ein neu getipptes
+  Schlagwort beim Speichern auf die schon vorhandene Schreibweise um: Aus
+  `steuer/werbungskosten` wird `Steuer/Werbungskosten`, wenn es das schon gibt. Schlagwörter,
+  die ein Dokument bereits trägt, bleiben, wie sie sind. Unverändert: Wer das Feld leert und die
+  Datei verschiebt, behält die Schlagwörter in der Datei; entfernen geht über „Metadaten
+  speichern“.
 - **Große Ordner öffnen ohne Stillstand** (#435): Beim Wechsel in einen Ordner mit Hunderten
   PDFs blieb das Fenster bisher stehen, bis alle Kacheln angelegt waren (bei 400 Dateien
   1,5 Sekunden, beim ersten Besuch fast 5). Jetzt erscheinen die ersten Kacheln sofort, die
