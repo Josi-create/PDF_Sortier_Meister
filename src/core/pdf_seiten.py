@@ -16,6 +16,10 @@ Drehen (``ReplaceFileW``, mehrere Versuche bei gesperrter Datei).
 Signierte und verschluesselte PDFs werden nicht bearbeitet: Eine Signatur
 waere danach ungueltig, und beim Speichern ginge die Verschluesselung verloren.
 
+``duplex_schreiben`` setzt zwei einseitige Scans (erst alle Vorderseiten, dann
+der gewendete Stapel) zu einer neuen PDF zusammen (Issue #492). Auch dabei
+werden die Seiten nur neu gereiht; die beiden Scans bleiben, wie sie sind.
+
 ``leere_seiten`` findet fast weisse Seiten (leere Rueckseiten beim
 Duplex-Scan). Das ist nur ein Vorschlag; geloescht wird erst, was der Anwender
 bestaetigt.
@@ -25,6 +29,7 @@ GPL-3.0-or-later - Copyright (c) 2026
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 from typing import Sequence
@@ -195,6 +200,66 @@ def wiederherstellen(path: Path | str, sicherung: Path | str) -> Path:
     finally:
         tmp.unlink(missing_ok=True)
     return path
+
+
+VORDER, RUECK = "v", "r"
+
+
+def duplex_reihenfolge(vorder: int, rueck: int, umgekehrt: bool = True) -> list[tuple[str, int]]:
+    """Reihenfolge der Seiten, wenn Vorder- und Rueckseiten getrennt gescannt wurden (Issue #492).
+
+    ``vorder`` und ``rueck`` sind die Seitenzahlen der beiden Scans. Das Ergebnis nennt je Seite
+    des neuen Dokuments die Quelle (``VORDER`` oder ``RUECK``) und die Seitennummer dort
+    (1-basiert). ``umgekehrt``: Der Stapel wurde fuer den zweiten Durchgang gewendet, die
+    Rueckseite des letzten Blattes kam also zuerst. Hat der zweite Scan weniger Seiten, waren die
+    hinteren Blaetter einseitig und stehen ohne Rueckseite am Ende.
+
+    Raises:
+        ValueError: keine Vorderseite, oder mehr Rueckseiten als Vorderseiten.
+    """
+    if vorder < 1:
+        raise ValueError(tr("Die Datei mit den Vorderseiten hat keine Seite."))
+    if rueck > vorder:
+        raise ValueError(tr(
+            "Die Datei mit den Rückseiten hat mehr Seiten ({rueck}) als die mit den Vorderseiten ({vorder})."
+        ).format(rueck=rueck, vorder=vorder))
+    folge = []
+    for blatt in range(1, vorder + 1):
+        folge.append((VORDER, blatt))
+        if blatt <= rueck:
+            folge.append((RUECK, rueck - blatt + 1 if umgekehrt else blatt))
+    return folge
+
+
+def duplex_schreiben(vorder: Path | str, rueck: Path | str, ziel: Path | str, umgekehrt: bool = True) -> Path:
+    """Schreibt Vorder- und Rueckseiten zweier Scans abwechselnd in die neue PDF ``ziel``.
+
+    Die Seiten werden unveraendert uebernommen (Scanbild, Textebene, Drehung); die beiden
+    Quelldateien bleiben unberuehrt. ``ziel`` darf noch nicht existieren.
+
+    Raises:
+        ValueError: mehr Rueckseiten als Vorderseiten (nichts wird geschrieben).
+        DrehenNichtMoeglich: eine der Dateien ist signiert oder verschluesselt.
+        FileNotFoundError: eine der Dateien existiert nicht (mehr).
+        FileExistsError: ``ziel`` gibt es schon.
+    """
+    import pikepdf
+
+    vorder, rueck, ziel = Path(vorder), Path(rueck), Path(ziel)
+    if ziel.exists():
+        raise FileExistsError(17, tr("Die Datei gibt es schon"), str(ziel))
+    tmp = tmp_pfad(ziel)
+    try:
+        with _oeffnen(vorder) as pdf_v, _oeffnen(rueck) as pdf_r, pikepdf.new() as neu:
+            quellen = {VORDER: pdf_v, RUECK: pdf_r}
+            for quelle, nr in duplex_reihenfolge(len(pdf_v.pages), len(pdf_r.pages), umgekehrt):
+                neu.pages.append(quellen[quelle].pages[nr - 1])
+            # Streams unveraendert uebernehmen (keine Neukompression der Scans)
+            neu.save(str(tmp), compress_streams=False, recompress_flate=False)
+        os.replace(str(tmp), str(ziel))
+    finally:
+        tmp.unlink(missing_ok=True)
+    return ziel
 
 
 def tintenanteil(seite) -> float:

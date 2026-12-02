@@ -383,7 +383,7 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
         )
 
     if best.vram_mb < MIN_VRAM_MB:
-        vram_text = _gb(best.vram_mb) if best.vram_mb else "unbekannt"
+        vram_text = _gb(best.vram_mb) if best.vram_mb else tr("unbekannt")
         return OllamaRecommendation(
             False, None, 0.0,
             tr(

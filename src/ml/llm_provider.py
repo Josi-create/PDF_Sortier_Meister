@@ -13,6 +13,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Optional, Any
 from enum import Enum
+from src.core import ki_sprache
 from src.i18n import tr
 
 
@@ -625,6 +626,13 @@ class LLMProvider(ABC):
             date_info = f"\nErkanntes Datum im Dokument: {detected_date}"
 
         korrespondent_regel = self._build_korrespondent_regel()
+        # Issue #454: Sprache der Vorschlaege (fuer Deutsch bleibt der Prompt unveraendert)
+        englisch = ki_sprache.ki_sprache() == ki_sprache.ENGLISCH
+        sprach_info = ki_sprache.sprachanweisung('"reason", "category" und "beschreibung"')
+        kategorien = ki_sprache.kategorien_text()
+        reason_hint = "Short reason in English (max 2 sentences)" if englisch else "Kurze Begründung (max 2 Sätze)"
+        summary_hint = ("One-sentence summary of the document, in English" if englisch
+                        else "Zusammenfassung des Dokuments in einem Satz")
 
         return f"""Du bist ein Assistent zum Sortieren von Dokumenten. Analysiere das folgende Dokument und wähle den passendsten Zielordner aus der Liste.
 
@@ -642,22 +650,22 @@ AUFGABE:
 4. Metadaten nur aus dem Dokument: "mwst" nur, wenn der Steuersatz ausdruecklich im Text
    steht, sonst UNBEKANNT; bei Nicht-Rechnungen sind Betraege, mwst und iban UNBEKANNT.
 5. "korrespondent" nach der Regel KORRESPONDENT unten.
-{korrespondent_regel}
+{korrespondent_regel}{sprach_info}
 Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
 {{
   "folder": "Exakter Ordnername aus der Liste oder NULL",
-  "reason": "Kurze Begründung (max 2 Sätze)",
+  "reason": "{reason_hint}",
   "confidence": 0.9,
   "metadata": {{
-    "category": "genau EINE von: Rechnung, Vertrag, Steuer, Versicherung, Bank, Gehalt, Arzt, Energie, Sonstiges",
+    "category": "genau EINE von: {kategorien}",
     "korrespondent": "{KORRESPONDENT_SCHEMA}",
     "betrag_netto": "123.45 oder UNBEKANNT",
     "betrag_brutto": "123.45 oder UNBEKANNT",
-    "waehrung": "EUR/USD oder UNBEKANNT",
+    "waehrung": "Währung der Beträge, wie sie im Dokument steht, als Kürzel ($ = USD, £ = GBP, € = EUR, sonst z.B. CHF) oder UNBEKANNT",
     "mwst": "19 oder 7 oder UNBEKANNT",
     "iban": "IBAN oder UNBEKANNT",
     "steuerjahr": "JJJJ oder UNBEKANNT",
-    "beschreibung": "Zusammenfassung des Dokuments in einem Satz"
+    "beschreibung": "{summary_hint}"
   }}
 }}"""
 
@@ -760,6 +768,28 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
         from src.core import einheiten
         einheit_info = einheiten.fuer_prompt()
 
+        # Issue #454: Sprache der Vorschlaege (fuer Deutsch bleibt der Prompt unveraendert)
+        englisch = ki_sprache.ki_sprache() == ki_sprache.ENGLISCH
+        sprach_info = ki_sprache.sprachanweisung(
+            'den Dateinamen ("filename"), "reason", "category", "beschreibung" und neue Ordnernamen'
+        )
+        kategorien = ki_sprache.kategorien_text()
+        sonstiges = ki_sprache.sonstiges()
+        if englisch:
+            namensformat = "YYYY-MM-DD_Category_Description.pdf"
+            leere_woerter = '"Other", "Unknown", "Document", "Sonstiges", "Unbekannt", "Dokument" oder "Scan"'
+            konkrete_namen = "Piano_Sheet_Music_Bach_Prelude, Washing_Machine_Manual"
+            name_beispiel = "Suggested_File_Name.pdf"
+            reason_hint = "Short reason for the file name, in English"
+            summary_hint = "One-sentence summary, in English"
+        else:
+            namensformat = "YYYY-MM-DD_Kategorie_Beschreibung.pdf"
+            leere_woerter = '"Sonstiges", "Unbekannt", "Dokument" oder "Scan"'
+            konkrete_namen = "Klaviernoten_Bach_Praeludium, Bedienungsanleitung_Waschmaschine"
+            name_beispiel = "Vorgeschlagener_Dateiname.pdf"
+            reason_hint = "Kurze Begründung für den Dateinamen"
+            summary_hint = "Zusammenfassung in einem Satz"
+
         return f"""Du bist ein Assistent zum Benennen und Analysieren von Dokumenten. Schlage einen aussagekräftigen Dateinamen vor und extrahiere Metadaten.
 {owner_info}
 AKTUELLER DATEINAME: {current_filename}
@@ -770,7 +800,7 @@ DOKUMENTINHALT:
 {pattern_info}{examples_info}{similar_info}{schlagwort_info}{einheit_info}
 
 REGELN FÜR DEN DATEINAMEN:
-1. Format (falls nicht durch Muster vorgegeben): YYYY-MM-DD_Kategorie_Beschreibung.pdf
+1. Format (falls nicht durch Muster vorgegeben): {namensformat}
 2. Nur Buchstaben, Zahlen, Unterstriche und Bindestriche verwenden. Keine Umlaute.
    Leerzeichen nur dort, wo das Muster eines vorgibt.
    Kein Punkt ausser vor .pdf, kein @-Zeichen: keine E-Mail-Adressen, URLs oder Versionsnummern wie 1.2.
@@ -784,10 +814,10 @@ REGELN FÜR DEN DATEINAMEN:
    (z.B. Karin_Huber, Agentur_fuer_Arbeit, HUK-Coburg), niemals eine E-Mail-Adresse,
    Telefonnummer, IBAN oder Web-Adresse. Steht nur eine E-Mail-Adresse im Dokument,
    leite den Namen daraus ab (karin.huber@example.com -> Karin_Huber).
-6. Keine nichtssagenden Woerter wie "Sonstiges", "Unbekannt", "Dokument" oder "Scan"
+6. Keine nichtssagenden Woerter wie {leere_woerter}
    im Dateinamen. Passt keine der Standard-Kategorien, benenne konkret, worum es
-   geht (z.B. Klaviernoten_Bach_Praeludium, Bedienungsanleitung_Waschmaschine).
-   "Sonstiges" ist nur als Kategorie in den Metadaten erlaubt, nie im Dateinamen.
+   geht (z.B. {konkrete_namen}).
+   "{sonstiges}" ist nur als Kategorie in den Metadaten erlaubt, nie im Dateinamen.
 7. Metadaten nur aus dem Dokument: "mwst" nur, wenn der Steuersatz ausdruecklich im Text
    steht (z.B. "19 % MwSt", "USt 7 %"), sonst UNBEKANNT. Kein Rechnungs-/Beleg-Dokument
    (Brief, Vertrag, Befund, Noten, Anleitung): betrag_netto, betrag_brutto, mwst und iban
@@ -801,25 +831,25 @@ REGELN FÜR DEN DATEINAMEN:
    Weicht die Einheit von der Rechnungsanschrift ab oder gehört das Dokument zu einer oben
    genannten bekannten Einheit des Nutzers, nimm die Wohnung bzw. Lage kurz in den Dateinamen
    auf (z.B. Whg-2), soweit Muster und Beispiele des Nutzers das zulassen.
-{korrespondent_regel}
+{korrespondent_regel}{sprach_info}
 Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
 {{
-  "filename": "Vorgeschlagener_Dateiname.pdf",
-  "reason": "Kurze Begründung für den Dateinamen",
+  "filename": "{name_beispiel}",
+  "reason": "{reason_hint}",
   "confidence": 0.9,
   "metadata": {{
-    "category": "genau EINE von: Rechnung, Vertrag, Steuer, Versicherung, Bank, Gehalt, Arzt, Energie, Sonstiges",
+    "category": "genau EINE von: {kategorien}",
     "korrespondent": "{KORRESPONDENT_SCHEMA}",
     "betrag_netto": "123.45 oder UNBEKANNT",
     "betrag_brutto": "123.45 oder UNBEKANNT",
-    "waehrung": "EUR/USD oder UNBEKANNT",
+    "waehrung": "Währung der Beträge, wie sie im Dokument steht, als Kürzel ($ = USD, £ = GBP, € = EUR, sonst z.B. CHF) oder UNBEKANNT",
     "mwst": "19 oder 7 oder UNBEKANNT",
     "iban": "IBAN oder UNBEKANNT",
     "datum": "JJJJ-MM-TT (Datum des Dokuments) oder UNBEKANNT",
     "steuerjahr": "JJJJ oder UNBEKANNT",
     "einheit": "Verbrauchsstelle/Lieferanschrift kurz (Regel 8) oder UNBEKANNT",
     "einheit_kennung": "Zählernummer oder Vertragskonto der Einheit oder UNBEKANNT",{zielordner_field}{schlagwort_field}
-    "beschreibung": "Zusammenfassung in einem Satz"
+    "beschreibung": "{summary_hint}"
   }}
 }}"""
 

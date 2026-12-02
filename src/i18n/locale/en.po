@@ -269,6 +269,10 @@ msgstr "approx. {0} s"
 msgid "ca. {0} min"
 msgstr "approx. {0} min"
 
+#: src/core/llm_activity.py
+msgid "seit {0}"
+msgstr "for {0}"
+
 #: src/core/namen_unterscheiden.py
 msgid "Die KI hat keine eindeutigen Unterscheidungen genannt."
 msgstr "The AI did not name any clear distinctions."
@@ -1105,6 +1109,10 @@ msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
 
 #: src/gui/detail_panel.py
+msgid "z. B. 3.5.24"
+msgstr "e.g. 3.5.24"
+
+#: src/gui/detail_panel.py
 #: src/gui/stapel_ablage.py
 msgid "Metadaten speichern"
 msgstr "Save metadata"
@@ -1762,6 +1770,102 @@ msgid "ℹ️ {name}: {pdfs}, {others}, {dirs} Unterordner"
 msgstr "ℹ️ {name}: {pdfs}, {others}, {dirs} subfolders"
 
 #: src/gui/folder_tree_widget.py
+#: src/core/pdf_extern.py
+msgid "Die PDF ist mit einem Passwort geschützt."
+msgstr "The PDF is password-protected."
+
+#: src/core/pdf_extern.py
+msgid "bearbeitet"
+msgstr "edited"
+
+#: src/core/pdf_extern.py
+msgid "Die Angaben ließen sich nicht in die bearbeitete PDF schreiben."
+msgstr "Could not write the metadata to the edited PDF."
+
+#: src/core/pdf_extern.py
+msgid "Die PDF hat keine Seiten."
+msgstr "The PDF has no pages."
+
+#: src/gui/pdf_extern.py
+msgid "PDF bearbeiten"
+msgstr "Edit PDF"
+
+#: src/gui/pdf_extern.py
+msgid "Zum Bearbeiten einer PDF wird LibreOffice gebraucht. Es ist auf diesem Rechner nicht zu finden."
+msgstr "LibreOffice is required to edit a PDF. It could not be found on this computer."
+
+#: src/gui/pdf_extern.py
+msgid ""
+"LibreOffice ist kostenlos. So geht es weiter:\n"
+"1. Download-Seite öffnen und LibreOffice herunterladen.\n"
+"2. Die heruntergeladene Datei starten und die Installation mit den Vorgaben durchklicken.\n"
+"3. Hier noch einmal „PDF bearbeiten“ wählen. Einzurichten ist nichts weiter.\n\n"
+"Download-Seite: {url}"
+msgstr ""
+"LibreOffice is free. Here is how to proceed:\n"
+"1. Open the download page and download LibreOffice.\n"
+"2. Run the downloaded file and complete the installation with the default settings.\n"
+"3. Choose \"Edit PDF\" here again. No further setup is needed.\n\n"
+"Download page: {url}"
+
+#: src/gui/pdf_extern.py
+msgid "Die Seite ließ sich nicht öffnen: {url}"
+msgstr "Could not open the page: {url}"
+
+#: src/gui/pdf_extern.py
+msgid "LibreOffice konnte nicht gestartet werden:\n{e}"
+msgstr "Could not start LibreOffice:\n{e}"
+
+#: src/gui/pdf_extern.py
+msgid "„{name}“ wird in LibreOffice Draw geöffnet."
+msgstr "\"{name}\" will be opened in LibreOffice Draw."
+
+#: src/gui/pdf_extern.py
+msgid ""
+"So kommt die Änderung zurück: In LibreOffice „Datei > Exportieren als PDF…“ wählen, Ordner und Namen so lassen, wie sie vorgeschlagen werden, und das Überschreiben bestätigen. PDF Sortier Meister ersetzt dann die PDF durch die neue Fassung und trägt seine Angaben (Kategorie, Betrag, Steuerjahr …) wieder ein. Strg+Z holt die alte Fassung zurück.\n\n"
+"LibreOffice arbeitet mit einer Kopie. Bis zum Exportieren bleibt Ihre PDF unverändert. Speichern Sie unter einem anderen Namen oder in einem anderen Ordner, entsteht dort eine eigene Datei ohne diese Angaben.\n\n"
+"Gescannte Seiten sind Bilder: Dort können Sie etwas darüber zeichnen oder schreiben, den gescannten Text selbst aber nicht ändern."
+msgstr ""
+"How the changes come back: In LibreOffice, choose \"File > Export as PDF…\", keep the suggested folder and file name, and confirm overwriting. PDF Sortmeister then replaces the PDF with the new version and writes back its metadata (category, amount, tax year …). Ctrl+Z restores the previous version.\n\n"
+"LibreOffice works on a copy. Until you export, your PDF remains unchanged. If you save under a different name or into another folder, a separate file without this metadata is created there.\n\n"
+"Scanned pages are images: you can draw or write on top of them, but you cannot edit the scanned text itself."
+
+#: src/gui/pdf_extern.py
+msgid "{name} ist in LibreOffice geöffnet. Nach „Exportieren als PDF“ wird die Änderung übernommen."
+msgstr "{name} is open in LibreOffice. After \"Export as PDF\", the changes will be applied."
+
+#: src/gui/pdf_extern.py
+msgid "{name} liegt nicht mehr am alten Ort. Die bearbeitete Fassung liegt hier: {pfad}"
+msgstr "{name} is no longer at its previous location. The edited version is saved here: {pfad}"
+
+#: src/gui/pdf_extern.py
+msgid "{name}: Die Datei ist geöffnet oder gesperrt. Die Änderung wird gleich noch einmal übernommen."
+msgstr "{name}: The file is open or locked. The changes will be applied again shortly."
+
+#: src/gui/pdf_extern.py
+msgid "{name}: Die Änderung aus LibreOffice ließ sich nicht übernehmen ({e})."
+msgstr "{name}: Could not apply the changes from LibreOffice ({e})."
+
+#: src/gui/pdf_extern.py
+msgid "{name} ist signiert und bleibt unverändert. Die bearbeitete Fassung liegt daneben: {kopie}"
+msgstr "{name} is signed and remains unchanged. The edited version is saved next to it: {kopie}"
+
+#: src/gui/pdf_extern.py
+msgid "{name}: in LibreOffice bearbeitet"
+msgstr "{name}: edited in LibreOffice"
+
+#: src/gui/pdf_extern.py
+msgid "Der Text der Seiten ist nicht mehr durchsuchbar: Rechtsklick > „OCR neu durchführen“."
+msgstr "The text on the pages is no longer searchable: Right-click > \"Re-run OCR\"."
+
+#: src/gui/pdf_thumbnail.py
+msgid "PDF bearbeiten (LibreOffice)…"
+msgstr "Edit PDF (LibreOffice)…"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Text ändern, schwärzen oder etwas einfügen: öffnet die PDF in LibreOffice Draw"
+msgstr "Edit text, redact, or insert content: opens the PDF in LibreOffice Draw"
+
 #: src/gui/pdf_thumbnail.py
 msgid "{anzahl} PDFs"
 msgstr "{anzahl} PDFs"
@@ -5852,6 +5956,18 @@ msgid "Eine andere Sprache gilt nach dem Neustart des Programms."
 msgstr "A different language takes effect after restarting the program."
 
 #: src/gui/settings_dialog.py
+msgid "Wie die Oberfläche"
+msgstr "Same as the interface"
+
+#: src/gui/settings_dialog.py
+msgid "In dieser Sprache schlägt die KI Dateiname, Kategorie und Zusammenfassung vor.\nIhre Ordnernamen, Schlagwörter und Korrespondenten bleiben, wie sie sind.\nGilt sofort für neue Vorschläge; schon berechnete bleiben, bis unter\n„Erweitert“ der Cache geleert wird."
+msgstr "The AI suggests file name, category and summary in this language.\nYour folder names, tags and correspondents stay as they are.\nApplies to new suggestions right away; suggestions already computed\nstay until the cache is cleared under “Advanced”."
+
+#: src/gui/settings_dialog.py
+msgid "Sprache der KI-Vorschläge:"
+msgstr "Language of AI suggestions:"
+
+#: src/gui/settings_dialog.py
 msgid "Darstellung"
 msgstr "Display"
 
@@ -7111,6 +7227,10 @@ msgstr "Found at poe.com/api_key"
 #: src/gui/setup_wizard.py
 msgid "Willkommen bei PDF Sortier Meister!"
 msgstr "Welcome to PDF Sortmeister!"
+
+#: src/gui/setup_wizard.py
+msgid "PDF-Sammlung"
+msgstr "PDF Collection"
 
 #: src/gui/setup_wizard.py
 msgid "Dieses kurze Setup dauert etwa 2 Minuten.\nSie können jeden Schritt überspringen und später ändern."
@@ -9363,6 +9483,10 @@ msgstr " Note: on Windows, Ollama only supports newer AMD cards (Radeon RX 6000/
 msgid "Keine Empfehlung möglich."
 msgstr "No recommendation possible."
 
+#: src/utils/hardware.py
+msgid "unbekannt"
+msgstr "unknown"
+
 #: src/utils/pdf_open.py
 msgid "Integrierte Vorschau (schnell, empfohlen)"
 msgstr "Built-in preview (fast, recommended)"
@@ -10749,98 +10873,94 @@ msgstr "Additional environment variables: {variablen}"
 msgid "Bitte richte in deiner eigenen MCP-Konfiguration den lokalen MCP-Server „{name}“ ein. Er gehört zum Programm PDF Sortier Meister auf diesem Rechner und durchsucht dessen Volltextindex meiner Dokumente. Er liest nur; er verschiebt, ändert und löscht nichts.\n\nVerbindung: stdio (ein lokales Programm, kein Netzwerk, kein Schlüssel).\n\nStartbefehl als JSON (Programm, Argumente und, falls vorhanden, Umgebungsvariablen):\n\n{json}\n\nDerselbe Befehl als eine Zeile für die Kommandozeile:\n\n{befehl}\n\nSo gehst du vor:\n1. Finde heraus, wo deine MCP-Server eingetragen werden (Konfigurationsdatei oder ein eigener Befehl dafür), und sag mir, was du ändern wirst, bevor du es tust.\n2. Lege von einer Konfigurationsdatei vorher eine Sicherungskopie an.\n3. Trage den Server unter dem Namen „{name}“ ein. Übernimm Programm und Argumente unverändert, den Pfad vollständig und als einen einzigen Wert, auch wenn er Leerzeichen oder Umlaute enthält. Passe nur die Schreibweise an dein Format an (zum Beispiel YAML statt JSON). Andere Einträge bleiben, wie sie sind. Gibt es „{name}“ schon, ersetze nur diesen Eintrag.\n4. Sag mir, ob ich dich neu starten oder eine neue Sitzung beginnen muss, damit der Server erscheint.\n5. Prüfe danach die Verbindung: Rufe das Werkzeug „index_status“ auf und führe mit „suche“ eine Suche nach einem Wort aus, das ich dir nenne. Zeige mir das Ergebnis.\n\nDer Server bietet diese Werkzeuge: {werkzeuge}.\nKlappt etwas nicht, nenne mir die Fehlermeldung im Wortlaut und ändere nichts weiter."
 msgstr "Please set up the local MCP server “{name}” in your own MCP configuration. It belongs to the program PDF Sortmeister on this computer and searches its full-text index of my documents. It only reads; it does not move, change or delete anything.\n\nConnection: stdio (a local program, no network, no key).\n\nStart command as JSON (program, arguments and, if present, environment variables):\n\n{json}\n\nThe same command as one line for the command line:\n\n{befehl}\n\nHow to proceed:\n1. Find out where your MCP servers are registered (a configuration file or a dedicated command), and tell me what you are going to change before you do it.\n2. Make a backup copy of a configuration file first.\n3. Add the server under the name “{name}”. Take over program and arguments unchanged, the path in full and as one single value, even if it contains spaces or umlauts. Only adapt the notation to your format (for example YAML instead of JSON). Leave other entries as they are. If “{name}” already exists, replace only that entry.\n4. Tell me whether I have to restart you or begin a new session for the server to appear.\n5. Then check the connection: call the tool “index_status” and use “suche” to run a search for a word that I give you. Show me the result.\n\nThe server offers these tools: {werkzeuge}.\nIf something does not work, quote the error message verbatim and change nothing else."
 
-#: src/core/pdf_extern.py
-msgid "Die PDF ist mit einem Passwort geschützt."
-msgstr "The PDF is password-protected."
-
-#: src/core/pdf_extern.py
-msgid "bearbeitet"
-msgstr "edited"
-
-#: src/core/pdf_extern.py
-msgid "Die Angaben ließen sich nicht in die bearbeitete PDF schreiben."
-msgstr "Could not write the metadata to the edited PDF."
-
-#: src/core/pdf_extern.py
-msgid "Die PDF hat keine Seiten."
-msgstr "The PDF has no pages."
-
-#: src/gui/pdf_extern.py
-msgid "PDF bearbeiten"
-msgstr "Edit PDF"
-
-#: src/gui/pdf_extern.py
-msgid "Zum Bearbeiten einer PDF wird LibreOffice gebraucht. Es ist auf diesem Rechner nicht zu finden."
-msgstr "LibreOffice is required to edit a PDF. It could not be found on this computer."
-
-#: src/gui/pdf_extern.py
-msgid ""
-"LibreOffice ist kostenlos. So geht es weiter:\n"
-"1. Download-Seite öffnen und LibreOffice herunterladen.\n"
-"2. Die heruntergeladene Datei starten und die Installation mit den Vorgaben durchklicken.\n"
-"3. Hier noch einmal „PDF bearbeiten“ wählen. Einzurichten ist nichts weiter.\n\n"
-"Download-Seite: {url}"
-msgstr ""
-"LibreOffice is free. Here is how to proceed:\n"
-"1. Open the download page and download LibreOffice.\n"
-"2. Run the downloaded file and complete the installation with the default settings.\n"
-"3. Choose \"Edit PDF\" here again. No further setup is needed.\n\n"
-"Download page: {url}"
-
-#: src/gui/pdf_extern.py
-msgid "Die Seite ließ sich nicht öffnen: {url}"
-msgstr "Could not open the page: {url}"
-
-#: src/gui/pdf_extern.py
-msgid "LibreOffice konnte nicht gestartet werden:\n{e}"
-msgstr "Could not start LibreOffice:\n{e}"
-
-#: src/gui/pdf_extern.py
-msgid "„{name}“ wird in LibreOffice Draw geöffnet."
-msgstr "\"{name}\" will be opened in LibreOffice Draw."
-
-#: src/gui/pdf_extern.py
-msgid ""
-"So kommt die Änderung zurück: In LibreOffice „Datei > Exportieren als PDF…“ wählen, Ordner und Namen so lassen, wie sie vorgeschlagen werden, und das Überschreiben bestätigen. PDF Sortier Meister ersetzt dann die PDF durch die neue Fassung und trägt seine Angaben (Kategorie, Betrag, Steuerjahr …) wieder ein. Strg+Z holt die alte Fassung zurück.\n\n"
-"LibreOffice arbeitet mit einer Kopie. Bis zum Exportieren bleibt Ihre PDF unverändert. Speichern Sie unter einem anderen Namen oder in einem anderen Ordner, entsteht dort eine eigene Datei ohne diese Angaben.\n\n"
-"Gescannte Seiten sind Bilder: Dort können Sie etwas darüber zeichnen oder schreiben, den gescannten Text selbst aber nicht ändern."
-msgstr ""
-"How the changes come back: In LibreOffice, choose \"File > Export as PDF…\", keep the suggested folder and file name, and confirm overwriting. PDF Sortmeister then replaces the PDF with the new version and writes back its metadata (category, amount, tax year …). Ctrl+Z restores the previous version.\n\n"
-"LibreOffice works on a copy. Until you export, your PDF remains unchanged. If you save under a different name or into another folder, a separate file without this metadata is created there.\n\n"
-"Scanned pages are images: you can draw or write on top of them, but you cannot edit the scanned text itself."
-
-#: src/gui/pdf_extern.py
-msgid "{name} ist in LibreOffice geöffnet. Nach „Exportieren als PDF“ wird die Änderung übernommen."
-msgstr "{name} is open in LibreOffice. After \"Export as PDF\", the changes will be applied."
-
-#: src/gui/pdf_extern.py
-msgid "{name} liegt nicht mehr am alten Ort. Die bearbeitete Fassung liegt hier: {pfad}"
-msgstr "{name} is no longer at its previous location. The edited version is saved here: {pfad}"
-
-#: src/gui/pdf_extern.py
-msgid "{name}: Die Datei ist geöffnet oder gesperrt. Die Änderung wird gleich noch einmal übernommen."
-msgstr "{name}: The file is open or locked. The changes will be applied again shortly."
-
-#: src/gui/pdf_extern.py
-msgid "{name}: Die Änderung aus LibreOffice ließ sich nicht übernehmen ({e})."
-msgstr "{name}: Could not apply the changes from LibreOffice ({e})."
-
-#: src/gui/pdf_extern.py
-msgid "{name} ist signiert und bleibt unverändert. Die bearbeitete Fassung liegt daneben: {kopie}"
-msgstr "{name} is signed and remains unchanged. The edited version is saved next to it: {kopie}"
-
-#: src/gui/pdf_extern.py
-msgid "{name}: in LibreOffice bearbeitet"
-msgstr "{name}: edited in LibreOffice"
-
-#: src/gui/pdf_extern.py
-msgid "Der Text der Seiten ist nicht mehr durchsuchbar: Rechtsklick > „OCR neu durchführen“."
-msgstr "The text on the pages is no longer searchable: Right-click > \"Re-run OCR\"."
+#: src/gui/pdf_thumbnail.py
+msgid "Vorder- und Rückseiten zusammensetzen…"
+msgstr "Combine front and back pages…"
 
 #: src/gui/pdf_thumbnail.py
-msgid "PDF bearbeiten (LibreOffice)…"
-msgstr "Edit PDF (LibreOffice)…"
+msgid "Zwei einseitige Scans (erst alle Vorderseiten, dann die Rückseiten) zu einem Dokument in der richtigen Seitenfolge verbinden"
+msgstr "Join two single-sided scans (all front pages first, then the back pages) into one document with the pages in the right order"
 
-#: src/gui/pdf_thumbnail.py
-msgid "Text ändern, schwärzen oder etwas einfügen: öffnet die PDF in LibreOffice Draw"
-msgstr "Edit text, redact, or insert content: opens the PDF in LibreOffice Draw"
+#: src/gui/duplex_zusammensetzen.py
+msgid "Vorder- und Rückseiten zusammensetzen"
+msgstr "Combine front and back pages"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Für Blätter, die beidseitig bedruckt sind und in zwei Durchgängen gescannt wurden: erst alle Vorderseiten, dann der gewendete Stapel. Unten siehst du die Seiten in der neuen Reihenfolge. Die beiden Dateien selbst werden nicht geändert."
+msgstr "For sheets printed on both sides that were scanned in two passes: all front pages first, then the pile turned over. Below you see the pages in the new order. The two files themselves are not changed."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Welche Datei enthält die Vorderseiten?"
+msgstr "Which file contains the front pages?"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{name} ({anzahl} Seite(n))"
+msgstr "{name} ({anzahl} page(s))"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Rückseiten wurden in umgekehrter Reihenfolge gescannt"
+msgstr "Back pages were scanned in reverse order"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Der übliche Fall: Der Stapel wurde gewendet, die Rückseite des letzten Blattes kam zuerst."
+msgstr "The usual case: the pile was turned over, so the back of the last sheet came first."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Name der neuen Datei:"
+msgstr "Name of the new file:"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen"
+msgstr "Combine"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Vorderseite"
+msgstr "Page {nr} – front"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} – Rückseite"
+msgstr "Page {nr} – back"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Seite {nr} aus {name}"
+msgstr "Page {nr} of {name}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Seite(n) im neuen Dokument"
+msgstr "{anzahl} page(s) in the new document"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "{anzahl} Blatt am Ende ohne Rückseite"
+msgstr "{anzahl} sheet(s) at the end without a back page"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "So geht es nicht: {rueck} hat mehr Seiten ({anzahl_r}) als {vorder} ({anzahl_v}). Die Datei mit den Rückseiten darf höchstens so viele Seiten haben wie die mit den Vorderseiten. Wähle oben die andere Datei als Vorderseiten."
+msgstr "This does not work: {rueck} has more pages ({anzahl_r}) than {vorder} ({anzahl_v}). The file with the back pages may have at most as many pages as the one with the front pages. Choose the other file as front pages above."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Bitte genau 2 PDFs mit Ctrl+Klick auswählen."
+msgstr "Please select exactly 2 PDFs with Ctrl+click."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammensetzen fehlgeschlagen:\n{e}"
+msgstr "Combining failed:\n{e}"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}, {anzahl} Einzel-PDFs im Papierkorb (Strg+Z holt sie zurück)"
+msgstr "Combined: {name}, {anzahl} single PDFs in the Recycle Bin (Ctrl+Z brings them back)"
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "Zusammengesetzt: {name}"
+msgstr "Combined: {name}"
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Vorderseiten hat keine Seite."
+msgstr "The file with the front pages has no page."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei mit den Rückseiten hat mehr Seiten ({rueck}) als die mit den Vorderseiten ({vorder})."
+msgstr "The file with the back pages has more pages ({rueck}) than the one with the front pages ({vorder})."
+
+#: src/core/pdf_seiten.py
+msgid "Die Datei gibt es schon"
+msgstr "The file already exists"

@@ -119,6 +119,15 @@ def abschnitte(seitenzahl: int, je_aufruf: int = SEITEN_JE_AUFRUF) -> list[tuple
     return [(von, min(von + groesse - 1, seitenzahl)) for von in range(1, seitenzahl + 1, groesse)]
 
 
+def _sprachzeilen() -> list[str]:
+    """Zusatzregel, wenn die KI-Vorschlaege englisch sein sollen (Issue #454); sonst nichts."""
+    from src.core import ki_sprache
+    if ki_sprache.ki_sprache() != ki_sprache.ENGLISCH:
+        return []
+    return ["- Schreibe die Dokumentart im Dateinamen auf Englisch (in English, z.B. "
+            "2026-01-23_Example-Company_Invoice); der Absender bleibt, wie er im Dokument steht."]
+
+
 def ki_prompt(texte: Sequence[str], von: int = 1, bis: Optional[int] = None) -> str:
     """Bittet um die Anfangsseiten der Dokumente (Seiten ``von`` bis ``bis``) und je einen Dateinamen.
 
@@ -160,6 +169,7 @@ def ki_prompt(texte: Sequence[str], von: int = 1, bis: Optional[int] = None) -> 
         "- Gib jedem Dokument einen Dateinamen ohne Endung nach dem Muster "
         "JJJJ-MM-TT_Absender_Dokumentart (Datum des Schreibens; ohne Datum nur Absender_Dokumentart; "
         "keine Umlaute, keine Sonderzeichen, Wörter mit Unterstrich verbunden).",
+        *_sprachzeilen(),
         "Antworte nur mit JSON, ohne Erklärung: "
         f'{{"dokumente": [{{"erste_seite": {von}, "name": "..."}}, '
         f'{{"erste_seite": {min(von + 3, bis)}, "name": "..."}}]}}',

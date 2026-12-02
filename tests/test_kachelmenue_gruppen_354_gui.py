@@ -47,7 +47,10 @@ def test_zusammenfuegen_steht_bei_den_seiten(thumbnail, monkeypatch):  # noqa: F
     gruppen = _gruppen(thumbnail._build_context_menu())
     assert len(gruppen) == 5
     assert gruppen[0][0] == "PDF öffnen"
-    assert gruppen[2] == ["PDFs zusammenfügen (2)…"] + SEITEN
+    # bei genau zwei PDFs steht dahinter "Vorder- und Rückseiten zusammensetzen…" (Issue #492)
+    assert gruppen[2] == ["PDFs zusammenfügen (2)…", "Vorder- und Rückseiten zusammensetzen…"] + SEITEN
+    _auswahl(monkeypatch, thumbnail, ["a.pdf", "b.pdf", "c.pdf"])
+    assert _gruppen(thumbnail._build_context_menu())[2] == ["PDFs zusammenfügen (3)…"] + SEITEN
 
 
 def test_drehen_bleibt_ein_untermenue_alle_anderen_nicht(thumbnail, monkeypatch):  # noqa: F811
