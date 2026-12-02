@@ -350,8 +350,12 @@ def inhaltsuebersicht(ordner: Path, cache_get: Optional[Callable] = None,
 
 def ki_prompt(ordner: Path, root_folders: Sequence[Path], cache_get: Optional[Callable] = None) -> str:
     """Prompt: Wohin gehoert dieser Ordner? Antwort als JSON mit "zielordner" (Elternordner)."""
+    from src.core import ki_sprache
     from src.core.neuer_ordner import ordnerliste_fuer_prompt
 
+    # Issue #454: die Begruendung liest der Nutzer - in der Sprache der KI-Vorschlaege
+    satz = ("one sentence in English" if ki_sprache.ki_sprache() == ki_sprache.ENGLISCH
+            else "ein Satz")
     return (
         "Du hilfst beim Aufräumen einer Dokumentenablage. Ein ganzer Ordner soll unter einen "
         "passenden ELTERNORDNER einsortiert werden.\n\n"
@@ -362,7 +366,7 @@ def ki_prompt(ordner: Path, root_folders: Sequence[Path], cache_get: Optional[Ca
         "möglichst aus der Liste. Bei Jahresordnern passt das Jahr zum Inhalt "
         "(z.B. \"Steuer 2025\" statt \"Steuer 2024\").\n"
         'Antworte AUSSCHLIESSLICH mit JSON: {"zielordner": "Elternordner relativ wie in der Liste '
-        'oder UNBEKANNT", "begruendung": "ein Satz"}'
+        f'oder UNBEKANNT", "begruendung": "{satz}"}}'
     )
 
 

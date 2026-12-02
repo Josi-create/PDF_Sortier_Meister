@@ -8,17 +8,29 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
-- **Hilfe mit KI-Suche: passende Einstellung direkt zeigen** (#336): Fragt man unter
-  *Hilfe › Frage zum Programm…* nach einer Einstellung (oder verweist die Antwort darauf),
-  erscheint unter der Antwort der Link **In den Einstellungen zeigen: …**. Ein Klick öffnet
-  das Einstellungsfenster direkt am passenden Reiter und Feld, rahmt es rot ein und blendet
-  den Tooltip als Hinweis darunter ein.
+- **Vorder- und Rückseiten aus zwei Scans zusammensetzen** (#492): Wer beidseitig bedruckte
+  Blätter mit einem Einzug scannt, der nur eine Seite liest, bekommt zwei PDFs: eine mit den
+  Vorderseiten (1, 3, 5) und eine mit den Rückseiten des gewendeten Stapels (6, 4, 2). Sind genau
+  diese zwei PDFs markiert, steht im Rechtsklick-Menü der Kachel bei „PDFs zusammenfügen“ der
+  neue Eintrag **Vorder- und Rückseiten zusammensetzen…**. Ein Fenster zeigt die Seiten in der
+  neuen Reihenfolge und fragt, welche Datei die Vorderseiten enthält (vorbelegt: die ältere) und
+  ob die Rückseiten in umgekehrter Reihenfolge gescannt wurden (vorbelegt: ja). Das Ergebnis ist
+  eine neue PDF im selben Ordner mit den Seiten 1 bis 6; Scanbild und Textebene bleiben
+  unverändert. Danach kommt dieselbe Rückfrage wie beim Zusammenfügen, ob die beiden Einzel-PDFs
+  in den Papierkorb sollen (Strg+Z holt sie zurück). Fehlen hinten Rückseiten, bleiben die
+  letzten Blätter einseitig; hat die Rückseiten-Datei mehr Seiten als die andere, sagt das
+  Fenster das und ändert nichts. Signierte und verschlüsselte PDFs werden nicht verwendet.
 - **Einstellungen: Einrichtungs-Prompt für beliebige KI-Assistenten** (#462): Unter
   *Einstellungen › Suche › KI-Assistenten (MCP)* kopiert der Knopf **Einrichtungs-Prompt
   kopieren** einen fertigen Text in die Zwischenablage. In einen MCP-fähigen Assistenten
   eingefügt (z. B. OpenClaw, Claude Desktop, Hermes Agent), richtet dieser die PDF-Suche
   selbst ein und prüft sie mit einer Suche. Der Text enthält nur den Startbefehl auf diesem
   Rechner, keine persönlichen Angaben und keine Schlüssel.
+- **Hilfe mit KI-Suche: passende Einstellung direkt zeigen** (#336): Fragt man unter
+  *Hilfe › Frage zum Programm…* nach einer Einstellung (oder verweist die Antwort darauf),
+  erscheint unter der Antwort der Link **In den Einstellungen zeigen: …**. Ein Klick öffnet
+  das Einstellungsfenster direkt am passenden Reiter und Feld, rahmt es rot ein und blendet
+  den Tooltip als Hinweis darunter ein.
 - **Suche: Felder direkt im Suchtext** (#442): Die Suche lässt sich beim Tippen eingrenzen, ohne
   die Filter aufzuklappen, zum Beispiel `Heizkosten steuerjahr:2025 kategorie:Nebenkosten`. Es
   gibt `steuerjahr:`, `kategorie:`, `korrespondent:`, `schlagwort:`, `typ:` (pdf, mail, office,
@@ -79,6 +91,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **KI-Vorschläge in der Sprache der Oberfläche** (#454): Mit englischer Oberfläche schlägt die KI
+  Dateiname, Kategorie (Invoice, Contract, Tax …), Zusammenfassung und Begründung jetzt englisch
+  vor; bisher kamen sie immer deutsch. Unter **Einstellungen › Allgemein › Sprache der
+  KI-Vorschläge** lässt sich das unabhängig von der Oberfläche festlegen: „Wie die Oberfläche“
+  (Standard), Deutsch oder English. Die Wahl gilt sofort für neue Vorschläge; schon berechnete
+  bleiben, bis unter „Erweitert“ der Cache geleert wird. Ihre Ordnernamen, Schlagwörter und
+  Korrespondenten bleiben, wie sie sind, und schon vergebene deutsche Kategorien werden nicht
+  umbenannt; die Auswahlliste „Kategorie“ zeigt sie neben den englischen. Das gilt auch für die
+  Namen beim Trennen eines Stapels mit KI und für Unterscheidungswörter bei gleichen Namen. Wer
+  Deutsch benutzt, merkt keinen Unterschied.
 - **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
   auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
   Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
@@ -151,6 +173,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Englische Oberfläche: deutsche Reste bereinigt** (#485): Im Einrichtungs-Assistenten („PDF
+  Collection“ statt „PDF-Sammlung“, „unknown“ statt „unbekannt“ beim Grafikspeicher), im
+  Detailbereich („e.g. 3.5.24“) und bei der Laufzeit-Anzeige der KI („for …“) erschienen auf
+  Englisch noch deutsche Texte. Das englische README nennt jetzt durchgehend den Namen **PDF
+  Sortmeister**.
 - **Mausrad verstellt beim Scrollen keine Einstellungen mehr** (#381): Stand der Mauszeiger
   beim Scrollen im Einstellungsfenster über einem Auswahl- oder Zahlenfeld (z. B. „Öffnen mit“),
   drehte das Mausrad dessen Wert weiter, statt die Seite zu rollen. Jetzt rollt die Seite; ein
