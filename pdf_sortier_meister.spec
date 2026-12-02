@@ -105,7 +105,8 @@ if SPLASH_IMG.exists():
     datas.append((str(SPLASH_IMG), "."))
     # Fassungen in anderen Sprachen (SplashScreen3_en.png, Issue #359): Der
     # Qt-Splash waehlt nach der Sprache der Oberflaeche. Das Bild des
-    # Windows-Bootloaders bleibt das deutsche, es steht fest in der .exe.
+    # Windows-Bootloaders steht fest in der .exe; dafuer baut der Abschnitt
+    # "Hauptprogramm je Sprachfassung" unten eine zweite .exe.
     for _bild in sorted(ROOT_DIR.glob("SplashScreen3_*.png")):
         datas.append((str(_bild), "."))
 if (ROOT_DIR / "icon.png").exists():
@@ -321,6 +322,50 @@ if splash is not None:
         manifest=DPI_MANIFEST,  # Startbild von Anfang an in echter Groesse
         **exe_kwargs,
     )
+    # Hauptprogramm je Sprachfassung des Startbilds (Issue #359, Windows): Das
+    # Bild steht fest in der .exe, der Bootloader zeigt es, bevor die Sprache
+    # bekannt ist. Deshalb entsteht je SplashScreen3_<kuerzel>.png dieselbe
+    # .exe ein zweites Mal mit dem anderen Bild, als
+    # dist/startbild/PDF_Sortier_Meister_<kuerzel>.exe. Sie gehoert bewusst NICHT
+    # in den Programmordner (das portable Zip bleibt deutsch): Das Setup
+    # installiert je nach Setup-Sprache eine der beiden unter dem Namen
+    # PDF_Sortier_Meister.exe (installer.iss). Tcl/Tk fuer das Startbild liegt
+    # durch splash.binaries schon in _internal.
+    import shutil
+    for _bild in sorted(ROOT_DIR.glob("SplashScreen3_*.png")):
+        _kuerzel = _bild.stem.split("_", 1)[1]
+        _bild_build = _bild
+        try:
+            _bild_build = schreibe_bild_mit_version(
+                _bild,
+                Path(workpath) / f"splash_mit_version_{_kuerzel}.png",
+                versionstext(APP_VERSION, entwicklung=False),
+            )
+        except Exception as _fehler:
+            print(f"HINWEIS: Startbild {_kuerzel} ohne Versionsnummer ({_fehler}).")
+        _splash_sprache = Splash(
+            str(_bild_build),
+            binaries=a.binaries,
+            datas=a.datas,
+            text_pos=None,
+            text_size=12,
+            max_img_size=(1056, 576),
+            minify_script=True,
+            always_on_top=True,
+        )
+        _exe_sprache = EXE(
+            pyz,
+            a.scripts,
+            _splash_sprache,
+            [],
+            exclude_binaries=True,
+            manifest=DPI_MANIFEST,
+            **dict(exe_kwargs, name=f"PDF_Sortier_Meister_{_kuerzel}"),
+        )
+        _ziel = Path(DISTPATH) / "startbild"
+        _ziel.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_exe_sprache.name, _ziel / Path(_exe_sprache.name).name)
+
     coll = COLLECT(
         exe,
         a.binaries,
