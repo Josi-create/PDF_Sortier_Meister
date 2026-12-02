@@ -201,12 +201,13 @@ def main():
     # Fallback fuer die Dev-Umgebung (python main.py).
     splash = None
     if not _HAS_PYI_SPLASH:
-        # Splashbild neben der .exe oder im Projekt-Root suchen
-        candidates = [
-            Path(getattr(sys, "_MEIPASS", src_path)) / "SplashScreen3.png",
-            src_path / "SplashScreen3.png",
-        ]
-        splash_path = next((p for p in candidates if p.exists()), None)
+        # Splashbild neben der .exe oder im Projekt-Root suchen, in der
+        # Sprache der Oberflaeche, wenn es dafuer eine Fassung gibt (#359)
+        from src.i18n import current_language
+        from src.utils.startbild import bild_fuer_sprache
+        splash_path = bild_fuer_sprache(
+            [Path(getattr(sys, "_MEIPASS", src_path)), src_path], current_language()
+        )
         scaled_pixmap = None
         if splash_path is not None:
             # Version rechts unten einblenden (aus dem Quelltext mit "dev" und
