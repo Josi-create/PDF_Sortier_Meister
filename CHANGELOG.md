@@ -86,6 +86,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Text, sagt die Ausgabe das dazu. „Dokument lesen“ gibt die Notiz ganz aus, als eigene Zeile im
   Kopf, auch im Chat des Programms. Durchsucht wurde die Notiz schon bisher; ein neuer Lauf des
   Suchindex ist nicht nötig.
+- **KI-Vorschläge in der Sprache der Oberfläche** (#454): Mit englischer Oberfläche schlägt die KI
+  Dateiname, Kategorie (Invoice, Contract, Tax …), Zusammenfassung und Begründung jetzt englisch
+  vor; bisher kamen sie immer deutsch. Unter **Einstellungen › Allgemein › Sprache der
+  KI-Vorschläge** lässt sich das unabhängig von der Oberfläche festlegen: „Wie die Oberfläche“
+  (Standard), Deutsch oder English. Die Wahl gilt sofort für neue Vorschläge; schon berechnete
+  bleiben, bis unter „Erweitert“ der Cache geleert wird. Ihre Ordnernamen, Schlagwörter und
+  Korrespondenten bleiben, wie sie sind, und schon vergebene deutsche Kategorien werden nicht
+  umbenannt; die Auswahlliste „Kategorie“ zeigt sie neben den englischen. Das gilt auch für die
+  Namen beim Trennen eines Stapels mit KI und für Unterscheidungswörter bei gleichen Namen. Wer
+  Deutsch benutzt, merkt keinen Unterschied.
 - **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
   auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
   Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
@@ -158,6 +168,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Englische Oberfläche: deutsche Reste bereinigt** (#485): Im Einrichtungs-Assistenten („PDF
+  Collection“ statt „PDF-Sammlung“, „unknown“ statt „unbekannt“ beim Grafikspeicher), im
+  Detailbereich („e.g. 3.5.24“) und bei der Laufzeit-Anzeige der KI („for …“) erschienen auf
+  Englisch noch deutsche Texte. Das englische README nennt jetzt durchgehend den Namen **PDF
+  Sortmeister**.
 - **Mausrad verstellt beim Scrollen keine Einstellungen mehr** (#381): Stand der Mauszeiger
   beim Scrollen im Einstellungsfenster über einem Auswahl- oder Zahlenfeld (z. B. „Öffnen mit“),
   drehte das Mausrad dessen Wert weiter, statt die Seite zu rollen. Jetzt rollt die Seite; ein

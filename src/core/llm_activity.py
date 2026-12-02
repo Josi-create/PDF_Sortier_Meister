@@ -294,7 +294,7 @@ class LLMActivity(QObject):
         if not jobs:
             return ""
         job = jobs[0]
-        text = f"seit {format_elapsed(job.elapsed)}"
+        text = tr("seit {0}").format(format_elapsed(job.elapsed))
         estimate = self.schaetzung_text(job.kind, job.key)
         if estimate:
             text += f" · {estimate}"

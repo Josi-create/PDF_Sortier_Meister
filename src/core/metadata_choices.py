@@ -4,12 +4,12 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
+from src.core import ki_sprache
+
 # Kategorien aus dem KI-Antwortschema - Rueckfall, solange die eigene
-# Sammlung noch keine 10 verschiedenen Kategorien hergibt
-DEFAULT_CATEGORIES: tuple[str, ...] = (
-    "Rechnung", "Vertrag", "Steuer", "Versicherung", "Bank",
-    "Gehalt", "Arzt", "Energie", "Sonstiges",
-)
+# Sammlung noch keine 10 verschiedenen Kategorien hergibt. Die deutsche
+# Fassung; die Aufklappliste nimmt die der KI-Sprache (Issue #454).
+DEFAULT_CATEGORIES: tuple[str, ...] = ki_sprache.KATEGORIEN[ki_sprache.DEUTSCH]
 
 
 RECENT_CATEGORIES_KEY = "recent_categories"
@@ -30,12 +30,13 @@ def remember_category(recent: Iterable[str] | None, category: str) -> list[str]:
     return ([category] + result)[:RECENT_CATEGORIES_MAX]
 
 
-_DEFAULT_LOWER = {c.lower() for c in DEFAULT_CATEGORIES}
+# Beide Sprachfassungen: eine abgeschriebene Auswahlliste ist deutsch wie englisch keine Wahl
+_DEFAULT_LOWER = set(ki_sprache.ALLE_KATEGORIEN_KLEIN)
 # "{'Sonstiges'}", "['Rechnung']", "('Bank',)": Python-Darstellung einer Sammlung
 _SAMMLUNG_RE = re.compile(r"^[\[{(](.*)[\]})]$", re.S)
 _LEER_WERTE = {"", "none", "null", "unbekannt", "unknown", "n/a", "-"}
 # Aufzaehlung mehrerer Kategorien: "Rechnung/Vertrag", "Rechnung, Vertrag", "Rechnung oder Vertrag"
-_AUFZAEHLUNG_RE = re.compile(r"\s*(?:/|,|;|\||\boder\b|:)\s*", re.I)
+_AUFZAEHLUNG_RE = re.compile(r"\s*(?:/|,|;|\||\boder\b|\bor\b|:)\s*", re.I)
 
 
 def clean_category(value) -> str:
@@ -82,12 +83,13 @@ def category_choices(
 
     Reihenfolge: zuletzt vom Nutzer verwendete Kategorien (neueste zuerst),
     dann die haeufigsten aus dem Suchindex (nur kurze, kategorie-artige
-    Namen), dann Standardwerte. Doppelte (Gross-/Kleinschreibung egal)
+    Namen), dann Standardwerte in der Sprache der KI-Vorschlaege (Issue #454;
+    schon vergebene deutsche Kategorien bleiben daneben stehen). Doppelte (Gross-/Kleinschreibung egal)
     erscheinen einmal.
     """
     candidates = list(recent or [])
     candidates += [n for n in (top_from_db or []) if n and _looks_like_category(n.strip())]
-    candidates += list(DEFAULT_CATEGORIES)
+    candidates += list(ki_sprache.kategorien())
     result: list[str] = []
     seen: set[str] = set()
     for name in candidates:
