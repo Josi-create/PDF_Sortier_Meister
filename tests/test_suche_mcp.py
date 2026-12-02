@@ -81,6 +81,8 @@ def test_werkzeugliste_annotationen_und_sql_schalter(welt):
     assert set(ohne["ordner_vorschlag"].input_schema["properties"]) == {"dok_id"}
     assert set(ohne["korrespondent_info"].input_schema["properties"]) == {"name"}
     assert "'excel'" in ohne["suche"].description
+    for feld in ("steuerjahr:", "kategorie:", "korrespondent:", "schlagwort:", "typ:", "jahr:", "datum:"):
+        assert feld in ohne["suche"].description     # Felder im Suchtext (#442)
 
     mit_sql = Umgebung(**{**welt["umgebung"].__dict__, "sql_erlaubt": True, "sql_zeitlimit_s": 7})
     mit = _werkzeuge(mcp_server.erstelle_server(welt["konfig"], mit_sql))
