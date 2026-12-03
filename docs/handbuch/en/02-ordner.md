@@ -50,6 +50,15 @@ a folder moves the selected PDF there.
 - **Divider lines:** The line between the suggestions and the folder tree can be dragged. When
   you release it, it snaps to a whole row of tiles. The line between the left column and the
   middle snaps so that whole tile columns fit on the left.
+- **Search folders:** In the field "Search folders (e.g. Cert*) or enter a path" above the folder
+  tree, type part of a folder name. A full path works too, and so does a network path such as
+  `\\server\share\…`. Below it you can click through its subfolders; if it is not yet under your
+  target folders, the line with ➕ adds it.
+- **Network drives:** The scan folder and target folders may be on a network drive (`Z:\`) or a
+  share (`\\server\share`); you add them like any other folder. If the drive is not responding,
+  PDFSM waits only briefly instead of freezing. The target folder stays in the list and is shown
+  greyed out with "⚠ … (unreachable)" at the end of the folder tree. As soon as the drive
+  responds again, PDFSM loads it by itself.
 
 ## Last moved to
 
@@ -71,7 +80,7 @@ changes.
 - **Right-click a PDF tile:** The menu has five groups, separated by lines. At the top, viewing
   ("Open PDF", "Show in Explorer", "Copy path"), then the file ("Rename...", "Move to...",
   "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
-  "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
+  "Edit PDF (LibreOffice)…", "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
   ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at
   the very bottom, deleting.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
@@ -91,6 +100,13 @@ PDFSM recognises files with exactly the same content, even if their names differ
   existing file stays where it is.
 - **Cleaning up:** **Tools › Find duplicate files …** finds identical files in the open folder
   and its subfolders.
+- **Across the whole archive:** **Tools › Find duplicates across the entire archive …** finds
+  identical files in all folders of the search index, e.g. copies in two different target
+  folders. Mails are not included, and without document search the entry is greyed out. Files
+  changed since the last index run are missing from the list.
+- In both windows, tick the files that should go to the Recycle Bin; "Tick all but the oldest in
+  each group" does this in one go. At least one file of each group stays. Before deleting, PDFSM
+  checks every ticked file once more; `Ctrl+Z` brings them back.
 - **Switching off:** under **Settings › General › Display**, "Notice about duplicate files"
   switches off the strip, the sign and the question.
 

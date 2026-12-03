@@ -48,9 +48,14 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 
 - **Sprache / Language:** Automatisch (Sprache des Systems), Deutsch oder Englisch. Eine andere
   Sprache gilt nach dem Neustart des Programms.
+- **Sprache der KI-Vorschläge:** In dieser Sprache schlägt die KI Dateiname, Kategorie und
+  Zusammenfassung vor: „Wie die Oberfläche“, Deutsch oder English. Das gilt sofort für neue
+  Vorschläge; schon berechnete bleiben, bis unter „Erweitert“ der Cache geleert wird. Deine
+  Ordnernamen, Schlagwörter und Korrespondenten bleiben, wie sie sind.
 - **Darstellung:** das Farbschema (Wie das System, Hell, Dunkel), die Höchstzahl der
   Ordnervorschläge, „Neue Ordner vorschlagen“, „Scan-Ordner beobachten (neue Dateien erscheinen
-  von selbst)“ und „Hinweis bei doppelten Dateien“.
+  von selbst)“, „Hinweis bei doppelten Dateien“ und „Fristen aus Dokumenten erkennen
+  (Zahlungsziel, Einspruch)“ (siehe [Sortieren und Benennen](03-sortieren.md)).
 - **Scannen:** Scanprogramm (mit „Durchsuchen…“ und „Vorschläge“), der Ordner „Neue Scans
   landen in:“ und ob nach „Jetzt scannen“ immer automatisch in diesen Ordner gewechselt wird.
 - **PDF öffnen (Doppelklick auf ein Thumbnail):** integrierte Vorschau, Standardprogramm des
