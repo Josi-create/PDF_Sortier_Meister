@@ -8,6 +8,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **„Absetzbar“ im Detailbereich** (#511): Neben den übrigen Steuerangaben gibt es das
+  Auswahlfeld **Absetzbar** mit ja, teilweise und nein. Es zeigt den Wert, der schon am Dokument
+  notiert ist, und wird wie die anderen Felder mit „Metadaten speichern“ bzw. beim Ablegen
+  übernommen. Die **Steuerauswertung** (Extras) zählt abgelegte Belege mit „ja“ unter „Summe
+  absetzbar“ und mit „teilweise“ in der eigenen Spalte. Dafür übernimmt das Programm beim Ablegen
+  jetzt auch Steuerjahr, Beträge und Kategorie aus dem Detailbereich in die Auswertung; bisher
+  blieb sie dadurch meist leer. Belege, die schon vorher abgelegt wurden, erscheinen dort weiter
+  nicht.
 - **PDF bearbeiten mit LibreOffice Draw** (#335): Im Rechtsklick-Menü der Kachel öffnet **PDF
   bearbeiten (LibreOffice)…** die Datei in LibreOffice Draw, damit sich Text ändern, schwärzen
   oder etwas einfügen lässt. Nach „Exportieren als PDF…“ übernimmt das Programm die neue
@@ -137,9 +145,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Namen beim Trennen eines Stapels mit KI und für Unterscheidungswörter bei gleichen Namen. Wer
   Deutsch benutzt, merkt keinen Unterschied.
 - **Englisches Startbild auf dem Mac** (#359): Ist die Oberfläche englisch, zeigt das Programm
-  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch). Unter
-  Windows bleibt vorerst das deutsche Bild: Dort erscheint es, bevor das Programm die Sprache
-  kennt.
+  auf dem Mac beim Start das englische Bild („PDF Sort Meister“ mit englischem Spruch).
+- **Englisches Startbild unter Windows** (#359): Wer das Setup auf Englisch durchläuft, bekommt
+  das Programm mit dem englischen Startbild. Unter Windows erscheint das Bild, bevor das Programm
+  die Sprache kennt; deshalb richtet es sich nach der Sprache des Setups und nicht nach der
+  Einstellung im Programm. Wer die Sprache später umstellt, behält das Bild bis zur nächsten
+  Installation. Das portable Zip zeigt das deutsche Bild.
 
 ### Geändert
 - **Schlagwörter: ruhigere Listen, einheitliche Schreibweise** (#314): Fremde PDFs (Handbücher,
@@ -216,6 +227,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Jahresordner wie „Steuer 2025“, wird auch „Steuer 2026\Werbungskosten 2026“ vorgeschlagen:
   bestehend, wenn „Steuer 2026“ schon Zielordner ist, sonst als „➕ neu“; beim Anlegen kommt
   „Steuer 2026“ dann gleich in die Zielordner.
+- **Protokolldatei vollständig, ohne Schlüsselteile** (#512): Meldungen aus mehreren
+  Programmteilen (u. a. KI-Trennen, Seiten bearbeiten, Doppelte Dateien, Stapel-Ablage,
+  Korrespondenten, Ordner-Beobachtung, Detailbereich) landeten bisher nicht in
+  `pdf_sortier_meister.log` und fehlten damit in Fehlerberichten. Lehnt OpenAI den API-Key beim
+  Namensvorschlag ab, heißt die Meldung jetzt „Ungültiger OpenAI API-Key.“ wie beim
+  Ordnervorschlag, statt den gekürzten Schlüssel zu zeigen. Teile von API-Schlüsseln
+  (`sk-…`) werden im Protokoll grundsätzlich durch `sk-***` ersetzt.
 - **Englische Oberfläche: deutsche Reste bereinigt** (#485): Im Einrichtungs-Assistenten („PDF
   Collection“ statt „PDF-Sammlung“, „unknown“ statt „unbekannt“ beim Grafikspeicher), im
   Detailbereich („e.g. 3.5.24“) und bei der Laufzeit-Anzeige der KI („for …“) erschienen auf
@@ -291,6 +309,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Build-Protokoll ohne Fehlalarm** (#455): Beim Bauen des Programms stand im Protokoll
   `ERROR: Hidden import 'sklearn.neighbors._typedefs' not found`, obwohl nichts fehlte. Der
   veraltete Eintrag ist aus der Bauanleitung gestrichen; am fertigen Programm ändert sich nichts.
+- **Verschieben wartet nicht mehr auf das Lernen im Hintergrund**: Kurz nach dem Verschieben
+  einer Datei lernt das Programm im Hintergrund aus der Entscheidung. Wer genau in diesem Moment
+  die nächste Datei verschob, musste warten, bis das Lernen fertig war. Jetzt geht das
+  Verschieben sofort weiter, das Gelernte wird beim nächsten Durchgang berücksichtigt.
+- **Scan-Ordner: neue und verschwundene Dateien gleichmäßiger nachgeführt**: Unter Windows war
+  die Zeitscheibe, in der die Ansicht viele neue Dateien übernimmt, wegen einer groben Uhr
+  zufällig zwischen 0 und 16 ms lang. Sie ist jetzt immer 15 ms.
+- **Suchindex: hängende Datei sauber beendet**: Bleibt das Lesen einer Datei hängen, beendet
+  der Suchindex die Arbeitsprozesse und wartet jetzt kurz (höchstens 5 Sekunden), bis sie
+  wirklich weg sind, bevor er mit neuen weitermacht.
 
 ### Intern
 - **Tests lassen die eigenen Programmdaten in Ruhe** (#408): Wer die Tests auf einem Rechner
@@ -308,6 +336,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   zusätzlich auf Ubuntu, mit Tesseract für Deutsch und Englisch. Ein Linux-Paket gibt es damit
   noch nicht. Ein Test zeigt dort einen echten Fehler der Dokumentensuche (Groß- und
   Kleinschreibung in Pfaden) und ist unter Linux als bekannter Fehler markiert.
+- **Drei wackelnde Tests und ihre Ursachen behoben** (#399): Ein Test des Suchindex fiel unter
+  Linux etwa jedes zweite Mal, je einer fiel selten unter macOS und Windows. Die Ursachen lagen
+  im Programm (siehe „Behoben“: Lernen im Hintergrund, Zeitscheibe im Scan-Ordner, Beenden der
+  Arbeitsprozesse des Suchindex). Die Tests legen ihre Dateien außerdem in einem eigenen
+  Temp-Ordner je Lauf ab: Mehrere Läufe gleichzeitig stören sich nicht mehr, und die Tests zu
+  Jahresordnern fallen nicht mehr, wenn der Temp-Ordner von pytest eine Nummer wie 2033 trägt.
 
 ## [0.33.0] - 2026-11-30
 

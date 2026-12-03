@@ -118,6 +118,14 @@ def pytest_configure(config):
         "echtes_fenster: braucht ein sichtbares Fenster auf dem Bildschirm; laeuft nur in der CI "
         "oder mit PDFSM_TESTS_SICHTBAR=1",
     )
+    # Eigener Temp-Ordner je Lauf statt ``pytest-of-<Benutzer>/pytest-<Nummer>``:
+    # (1) Die laufende Nummer sah zwischen 2000 und 2099 wie eine Jahreszahl aus; die
+    #     Ordnervorschlaege lesen Jahre aus dem Pfad, und rund 24 Tests zu Jahresordnern fielen.
+    # (2) Laufen mehrere Testlaeufe gleichzeitig, raeumt pytest sonst die Ordner der anderen ab.
+    # Ein ausdruecklich angegebenes ``--basetemp`` gilt weiter. Der Ordner liegt im Temp-Ordner
+    # dieses Laufs (oben) und verschwindet mit ihm am Ende.
+    if not config.option.basetemp:
+        config.option.basetemp = str(_ABSCHOTTUNG["temp"] / "tmp")
 
 
 def pytest_collection_modifyitems(config, items):
@@ -535,3 +543,12 @@ def ollama_kontext_ohne_rechner(monkeypatch):
     monkeypatch.setattr(ollama_kontext, "geladener_kontext", lambda *a, **k: 0)
     yield
     ollama_kontext.zuruecksetzen()
+
+
+@pytest.fixture(autouse=True)
+def openrouter_ohne_modellliste(monkeypatch):
+    """Kein Test fragt die Modellliste von OpenRouter im Netz ab: Bildfaehigkeit folgt in
+    Tests der Namensregel. Tests der Metadaten setzen ``_EINGABEARTEN`` selbst zurueck."""
+    from src.ml import openrouter_provider
+
+    monkeypatch.setattr(openrouter_provider, "_EINGABEARTEN", {})

@@ -499,7 +499,7 @@ class FileManager:
         try:
             temp_path.unlink(missing_ok=True)
         except OSError as e:
-            logging.getLogger(__name__).warning(
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").warning(
                 "Zwischendatei des Stapelns nicht entfernt: %s (%s)", temp_path, e
             )
         if isinstance(fehler, PermissionError):

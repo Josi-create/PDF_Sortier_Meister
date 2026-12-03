@@ -7669,8 +7669,8 @@ msgid "Dann finden auch andere Programme den Text der Scans. Das Scanbild bleibt
 msgstr "Then other programs find the text of the scans too. The scanned image stays unchanged; switch off under Settings > Search > Text layer."
 
 #: src/gui/setup_wizard.py
-msgid "<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\nDatenbank, nichts verlässt den Rechner. Dateien werden nur gelesen;\neinzige Ausnahme ist die Textebene für neue Scans (abschaltbar).\nOhne Ihre Zustimmung wird nichts indiziert. Alles lässt sich später\nunter <b>Extras &rarr; Einstellungen &rarr; Suche</b> ändern."
-msgstr "<b>Privacy:</b> The index and the recognized text are stored in a local\ndatabase, nothing leaves the computer. Files are only read;\nthe only exception is the text layer for new scans (can be switched off).\nNothing is indexed without your approval. Everything can be changed later\nunder <b>Tools &rarr; Settings &rarr; Search</b>."
+msgid "<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\nDatenbank, nichts verlässt den Rechner. Dateien werden nur gelesen;\neinzige Ausnahme ist die Textebene für neue Scans (abschaltbar).\nIndiziert werden nur die Ordner mit Haken. Alles lässt sich später\nunter <b>Extras &rarr; Einstellungen &rarr; Suche</b> ändern."
+msgstr "<b>Privacy:</b> The index and the recognized text are stored in a local\ndatabase, nothing leaves the computer. Files are only read;\nthe only exception is the text layer for new scans (can be switched off).\nOnly the ticked folders are indexed. Everything can be changed later\nunder <b>Tools &rarr; Settings &rarr; Search</b>."
 
 #: src/gui/setup_wizard.py
 msgid "Vorhandene PDFsuche übernehmen ..."
@@ -11184,3 +11184,19 @@ msgstr "The file with the back pages has more pages ({rueck}) than the one with 
 #: src/core/pdf_seiten.py
 msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
+
+#: src/gui/detail_panel.py
+msgid "Absetzbar"
+msgstr "Deductible"
+
+#: src/gui/detail_panel.py
+msgid "teilweise"
+msgstr "partly"
+
+#: src/gui/detail_panel.py
+msgid ""
+"Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt den\n"
+"Bruttobetrag bei „ja“ unter „Summe absetzbar“, bei „teilweise“ in einer eigenen Spalte."
+msgstr ""
+"Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\n"
+"under “Deductible total” for “yes”, and in a separate column for “partly”."

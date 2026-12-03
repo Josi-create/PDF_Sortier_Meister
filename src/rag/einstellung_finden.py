@@ -162,10 +162,13 @@ def _bester_ort(suchwoerter: set[str], orte: list[EinstellungsOrt]) -> Einstellu
                 alle |= im_text
         je_ort.append(alle)
 
-    # Wörter, die in vielen Gruppen stehen („Ordner“), sagen wenig
-    vorkommen = {
-        wort: sum(1 for alle in je_ort if _treffer(wort, alle)) for wort in suchwoerter
-    }
+    # Wörter, die in vielen Gruppen stehen („Ordner“), sagen wenig. Steht das Wort selbst
+    # irgendwo, zählen nur diese Stellen: „Scanprogramm“ wird nicht häufig, weil „Programm“
+    # in vielen Gruppen vorkommt
+    vorkommen = {}
+    for wort in suchwoerter:
+        genau = sum(1 for alle in je_ort if wort in alle)
+        vorkommen[wort] = genau or sum(1 for alle in je_ort if _treffer(wort, alle))
     bester: EinstellungsFund | None = None
     beste_punkte = 0.0
     for fund, im_text, umgebung in kandidaten:

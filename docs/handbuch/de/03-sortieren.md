@@ -49,12 +49,32 @@ landen sie im Suchindex.
   selbst am Dokument notiert, sobald du das Feld oder das Dokument verlässt, und wird von der
   Suche und vom Chat gefunden.
 - **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
-  „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden.
+  „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden. Gibt es ein Schlagwort schon in
+  anderer Schreibweise, übernimmt PDFSM beim Speichern die vorhandene: Aus
+  „steuer/werbungskosten“ wird „Steuer/Werbungskosten“. Die Vorschläge beim Tippen und die
+  Filterliste „Schlagwort“ zeigen nur Schlagwörter, die in mindestens zwei Dokumenten stehen oder
+  in PDFSM gespeichert wurden; Stichwörter, die fremde PDFs mitbringen, stehen dort nicht. Die
+  Suche mit `schlagwort:` findet auch diese.
 - Zur **Einheit** merkt sich PDFSM beim Ablegen den Ordner und schlägt ihn beim nächsten
   Dokument derselben Einheit oben vor. **Extras › Gelernte Einheiten...** zeigt diese
   Zuordnungen als Liste: Einheit, Zähler / Vertragskonto, Ordner und wie oft dorthin abgelegt
   wurde. Stimmt eine Zeile nicht, entfernt „Löschen“ sie nach einer Rückfrage; der Ordner wird
   für diese Einheit dann nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert.
+
+## Fristen
+
+Auf Wunsch liest die KI bei der normalen Analyse auch eine Frist aus dem Dokument, z. B. ein
+Zahlungsziel oder „Einspruch bis“. Eingeschaltet wird das unter **Einstellungen › Allgemein ›
+Darstellung** mit „Fristen aus Dokumenten erkennen (Zahlungsziel, Einspruch)“; anfangs ist es
+aus. Erkannt wird nur ein Tag, der als Datum im Dokument steht.
+
+- Bei den Metadaten steht dann das Feld **Frist**: das Datum und ein kurzer Text, wofür es gilt.
+  Beides lässt sich ändern.
+- **„In den Kalender“** legt einen ganztägigen Termin am Tag der Frist an, mit Erinnerung am
+  Vortag, und öffnet ihn im Kalenderprogramm des Rechners (z. B. Outlook, Apple Kalender oder
+  Thunderbird). Dort bestätigst du den Termin. PDFSM erinnert nicht selbst.
+- Im Reiter „Suche“ zeigt der Filter **„Frist in den nächsten 30 Tagen“** die Dokumente, deren
+  Frist bald abläuft.
 
 ## Korrespondenten
 
@@ -83,7 +103,9 @@ Damit PDFSM dich selbst nicht für den Korrespondenten hält, trägst du deinen 
 
 **Extras › Steuerauswertung...** zeigt je Steuerjahr und Kategorie die Anzahl der Dokumente und
 die Summen brutto, netto und absetzbar. Grundlage sind alle sortierten Dokumente, bei denen ein
-Steuerjahr gespeichert ist.
+Steuerjahr gespeichert ist. Ob ein Beleg absetzbar ist, wählen Sie vor dem Ablegen im
+Detailbereich im Feld **„Absetzbar“** (ja, teilweise oder nein); mit „Metadaten speichern“ wird
+die Angabe am Dokument notiert.
 
 - **„Summe absetzbar“** enthält nur Belege, die als absetzbar markiert sind.
 - **„Summe teilweise absetzbar“** nennt den Bruttobetrag der Belege, die als „teilweise“

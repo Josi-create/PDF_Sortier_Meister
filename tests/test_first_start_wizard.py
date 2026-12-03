@@ -19,7 +19,7 @@ from src.main import _apply_wizard_result
 
 
 def test_apply_wizard_result_reinits_llm_with_scan_folder(qtbot, fresh_config):
-    """Wizard hat einen Scan-Ordner gesetzt: initial_load() UND
+    """Wizard hat einen Scan-Ordner gesetzt: _start_laden() (laedt wie beim normalen Start, #543) UND
     _on_settings_changed() (re-init LLM-Provider, Status, Pre-Caching)
     muessen aufgerufen werden."""
     fresh_config.set_scan_folder("C:/irgendein/ordner")
@@ -27,35 +27,35 @@ def test_apply_wizard_result_reinits_llm_with_scan_folder(qtbot, fresh_config):
 
     _apply_wizard_result(window, fresh_config)
 
-    window.initial_load.assert_called_once()
+    window._start_laden.assert_called_once()
     window._on_settings_changed.assert_called_once()
 
 
 def test_apply_wizard_result_reinits_llm_without_scan_folder(qtbot, fresh_config):
     """Wizard wurde ohne Scan-Ordner beendet (z.B. abgebrochen):
-    initial_load() ist sinnlos und wird uebersprungen, aber der
+    Laden ist sinnlos und wird uebersprungen, aber der
     LLM-Status muss trotzdem aktualisiert werden."""
     window = MagicMock()
 
     _apply_wizard_result(window, fresh_config)
 
-    window.initial_load.assert_not_called()
+    window._start_laden.assert_not_called()
     window._on_settings_changed.assert_called_once()
 
 
 def test_apply_wizard_result_calls_settings_changed_after_initial_load(qtbot, fresh_config):
-    """Reihenfolge ist wichtig: initial_load() zuerst (laedt die PDFs),
+    """Reihenfolge ist wichtig: _start_laden() zuerst (laedt die PDFs),
     danach _on_settings_changed() (re-init LLM + Pre-Caching), damit das
     Pre-Caching die bereits geladenen PDFs sieht."""
     fresh_config.set_scan_folder("C:/irgendein/ordner")
     calls = []
     window = MagicMock()
-    window.initial_load.side_effect = lambda: calls.append("initial_load")
+    window._start_laden.side_effect = lambda: calls.append("start_laden")
     window._on_settings_changed.side_effect = lambda: calls.append("settings_changed")
 
     _apply_wizard_result(window, fresh_config)
 
-    assert calls == ["initial_load", "settings_changed"]
+    assert calls == ["start_laden", "settings_changed"]
 
 
 def test_schedule_startup_hints_shows_first_steps_before_backup(qtbot):
@@ -91,3 +91,58 @@ def test_schedule_startup_hints_zeigt_hoechstens_ein_fenster(qtbot):
     qtbot.waitUntil(lambda: len(calls) >= 2, timeout=2000)
     qtbot.wait(50)
     assert calls == ["first_steps", "backup"]
+
+
+def test_nach_dem_assistenten_erscheint_die_pdf(qtbot, fresh_config, tmp_path, monkeypatch):
+    """Issue #543: Nach dem Assistenten steht die PDF im Scan-Ordner sofort da und ist ausgewaehlt.
+
+    Echtes Hauptfenster; der Lade-Timer des Starts (100 ms) feuert, waehrend der
+    Assistent noch offen ist und es keinen Scan-Ordner gibt - wie beim Erststart.
+    """
+    import fitz
+    from PyQt6.QtCore import QSettings
+
+    from src.gui import main_window as mw_mod
+    from src.ml import classifier as cl_mod
+    from src.ml import hybrid_classifier as hc_mod
+    from src.core import pdf_cache as pc_mod
+    from src.utils import database as db_mod
+    from tests.conftest import patch_singletons
+
+    fresh_config.set("persist_pdf_cache", False)
+    monkeypatch.setattr(pc_mod.PDFCache, "_instance", None)
+    patch_singletons(monkeypatch, {
+        "get_config": lambda: fresh_config,
+        "get_database": lambda: db_mod.Database(db_path=str(tmp_path / "h.db")),
+        "get_classifier": cl_mod.PDFClassifier,
+        "get_hybrid_classifier": hc_mod.HybridClassifier,
+        "get_pdf_cache": pc_mod.PDFCache,
+    })
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    monkeypatch.setattr(mw_mod.QMainWindow, "showMaximized", lambda self: None)
+    monkeypatch.setattr(mw_mod.QMainWindow, "show", lambda self: None)
+    win = mw_mod.MainWindow()
+    try:
+        qtbot.wait(300)  # Assistent offen: der Start-Timer findet keinen Scan-Ordner
+        assert win.pdf_widgets == []
+
+        scan = tmp_path / "Scans"
+        scan.mkdir()
+        doc = fitz.open()
+        doc.new_page().insert_text((72, 72), "Rechnung")
+        doc.save(scan / "scan_0042.pdf")
+        doc.close()
+        ziel = tmp_path / "PDF-Sammlung"
+        ziel.mkdir()
+        fresh_config.set_scan_folder(str(scan))
+        fresh_config.add_target_folder(str(ziel))
+
+        _apply_wizard_result(win, fresh_config)
+
+        assert [w.pdf_path.name for w in win.pdf_widgets] == ["scan_0042.pdf"]
+        assert win.empty_label.isHidden() and not win.pdf_scroll_area.isHidden()
+        assert win.selected_pdf is not None and win.selected_pdf.name == "scan_0042.pdf"
+    finally:
+        win.close()
+        from PyQt6 import sip
+        sip.delete(win)

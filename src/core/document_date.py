@@ -164,26 +164,70 @@ _BEZUGSJAHR_RE = re.compile(
     r"((?:19|20)\d{2})(?!\d)(?!\s*[./-]\s*\d)",
     re.IGNORECASE,
 )
+# Issue #541: Jahres-, Neben-, Betriebs- und Heizkostenabrechnungen nennen ihr Jahr
+# im Titel ("Jahresabrechnung Strom 2025", "Nebenkostenabrechnung fuer 2025",
+# "Abrechnungsjahr 2025"); das Briefdatum liegt meist im Folgejahr.
+_ABRECHNUNGSJAHR_RE = re.compile(
+    r"(?:\b(?:jahres|neben|betriebs|heiz|verbrauchs)?(?:kosten)?abrechnung"
+    r"(?:\s+(?:strom|gas|wasser|abwasser|heizung|heizkosten|fernw(?:ä|ae|a)rme|w(?:ä|ae|a)rme"
+    r"|nebenkosten|betriebskosten))?"
+    r"|\babrechnungsjahr)"
+    r"\s*:?\s*(?:f(?:ü|ue|u)r\s+)?(?:das\s+)?(?:(?:kalender|abrechnungs|wirtschafts)?jahr\s+)?"
+    r"((?:19|20)\d{2})(?!\d)(?!\s*[./-]\s*\d)",
+    re.IGNORECASE,
+)
+# Issue #541: "Abrechnungszeitraum 01.01.2025 bis 31.12.2025" - nur ein Zeitraum von
+# (fast) einem ganzen Kalenderjahr zaehlt. Ein Monat ("Leistungszeitraum 01.12.2025 bis
+# 31.12.2025") sagt nichts ueber das Steuerjahr (bezahlt wird vielleicht erst im Januar),
+# ein Zeitraum ueber den Jahreswechsel ist mehrdeutig.
+_ZEITRAUM_RE = re.compile(
+    r"zeitraum\s*:?\s*(?:vom\s+)?(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2})"
+    r"\s*(?:bis|-|–)\s*(?:zum\s+)?(\d{1,2})\.(\d{1,2})\.((?:19|20)\d{2})",
+    re.IGNORECASE,
+)
+_ZEITRAUM_MIN_TAGE = 300
 # Der Titel steht vorn; weiter hinten nennen Bescheide auch andere Jahre
 # (Vorauszahlungen, Verlustvortrag)
 _BEZUGSJAHR_CHARS = 4000
 
 
+def _jahres_zeitraum(m: re.Match) -> Optional[int]:
+    """Jahr eines Zeitraums, der (fast) ein ganzes Kalenderjahr umfasst (oder None)."""
+    try:
+        von = datetime(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+        bis = datetime(int(m.group(6)), int(m.group(5)), int(m.group(4)))
+    except ValueError:
+        return None
+    if von.year != bis.year or (bis - von).days < _ZEITRAUM_MIN_TAGE:
+        return None
+    return von.year
+
+
 def bezugsjahr(text: str) -> Optional[int]:
-    """Jahr, das ein Steuerdokument ausdruecklich betrifft (oder None).
+    """Jahr, das ein Steuerdokument oder eine Jahresabrechnung ausdruecklich betrifft (oder None).
 
     Ein Bescheid "fuer 2020", ausgestellt 2022, gehoert zum Steuerjahr 2020
     und in den Ordner fuer 2020 - nicht in den des Briefdatums. Es zaehlt die
     erste Nennung im vorderen Teil des Textes; Jahre nach dem naechsten Jahr
-    (OCR-Lesefehler) fallen weg.
+    (OCR-Lesefehler) fallen weg. Ebenso gehoert die "Jahresabrechnung Strom 2025"
+    vom Januar 2026 zum Jahr 2025 (Issue #541).
     """
     if not text:
         return None
-    for m in _BEZUGSJAHR_RE.finditer(text[:_BEZUGSJAHR_CHARS]):
-        year = _year(m.group(1), MIN_TEXT_YEAR)
+    vorn = text[:_BEZUGSJAHR_CHARS]
+    treffer: list[tuple[int, int]] = []  # (Position, Jahr)
+    for regel in (_BEZUGSJAHR_RE, _ABRECHNUNGSJAHR_RE):
+        for m in regel.finditer(vorn):
+            year = _year(m.group(1), MIN_TEXT_YEAR)
+            if year and year <= datetime.now().year + 1:
+                treffer.append((m.start(), year))
+                break
+    for m in _ZEITRAUM_RE.finditer(vorn):
+        year = _jahres_zeitraum(m)
         if year and year <= datetime.now().year + 1:
-            return year
-    return None
+            treffer.append((m.start(), year))
+            break
+    return min(treffer)[1] if treffer else None
 
 
 def parse_user_date(text: str) -> Optional[str]:

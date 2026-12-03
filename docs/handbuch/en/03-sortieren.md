@@ -47,12 +47,32 @@ survives copying and moving. In addition it goes into the search index.
   document automatically as soon as you leave the field or the document, and search and chat
   find it.
 - Separate **Tags** with commas. Write levels with a slash: "Tax/Work expenses" is also found
-  under "Tax".
+  under "Tax". If a tag already exists with different capitalisation, PDFSM uses the existing
+  spelling when saving: "tax/work expenses" becomes "Tax/Work expenses". The suggestions while
+  typing and the "Tag" filter list only show tags that appear in at least two documents or were
+  saved in PDFSM; keywords that other people's PDFs bring along are not listed there. Searching
+  with `schlagwort:` finds those too.
 - For the **Unit**, PDFSM remembers the folder when you file a document and suggests it at the
   top for the next document of the same unit. **Tools › Learned units...** shows these links as
   a list: Unit, Meter / contract account, Folder and how often documents were filed there. If a
   row is wrong, "Delete" removes it after a confirmation; the folder is then no longer suggested
   for this unit. Documents and folders stay unchanged.
+
+## Deadlines
+
+If you like, the AI also reads a deadline from the document during the normal analysis, e.g. a
+payment due date or a date for an objection. Switch this on under **Settings › General ›
+Display** with "Detect deadlines in documents (payment due, objection)"; it is off at first.
+Only a day that is written as a date in the document is detected.
+
+- The metadata then include the field **Deadline**: the date and a short text saying what it is
+  for. You can change both.
+- **"Add to calendar"** creates an all-day appointment on the day of the deadline, with a
+  reminder the day before, and opens it in the calendar program of the computer (e.g. Outlook,
+  Apple Calendar or Thunderbird). You confirm the appointment there. PDFSM itself does not remind
+  you.
+- In the "Search" tab, the filter **"Deadline in the next 30 days"** shows the documents whose
+  deadline is coming up.
 
 ## Correspondents
 
@@ -80,7 +100,8 @@ Personal data**.
 
 **Tools › Tax report...** shows, for each tax year and category, the number of documents and the
 gross, net and deductible totals. It is based on all sorted documents that have a tax year
-saved.
+saved. Whether a document is deductible is chosen before filing in the detail area, in the field
+**"Deductible"** (yes, partly or no); "Save metadata" notes it on the document.
 
 - **"Deductible total"** only contains documents marked as deductible.
 - **"Partly deductible total"** gives the gross amount of the documents marked as "partly"

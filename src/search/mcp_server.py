@@ -252,6 +252,9 @@ def erstelle_server(konfig: SearchConfig, umgebung: Umgebung | None = None):
         abfrage: Suchbegriffe. Mehrere Wörter = alle müssen vorkommen. Syntax: "genaue Phrase",
                  ODER/OR, NICHT/NOT, Klammern, Präfix mit * (z. B. Unterhalt*), NEAR(a b, 10).
                  Umlaute/Akzente werden ignoriert (Muller findet Müller).
+                 Felder gehen auch direkt im Suchtext und haben dann Vorrang vor dem gleichen Parameter:
+                 steuerjahr:2025, kategorie:Rechnung, korrespondent:"Stadtwerke Musterstadt" (Teil des
+                 Namens genügt), schlagwort:Heizung, typ:pdf, jahr:2024, datum:2024-03.
         typ: 'pdf', 'md', 'mail', 'office' (doc/docx/xls/xlsx/odt) oder Kombination 'pdf,office';
              auch 'excel', 'word', 'e-mail' werden verstanden
         ordner: Teil des Dateipfads bzw. Postfachnamens, z. B. 'Steuer' oder 'gmx'

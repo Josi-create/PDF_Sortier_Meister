@@ -51,7 +51,7 @@ from src.gui.pfad_aktionen import im_dateimanager_zeigen
 from src.gui.search_view import groesse_text
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 PFAD_ROLLE = Qt.ItemDataRole.UserRole
 NAMEN_MAX = 10  # so viele Namen nennt die Rueckfrage, der Rest als Zahl

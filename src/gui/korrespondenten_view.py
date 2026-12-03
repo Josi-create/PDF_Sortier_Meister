@@ -53,7 +53,7 @@ from src.core import korrespondenten as kr
 from src.gui.farben import qfarbe, stil
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 # Text, der je Dokument an die KI geht (der Provider kuerzt selbst auf sein Limit)
 TEXT_ZEICHEN = 20000

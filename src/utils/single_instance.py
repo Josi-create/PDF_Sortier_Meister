@@ -64,6 +64,18 @@ class SingleInstanceServer(QObject):
         super().__init__(parent)
         self._server = QLocalServer(self)
         self._server.newConnection.connect(self._on_new_connection)
+        # Issue #543: Der Server laeuft schon, waehrend das Hauptfenster noch gebaut wird.
+        # Pfade aus dieser Zeit werden gemerkt und beim Verbinden nachgereicht.
+        self._empfaenger = None
+        self._wartend: list[str] = []
+
+    def verbinden(self, empfaenger) -> None:
+        """Verbindet ``folder_received`` mit ``empfaenger`` und reicht gemerkte Pfade nach."""
+        self._empfaenger = empfaenger
+        self.folder_received.connect(empfaenger)
+        wartend, self._wartend = self._wartend, []
+        for pfad in wartend:
+            self.folder_received.emit(pfad)
 
     def start(self) -> bool:
         """
@@ -97,5 +109,9 @@ class SingleInstanceServer(QObject):
         data = bytes(socket.readAll()).decode("utf-8", errors="replace").strip()
         socket.disconnectFromServer()
 
-        if data:
+        if not data:
+            return
+        if self._empfaenger is None:
+            self._wartend.append(data)
+        else:
             self.folder_received.emit(data)

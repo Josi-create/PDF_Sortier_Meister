@@ -45,9 +45,14 @@ Here you set the pattern the AI follows when it suggests file names.
 
 - **Sprache / Language:** Automatic (system language), German or English. A different language
   takes effect after restarting the program.
+- **Language of AI suggestions:** the language in which the AI suggests file name, category and
+  summary: "Same as the interface", Deutsch or English. This applies to new suggestions at once;
+  suggestions already calculated stay until the cache is cleared under "Advanced". Your folder
+  names, tags and correspondents stay as they are.
 - **Display:** the color scheme (Same as system, Light, Dark), the maximum number of folder
-  suggestions, "Suggest new folders", "Watch the scan folder (new files appear on their own)"
-  and "Notice about duplicate files".
+  suggestions, "Suggest new folders", "Watch the scan folder (new files appear on their own)",
+  "Notice about duplicate files" and "Detect deadlines in documents (payment due, objection)"
+  (see [Sorting and naming](03-sortieren.md)).
 - **Scanning:** scanning program (with "Browse…" and "Suggestions"), the folder "New scans are
   saved in:" and whether "Scan now" always switches to this folder automatically.
 - **Open PDF (double-click on a thumbnail):** built-in preview, the system's default program or

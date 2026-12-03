@@ -5,7 +5,12 @@ Ein intelligentes Programm zum Sortieren und Umbenennen von gescannten PDFs.
 """
 
 import sys
+import time
 from pathlib import Path
+
+# Issue #546: Startzeiten ins Protokoll (der erste Start auf frischem Windows dauerte
+# rund 50 s). Gemessen ab hier, also nach dem PyInstaller-Bootloader.
+_START = time.monotonic()
 
 # Nativer PyInstaller-Splash: wird bereits vom Bootloader angezeigt,
 # BEVOR diese Datei ausgefuehrt wird. Wir importieren das Modul nur,
@@ -66,6 +71,11 @@ def _schedule_startup_hints(window, delay_ms: int = 300) -> None:
     QTimer.singleShot(delay_ms, show_startup_hints)
 
 
+def _startzeit(logger, abschnitt: str) -> None:
+    """Protokolliert, wie lange der Start bis ``abschnitt`` gedauert hat (Issue #546)."""
+    logger.info(f"Start: {abschnitt} nach {time.monotonic() - _START:.1f} s")
+
+
 def _apply_wizard_result(window, config):
     """Aktualisiert das Hauptfenster nach dem Einrichtungs-Assistenten.
 
@@ -76,9 +86,17 @@ def _apply_wizard_result(window, config):
     Statusleiste zeigt "LLM: Aus" bis zum naechsten Neustart (Issue #65).
     Spiegelt den Ablauf von MainWindow.open_setup_wizard() fuer den
     nachtraeglichen Aufruf ueber das Menue.
+
+    Geladen wird wie beim normalen Start (``_start_laden``): Scan- und Zielordner
+    neu lesen und die erste PDF gleich auswaehlen (Issue #292, #543).
     """
-    if config.get_scan_folder():
-        window.initial_load()
+    scan_folder = config.get_scan_folder()
+    if scan_folder:
+        window._start_laden()
+        get_logger("main").info(
+            f"Nach dem Assistenten: Scan-Ordner {scan_folder}, "
+            f"{len(getattr(window, 'pdf_widgets', None) or [])} Datei(en) geladen"
+        )
     window._on_settings_changed()
 
 
@@ -111,6 +129,7 @@ def main():
     setup_logging()
     logger = get_logger("main")
     logger.info(f"Version {__version__}")
+    _startzeit(logger, "Programmteile geladen")
 
     # Ggf. uebergebener Pfad aus Kommandozeile (Explorer-Kontextmenue):
     # entweder ein Ordner ODER eine .pdf-Datei.
@@ -156,6 +175,13 @@ def main():
 
     # Anwendung erstellen
     app = QApplication(sys.argv)
+
+    # Single-Instance-Server sofort starten (Issue #543): Ein zweiter Start waehrend
+    # eines langsamen ersten (Erstpruefung durch Windows Defender) holt dann nur dieses
+    # Programm nach vorn, statt ein zweites mit eigenem Assistenten zu oeffnen.
+    # Spaetere Aufrufe (Explorer-Kontextmenue) kommen als folder_received-Signal an.
+    instance_server = SingleInstanceServer()
+    instance_server_laeuft = instance_server.start()
 
     # Standardknoepfe ("Ja"/"Nein"/"Abbrechen") in der Sprache der Oberflaeche (Issue #410)
     try:
@@ -232,6 +258,7 @@ def main():
 
     # Hauptfenster erstellen
     window = MainWindow()
+    _startzeit(logger, "Hauptfenster gebaut")
 
     # Haenger sichtbar machen (Issue #407): steht die Oberflaeche laenger als 10 s still,
     # kommt der Aufrufstapel ins Protokoll. Erst ab hier, damit der Programmstart nicht zaehlt.
@@ -242,11 +269,9 @@ def main():
     except Exception as e:
         logger.debug(f"Haenger-Waechter nicht gestartet: {e}")
 
-    # Single-Instance-Server starten: spaetere Aufrufe (Explorer-
-    # Kontextmenue) kommen als folder_received-Signal hier an.
-    instance_server = SingleInstanceServer(window)
-    if instance_server.start():
-        instance_server.folder_received.connect(window.handle_external_path)
+    # Pfade, die waehrend des Starts ankamen, jetzt nachreichen (Issue #543)
+    if instance_server_laeuft:
+        instance_server.verbinden(window.handle_external_path)
 
     # Wurde ein Pfad als Argument uebergeben (Erststart aus dem
     # Explorer), den Scan-Ordner setzen. Ist das Argument eine PDF,
@@ -261,6 +286,7 @@ def main():
     # Hauptfenster anzeigen (unter dem SplashScreen)
     window.show()
     app.processEvents()
+    _startzeit(logger, "Hauptfenster sichtbar")
 
     # SplashScreen schliessen wenn Thumbnails geladen sind.
     # Safety-Fallback: spaetestens nach 15s schliessen, falls z.B. kein

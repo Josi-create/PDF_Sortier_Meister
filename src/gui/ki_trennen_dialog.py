@@ -32,7 +32,7 @@ from src.core import ki_trennen
 from src.core.ki_trennen import Teil
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 BILD_HOEHE = 96
 SPALTE_SEITEN, SPALTE_NAME = 0, 1

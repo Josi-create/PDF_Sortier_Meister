@@ -73,3 +73,20 @@ def test_einstellung_finden_braucht_bezug_in_frage_oder_quelle():
 def test_koennte_einstellung_sein_vorpruefung():
     assert koennte_einstellung_sein("Wo aktiviere ich SQL?", "")
     assert not koennte_einstellung_sein("Was macht der Button Speichern?", "Speichert das Dokument.")
+
+
+def test_zusammengesetztes_wort_wird_nicht_durch_seine_teile_haeufig():
+    # „Programm“ steht in vielen Gruppen; das Feld „Scanprogramm“ muss trotzdem gewinnen
+    orte = [
+        EinstellungsOrt("Allgemein", "Scannen", ["Scanprogramm", "Neue Scans landen in"]),
+        EinstellungsOrt("Allgemein", "PDF öffnen", ["Programm"]),
+        EinstellungsOrt("Allgemein", "Sprache", ["Gilt nach dem Neustart des Programms"]),
+        EinstellungsOrt("Erweitert", "Unterstützen", ["Das Programm unterstützen"]),
+        EinstellungsOrt("Erweitert", "Debug", ["Programm zurücksetzen"]),
+        EinstellungsOrt("Erweitert", "Updates", ["Beim Programmstart auf neue Versionen prüfen"]),
+        EinstellungsOrt("Erweitert", "Cache", ["Cache über Programmende hinaus speichern"]),
+        EinstellungsOrt("Suche", "Speicherort", ["Daten des früheren Programms übernehmen"]),
+        EinstellungsOrt("Suche", "Mails", ["Outlook und andere Mailprogramme…"]),
+    ]
+    fund = einstellung_finden("Wo stelle ich das Scanprogramm ein?", orte)
+    assert fund == EinstellungsFund("Allgemein", "Scannen", "Scanprogramm")

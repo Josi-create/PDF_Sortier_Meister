@@ -50,6 +50,15 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Trennlinien:** Die Linie zwischen den Vorschlägen und dem Ordnerbaum lässt sich ziehen. Beim
   Loslassen rastet sie auf eine ganze Reihe von Kacheln ein. Die Linie zwischen der linken Spalte
   und der Mitte rastet so ein, dass links ganze Kachelspalten Platz haben.
+- **Ordner suchen:** Im Feld „Ordner suchen (z. B. Zeugn*) oder Pfad eingeben“ über dem
+  Ordnerbaum tippst du einen Teil des Ordnernamens. Ein ganzer Pfad geht auch, ebenso ein
+  Netzwerkpfad wie `\\server\freigabe\…`. Darunter lassen sich seine Unterordner durchklicken;
+  liegt er noch nicht unter deinen Zielordnern, nimmt ihn die Zeile mit ➕ auf.
+- **Netzlaufwerke:** Scan-Ordner und Zielordner dürfen auf einem Netzlaufwerk (`Z:\`) oder einer
+  Freigabe (`\\server\freigabe`) liegen; du trägst sie ein wie jeden anderen Ordner. Antwortet
+  das Laufwerk gerade nicht, wartet PDFSM nur kurz, statt stehen zu bleiben. Der Zielordner
+  bleibt eingetragen und steht grau mit „⚠ … (nicht erreichbar)“ am Ende des Ordnerbaums.
+  Sobald das Laufwerk wieder antwortet, lädt PDFSM ihn von selbst nach.
 
 ## Zuletzt verschoben nach
 
@@ -72,7 +81,8 @@ gelb auf, wenn er sich ändert.
 - **Rechtsklick auf eine PDF-Kachel:** Das Menü hat fünf Gruppen, durch Linien getrennt. Oben
   das Ansehen („PDF öffnen“, „Im Explorer anzeigen“, „Pfad kopieren“), dann die Datei
   („Umbenennen...“, „Verschieben nach...“, „Kopie erstellen“), dann alles, was die Seiten ändert
-  (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „Drehen“; siehe [Stapeln, Trennen und
+  (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „PDF bearbeiten (LibreOffice)…“, „Drehen“;
+  siehe [Stapeln, Trennen und
   Seiten](04-stapeln-trennen.md)), dann die Texterkennung („OCR neu durchführen“, „OCR
   wiederholen mit …“, „Handschrift mit KI entziffern (Bilderkennung)“) und ganz unten das
   Löschen.
@@ -94,6 +104,14 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
   Papierkorb“ wirft sie weg; die vorhandene Datei bleibt, wo sie ist.
 - **Aufräumen:** **Extras › Doppelte Dateien suchen …** findet gleiche Dateien im geöffneten
   Ordner und seinen Unterordnern.
+- **In der ganzen Ablage:** **Extras › Doppelte in der ganzen Ablage suchen …** findet gleiche
+  Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Mails
+  zählen nicht mit, und ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
+  Indexlauf geändert wurden, fehlen in der Liste.
+- In beiden Fenstern setzt du Haken bei den Dateien, die in den Papierkorb sollen; „Je Gruppe
+  alle außer der ältesten markieren“ erledigt das auf einmal. Von jeder Gruppe bleibt mindestens
+  eine Datei. Vor dem Löschen prüft PDFSM jede markierte Datei noch einmal; `Strg+Z` holt sie
+  zurück.
 - **Abschalten:** Unter **Einstellungen › Allgemein › Darstellung** schaltet „Hinweis bei
   doppelten Dateien“ den Streifen, das Zeichen und die Rückfrage ab.
 

@@ -62,6 +62,29 @@ Bilder. Damit löschst, drehst und sortierst du einzelne Seiten:
 
 Vorher legt PDFSM eine Sicherungskopie an; `Strg+Z` holt den alten Stand zurück.
 
+## PDF bearbeiten mit LibreOffice
+
+Text auf einer Seite ändern, etwas schwärzen oder einfügen: Dafür öffnet PDFSM die PDF im
+kostenlosen Programm LibreOffice Draw.
+
+1. **Rechtsklick auf eine Kachel › „PDF bearbeiten (LibreOffice)…“**. Ein Hinweis erklärt den
+   Ablauf, dann öffnet sich die PDF in LibreOffice Draw.
+2. Dort änderst du die Seite.
+3. In LibreOffice **„Datei > Exportieren als PDF…“** wählen, Ordner und Namen so lassen, wie sie
+   vorgeschlagen werden, und das Überschreiben bestätigen.
+
+PDFSM ersetzt dann die PDF durch die neue Fassung und trägt die Metadaten wieder ein; `Strg+Z`
+holt die alte Fassung zurück. LibreOffice arbeitet mit einer Kopie: Bis zum Exportieren bleibt
+deine PDF unverändert. Speicherst du unter einem anderen Namen oder in einem anderen Ordner,
+entsteht dort eine eigene Datei ohne die Metadaten.
+
+- Gescannte Seiten sind Bilder: Du kannst darüber zeichnen oder schreiben, den gescannten Text
+  selbst aber nicht ändern.
+- Ist der Text danach nicht mehr durchsuchbar, sagt das die Statusleiste; dann hilft
+  **Rechtsklick › „OCR neu durchführen“**.
+- Signierte PDFs bleiben unverändert; die bearbeitete Fassung liegt daneben.
+- Fehlt LibreOffice, erklärt ein Hinweis, wo es den kostenlosen Download gibt.
+
 ## Seiten drehen und gerade ausrichten
 
 - **Rechtsklick auf eine Kachel › „Drehen“** dreht die ganze PDF um 90° nach links, 90° nach
@@ -85,6 +108,13 @@ PDF/A-Dateien bleiben unberührt.
 Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbessern** bei „Textebene
 schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;
 einzelne Änderungen lassen sich zurücknehmen.
+
+Auch Text, den die KI aus Handschrift entziffert hat, kann als Textebene in die PDF: Nach
+**Rechtsklick › „Handschrift mit KI entziffern (Bilderkennung)“** zeigt das Fenster
+„Handschrift entziffert“ das Kästchen „Auch als Textebene in die PDF legen“. Es ist anfangs
+gesetzt, und PDFSM merkt sich deine Wahl. Mit „Als Text übernehmen“ wird die Ebene geschrieben,
+mit denselben Sicherungen wie oben; `Strg+Z` nimmt sie zurück. Die einzelnen Wörter liegen dabei
+nicht genau an ihrer Stelle im Bild: Suchen und Kopieren gehen, punktgenaues Markieren nicht.
 
 ## Bilder und Office-Dateien umwandeln
 

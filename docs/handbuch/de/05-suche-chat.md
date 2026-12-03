@@ -25,7 +25,8 @@ sofort ein, „Kompletten Lauf starten“ alle eingerichteten Ordner, Laufwerke 
 Fundstelle hervorgehoben und mit Seite; die Vorschau springt auf die Trefferseite. Filter gibt es
 nach Typ, Ordner, Zeitraum und den PDFSM-Metadaten (Steuerjahr, Kategorie, Korrespondent,
 Schlagwort, Betrag). Die Auswahl „Sortierung:“ ordnet nach Relevanz, Datum oder dem Datum im
-Dateinamen.
+Dateinamen. Ist die Fristen-Erkennung eingeschaltet, gibt es dazu den Filter „Frist in den
+nächsten 30 Tagen“ (siehe [Sortieren und Benennen](03-sortieren.md)).
 
 Suchsyntax:
 
@@ -119,6 +120,9 @@ stützt sich dann auf dieses Handbuch und nicht auf deine Dokumente.
 
 - Ohne eingerichtete KI zeigt der Chat die passende Stelle des Handbuchs als Text.
 - Steht im Handbuch nichts dazu, sagt der Chat das und bietet „Handbuch öffnen“ an.
+- Fragst du nach einer Einstellung oder verweist die Antwort auf eine, steht darunter „In den
+  Einstellungen zeigen: …“. Ein Klick öffnet die Einstellungen am passenden Reiter und rahmt die
+  Stelle rot ein.
 - Jede Frage steht für sich; der Chat bezieht sich hier nicht auf die Fragen davor.
 - Die gewählte PDF spielt dabei keine Rolle. Sie gilt wieder als Bezug, sobald du mit ✕ beendet
   hast.
@@ -131,9 +135,14 @@ diesem Rechner erreichbar und startet auf Wunsch bei der Anmeldung.
 ## KI-Assistenten (MCP)
 
 Programme wie Claude Code, Claude Desktop oder Hermes Agent können den Suchindex direkt
-durchsuchen. Eingerichtet wird das unter **Einstellungen › Suche › KI-Assistenten (MCP)**: Dort
-steht je Assistent, ob er installiert und eingerichtet ist, mit einem Knopf zum Einrichten.
-Danach den Assistenten neu starten. Alle Werkzeuge lesen nur; keines verschiebt oder ändert
-etwas. Bei einem Treffer sieht der Assistent auch die Notiz, die du dem Dokument gegeben hast.
+durchsuchen. Eingerichtet wird das unter **Einstellungen › Suche › KI-Assistenten (MCP)**: Für
+Claude Code, Claude Desktop und Hermes Agent steht dort, ob sie installiert und eingerichtet
+sind, mit einem Knopf zum Einrichten. Für jeden anderen MCP-fähigen Assistenten (z. B. OpenClaw)
+kopiert „Einrichtungs-Prompt kopieren“ bei „Andere Assistenten:“ einen fertigen Text in die
+Zwischenablage. Füge ihn in den Assistenten ein; er trägt den Dienst dann selbst ein und prüft
+ihn mit einer Suche. Der Text enthält nur den Startbefehl auf diesem Rechner, keine
+persönlichen Angaben und keine Schlüssel. Danach den Assistenten neu starten. Alle Werkzeuge
+lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Assistent auch die
+Notiz, die du dem Dokument gegeben hast.
 
 Weiter: [KI-Anbieter](06-ki.md)

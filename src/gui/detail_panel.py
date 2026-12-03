@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
     QToolButton,
 )
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 from src.core import datum_eingabe
 from src.core import fristen
@@ -180,6 +180,53 @@ class _CategoryCombo(QComboBox):
         self.setEditText(current)
         self.lineEdit().blockSignals(False)
         self.blockSignals(False)
+
+
+def _ohne_absetzbar(gelernt: Optional[dict]) -> Optional[dict]:
+    """Issue #511: "Absetzbar" wird nicht je Absender vorbelegt - jeder Beleg wird einzeln entschieden."""
+    if not gelernt:
+        return gelernt
+    return {k: v for k, v in gelernt.items() if k != "steuerlich_absetzbar"}
+
+
+class _AbsetzbarCombo(QComboBox):
+    """Feld "Absetzbar" (Issue #511): leer, ja, teilweise, nein.
+
+    Nach aussen wie ein QLineEdit (``text``/``setText``/``clear``/``textChanged``);
+    ``text()`` liefert den gespeicherten Wert ("ja", "teilweise", "nein" oder ""),
+    nicht die angezeigte (ggf. uebersetzte) Beschriftung.
+    """
+
+    textChanged = pyqtSignal(str)
+    WERTE = ("", "ja", "teilweise", "nein")
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        beschriftung = {"": "", "ja": tr("ja"), "teilweise": tr("teilweise"), "nein": tr("nein")}
+        for wert in self.WERTE:
+            self.addItem(beschriftung[wert], wert)
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.currentIndexChanged.connect(lambda _i: self.textChanged.emit(self.text()))
+
+    def text(self) -> str:
+        return str(self.currentData() or "")
+
+    def setText(self, text: str) -> None:
+        wert = str(text or "").strip()
+        while self.count() > len(self.WERTE):  # fremden Wert des vorigen Dokuments entfernen
+            self.removeItem(self.count() - 1)
+        idx = self.findData(wert.lower())
+        if idx < 0:  # fremder Wert aus der Datei (anderes Programm): sichtbar lassen, nicht verlieren
+            self.addItem(wert, wert)
+            idx = self.count() - 1
+        self.setCurrentIndex(idx)
+
+    def clear(self) -> None:  # nur die Auswahl, nicht die Liste
+        self.setCurrentIndex(0)
+
+    def setPlaceholderText(self, text: str) -> None:
+        pass  # leer bedeutet "nicht angegeben"
 
 
 class DetailPanel(QWidget):
@@ -453,6 +500,7 @@ class DetailPanel(QWidget):
             ("mwst_satz", tr("MwSt-Satz")),
             ("iban", "IBAN"),
             ("einheit", tr("Einheit")),  # Issue #257
+            ("steuerlich_absetzbar", tr("Absetzbar")),  # Issue #511
             ("frist", tr("Frist")),  # Issue #393: eigene Zeile mit Text und Knopf, nur bei eingeschaltetem Schalter
             ("schlagwoerter", tr("Schlagwörter")),  # Issue #231
             ("description", tr("Zusammenfassung")),
@@ -460,6 +508,9 @@ class DetailPanel(QWidget):
         ]
         # alle ausser Schlagwoertern, Zusammenfassung und Notiz (die laufen ueber die volle Breite)
         single_count = len(metadata_fields) - 3
+        # Die Frist (letztes Einzelfeld) steht immer in einer eigenen Zeile unter den Paaren
+        frist_row = single_count // 2  # = Zeilen fuer die uebrigen (single_count - 1) Felder, aufgerundet
+        block_row = frist_row + 1  # Schlagwoerter, darunter Zusammenfassung und Notiz
         # Kurze Erklärung je Feld (Issue #51) - hilft neuen Nutzern, die
         # Bedeutung der Metadaten-Felder ohne Nachfragen zu verstehen.
         field_tooltips = {
@@ -481,6 +532,10 @@ class DetailPanel(QWidget):
                 "Beim Ablegen merkt sich das Programm den Ordner dieser Einheit.")
             ),
             "steuerjahr": tr("Steuerjahr, dem dieses Dokument zugeordnet wird."),
+            "steuerlich_absetzbar": (
+                tr("Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt den\n"
+                "Bruttobetrag bei „ja“ unter „Summe absetzbar“, bei „teilweise“ in einer eigenen Spalte.")
+            ),
             "frist": (
                 tr("Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\n"
                 "Die KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\n"
@@ -501,7 +556,7 @@ class DetailPanel(QWidget):
 
         # Zweispaltig, damit unten mehr Platz fuer die PDF-Vorschau bleibt:
         # Datum|Steuerjahr, Kategorie|Korrespondent, Netto|Brutto, Waehrung|MwSt,
-        # IBAN|Einheit, Frist (Issue #393, volle Breite); Schlagwoerter und Zusammenfassung
+        # IBAN|Einheit, Absetzbar (Issue #511), Frist (Issue #393, volle Breite); Schlagwoerter und Zusammenfassung
         # laufen ueber die volle Breite.
         grid = QGridLayout()
         grid.setHorizontalSpacing(6)
@@ -526,20 +581,23 @@ class DetailPanel(QWidget):
                     input_field.setFixedHeight(58)  # drei Zeilen
                 label.setAlignment(Qt.AlignmentFlag.AlignTop)
                 # unter den Paaren und den Schlagwoertern; die Notiz unter der Zusammenfassung
-                row_idx = (single_count + 1) // 2 + (2 if field_key == "notiz" else 1)
+                row_idx = block_row + (2 if field_key == "notiz" else 1)
                 grid.addWidget(label, row_idx, 0)
                 grid.addWidget(input_field, row_idx, 1, 1, 3)
             elif field_key == "schlagwoerter":
                 input_field = SchlagwortFeld()
                 input_field.setPlaceholderText(tr("z. B. Steuer/Werbungskosten, Haus"))
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
-                row_idx = (single_count + 1) // 2  # unter den Paaren
+                row_idx = block_row  # unter den Paaren und der Frist
                 grid.addWidget(label, row_idx, 0)
                 grid.addWidget(input_field, row_idx, 1, 1, 3)
             else:
                 if field_key == "subject":
                     input_field = _CategoryCombo()  # Aufklappliste (Issue #110)
                     # Issue #381: Scrollen ueber das Feld hinweg aendert die Kategorie nicht
+                    mausrad_schuetzen(input_field)
+                elif field_key == "steuerlich_absetzbar":
+                    input_field = _AbsetzbarCombo()  # Issue #511
                     mausrad_schuetzen(input_field)
                 else:
                     input_field = QLineEdit()
@@ -551,8 +609,10 @@ class DetailPanel(QWidget):
                     input_field.textChanged.connect(self._on_date_field_changed)
                     input_field.editingFinished.connect(self._normalize_date_field)
                 row_idx, col = divmod(idx, 2)
-                # Ein letztes einzelnes Feld ohne Partner liefe ueber die volle Breite
-                span = 3 if (col == 0 and idx == single_count - 1) else 1
+                # Die Frist laeuft in ihrer eigenen Zeile ueber die volle Breite
+                span = 1
+                if field_key == "frist":
+                    row_idx, col, span = frist_row, 0, 3
                 grid.addWidget(label, row_idx, col * 2)
                 if field_key == "buchungsdatum":
                     # Feld + graue Deutung darunter (Issue #161)
@@ -793,7 +853,7 @@ class DetailPanel(QWidget):
             if korrespondent:
                 try:
                     from src.utils.database import get_database
-                    learned = get_database().get_korrespondent_metadata(korrespondent)
+                    learned = _ohne_absetzbar(get_database().get_korrespondent_metadata(korrespondent))
                     if learned:
                         self._metadata.update(learned)
                         self._has_learned_overrides = True
@@ -1293,6 +1353,7 @@ class DetailPanel(QWidget):
             "waehrung": pdf_meta.waehrung,
             "mwst_satz": pdf_meta.mwst_satz,
             "steuerjahr": pdf_meta.steuerjahr,
+            "steuerlich_absetzbar": pdf_meta.steuerlich_absetzbar,  # Issue #511
             "description": pdf_meta.description,
             "schlagwoerter": pdf_meta.schlagwoerter,
             "notiz": pdf_meta.notiz,  # Issue #298
@@ -2338,7 +2399,7 @@ class DetailPanel(QWidget):
                     if korr:
                         try:
                             from src.utils.database import get_database
-                            learned = get_database().get_korrespondent_metadata(korr)
+                            learned = _ohne_absetzbar(get_database().get_korrespondent_metadata(korr))
                             if learned:
                                 for lk, lv in learned.items():
                                     w = self._metadata_inputs.get(lk)

@@ -61,6 +61,29 @@ delete, rotate and reorder single pages:
 
 PDFSM makes a backup copy first; `Ctrl+Z` brings back the previous state.
 
+## Editing a PDF with LibreOffice
+
+To change text on a page, black something out or insert something, PDFSM opens the PDF in the
+free program LibreOffice Draw.
+
+1. **Right-click a tile › "Edit PDF (LibreOffice)…"**. A notice explains the steps, then the PDF
+   opens in LibreOffice Draw.
+2. Change the page there.
+3. In LibreOffice, choose **"File > Export as PDF…"**, keep the suggested folder and file name,
+   and confirm overwriting.
+
+PDFSM then replaces the PDF with the new version and writes the metadata back; `Ctrl+Z` brings
+back the previous version. LibreOffice works on a copy: your PDF stays unchanged until you
+export. If you save under a different name or in a different folder, you get a separate file
+there without the metadata.
+
+- Scanned pages are images: you can draw or write on top of them, but you cannot change the
+  scanned text itself.
+- If the text is no longer searchable afterwards, the status bar says so; then use
+  **right-click › "Redo OCR"**.
+- Signed PDFs stay unchanged; the edited version is placed next to them.
+- If LibreOffice is missing, a notice explains where to get the free download.
+
 ## Rotating and straightening pages
 
 - **Right-click a tile › "Rotate"** rotates the whole PDF by 90° counterclockwise, 90° clockwise
@@ -82,6 +105,13 @@ copy is made first. Signed, encrypted and PDF/A files are left untouched.
 
 You set this under **Settings › Search › Improve scanned PDFs** at "Write text layer:". There,
 "Show changed PDFs / undo…" lists all changed PDFs; single changes can be taken back.
+
+Text that the AI deciphered from handwriting can also go into the PDF as a text layer: after
+**right-click › "Decipher handwriting with AI (image recognition)"**, the "Handwriting
+deciphered" window has the box "Also embed as a text layer in the PDF". It is ticked at first,
+and PDFSM remembers your choice. "Use as text" writes the layer, with the same safeguards as
+above; `Ctrl+Z` takes it back. The single words are not placed exactly where they are in the
+image: searching and copying work, precise highlighting does not.
 
 ## Converting images and Office files
 
