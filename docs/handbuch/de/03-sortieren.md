@@ -36,13 +36,15 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 
 Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
 Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung oder
-Verbrauchsstelle, zu der das Dokument gehört), Schlagwörter, Zusammenfassung und Notiz. PDFSM
-**notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was auf den Seiten
-steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
+Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Schlagwörter, Zusammenfassung und
+Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
+auf den Seiten steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
 landen sie im Suchindex.
 
 - Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
-  generieren“ fragt die KI noch einmal.
+  generieren“ fragt die KI noch einmal. Einen Nettobetrag übernimmt PDFSM nur, wenn das Dokument
+  einen ausweist oder Brutto und Netto zu einem üblichen Steuersatz passen. Als Einheit gilt eine
+  genannte Verbrauchsstelle oder Lieferanschrift, nicht die Anschrift des Absenders.
 - Notiert werden die Felder beim Verschieben in einen Zielordner. Soll die PDF bleiben, wo sie
   ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
 - Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie wird von
@@ -103,9 +105,13 @@ Damit PDFSM dich selbst nicht für den Korrespondenten hält, trägst du deinen 
 
 **Extras › Steuerauswertung...** zeigt je Steuerjahr und Kategorie die Anzahl der Dokumente und
 die Summen brutto, netto und absetzbar. Grundlage sind alle sortierten Dokumente, bei denen ein
-Steuerjahr gespeichert ist. Ob ein Beleg absetzbar ist, wählen Sie vor dem Ablegen im
-Detailbereich im Feld **„Absetzbar“** (ja, teilweise oder nein); mit „Metadaten speichern“ wird
-die Angabe am Dokument notiert.
+Steuerjahr gespeichert ist. Gezählt wird, was beim Ablegen in einen Zielordner bei den Metadaten
+steht: Steuerjahr, Beträge, Kategorie und Absetzbar.
+
+Ob ein Beleg absetzbar ist, wählst du vor dem Ablegen im Feld **„Absetzbar“** (ja, teilweise
+oder nein). Das Feld zeigt den Wert, der schon am Dokument notiert ist. Die KI füllt es nicht
+aus, und PDFSM übernimmt es auch nicht vom letzten Beleg desselben Absenders: Jeden Beleg
+entscheidest du selbst. Mit „Metadaten speichern“ wird die Angabe am Dokument notiert.
 
 - **„Summe absetzbar“** enthält nur Belege, die als absetzbar markiert sind.
 - **„Summe teilweise absetzbar“** nennt den Bruttobetrag der Belege, die als „teilweise“

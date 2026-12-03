@@ -25,7 +25,9 @@ On first start, a wizard guides you through the setup:
 3. **AI assistant (optional):** The wizard checks the graphics card and recommends a local model
    or a cloud provider. Sorting works without AI, too.
 4. Depending on the provider: **set up Ollama** or enter the **API key**.
-5. **Document search (optional):** folders and drives to be searched.
+5. **Document search:** On the first setup, "Enable document search" is already ticked, and
+   only the scan and target folders are ticked. Further folders and drives are listed below
+   without a tick. If you do not want search, untick it.
 
 You can run the wizard again at any time via **Tools › Setup wizard...**.
 

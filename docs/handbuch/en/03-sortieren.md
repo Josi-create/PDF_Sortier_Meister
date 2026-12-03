@@ -35,12 +35,14 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 
 Below the file name, the middle column has the fields Date, Tax year, Category, Correspondent,
 Net amount, Gross amount, Currency, VAT rate, IBAN, Unit (the flat or point of consumption the
-document belongs to), Tags, Summary and Note. PDFSM **keeps them with the document**: as
+document belongs to), Deductible, Tags, Summary and Note. PDFSM **keeps them with the document**: as
 metadata of the file (XMP, an ISO standard). What is on the pages stays unchanged. The data
 survives copying and moving. In addition it goes into the search index.
 
 - With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the
-  AI again.
+  AI again. PDFSM only keeps a net amount if the document states one or if gross and net match a
+  usual VAT rate. As the unit, a named point of consumption or delivery address counts, not the
+  sender's address.
 - The fields are kept with the document when you move the PDF to a target folder. If the PDF
   should stay where it is, use "Save metadata" or "Rename + save metadata".
 - The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It is kept with the
@@ -100,8 +102,13 @@ Personal data**.
 
 **Tools › Tax report...** shows, for each tax year and category, the number of documents and the
 gross, net and deductible totals. It is based on all sorted documents that have a tax year
-saved. Whether a document is deductible is chosen before filing in the detail area, in the field
-**"Deductible"** (yes, partly or no); "Save metadata" notes it on the document.
+saved. It counts what the metadata say when you file the document in a target folder: tax year,
+amounts, category and Deductible.
+
+Whether a document is deductible is chosen before filing, in the field **"Deductible"** (yes,
+partly or no). The field shows the value already noted on the document. The AI does not fill it
+in, and PDFSM does not take it over from the last document of the same sender: you decide for
+each document yourself. "Save metadata" notes it on the document.
 
 - **"Deductible total"** only contains documents marked as deductible.
 - **"Partly deductible total"** gives the gross amount of the documents marked as "partly"

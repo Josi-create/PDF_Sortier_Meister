@@ -60,7 +60,11 @@ Sehr hilfreich ist die Protokolldatei `logs\pdf_sortier_meister.log` im Datenord
 liegen meine Daten?“). Den vollen Pfad zeigt auch das Fenster „Hintergrund-Analyse“ in der Zeile
 „Log-Datei:“; es öffnet sich mit einem Doppelklick auf die KI-Anzeige rechts unten in der
 Statusleiste. Meist reichen die letzten 30 bis 50 Zeilen. Die Datei enthält Dateinamen; sieh die
-Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst.
+Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst. Teile von API-Schlüsseln, die mit
+`sk-` beginnen (OpenAI, OpenRouter, Anthropic), schreibt PDFSM nur als `sk-***` hinein.
+
+Dauert der Programmstart lange, steht im Protokoll bei jedem Start, nach wie vielen Sekunden
+die Programmteile geladen, das Hauptfenster gebaut und sichtbar war (Zeilen „Start: …“).
 
 Reagiert das Fenster länger als 10 Sekunden nicht („Keine Rückmeldung“), schreibt PDFSM von
 selbst ins Protokoll, an welcher Stelle im Programm es gerade steht, und danach, wie lange der
