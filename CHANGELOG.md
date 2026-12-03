@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Intern
+- **Englische Übersetzungsdatei aufgeräumt** (#456): `en.po` steht jetzt in der Reihenfolge, die
+  das Übersetzungswerkzeug schreibt. An den Übersetzungen ändert sich nichts; zwei Einträge für
+  Texte, die es im Programm nicht mehr gibt, sind weggefallen. Ein Test hält die Reihenfolge
+  fest, damit gleichzeitige Änderungen an den Übersetzungen nicht mehr aneinandergeraten.
+
 ## [0.34.0] - 2026-12-03
 
 ### Neu
