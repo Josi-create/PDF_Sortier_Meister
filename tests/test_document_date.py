@@ -141,3 +141,54 @@ def test_bezugsjahr_nicht_erkannt(text):
 def test_bezugsjahr_erste_nennung_zaehlt():
     text = "Bescheid für 2020 über Einkommensteuer\nVorauszahlungen zur Einkommensteuer 2023"
     assert bezugsjahr(text) == 2020
+
+
+# --- Abrechnungsjahr (Issue #541) ----------------------------------------------
+
+# Text der Demo-Stromabrechnung (Tesseract deu+eng), Briefdatum im Folgejahr
+STROMABRECHNUNG = """Stadtwerke Musterstadt GmbH
+Am Wasserturm 3 - 12345 Musterstadt
+Herrn Datum: 31.01.2026
+Max Mustermann
+Jahresabrechnung Strom 2025
+Vertragskonto 400 123 456
+Verbrauchsstelle: Lindenstraße 8, 12345 Musterstadt
+Abrechnungszeitraum 01.01.2025 bis 31.12.2025
+für Ihre Verbrauchsstelle haben wir den Stromverbrauch des Jahres 2025 abgerechnet.
+Verbrauch 3.180 kWh 1.116,63 EUR
+Summe Stromkosten brutto 1.259,43 EUR
+"""
+
+
+@pytest.mark.parametrize("text, jahr", [
+    (STROMABRECHNUNG, 2025),
+    ("Jahresabrechnung Gas 2024", 2024),
+    ("Nebenkostenabrechnung für 2024\nMusterstadt, 12.05.2025", 2024),
+    ("Betriebskostenabrechnung für das Jahr 2023", 2023),
+    ("Heizkostenabrechnung 2025", 2025),
+    ("Abrechnungsjahr: 2023", 2023),
+    ("Abrechnung Wasser 2022", 2022),
+    ("Datum 31.01.2026\nAbrechnungszeitraum 01.01.2025 bis 31.12.2025", 2025),
+    ("Abrechnungszeitraum: 01.01.2025 - 31.12.2025", 2025),
+    ("Zeitraum vom 15.01.2025 bis 31.12.2025", 2025),
+])
+def test_bezugsjahr_aus_abrechnung(text, jahr):
+    assert bezugsjahr(text) == jahr
+
+
+@pytest.mark.parametrize("text", [
+    # Ein Monat sagt nichts ueber das Steuerjahr (bezahlt wird vielleicht im Januar)
+    "Rechnung vom 10.01.2026\nLeistungszeitraum 01.12.2025 bis 31.12.2025",
+    # Ueber den Jahreswechsel: mehrdeutig
+    "Abrechnungszeitraum 15.01.2025 bis 14.01.2026",
+    "Betriebskostenabrechnung 2024-03-01",
+    "Lohnabrechnung Dezember 2025",
+    "Abrechnung vom 31.01.2026",
+])
+def test_bezugsjahr_nicht_aus_abrechnung(text):
+    assert bezugsjahr(text) is None
+
+
+def test_bezugsjahr_frueheste_nennung_ueber_alle_regeln():
+    text = "Nebenkostenabrechnung 2024\nEinkommensteuer 2023"
+    assert bezugsjahr(text) == 2024
