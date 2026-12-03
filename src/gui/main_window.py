@@ -4070,6 +4070,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     metadata.mwst_satz = dialog_metadata["mwst_satz"]
                 if dialog_metadata.get("steuerjahr"):
                     metadata.steuerjahr = dialog_metadata["steuerjahr"]
+                if dialog_metadata.get("steuerlich_absetzbar"):  # Issue #511
+                    metadata.steuerlich_absetzbar = dialog_metadata["steuerlich_absetzbar"]
                 if dialog_metadata.get("description"):
                     metadata.description = dialog_metadata["description"]
                 if "schlagwoerter" in dialog_metadata:

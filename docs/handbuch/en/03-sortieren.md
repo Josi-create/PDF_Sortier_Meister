@@ -100,7 +100,8 @@ Personal data**.
 
 **Tools › Tax report...** shows, for each tax year and category, the number of documents and the
 gross, net and deductible totals. It is based on all sorted documents that have a tax year
-saved.
+saved. Whether a document is deductible is chosen before filing in the detail area, in the field
+**"Deductible"** (yes, partly or no); "Save metadata" notes it on the document.
 
 - **"Deductible total"** only contains documents marked as deductible.
 - **"Partly deductible total"** gives the gross amount of the documents marked as "partly"
