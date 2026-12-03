@@ -543,3 +543,12 @@ def ollama_kontext_ohne_rechner(monkeypatch):
     monkeypatch.setattr(ollama_kontext, "geladener_kontext", lambda *a, **k: 0)
     yield
     ollama_kontext.zuruecksetzen()
+
+
+@pytest.fixture(autouse=True)
+def openrouter_ohne_modellliste(monkeypatch):
+    """Kein Test fragt die Modellliste von OpenRouter im Netz ab: Bildfaehigkeit folgt in
+    Tests der Namensregel. Tests der Metadaten setzen ``_EINGABEARTEN`` selbst zurueck."""
+    from src.ml import openrouter_provider
+
+    monkeypatch.setattr(openrouter_provider, "_EINGABEARTEN", {})
