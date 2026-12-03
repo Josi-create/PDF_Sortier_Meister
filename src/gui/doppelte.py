@@ -40,7 +40,7 @@ from src.core.file_manager import PapierkorbNichtVerfuegbar
 from src.i18n import tr
 from src.utils.netzpfad import erreichbar
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 # In Tests abgeschaltet (tests/conftest.py): Viele Tests legen mehrere Dateien mit
 # demselben Inhalt an; sie sollen weder Hinweise noch Rueckfragen ausloesen. Die Tests

@@ -748,7 +748,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     detected_date=None,
                 )
         except Exception as e:  # noqa: BLE001 - Lernen ist Zusatz
-            logging.getLogger(__name__).debug(f"Umbenennung aus dem Chat nicht gelernt: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Umbenennung aus dem Chat nicht gelernt: {e}")
         if self.detail_panel.get_current_pdf() == pfad:
             self.detail_panel._current_pdf = neu
             self.detail_panel.header_setzen(neu)
@@ -805,7 +805,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.display_suggestions(suggestions)
             self.folder_tree.set_suggestion_folders([s.folder_path for s in suggestions])
         except Exception as e:  # noqa: BLE001 - Vorschlag ist optional
-            logging.getLogger(__name__).debug(f"Chat-Ordnervorschlag nicht uebernommen: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Chat-Ordnervorschlag nicht uebernommen: {e}")
 
     def _chat_bezug_pfad(self) -> Optional[Path]:
         """Das ausgewaehlte PDF als Bezug fuer den Chat; bei Mehrfachauswahl keins."""
@@ -838,7 +838,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     metadaten = _bezug_metadaten(meta)
                     break
         except Exception as e:  # noqa: BLE001 - Zusatzdaten sind optional
-            logging.getLogger(__name__).debug(f"Chat-Bezug ohne Cache-Daten: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Chat-Bezug ohne Cache-Daten: {e}")
         if not text and ist_auswahl:
             text = self.selected_pdf_text or ""
         vorschlaege: list[str] = []
@@ -1336,7 +1336,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             try:
                 widget = self._erzeuge_pdf_kachel(pdf_path)
             except Exception:  # noqa: BLE001 - eine Kachel darf den Aufbau der uebrigen nicht anhalten
-                logging.getLogger(__name__).exception("Kachel konnte nicht angelegt werden: %s", pdf_path.name)
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").exception("Kachel konnte nicht angelegt werden: %s", pdf_path.name)
                 continue
             self.pdf_layout.addWidget(widget, i // self._grid_cols, i % self._grid_cols)
             self.pdf_widgets.append(widget)
@@ -1896,7 +1896,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             )
             return merge_folder_suggestion(suggestions, vorschlag, bestaetigung=tr("Einheit passt"))
         except Exception as e:  # noqa: BLE001 - Vorschlag ist optional
-            logging.getLogger(__name__).debug(f"Vorschlag aus der Einheit nicht verfuegbar: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Vorschlag aus der Einheit nicht verfuegbar: {e}")
             return list(suggestions)
 
     @staticmethod
@@ -1938,7 +1938,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 return list(suggestions)
             return neuer_ordner.hoechstens_einer_vorne([neu, *suggestions])
         except Exception as e:  # noqa: BLE001 - Vorschlag ist optional
-            logging.getLogger(__name__).debug(f"Neuer-Ordner-Vorschlag nicht verfuegbar: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Neuer-Ordner-Vorschlag nicht verfuegbar: {e}")
             return list(suggestions)
 
     def _vorschlag_text(self, pdf_path: Path) -> str:
@@ -1973,7 +1973,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     break
             merged = merge_folder_suggestion(suggestions, ki)
         except Exception as e:  # noqa: BLE001 - KI-Ordner ist optional
-            logging.getLogger(__name__).debug(f"KI-Ordnervorschlag nicht verfuegbar: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"KI-Ordnervorschlag nicht verfuegbar: {e}")
             return list(suggestions)
         # Phase 3 (Issue #166/#167): Dokumente mit derselben Vertrags-, Zaehler-
         # oder Kundennummer liegen schon in einem Zielordner -> staerkster Beleg,
@@ -1985,7 +1985,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             )
             return merge_folder_suggestion(merged, verknuepft, bestaetigung=tr("verknüpfte Dokumente"))
         except Exception as e:  # noqa: BLE001 - Vorschlag ist optional
-            logging.getLogger(__name__).debug(f"Vorschlag aus verknuepften Dokumenten nicht verfuegbar: {e}")
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Vorschlag aus verknuepften Dokumenten nicht verfuegbar: {e}")
             return merged
 
     @staticmethod
@@ -2356,12 +2356,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             try:
                 listen["schlagwoerter"] = schlagwort_regeln.benutzte()
             except Exception as e:  # noqa: BLE001 - dann fragt das Panel selbst
-                logging.getLogger(__name__).debug(f"Schlagwoerter nicht vorgeladen: {e}")
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Schlagwoerter nicht vorgeladen: {e}")
             timer.step("schlagwoerter")
             try:
                 listen["kategorien"] = self.db.get_top_kategorien(10)
             except Exception as e:  # noqa: BLE001
-                logging.getLogger(__name__).debug(f"Kategorien nicht vorgeladen: {e}")
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Kategorien nicht vorgeladen: {e}")
             timer.step("kategorien")
             timer.done()
             try:
@@ -4869,7 +4869,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 if entry.is_dir() and entry.stat().st_mtime < cutoff:
                     shutil.rmtree(entry)
             except OSError as e:
-                logging.getLogger(__name__).warning(
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").warning(
                     "Alte Stapel-Sicherung nicht entfernt: %s (%s)", entry, e
                 )
 
@@ -7021,7 +7021,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         from src.main import __version__
 
         if error:
-            logging.getLogger(__name__).info("Update-Pruefung fehlgeschlagen: %s", error)
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").info("Update-Pruefung fehlgeschlagen: %s", error)
             if manual:
                 QMessageBox.warning(
                     self,
@@ -7046,7 +7046,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         skipped = self.config.get("update_skipped_version", "")
         if not manual and info.version == skipped:
             # Nutzer hat diese Version bewusst ausgeblendet - nicht nerven.
-            logging.getLogger(__name__).info(
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").info(
                 "Update %s verfuegbar, vom Nutzer uebersprungen", info.version
             )
             return

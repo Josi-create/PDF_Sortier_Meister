@@ -43,7 +43,7 @@ from src.core.pdf_analyzer import thumbnail_vergessen
 from src.gui.kachelbild_warteschlange import kachelbild_warteschlange
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 KONFIG_SCHLUESSEL = "scan_ordner_beobachten"
 

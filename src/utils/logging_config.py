@@ -6,6 +6,7 @@ Logs werden sowohl in die Konsole als auch in eine Datei geschrieben.
 """
 
 import logging
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +17,24 @@ from src.utils.platform_paths import get_app_data_dir
 
 # Globale Logger-Instanz
 _logger: logging.Logger | None = None
+
+# API-Schluessel (OpenAI ``sk-...``, ``sk-proj-...``, OpenRouter ``sk-or-...``,
+# Anthropic ``sk-ant-...``) tauchen gekuerzt in Fehlermeldungen der Anbieter
+# auf. Das Protokoll wird oeffentlich in Issues kopiert, also nie Schluesselteile
+# hineinschreiben (Issue #512).
+_SCHLUESSEL_RE = re.compile(r"\bsk-[A-Za-z0-9_*\-]{3,}")
+
+
+def schluessel_maskieren(text: str) -> str:
+    """Ersetzt Teile von API-Schluesseln im Text durch ``sk-***``."""
+    return _SCHLUESSEL_RE.sub("sk-***", text)
+
+
+class _MaskierenderFormatter(logging.Formatter):
+    """Formatter, der Schluesselteile aus der fertigen Zeile (samt Traceback) entfernt."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return schluessel_maskieren(super().format(record))
 
 
 def get_log_directory() -> Path:
@@ -55,11 +74,11 @@ def setup_logging(
     logger.handlers.clear()
 
     # Format für Log-Nachrichten
-    detailed_format = logging.Formatter(
+    detailed_format = _MaskierenderFormatter(
         "%(asctime)s | %(levelname)-8s | %(name)s:%(lineno)d | %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S"
     )
-    simple_format = logging.Formatter(
+    simple_format = _MaskierenderFormatter(
         "%(levelname)-8s | %(message)s"
     )
 

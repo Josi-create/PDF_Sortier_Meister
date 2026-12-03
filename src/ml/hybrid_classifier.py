@@ -29,7 +29,7 @@ from src.utils.config import get_config
 from src.utils.database import get_database
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 
 def _provider_klassen() -> dict[str, type]:

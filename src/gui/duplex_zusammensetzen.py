@@ -47,7 +47,7 @@ from src.core.pdf_rotate import DrehenNichtMoeglich
 from src.gui.farben import qfarbe, stil
 from src.i18n import tr
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 BILD_BREITE = 150
 BILD_HOEHE = 200
