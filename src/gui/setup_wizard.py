@@ -963,13 +963,20 @@ class ApiKeyPage(QWizardPage):
         return self.key_edit.text().strip()
 
 
+def suche_eingerichtet(config) -> bool:
+    """Wurde die Dokumentensuche schon einmal gespeichert (an oder aus)? (Issue #545)"""
+    roh = config.get("suche", {}) or {}
+    return isinstance(roh, dict) and "aktiv" in roh
+
+
 class SearchPage(QWizardPage):
     """Seite 6: Dokumentensuche - Ordner, Mails, Texterkennung, Hintergrund (Suche-Integration, Phase 3).
 
     Nichts wird ungefragt indiziert (Entscheidung 3): Die Suche ist nur an,
-    wenn der Nutzer sie hier oder in den Einstellungen einschaltet. Vorbelegt
-    sind Scan- und Zielordner; Laufwerke bzw. Benutzerordner und Volumes stehen
-    abwaehlbar darunter. Eine vorhandene PDFsuche laesst sich uebernehmen
+    wenn der Nutzer sie hier oder in den Einstellungen einschaltet. Beim ersten
+    Einrichten ist der Haken gesetzt (Issue #545), der Nutzer sieht ihn auf dieser
+    Seite und kann ihn abwaehlen. Vorbelegt sind nur Scan- und Zielordner;
+    Laufwerke bzw. Benutzerordner und Volumes stehen ohne Haken darunter. Eine vorhandene PDFsuche laesst sich uebernehmen
     (``SearchMigrationDialog``); danach gelten deren Einstellungen.
     """
 
@@ -1033,7 +1040,7 @@ class SearchPage(QWizardPage):
             tr("<b>Datenschutz:</b> Index und erkannter Text liegen in einer lokalen\n"
             "Datenbank, nichts verlässt den Rechner. Dateien werden nur gelesen;\n"
             "einzige Ausnahme ist die Textebene für neue Scans (abschaltbar).\n"
-            "Ohne Ihre Zustimmung wird nichts indiziert. Alles lässt sich später\n"
+            "Indiziert werden nur die Ordner mit Haken. Alles lässt sich später\n"
             "unter <b>Extras &rarr; Einstellungen &rarr; Suche</b> ändern.")
         )
         privacy.setWordWrap(True)
@@ -1082,7 +1089,10 @@ class SearchPage(QWizardPage):
         # hinzugefuegte Ordner nicht verwerfen.
         if self.folders_list.count() == 0:
             self._fill_folders(cfg, [scan, *ziele])
-            self.enable_check.setChecked(cfg.aktiv)
+            # Issue #545: Beim ersten Einrichten ist die Suche an (nur Scan- und Zielordner
+            # haben einen Haken). Wer sie schon eingerichtet oder ausgeschaltet hat, behaelt das.
+            einschalten = cfg.aktiv or not suche_eingerichtet(config)
+            self.enable_check.setChecked(einschalten)
             self.background_check.setChecked(cfg.hintergrund_aktiv if cfg.aktiv else True)
 
         self._mails_moeglich, quellen = plattform.mail_quellen_hinweis()

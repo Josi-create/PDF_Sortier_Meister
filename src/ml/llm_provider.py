@@ -194,6 +194,142 @@ def drop_unsupported_mwst(metadata: dict, document_text: str | None) -> dict:
     return result
 
 
+# Issue #542: Woerter, die einen Nettobetrag im Dokument belegen
+_NETTO_WORDS = re.compile(
+    r"netto|zzgl|zuz(?:ü|ue|u)gl|exkl|excl|\bnet\b|ohne\s+(?:mwst|ust|umsatzsteuer|mehrwertsteuer)"
+    r"|before\s+tax|pre-?tax|subtotal|zwischensumme",
+    re.I,
+)
+# Uebliche Steuersaetze (Prozent) fuer die Probe Brutto/Netto: Deutschland,
+# Nachbarlaender und haeufige EU-Saetze
+_STEUERSAETZE = (0, 2.5, 2.6, 3.8, 5, 5.5, 6, 7, 8.1, 9, 10, 12, 13, 14, 16, 17, 19, 20, 21, 22, 23, 24, 25, 27)
+
+
+def _betrag_zahl(wert) -> Optional[float]:
+    """Betrag aus einer KI-Angabe ("1116.63", "1.116,63 EUR", 1116.63) oder None."""
+    if isinstance(wert, (int, float)):
+        return float(wert)
+    s = re.sub(r"[^0-9.,-]", "", str(wert or ""))
+    if not re.search(r"\d", s):
+        return None
+    if "," in s and "." in s:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        s = s.replace(",", ".") if s.count(",") == 1 else s.replace(",", "")
+    elif s.count(".") > 1:
+        s = s.replace(".", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _passt_zu_steuersatz(netto: float, brutto: float) -> bool:
+    """Liegt Brutto/Netto bei einem ueblichen Steuersatz (auf einen Cent gerundet)?"""
+    for satz in _STEUERSAETZE:
+        if abs(round(netto * (1 + satz / 100), 2) - brutto) <= max(0.02, brutto * 0.0005):
+            return True
+    return False
+
+
+def drop_implausible_netto(metadata: dict, document_text: str | None) -> dict:
+    """Entfernt einen Nettobetrag, den das Dokument nicht ausweist (Issue #542).
+
+    Kleine Modelle nehmen gern einen Einzelposten ("Verbrauch 3.180 kWh 1.116,63 EUR")
+    als Netto. Er bleibt nur, wenn er kleiner als Brutto ist und entweder das Dokument
+    von netto spricht ("netto", "zzgl. MwSt", "excl. VAT") oder Brutto/Netto zu einem
+    ueblichen Steuersatz passt. Ohne Text: unveraendert.
+    """
+    if not isinstance(metadata, dict) or document_text is None:
+        return metadata
+    netto = _betrag_zahl(metadata.get("betrag_netto"))
+    if netto is None:
+        return metadata
+    brutto = _betrag_zahl(metadata.get("betrag_brutto"))
+    if brutto is not None and brutto > 0 and netto > 0:
+        if netto > brutto:
+            plausibel = False
+        elif netto == brutto:
+            plausibel = True  # steuerfrei oder Kleinunternehmer: ein Betrag fuer beides
+        else:
+            plausibel = bool(_NETTO_WORDS.search(document_text)) or _passt_zu_steuersatz(netto, brutto)
+    else:
+        plausibel = bool(_NETTO_WORDS.search(document_text))
+    if plausibel:
+        return metadata
+    result = dict(metadata)
+    del result["betrag_netto"]
+    return result
+
+
+# Issue #542: ausdruecklich genannte Verbrauchsstelle / Lieferanschrift im Text
+_EINHEIT_LABEL_RE = re.compile(
+    r"(?:verbrauchs|liefer|abnahme|entnahme)(?:stelle|anschrift|adresse|ort)"
+    r"|mietobjekt|objektanschrift|\bobjekt|liegenschaft",
+    re.I,
+)
+_EINHEIT_WERT_RE = re.compile(r"\s*:\s*([^\n]+)")
+
+
+def _einheit_im_text(document_text: str) -> str:
+    """Straße und Hausnummer hinter "Verbrauchsstelle:", "Lieferanschrift:" usw. (oder "")."""
+    for m in _EINHEIT_LABEL_RE.finditer(document_text):
+        wert = _EINHEIT_WERT_RE.match(document_text, m.end())
+        if not wert:
+            continue
+        zeile = wert.group(1).strip()
+        # "Lindenstraße 8, 12345 Musterstadt" -> "Lindenstraße 8"
+        zeile = re.split(r",|\s[-–·|]\s|\s+\d{4,5}\s+\S", zeile, maxsplit=1)[0].strip()
+        if re.search(r"[^\W\d_]", zeile) and re.search(r"\d", zeile):
+            return zeile
+    return ""
+
+
+def fix_einheit(metadata: dict, document_text: str | None) -> dict:
+    """Einheit gegen den Text pruefen (Issue #542).
+
+    - Nennt der Text eine Verbrauchsstelle, Lieferanschrift o. ae. mit Doppelpunkt,
+      gilt deren Straße; eine andere Einheit der KI (etwa die Anschrift des
+      Absenders) wird ersetzt. Enthaelt die Angabe der KI diese Straße schon
+      ("Lindenstraße 8 Whg 2"), bleibt sie.
+    - Sonst faellt eine Einheit weg, die nur im Briefkopf (erste drei Zeilen) oder in
+      Zeilen mit dem Namen des Korrespondenten steht: das ist die Anschrift des Absenders.
+    Ohne Text: unveraendert.
+    """
+    if not isinstance(metadata, dict) or document_text is None:
+        return metadata
+    from src.core import einheiten
+
+    ki = einheiten.einheit_schluessel(metadata.get("einheit"))
+    genannt = _einheit_im_text(document_text)
+    if genannt:
+        if ki and einheiten.einheit_schluessel(genannt) in ki:
+            return metadata
+        result = dict(metadata)
+        result["einheit"] = genannt
+        return result
+    if not ki:
+        return metadata
+    zeilen = [z for z in document_text.splitlines() if z.strip()]
+    fundstellen = [i for i, z in enumerate(zeilen) if ki in einheiten.einheit_schluessel(z)]
+    if not fundstellen:
+        return metadata
+    name = str(metadata.get("korrespondent") or "")
+    namenswort = next((w for w in re.findall(r"[^\W\d_]{4,}", name)), "").casefold()
+
+    def absender_zeile(i: int) -> bool:
+        return i < 3 or (bool(namenswort) and namenswort in zeilen[i].casefold())
+
+    if all(absender_zeile(i) for i in fundstellen):
+        result = dict(metadata)
+        del result["einheit"]
+        return result
+    return metadata
+
+
 def normalize_metadata_date(metadata: dict) -> dict:
     """Bringt ``buchungsdatum`` auf ``JJJJ-MM-TT``; Unlesbares faellt weg (Issue #132).
 
@@ -854,13 +990,16 @@ REGELN FÜR DEN DATEINAMEN:
 7. Metadaten nur aus dem Dokument: "mwst" nur, wenn der Steuersatz ausdruecklich im Text
    steht (z.B. "19 % MwSt", "USt 7 %"), sonst UNBEKANNT. Kein Rechnungs-/Beleg-Dokument
    (Brief, Vertrag, Befund, Noten, Anleitung): betrag_netto, betrag_brutto, mwst und iban
-   sind UNBEKANNT. Niemals einen Standardwert raten.
+   sind UNBEKANNT. Niemals einen Standardwert raten. "betrag_netto" nur, wenn das Dokument
+   einen Nettobetrag ausweist (netto, zzgl. MwSt); einzelne Posten wie Verbrauch oder
+   Grundpreis sind kein Nettobetrag.
 8. Einheit: Nennt das Dokument eine Verbrauchsstelle, Lieferanschrift, Abnahmestelle oder ein
    Objekt (z.B. bei Strom, Gas, Wasser, Nebenkosten, Grundsteuer), ist das die "einheit" - sie
    kann von der Rechnungsanschrift abweichen und zählt dann statt dieser. Kurz: Straße,
    Hausnummer und, falls genannt, Wohnung oder Lage (z.B. "Musterweg 5 Whg 2"), ohne PLZ und Ort.
    "einheit_kennung" ist die Zählernummer dieser Einheit, sonst das Vertragskonto bzw. die
    Vertragsnummer. Nennt das Dokument nichts davon: beide UNBEKANNT, nicht aus der Anschrift raten.
+   Die Anschrift des Absenders (Briefkopf, Fußzeile) ist nie die Einheit.
    Weicht die Einheit von der Rechnungsanschrift ab oder gehört das Dokument zu einer oben
    genannten bekannten Einheit des Nutzers, nimm die Wohnung bzw. Lage kurz in den Dateinamen
    auf (z.B. Whg-2), soweit Muster und Beispiele des Nutzers das zulassen.
@@ -1044,9 +1183,9 @@ Antworte AUSSCHLIESSLICH mit einem validen JSON-Objekt im folgenden Format:
 
             # Metadaten-Schluessel vereinheitlichen (beschreibung -> description, ...)
             if "metadata" in data:
-                data["metadata"] = normalize_metadata_frist(normalize_metadata_date(drop_unsupported_mwst(
-                    normalize_llm_metadata(data.get("metadata")), document_text
-                )))
+                metadata = drop_unsupported_mwst(normalize_llm_metadata(data.get("metadata")), document_text)
+                metadata = fix_einheit(drop_implausible_netto(metadata, document_text), document_text)
+                data["metadata"] = normalize_metadata_frist(normalize_metadata_date(metadata))
 
             return data, None
         except json.JSONDecodeError as e:
