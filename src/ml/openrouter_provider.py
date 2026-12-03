@@ -8,7 +8,44 @@ die Basis-URL und das Modell-Mapping gegenüber dem OpenAI-Provider angepasst.
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
+import json
+import threading
+import urllib.request
+
+from src.ml.llm_provider import modell_versteht_bilder
 from src.ml.openai_provider import OpenAIProvider
+
+# Modelle -> Eingabearten (``architecture.input_modalities``) aus GET /api/v1/models,
+# einmal je Programmlauf geladen. ``None`` = noch nicht geladen, ``{}`` = Abruf fehlgeschlagen.
+_EINGABEARTEN: dict[str, list[str]] | None = None
+_EINGABEARTEN_SPERRE = threading.Lock()
+
+
+def _lade_eingabearten(url: str, timeout: float = 5.0) -> dict[str, list[str]]:
+    """Fragt die oeffentliche Modellliste von OpenRouter ab (kein API-Key noetig)."""
+    req = urllib.request.Request(url, headers={"User-Agent": "PDF-Sortmeister"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        daten = json.loads(resp.read().decode("utf-8"))
+    ergebnis: dict[str, list[str]] = {}
+    for m in daten.get("data") or []:
+        mid = str(m.get("id") or "").strip().lower()
+        arten = (m.get("architecture") or {}).get("input_modalities")
+        if mid and isinstance(arten, list):
+            ergebnis[mid] = [str(a).lower() for a in arten]
+    return ergebnis
+
+
+def openrouter_eingabearten(modell: str, url: str = "https://openrouter.ai/api/v1/models") -> list[str] | None:
+    """Eingabearten eines OpenRouter-Modells laut OpenRouter, oder ``None`` (unbekannt / offline)."""
+    global _EINGABEARTEN
+    with _EINGABEARTEN_SPERRE:
+        if _EINGABEARTEN is None:
+            try:
+                _EINGABEARTEN = _lade_eingabearten(url)
+            except Exception:  # noqa: BLE001 - offline o. ae.: Namensregel bleibt
+                _EINGABEARTEN = {}
+        tabelle = _EINGABEARTEN
+    return tabelle.get((modell or "").strip().lower())
 
 
 class OpenRouterProvider(OpenAIProvider):
@@ -67,6 +104,19 @@ class OpenRouterProvider(OpenAIProvider):
         """OpenRouter-IDs werden unverändert durchgereicht ("anbieter/modell")."""
         model = (self.config.model or "").strip()
         return model if model else self.DEFAULT_MODEL
+
+    def supports_vision(self) -> bool:
+        """Bildfaehigkeit nach den Modell-Metadaten von OpenRouter (``input_modalities``).
+
+        Die Namensregel (``modell_versteht_bilder``) kennt neue Modelle wie
+        ``qwen/qwen4-max`` nicht; OpenRouter meldet dort ``["text", "image", ...]``.
+        Nur wenn die Liste nicht erreichbar ist oder das Modell fehlt, gilt die Namensregel.
+        """
+        modell = self._get_model_id()
+        arten = openrouter_eingabearten(modell, f"{self.BASE_URL}/models")
+        if arten is not None:
+            return "image" in arten
+        return modell_versteht_bilder(modell)
 
     # Werkzeuge im Chat (Issue #166/#167): geerbt von OpenAIProvider bzw.
     # OpenAIWerkzeugMixin. OpenRouter meldet fehlende Werkzeugunterstuetzung

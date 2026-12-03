@@ -88,3 +88,40 @@ def test_plain_openai_provider_sends_no_extras():
     p._client = _fake_client(calls)
     p.suggest_filename(text="Rechnung", current_filename="scan.pdf")
     assert "extra_body" not in calls[0]
+
+
+def _setze_eingabearten(monkeypatch, tabelle=None, fehler=False):
+    import src.ml.openrouter_provider as orp
+
+    def _lade(url, timeout=8.0):
+        if fehler:
+            raise OSError("offline")
+        return tabelle
+
+    monkeypatch.setattr(orp, "_EINGABEARTEN", None)
+    monkeypatch.setattr(orp, "_lade_eingabearten", _lade)
+
+
+def test_vision_laut_openrouter_metadaten(monkeypatch):
+    # qwen/qwen4-max passt zu keiner Namensregel, OpenRouter meldet aber Bildeingabe
+    _setze_eingabearten(monkeypatch, {
+        "qwen/qwen4-max": ["text", "image", "video"],
+        "qwen/qwen3.7-max": ["text"],
+        "openai/gpt-4o-mini": ["text", "image"],
+    })
+    assert _make("qwen/qwen4-max").supports_vision() is True
+    assert _make("Qwen/Qwen4-Max ").supports_vision() is True
+    assert _make("qwen/qwen3.7-max").supports_vision() is False
+    assert _make("openai/gpt-4o-mini").supports_vision() is True
+
+
+def test_vision_ohne_metadaten_namensregel(monkeypatch):
+    _setze_eingabearten(monkeypatch, fehler=True)
+    assert _make("qwen/qwen4-max").supports_vision() is False
+    assert _make("openai/gpt-4o-mini").supports_vision() is True
+
+
+def test_vision_unbekanntes_modell_namensregel(monkeypatch):
+    _setze_eingabearten(monkeypatch, {"qwen/qwen4-max": ["text", "image"]})
+    assert _make("anthropic/claude-sonnet-4").supports_vision() is True
+    assert _make("meta-llama/llama-3.1-70b-instruct").supports_vision() is False
