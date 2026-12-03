@@ -49,17 +49,39 @@ def _texte(page):
 def test_seite_vorbelegt_mit_scan_und_zielordner(qtbot, fresh_config, tmp_path):
     w, page = _zur_suchseite(qtbot)
     docs = tmp_path / "Documents"
-    assert page.was_visited() and not page.enable_check.isChecked()
+    # Issue #545: beim ersten Einrichten ist die Suche an, nur Scan- und Zielordner mit Haken
+    assert page.was_visited() and page.enable_check.isChecked()
     texte = _texte(page)
     assert texte == [norm_pfad(str(docs / "Scans")), norm_pfad(str(docs / "PDF-Sammlung")),
                      norm_pfad(str(tmp_path / "Laufwerk"))]
     assert page.selected_folders() == texte[:2]
-    assert not page.folders_list.isEnabled() and not page.mails_check.isEnabled() and not page.ocr_check.isEnabled()
     assert "Kein Thunderbird-Profil" in page.mails_label.text() and "nicht gefunden" in page.ocr_label.text()
     assert page.migrate_button.isHidden()
-    page.enable_check.setChecked(True)
     assert page.folders_list.isEnabled() and page.background_check.isEnabled()
     assert not page.mails_check.isEnabled() and not page.ocr_check.isEnabled()   # kein Profil, kein Tesseract
+    page.enable_check.setChecked(False)
+    assert not page.folders_list.isEnabled() and not page.mails_check.isEnabled() and not page.ocr_check.isEnabled()
+
+
+def test_ausgeschaltete_suche_bleibt_aus(qtbot, fresh_config, tmp_path):
+    """Issue #545: Wer die Suche schon einmal ausgeschaltet gespeichert hat, behaelt das."""
+    cfg = fresh_config.get_search_config()
+    cfg.aktiv = False
+    fresh_config.set_search_config(cfg)
+    w, page = _zur_suchseite(qtbot)
+    assert not page.enable_check.isChecked()
+    assert not page.folders_list.isEnabled()
+
+
+def test_fertig_ohne_aenderung_schaltet_die_suche_ein(qtbot, fresh_config, tmp_path, monkeypatch):
+    """Issue #545: Einfach „Weiter“ bis „Fertig“ ergibt eine eingeschaltete Suche fuer Scan- und Zielordner."""
+    monkeypatch.setattr("src.search.zeitplan.abgleichen", lambda cfg: None)
+    w, page = _zur_suchseite(qtbot)
+    docs = tmp_path / "Documents"
+    w.done(QDialog.DialogCode.Accepted)
+    cfg = fresh_config.get_search_config()
+    assert cfg.aktiv
+    assert cfg.wurzeln == [norm_pfad(str(docs / "Scans")), norm_pfad(str(docs / "PDF-Sammlung"))]
 
 
 def test_fertig_speichert_suchkonfiguration(qtbot, fresh_config, tmp_path):
@@ -89,6 +111,7 @@ def test_spaeter_ohne_besuch_laesst_block_unberuehrt(qtbot, fresh_config):
 
 def test_ausgeschaltet_wird_ausdruecklich_gespeichert(qtbot, fresh_config):
     w, page = _zur_suchseite(qtbot)
+    page.enable_check.setChecked(False)  # Issue #545: ab Werk an, hier bewusst abgewaehlt
     w.next()
     w.accept()
     block = fresh_config.get("suche", {})
