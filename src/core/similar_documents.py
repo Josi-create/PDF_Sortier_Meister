@@ -96,15 +96,35 @@ def resolve_relative_folder(rel: str, root_folders: Sequence[Path]) -> Optional[
     return None
 
 
+def jahr_umschreiben(teile: Sequence[str], year: int) -> list[str]:
+    """Jahreszahlen eines Pfads ab dem Zielordner auf ``year`` setzen (Issue #513).
+
+    ``teile[0]`` ist der Name des Zielordners, der Rest liegt darunter. Was
+    oberhalb des Zielordners steht, gehoert nicht in ``teile`` und bleibt so
+    unveraendert. Unterhalb wird jede Jahreszahl ersetzt. Der Zielordner selbst
+    wechselt nur, wenn darunter kein anderes Jahr steht ("Steuer 2025/
+    Werbungskosten 2025" -> "Steuer 2026/Werbungskosten 2026"); ein Sammelordner
+    wie "Archiv 2015/Steuer 2025" behaelt seinen Namen.
+    """
+    teile = list(teile)
+    if not teile:
+        return teile
+    oben = set(_YEAR_RE.findall(teile[0]))
+    unten = {j for t in teile[1:] for j in _YEAR_RE.findall(t)}
+    start = 0 if oben and unten <= oben else 1
+    return teile[:start] + [_YEAR_RE.sub(str(year), t) for t in teile[start:]]
+
+
 def year_adjusted_folder(rel: str, year: Optional[int], root_folders: Sequence[Path]) -> Optional[str]:
     """Jahres-Variante eines Ablageorts fuer ``year``, falls sie existiert.
 
     "Steuer 2024/Energie" + 2026 -> "Steuer 2026/Energie". None, wenn der Pfad
-    keine andere Jahreszahl enthaelt oder der Ordner nicht existiert.
+    keine andere Jahreszahl enthaelt oder der Ordner nicht existiert. Der
+    Zielordner (erster Teil) wechselt nur nach :func:`jahr_umschreiben`.
     """
     if not rel or not year:
         return None
-    adjusted = _YEAR_RE.sub(str(year), rel)
+    adjusted = "/".join(jahr_umschreiben(normalize_relative(rel).split("/"), year))
     if adjusted == rel:
         return None
     path = resolve_relative_folder(adjusted, root_folders)

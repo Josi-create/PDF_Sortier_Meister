@@ -3792,6 +3792,20 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         from src.core import neuer_ordner
         neuer_ordner.invalidieren()
 
+    def _neuen_zielordner_aufnehmen(self, folder_path: Path) -> None:
+        """Neu angelegter Jahresordner neben einem Zielordner wird selbst Zielordner (Issue #513).
+
+        "Steuer 2026/Werbungskosten 2026" nach dem Muster des Zielordners
+        "Steuer 2025": "Steuer 2026" kommt in die Zielordner.
+        """
+        from src.core import neuer_ordner
+        oben = neuer_ordner.neuer_zielordner(Path(folder_path), self.folder_manager.target_folders)
+        if oben is None or not oben.is_dir():
+            return
+        self.config.add_target_folder(oben)
+        self.folder_manager.add_folder(oben)
+        self.load_folders()
+
     def _move_rename_and_learn(self, pdf_path: Path, folder_path: Path, create_folder: bool = False):
         """Verschiebt eine PDF mit optionaler Umbenennung und Metadaten (3-Spalten-Workflow).
 
@@ -3839,6 +3853,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 QMessageBox.critical(self, tr("Fehler"), tr("Ordner konnte nicht angelegt werden:\n{e}").format(e=e))
                 return
             self._invalidate_folder_caches()
+            self._neuen_zielordner_aufnehmen(folder_path)
 
         timer = StepTimer("Verschieben")
         try:

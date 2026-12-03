@@ -219,6 +219,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Jahreswechsel-Vorschlag auch bei Jahreszahl im Zielordner oder darüber** (#513): Trug der
+  Zielordner, ein Ordner darüber oder der Benutzername eine Jahreszahl (z. B. „Archiv 2015“),
+  bot das Programm für ein Dokument von 2026 „Steuer 2026“ nicht an, sondern weiter
+  „Steuer 2025“. Jetzt bleibt alles oberhalb des Zielordners unverändert, und nur die Ordner
+  darunter wechseln das Jahr („Archiv 2015\Steuer 2026“). Ist der Zielordner selbst ein
+  Jahresordner wie „Steuer 2025“, wird auch „Steuer 2026\Werbungskosten 2026“ vorgeschlagen:
+  bestehend, wenn „Steuer 2026“ schon Zielordner ist, sonst als „➕ neu“; beim Anlegen kommt
+  „Steuer 2026“ dann gleich in die Zielordner.
 - **Protokolldatei vollständig, ohne Schlüsselteile** (#512): Meldungen aus mehreren
   Programmteilen (u. a. KI-Trennen, Seiten bearbeiten, Doppelte Dateien, Stapel-Ablage,
   Korrespondenten, Ordner-Beobachtung, Detailbereich) landeten bisher nicht in

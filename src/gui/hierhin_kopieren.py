@@ -437,6 +437,7 @@ class HierhinKopierenMixin:
                 QMessageBox.critical(self, tr("Fehler"), tr("Ordner konnte nicht angelegt werden:\n{e}").format(e=e))
                 return []
             self._invalidate_folder_caches()
+            self._neuen_zielordner_aufnehmen(folder_path)
 
         kopien: list[tuple[Path, Path]] = []
         fehler: list[str] = []

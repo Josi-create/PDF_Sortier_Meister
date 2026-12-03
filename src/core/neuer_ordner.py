@@ -177,7 +177,8 @@ def jahres_neuer_ordner(suggestions: Sequence, year: Optional[int], root_folders
         path, variant_rel = variant
         if path.exists():
             return None
-        if not any(path == Path(r) or Path(r) in path.parents for r in root_folders):
+        if (not any(path == Path(r) or Path(r) in path.parents for r in root_folders)
+                and neuer_zielordner(path, root_folders) is None):
             return None
         return Suggestion(
             folder_path=path,
@@ -187,6 +188,26 @@ def jahres_neuer_ordner(suggestions: Sequence, year: Optional[int], root_folders
             relative_path=relative_folder(path, root_folders) or variant_rel,
             new_source=QUELLE_JAHR,
         )
+    return None
+
+
+def neuer_zielordner(path: Path, root_folders: Sequence[Path]) -> Optional[Path]:
+    """Neuer Jahres-Zielordner neben einem bestehenden, in dem ``path`` liegt (Issue #513).
+
+    "D:/Steuer 2026/Werbungskosten 2026" bei Zielordner "D:/Steuer 2025" ->
+    "D:/Steuer 2026". None, wenn ``path`` schon unter einem Zielordner liegt
+    oder der Ordner daneben keine Jahreszahl traegt.
+    """
+    path = Path(path)
+    roots = [Path(r) for r in root_folders]
+    if any(path == r or r in path.parents for r in roots):
+        return None
+    for r in roots:
+        if r.parent == r or r.parent not in path.parents:
+            continue
+        oben = r.parent / path.relative_to(r.parent).parts[0]
+        if oben != r and _YEAR_RE.search(r.name) and _YEAR_RE.search(oben.name):
+            return oben
     return None
 
 
