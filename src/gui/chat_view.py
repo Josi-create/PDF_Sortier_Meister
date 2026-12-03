@@ -1798,6 +1798,11 @@ def _markdown_zu_html(text: str, citations) -> str:
         return inhalt
 
     html = _LINK_HTML.sub(link, html)
+    # Codezeilen am Spaltenrand umbrechen statt die Blase zu verbreitern: Eine
+    # lange <pre>-Zeile (z. B. ICS-Daten) machte sonst den ganzen Verlauf breiter
+    # als die Spalte, Fliesstext und Frage liefen ueber den Rand. Zeilenumbrueche
+    # und Schreibmaschinenschrift bleiben erhalten.
+    html = html.replace('<pre style="', '<pre style="white-space:pre-wrap;')
     # Ueberschriften nur fett, in Textgroesse
     html = _UEBERSCHRIFT.sub(
         lambda m: m.group(1) + re.sub(r"font-size:[^;\"]+;", "", m.group(2)) + m.group(3),
