@@ -7,7 +7,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-03
+
 ### Neu
+- **Dokumentensuche ab Werk an** (#545): Im Einrichtungs-Assistenten ist „Dokumentensuche
+  einschalten“ beim ersten Einrichten gesetzt, durchsucht werden nur Scan- und Zielordner. Der
+  Haken lässt sich auf der Seite abwählen; wer die Suche schon ausgeschaltet hatte, behält das.
+- **Startzeiten im Protokoll** (#546): Das Protokoll nennt, wie lange der Start bis zum Laden der
+  Programmteile, zum Bau und zur Anzeige des Hauptfensters gedauert hat.
 - **„Absetzbar“ im Detailbereich** (#511): Neben den übrigen Steuerangaben gibt es das
   Auswahlfeld **Absetzbar** mit ja, teilweise und nein. Es zeigt den Wert, der schon am Dokument
   notiert ist, und wird wie die anderen Felder mit „Metadaten speichern“ bzw. beim Ablegen
@@ -219,6 +226,19 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kopfzeile einzeilig und so hoch wie bisher.
 
 ### Behoben
+- **Steuerjahr bei Jahresabrechnungen ohne KI** (#541): Eine „Jahresabrechnung Strom 2025“ vom
+  Januar 2026 bekam ohne KI das Steuerjahr 2026. Jetzt zählen auch Jahres-, Neben-, Betriebs- und
+  Heizkostenabrechnungen mit Jahreszahl, „Abrechnungsjahr 2025“ und ein Abrechnungszeitraum über
+  ein ganzes Kalenderjahr als Bezugsjahr; der Jahresordner-Vorschlag folgt.
+- **KI-Vorschläge gegen den Text geprüft: Netto und Einheit** (#542): Kleine Modelle nahmen eine
+  Einzelzeile wie „Verbrauch 1.116,63 EUR“ als Nettobetrag und die Anschrift des Absenders als
+  Einheit. Netto bleibt jetzt nur, wenn das Dokument einen Nettobetrag ausweist oder Brutto und
+  Netto zu einem üblichen Steuersatz passen. Nennt das Dokument eine Verbrauchsstelle oder
+  Lieferanschrift, gilt diese; eine Einheit nur aus dem Briefkopf fällt weg.
+- **Nach dem Einrichtungs-Assistenten sofort die PDFs** (#543): Direkt nach „Fertig“ stand
+  mitunter „Kein Scan-Ordner ausgewählt“, bis man „Aktualisieren“ klickte. Das Programm lädt
+  jetzt wie beim normalen Start und wählt die erste PDF gleich aus. Ein zweiter Programmstart
+  während eines langsamen ersten öffnet kein zweites Programm mehr.
 - **Jahreswechsel-Vorschlag auch bei Jahreszahl im Zielordner oder darüber** (#513): Trug der
   Zielordner, ein Ordner darüber oder der Benutzername eine Jahreszahl (z. B. „Archiv 2015“),
   bot das Programm für ein Dokument von 2026 „Steuer 2026“ nicht an, sondern weiter
