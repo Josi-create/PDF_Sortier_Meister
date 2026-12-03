@@ -75,7 +75,7 @@ class OllamaRecommendation:
 # bleibt deshalb. Qwen3.8-27B (IQ3_S) war im Chat gleich gut, aber dreimal so
 # langsam. Nicht gemessen: Karten ab 24 GB.
 # ---------------------------------------------------------------------------
-MODEL_TIERS_CHECKED_ON = "2026-12-01"
+MODEL_TIERS_CHECKED_ON = "2026-12-03"
 
 
 class ModelTier(NamedTuple):
