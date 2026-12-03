@@ -25,7 +25,9 @@ Beim ersten Start führt ein Assistent durch die Einrichtung:
 3. **KI-Assistent (freiwillig):** Der Assistent prüft die Grafikkarte und empfiehlt ein lokales
    Modell oder einen Cloud-Anbieter. Ohne KI funktioniert das Sortieren trotzdem.
 4. Je nach Anbieter: **Ollama einrichten** oder den **API-Schlüssel** eingeben.
-5. **Dokumentensuche (freiwillig):** Ordner und Laufwerke, die durchsucht werden sollen.
+5. **Dokumentensuche:** Beim ersten Einrichten ist „Dokumentensuche einschalten“ schon gesetzt,
+   und nur Scan- und Zielordner haben einen Haken. Weitere Ordner und Laufwerke stehen ohne Haken
+   darunter. Wer keine Suche möchte, nimmt den Haken heraus.
 
 Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent...** erneut aufrufen.
 

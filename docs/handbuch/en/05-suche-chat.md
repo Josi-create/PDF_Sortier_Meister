@@ -2,8 +2,9 @@
 
 ## Turning on document search
 
-Full-text search is off at first. Turn it on in the setup wizard or under **Settings › Search**.
-There you choose the folders and drives to be searched. **Tools › Add folder to search index...**
+In the setup wizard, full-text search is already switched on at the first setup, for the scan
+and target folders. You can switch it on and off there and under **Settings › Search**. That is
+also where you choose the folders and drives to be searched. **Tools › Add folder to search index...**
 adds further folders.
 
 Searched are:

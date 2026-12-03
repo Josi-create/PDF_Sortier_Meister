@@ -2,8 +2,9 @@
 
 ## Dokumentensuche einschalten
 
-Die Volltextsuche ist anfangs aus. Einschalten im Einrichtungs-Assistenten oder unter
-**Einstellungen › Suche**. Dort wählst du die Ordner und Laufwerke aus, die durchsucht werden.
+Im Einrichtungs-Assistenten ist die Volltextsuche beim ersten Einrichten schon eingeschaltet,
+für Scan- und Zielordner. Ein- und ausschalten lässt sie sich dort und unter **Einstellungen ›
+Suche**. Dort wählst du auch die Ordner und Laufwerke aus, die durchsucht werden.
 **Extras › Ordner zum Suchindex hinzufügen...** nimmt weitere Ordner auf.
 
 Durchsucht werden:

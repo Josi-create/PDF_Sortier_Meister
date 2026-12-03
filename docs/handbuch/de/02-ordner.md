@@ -39,7 +39,12 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
   unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
   dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
-  es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an.
+  es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an. Gibt es diesen Ordner noch
+  nicht, steht er als „➕ neu:“ da und wird erst nach einer Rückfrage angelegt (abschaltbar mit
+  „Neue Ordner vorschlagen“ unter **Einstellungen › Allgemein**). Die Jahreszahl wechselt nur im
+  Zielordner und darunter; ein Ordner darüber wie `Archiv 2015` bleibt, wie er ist. Ist der
+  Zielordner selbst ein Jahresordner wie `Steuer 2025`, kommt beim Anlegen von
+  `Steuer 2026/Belege` auch `Steuer 2026` gleich zu den Zielordnern.
 - **Unterordner eines Vorschlags:** Rechtsklick auf eine Vorschlagskachel › „Unterordner“ zeigt
   die Unterordner dieses Ziels. Ein Klick auf einen davon verschiebt die gewählte Datei direkt
   dorthin. Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die gewählte Datei
