@@ -228,6 +228,15 @@ CREATE TABLE IF NOT EXISTS schraeglage (
 );
 CREATE INDEX IF NOT EXISTS ix_schraeglage_gerade ON schraeglage(bild_hash) WHERE gerade = 1;
 
+-- Issue #553: Verschiebungen, die die Oberflaeche gemeldet hat. Ein laufender Indexlauf kennt die
+-- Dateien noch unter ihrem alten Pfad und zieht sie hiermit nach; er leert die Tabelle zu Beginn.
+CREATE TABLE IF NOT EXISTS verschiebungen (
+    id   INTEGER PRIMARY KEY,
+    alt  TEXT NOT NULL,
+    neu  TEXT NOT NULL,
+    am   TEXT
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS metadaten_fts USING fts5(
     {_META_FTS}, content='dokumente', content_rowid='id',
     tokenize="unicode61 remove_diacritics 2"
@@ -419,6 +428,55 @@ def pruefsumme_setzen(con, dok_id: int, summe: str, groesse: int, mtime_ns: int)
     """Pruefsumme des Dateiinhalts eintragen (Issue #245); sie gilt fuer genau diesen Stand der Datei."""
     con.execute("UPDATE dokumente SET pruefsumme = ?, pruefsumme_stand = ? WHERE id = ?",
                 (summe, f"{groesse}:{mtime_ns}", dok_id))
+
+
+VERSCHIEBUNGEN_HOECHSTENS = 5000   # so viele Meldungen bleiben hoechstens stehen (ohne laufenden Indexlauf)
+
+
+def verschiebung_merken(con, alt: str, neu: str) -> None:
+    """Gemeldete Verschiebung fuer einen laufenden Indexlauf festhalten (Issue #553)."""
+    cur = con.execute("INSERT INTO verschiebungen (alt, neu, am) VALUES (?, ?, ?)", (alt, neu, jetzt()))
+    con.execute("DELETE FROM verschiebungen WHERE id <= ?", (cur.lastrowid - VERSCHIEBUNGEN_HOECHSTENS,))
+
+
+def verschiebungen_seit(con, nach_id: int) -> list[tuple[int, str, str]]:
+    """Gemeldete Verschiebungen mit einer Nummer groesser ``nach_id``: ``[(id, alt, neu), ...]``."""
+    try:
+        return [tuple(r) for r in con.execute(
+            "SELECT id, alt, neu FROM verschiebungen WHERE id > ? ORDER BY id", (nach_id,))]
+    except sqlite3.OperationalError:
+        return []
+
+
+def pruefsumme_fehlt(con) -> list[dict]:
+    """Dateien ohne gueltige Pruefsumme, die ihre Groesse mit einer anderen teilen (Issue #531).
+
+    Nur diese koennen doppelt sein (``doppelte_kandidaten``); dazu zaehlen auch
+    Dateien so gross wie das vermerkte Original einer anderen PDF (Issue #307).
+    Mails und Dateien, die nur mit Namen im Index stehen (Cloud, leer, zu gross),
+    fehlen. Je Datei ``{"id", "pfad", "groesse", "mtime_ns"}``, nach Vorrang und Pfad.
+    """
+    try:
+        zeilen = con.execute(
+            """
+            WITH dateien AS (
+                SELECT id, pfad, groesse, mtime_ns, prioritaet, pruefsumme, pruefsumme_stand FROM dokumente
+                 WHERE typ != 'mail' AND format != 'mbox' AND groesse > 0 AND mtime_ns IS NOT NULL
+                   AND textstatus NOT IN ('cloud', 'leer', 'zu_gross', 'ausstehend')
+            ), geteilt AS (
+                SELECT groesse FROM dateien GROUP BY groesse HAVING COUNT(*) > 1
+                UNION
+                SELECT original_groesse FROM dokumente
+                 WHERE original_groesse IS NOT NULL AND original_pruefsumme IS NOT NULL
+            )
+            SELECT id, pfad, groesse, mtime_ns FROM dateien
+             WHERE groesse IN (SELECT groesse FROM geteilt)
+               AND (pruefsumme IS NULL OR pruefsumme_stand IS NOT (groesse || ':' || mtime_ns))
+             ORDER BY prioritaet, pfad
+            """).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [dict(r) for r in zeilen]
 
 
 def original_setzen(con, dok_id: int, original: tuple[int, str] | None) -> None:
