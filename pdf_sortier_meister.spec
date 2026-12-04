@@ -55,6 +55,22 @@ if SPLASH_IMG.exists() and not IS_MAC:
     except Exception as _fehler:
         print(f"HINWEIS: Startbild ohne Versionsnummer ({_fehler}).")
 
+# Textzeile im Startbild (Issue #546): leer, bis main.py nach einigen Sekunden
+# ueber pyi_splash.update_text den Hinweis zum langsamen ersten Start schreibt.
+# Ohne text_pos zeigt der Bootloader keinen Text; im onedir-Build schreibt er
+# selbst nichts hinein (Fortschrittstexte gibt es nur beim Entpacken in onefile).
+SPLASH_TEXT = dict(text_pos=(40, 574), text_size=-14, text_color="#3a3a3a", text_default="")
+try:
+    sys.path.insert(0, str(ROOT_DIR))
+    from src.utils import startbild as _startbild
+    SPLASH_TEXT.update(
+        text_pos=_startbild.HINWEIS_POS,
+        text_size=-_startbild.HINWEIS_SCHRIFT_PX,  # negativ = Pixel
+        text_color=_startbild.HINWEIS_FARBE,
+    )
+except Exception as _fehler:
+    print(f"HINWEIS: Lage des Startbild-Hinweises aus Standardwerten ({_fehler}).")
+
 # Die Oberflaeche meldet sich von Anfang an als DPI-faehig (Per-Monitor V2).
 # Ohne diesen Eintrag startet der Bootloader DPI-unbewusst: Windows vergroessert
 # das Startbild auf skalierten Bildschirmen (4K mit 150/175/200 %), und sobald
@@ -269,8 +285,7 @@ if SPLASH_IMG.exists() and not IS_MAC:
         str(SPLASH_BUILD_IMG),
         binaries=a.binaries,
         datas=a.datas,
-        text_pos=None,          # keine Statustexte auf dem Splash
-        text_size=12,
+        **SPLASH_TEXT,          # Hinweiszeile fuer den langsamen ersten Start
         # Bild ist schon auf diese Groesse gerechnet (src/utils/startbild.py);
         # PyInstaller wuerde es sonst auf 760 x 480 verkleinern.
         max_img_size=(1056, 576),
@@ -347,8 +362,7 @@ if splash is not None:
             str(_bild_build),
             binaries=a.binaries,
             datas=a.datas,
-            text_pos=None,
-            text_size=12,
+            **SPLASH_TEXT,
             max_img_size=(1056, 576),
             minify_script=True,
             always_on_top=True,
