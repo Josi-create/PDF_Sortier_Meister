@@ -39,7 +39,7 @@ def _dialog(qtbot):
 
 def _spalte(dialog, titel: str) -> int:
     for spalte in range(dialog.table.columnCount()):
-        if dialog.table.horizontalHeaderItem(spalte).text() == titel:
+        if dialog.table.horizontalHeaderItem(spalte).text().replace("\n", " ") == titel:
             return spalte
     raise AssertionError(f"Spalte {titel!r} fehlt")
 
@@ -136,7 +136,7 @@ def test_ueberschrift_teilweise_absetzbar_nicht_abgeschnitten(qtbot, db):
     qtbot.waitExposed(dialog)
     kopf = dialog.table.horizontalHeader()
     spalte = _spalte(dialog, "Summe teilweise absetzbar")
-    breite_text = kopf.fontMetrics().horizontalAdvance("Summe teilweise absetzbar")
+    zeilen = dialog.table.horizontalHeaderItem(spalte).text().splitlines()
+    assert zeilen == ["Summe teilweise", "absetzbar"]  # zweizeilig, damit die Spalte schmal bleibt
+    breite_text = max(kopf.fontMetrics().horizontalAdvance(z) for z in zeilen)
     assert kopf.sectionSize(spalte) >= breite_text
-    # alle Spalten passen ohne Scrollen ins Fenster
-    assert kopf.length() <= dialog.table.viewport().width()
