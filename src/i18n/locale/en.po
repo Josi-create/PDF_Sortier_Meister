@@ -7940,6 +7940,10 @@ msgstr "Before"
 msgid "Neu"
 msgstr "New"
 
+#: src/gui/stapel_rueckfrage.py
+msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
+msgstr "The files keep their names. Detected values such as tax year, amount and category still go into the tax report and the search; nothing is kept with the document itself."
+
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"
 msgstr "Tax report"

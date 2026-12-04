@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **„Nur verschieben“ und die Steuerauswertung** (#556): Belege, die beim Verschieben mehrerer
+  Dateien mit „Nur verschieben“ abgelegt werden, erscheinen jetzt in der **Steuerauswertung** und
+  mit Steuerjahr, Betrag und Kategorie in der Suche. Die Dateien behalten wie bisher ihre Namen,
+  am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
+
 ## [0.34.0] - 2026-12-03
 
 ### Neu
