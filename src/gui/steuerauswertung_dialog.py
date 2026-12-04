@@ -79,9 +79,12 @@ class SteuerauswertungDialog(QDialog):
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setAlternatingRowColors(True)
-        self.table.horizontalHeader().setSectionResizeMode(
-            1, QHeaderView.ResizeMode.Stretch
-        )
+        kopf = self.table.horizontalHeader()
+        # Issue #533: Zahlenspalten so breit wie ihre Ueberschrift bzw. ihr Inhalt,
+        # damit z. B. „Summe teilweise absetzbar“ nicht abgeschnitten wird
+        for spalte in range(len(columns)):
+            kopf.setSectionResizeMode(spalte, QHeaderView.ResizeMode.ResizeToContents)
+        kopf.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeaderItem(6).setToolTip(tr(
             "Bruttobetrag der Belege, die als „teilweise“ absetzbar markiert sind. "
             "Den Anteil kennt das Programm nicht, deshalb stehen sie nicht in „Summe absetzbar“."

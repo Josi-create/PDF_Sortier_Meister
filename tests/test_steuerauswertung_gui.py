@@ -126,3 +126,17 @@ def test_spalte_teilweise_ist_englisch_uebersetzt(qtbot, db):
 
     spalte = _spalte(dialog, "Partly deductible total")
     assert "Deductible total" in dialog.table.horizontalHeaderItem(spalte).toolTip()
+
+
+def test_ueberschrift_teilweise_absetzbar_nicht_abgeschnitten(qtbot, db):
+    """Issue #533: Die Spalte ist bei Standardgroesse so breit wie ihre Ueberschrift."""
+    dialog = _dialog(qtbot)
+    dialog.resize(dialog.minimumSize())
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    kopf = dialog.table.horizontalHeader()
+    spalte = _spalte(dialog, "Summe teilweise absetzbar")
+    breite_text = kopf.fontMetrics().horizontalAdvance("Summe teilweise absetzbar")
+    assert kopf.sectionSize(spalte) >= breite_text
+    # alle Spalten passen ohne Scrollen ins Fenster
+    assert kopf.length() <= dialog.table.viewport().width()
