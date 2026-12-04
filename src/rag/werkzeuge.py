@@ -19,11 +19,12 @@ Werkzeuge:
 * ``ordner_vorschlag`` - Vorschlaege der Sortierlogik und aehnliche, schon
   einsortierte Dokumente (:func:`src.core.similar_documents.find_similar_documents`).
 * ``korrespondent_info`` - Gelerntes ueber einen Korrespondenten.
-* ``vorschlag_verschieben``, ``vorschlag_umbenennen``, ``vorschlag_metadaten`` -
-  gepruefte Aktionsvorschlaege (Baustein 2, ``docs/CHAT_MCP_PLAN.md`` 5.1). Sie
-  fuehren nichts aus: der Vorschlag landet in ``vorschlaege``, die Oberflaeche
-  zeigt ihn als Knopf, erst der Klick des Nutzers handelt. Hoechstens einer je
-  Art und Dokument (ein spaeterer ersetzt den frueheren).
+* ``vorschlag_verschieben``, ``vorschlag_umbenennen``, ``vorschlag_metadaten``,
+  ``vorschlag_termin`` - gepruefte Aktionsvorschlaege (Baustein 2,
+  ``docs/CHAT_MCP_PLAN.md`` 5.1; Termin seit Issue #540). Sie fuehren nichts
+  aus: der Vorschlag landet in ``vorschlaege``, die Oberflaeche zeigt ihn als
+  Knopf, erst der Klick des Nutzers handelt. Hoechstens einer je Art und
+  Dokument (ein spaeterer ersetzt den frueheren); Termine je Tag.
 * ``sql_abfrage`` - nur wenn freigegeben: lesende SQL-Abfrage auf der
   Suchdatenbank (Nur-Lese-Verbindung, ``query_only``, Schluesselwort-Pruefung,
   Zeitlimit, Zeilen- und Zeichenkappung).
@@ -86,6 +87,7 @@ from src.rag.werkzeug_kern import (  # noqa: F401 - Konstanten auch hier importi
     such_argumente,
     such_filter,
     such_kennung,
+    termin_pruefen,
     text_argument,
     verschieben_pruefen,
     vorschlag_aufnehmen,
@@ -109,6 +111,8 @@ WERKZEUG_ALIASE = {
     "verschieben": "vorschlag_verschieben", "verschieben_vorschlag": "vorschlag_verschieben",
     "umbenennen": "vorschlag_umbenennen", "umbenennen_vorschlag": "vorschlag_umbenennen",
     "metadaten": "vorschlag_metadaten", "metadaten_vorschlag": "vorschlag_metadaten",
+    "termin": "vorschlag_termin", "termin_vorschlag": "vorschlag_termin", "kalender": "vorschlag_termin",
+    "kalendereintrag": "vorschlag_termin", "erinnerung": "vorschlag_termin", "vorschlag_kalender": "vorschlag_termin",
 }
 
 # Lesen
@@ -470,6 +474,32 @@ class Werkzeugkasten:
                     "required": ["begruendung"],
                 },
             ),
+            Werkzeug(
+                name="vorschlag_termin",
+                beschreibung=(
+                    "Dem Nutzer einen Termin aus einem Dokument für seinen Kalender vorschlagen (Frist, "
+                    "Vertragsende, Zahlungsziel, Erinnerung). Du führst nichts aus: Der Vorschlag erscheint als "
+                    "Knopf „In den Kalender“, erst der Klick öffnet den Termin im Kalenderprogramm des Nutzers. "
+                    "Schreibe nie selbst ICS- oder iCalendar-Text. Je Termin ein Aufruf, mehrere Termine je "
+                    "Dokument sind erlaubt. Nur Tage, die im Dokument stehen oder sich klar daraus ergeben; "
+                    "einen errechneten Tag mit errechnet_aus kennzeichnen."
+                ),
+                parameter={
+                    "type": "object",
+                    "properties": {
+                        "dokument": _param("string", "Nummer des Dokuments, z. B. \"D3\"; Standard D1 (Bezugsdokument)."),
+                        "datum": _param("string", "Tag des Termins im Format JJJJ-MM-TT."),
+                        "titel": _param("string", "Kurzer Titel für den Kalender, z. B. 'Stadtwerke: Vertrag "
+                                                  "endet – Zählerstand melden'."),
+                        "errechnet_aus": _param("string", "Nur wenn der Tag nicht wörtlich im Dokument steht: "
+                                                          "woraus er folgt, z. B. 'sechs Wochen nach Vertragsende "
+                                                          "31.12.2026'."),
+                        "begruendung": _param("string", "Ein kurzer Satz, was an diesem Tag zu tun ist oder "
+                                                        "passiert, mit Kundennummer o. Ä., falls genannt."),
+                    },
+                    "required": ["datum", "titel", "begruendung"],
+                },
+            ),
         ]
         if self.sql_erlaubt:
             werkzeuge.append(Werkzeug(
@@ -512,6 +542,7 @@ class Werkzeugkasten:
             "vorschlag_verschieben": self._vorschlag_verschieben,
             "vorschlag_umbenennen": self._vorschlag_umbenennen,
             "vorschlag_metadaten": self._vorschlag_metadaten,
+            "vorschlag_termin": self._vorschlag_termin,
             "sql_abfrage": self._sql_abfrage,
         }
         try:
@@ -972,6 +1003,23 @@ class Werkzeugkasten:
         vorschlag = Vorschlag("metadaten", str(quelle), felder=metadaten_pruefen(argumente),
                               begruendung=begruendung_kuerzen(_text(argumente, "begruendung")))
         return self._vorschlag_merken(doc, vorschlag, f"Metadaten für {quelle.name}: {vorschlag.felder_text()}")
+
+    def _vorschlag_termin(self, argumente: dict) -> tuple[str, str, list[int]]:
+        """Issue #540: Termin fuer den Kalender; fuer jedes Dokument mit Datei, nicht nur im Scan-Eingang."""
+        kennung = argumente.get("dokument")
+        if kennung in (None, ""):
+            doc = self._bezug_doc()
+            if doc is None or not self._ist_bezug(doc):
+                raise _WerkzeugFehler("Kein Bezugsdokument im Chat - Argument „dokument“ angeben (z. B. \"D3\").")
+        else:
+            doc = self._dokument_aus_kennung(kennung)
+        if not doc.file_path:
+            raise _WerkzeugFehler("Für das Dokument ist kein Dateipfad bekannt.")
+        datum, titel, errechnet = termin_pruefen(argumente)
+        vorschlag = Vorschlag("termin", str(doc.file_path), datum=datum, titel=titel, errechnet=errechnet,
+                              begruendung=begruendung_kuerzen(_text(argumente, "begruendung")))
+        tag = f"{datum[8:10]}.{datum[5:7]}.{datum[:4]}"
+        return self._vorschlag_merken(doc, vorschlag, f"Termin am {tag}: {titel}")
 
     # ------------------------------------------------------------------ #
     # sql_abfrage                                                        #

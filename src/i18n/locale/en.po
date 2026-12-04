@@ -497,6 +497,43 @@ msgstr ""
 msgid "Dokument: {name}\nOrdner: {ordner}"
 msgstr "Document: {name}\nFolder: {ordner}"
 
+#: src/core/fristen.py
+#: src/gui/chat_view.py
+msgid "Errechnet aus: {quelle}"
+msgstr "Calculated from: {quelle}"
+
+#: src/gui/chat_view.py
+msgid "Termin am {tag} im Kalenderprogramm öffnen:\n{titel}"
+msgstr "Open the appointment on {tag} in the calendar app:\n{titel}"
+
+#: src/gui/chat_view.py
+msgid "📅 {vor}In den Kalender: {tag} {titel}"
+msgstr "📅 {vor}Add to calendar: {tag} {titel}"
+
+#: src/gui/chat_view.py
+msgid "In den Kalender übernehmen"
+msgstr "Add to calendar"
+
+#: src/gui/chat_view.py
+msgid "Speichern unter…"
+msgstr "Save as…"
+
+#: src/gui/main_window.py
+msgid "Termin speichern"
+msgstr "Save appointment"
+
+#: src/gui/main_window.py
+msgid "Kalendertermin (*.ics)"
+msgstr "Calendar appointment (*.ics)"
+
+#: src/gui/main_window.py
+msgid "Der Termin konnte nicht gespeichert werden:\n{e}"
+msgstr "The appointment could not be saved:\n{e}"
+
+#: src/gui/main_window.py
+msgid "Termin gespeichert: {pfad}"
+msgstr "Appointment saved: {pfad}"
+
 #: src/gui/detail_panel.py
 msgid "Der Kalendertermin konnte nicht geöffnet werden – ist ein Kalenderprogramm für .ics-Dateien eingerichtet?"
 msgstr "Could not open the calendar event — is a calendar app set up for .ics files?"
