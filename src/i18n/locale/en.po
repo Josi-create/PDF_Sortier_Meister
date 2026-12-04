@@ -1322,6 +1322,10 @@ msgid "Quelle: KI-Vorschlag (noch nicht gespeichert)"
 msgstr "Source: AI suggestion (not saved yet)"
 
 #: src/gui/detail_panel.py
+msgid "Quelle: automatisch erkannt (noch nicht gespeichert)"
+msgstr "Source: detected automatically (not saved yet)"
+
+#: src/gui/detail_panel.py
 msgid "Quelle: editiert (noch nicht gespeichert)"
 msgstr "Source: edited (not saved yet)"
 
@@ -9864,6 +9868,9 @@ msgid "Mit Programm öffnen"
 msgstr "Open with program"
 
 #: src/gui/search_view.py
+msgid "Im Ordner anzeigen"
+msgstr "Show in folder"
+
 #: src/search/static/index.html
 msgid "Im Ordner zeigen"
 msgstr "Show in folder"
@@ -10499,10 +10506,6 @@ msgstr "{anzahl} attachments: {namen}"
 #: src/gui/search_view.py
 msgid "Diese Mail hat einen PDF-Anhang"
 msgstr "This mail has a PDF attachment"
-
-#: src/gui/search_view.py
-msgid "Anhänge im Scan-Ordner speichern"
-msgstr "Save attachments to scan folder"
 
 #: src/gui/search_view.py
 msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
