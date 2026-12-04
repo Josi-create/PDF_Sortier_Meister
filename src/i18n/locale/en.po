@@ -1322,6 +1322,10 @@ msgid "Quelle: KI-Vorschlag (noch nicht gespeichert)"
 msgstr "Source: AI suggestion (not saved yet)"
 
 #: src/gui/detail_panel.py
+msgid "Quelle: automatisch erkannt (noch nicht gespeichert)"
+msgstr "Source: detected automatically (not saved yet)"
+
+#: src/gui/detail_panel.py
 msgid "Quelle: editiert (noch nicht gespeichert)"
 msgstr "Source: edited (not saved yet)"
 
