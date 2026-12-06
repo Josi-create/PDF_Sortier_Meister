@@ -19,7 +19,9 @@ Textebene in die PDFs (``textebene.py``; Stufe ``alle`` auch fuer den
 Altbestand). Issue #151: Liest die OCR eine Seite gedreht besser, dreht
 derselbe Schritt die PDF (Stufe ``auto_drehen``). Eine Datei
 ``indexer.anhalten`` im Datenordner haelt den Lauf an; der naechste Lauf
-setzt fort.
+setzt fort. Issue #531: Ein voller Lauf traegt zuletzt fehlende Pruefsummen fuer
+Dateien gleicher Groesse nach. Issue #553: Verschiebungen, die die Oberflaeche
+waehrend des Laufs meldet (Tabelle ``verschiebungen``), zieht der Lauf nach.
 """
 
 from __future__ import annotations
@@ -347,6 +349,9 @@ class Indexer:
         self.bekannt: dict[str, list] = {}
         self.signatur: dict = {}
         self.gesehen: set[str] = set()
+        # Issue #553: von der Oberflaeche gemeldete Verschiebungen (Tabelle ``verschiebungen``)
+        self._verschiebung_stand = 0
+        self._umgezogen: dict[str, str] = {}     # alter Pfad (klein) -> neuer Pfad
         self.lauf_id = None
         self._mbox_stand_zeit = 0.0
         self._anhalten_geprueft = 0.0
@@ -472,7 +477,9 @@ class Indexer:
         self.stat["fehler"] += 1
         i = a.info
         if a.art == "datei":
-            db.speichere(self.con, {**i["basis"], "textstatus": "fehler", "fehler": grund[:500]}, [])
+            basis = self._noch_da(i["basis"])
+            if basis is not None:
+                db.speichere(self.con, {**basis, "textstatus": "fehler", "fehler": grund[:500]}, [])
         elif a.art == "ocr":
             self.con.executemany(
                 "UPDATE seiten SET quelle = 'ocr_fehler' WHERE dok_id = ? AND seite = ? AND quelle = 'ohne_text'",
@@ -515,7 +522,9 @@ class Indexer:
     def _ergebnis(self, a: Auftrag, res) -> None:
         i = a.info
         if a.art == "datei":
-            basis = i["basis"]
+            basis = self._noch_da(i["basis"])
+            if basis is None:
+                return
             fmt = basis["format"]
             dok_id, dok, zaehler = dokument_speichern(self.con, basis, fmt, res)
             self._pruefsumme_merken(dok_id, basis)
@@ -692,6 +701,14 @@ class Indexer:
 
     # ---------------------------------------------------------------- Dateien finden
     def _bekannte_laden(self) -> None:
+        # Issue #553: Was vor dem Lauf gemeldet wurde, steht schon in ``dokumente``. Leeren und Laden
+        # in einer Schreibtransaktion: eine Meldung kommt ganz davor (im Bestand) oder ganz danach.
+        try:
+            self.con.execute("DELETE FROM verschiebungen")
+        except sqlite3.OperationalError:
+            pass
+        self._verschiebung_stand = 0
+        self._umgezogen = {}
         self.bekannt = {
             r["pfad"].lower(): [r["id"], r["groesse"], r["mtime_ns"], r["textstatus"], r["prioritaet"],
                                 r["metadaten_quelle"]]
@@ -704,7 +721,68 @@ class Indexer:
         self.signatur = {}
         for k, v in self.bekannt.items():
             self.signatur.setdefault((v[1], v[2]), []).append(k)
+        self.con.commit()
         log.info("%d Dateien bereits im Index", len(self.bekannt))
+
+    # ---------------------------------------------------------------- Meldungen der Oberflaeche (#553)
+    def _verschiebungen_nachziehen(self) -> None:
+        """Verschiebungen, die das Programm waehrend des Laufs gemeldet hat, im Arbeitsstand nachziehen.
+
+        ``Suchindex.datei_verschoben`` hat den Eintrag in ``dokumente`` dann schon
+        umgeschrieben (oder es gab noch keinen); der Lauf kennt die Datei aber unter
+        dem alten Pfad. Ohne Nachziehen hielte er sie fuer eine Kopie oder raeumte
+        den umgeschriebenen Eintrag beim Aufraeumen weg. Die neue Datei gilt als
+        gesehen, damit das Aufraeumen sie auch in einem schon durchsuchten Ordner
+        stehen laesst.
+        """
+        for nr, alt, neu in db.verschiebungen_seit(self.con, self._verschiebung_stand):
+            self._verschiebung_stand = nr
+            ak, nk = os.path.normpath(alt).lower(), os.path.normpath(neu).lower()
+            self._umgezogen[ak] = neu
+            if os.path.exists(neu):
+                self.gesehen.add(nk)
+            v = self.bekannt.pop(ak, None)
+            if v is not None:
+                pfade = self.signatur.get((v[1], v[2]))
+                if pfade and ak in pfade:
+                    pfade.remove(ak)
+            r = self.con.execute(
+                "SELECT id, groesse, mtime_ns, textstatus, prioritaet, metadaten_quelle FROM dokumente "
+                "WHERE pfad = ?", (neu,)).fetchone()
+            if r is None:
+                continue
+            self.bekannt[nk] = [r[0], r[1], r[2], r[3], r[4], r[5]]
+            pfade = self.signatur.setdefault((r[1], r[2]), [])
+            if nk not in pfade:
+                pfade.append(nk)
+
+    def _noch_da(self, basis: dict) -> dict | None:
+        """Vor dem Eintragen einer gelesenen Datei: liegt sie noch dort, wo der Lauf sie gelesen hat?
+
+        Hat das Programm sie inzwischen verschoben (Issue #553), gilt der gemeldete
+        neue Pfad, sofern dort dieselbe Datei liegt (Groesse und Aenderungszeit wie
+        beim Lesen). Ist sie weg oder geaendert, wird nichts eingetragen: Die Meldung
+        bzw. der naechste Lauf nimmt sie am neuen Ort auf. Sonst ``basis`` unveraendert.
+        """
+        if os.path.exists(basis["pfad"]):
+            return basis
+        self._verschiebungen_nachziehen()
+        neu, gesehen = None, set()
+        k = os.path.normpath(basis["pfad"]).lower()
+        while k in self._umgezogen and k not in gesehen:     # auch mehrfach verschoben
+            gesehen.add(k)
+            neu = self._umgezogen[k]
+            k = os.path.normpath(neu).lower()
+        try:
+            st = os.stat(neu) if neu else None
+        except OSError:
+            st = None
+        self.stat["unterwegs_verschoben"] += 1
+        if st is None or (st.st_size, st.st_mtime_ns) != (basis["groesse"], basis["mtime_ns"]):
+            log.info("Während des Laufs verschoben oder entfernt, nicht eingetragen: %s", basis["pfad"])
+            return None
+        self.gesehen.add(k)
+        return {**basis, "pfad": neu, "datei": neu, "name": os.path.basename(neu), "ordner": os.path.dirname(neu)}
 
     def _uebernehmen(self, alt_key: str, basis: dict, verschoben: bool) -> None:
         """Text einer verschobenen/kopierten Datei uebernehmen statt neu zu lesen (spart OCR)."""
@@ -799,6 +877,10 @@ class Indexer:
         key = pfad.lower()
         self.gesehen.add(key)
         alt = self.bekannt.get(key)
+        if alt is None:
+            # Eben vom Programm hierher verschoben? Dann kennt der Index sie schon (Issue #553)
+            self._verschiebungen_nachziehen()
+            alt = self.bekannt.get(key)
         nur_cloud = plattform.nur_cloud(st) and not self.konfig.cloud_herunterladen
         if alt and alt[1] == st.st_size and alt[2] == st.st_mtime_ns and not (alt[3] == "cloud" and not nur_cloud):
             if prio < alt[4]:
@@ -901,6 +983,7 @@ class Indexer:
 
     def _aufraeumen(self, wurzel: str) -> None:
         """Eintraege entfernen, deren Datei unter ``wurzel`` nicht mehr existiert."""
+        self._verschiebungen_nachziehen()
         w = wurzel.lower().rstrip(os.sep) + os.sep
         weg = [(k, v[0]) for k, v in self.bekannt.items()
                if k.startswith(w) and k not in self.gesehen and not self._bleibt(k, v)]
@@ -922,6 +1005,7 @@ class Indexer:
                    for w in (*self.konfig.prioritaet, *self.konfig.wurzeln)]
         if not wurzeln:
             return
+        self._verschiebungen_nachziehen()
         # Apple-Mail-Dateien in den Postfach-Ordnern gehoeren der Mail-Phase (``_mails_emlx``)
         mail = [os.path.normpath(w).lower().rstrip(os.sep) + os.sep
                 for w in (self.konfig.mail_ordner_effektiv() if self.konfig.mails_aktiv else [])]
@@ -1046,6 +1130,45 @@ class Indexer:
             if weg["sicherungen"]:
                 log.info("Textebene: %d abgelaufene Sicherungskopien gelöscht", weg["sicherungen"])
         self._commit_wenn_noetig(sofort=True)
+
+    # ---------------------------------------------------------------- Pruefsummen (Issue #531)
+    def _pruefsummen_nachtragen(self) -> None:
+        """Fehlende Pruefsummen nachtragen, aber nur fuer Dateien, die ihre Groesse mit einer anderen teilen.
+
+        Bisher bildete der Lauf eine Pruefsumme nur beim Neulesen einer Datei; in
+        einem aelteren Index fehlt sie deshalb fast ueberall, und die Liste
+        "Doppelte Dateien in der ganzen Ablage" (#469) uebersah die meisten
+        doppelten PDFs. Nur Dateien gleicher Groesse koennen gleich sein. Dateien,
+        die nur online in der Cloud liegen, werden nie gelesen (das wuerde sie
+        herunterladen), ebenso Dateien, die sich seit dem Eintrag geaendert haben
+        (die liest der naechste Lauf ohnehin neu). Unterbrechbar wie das uebrige
+        Indexieren: Was fehlt, holt der naechste Lauf nach.
+        """
+        from src.core.duplikate import pruefsumme
+
+        offen = db.pruefsumme_fehlt(self.con)
+        if not offen:
+            return
+        log.info("Prüfsummen für %d Dateien gleicher Größe nachtragen", len(offen))
+        for d in offen:
+            self._zeit_pruefen()
+            try:
+                st = os.stat(d["pfad"])
+                if (st.st_size, st.st_mtime_ns) != (d["groesse"], d["mtime_ns"]) or plattform.nur_cloud(st):
+                    self.stat["pruefsumme_uebersprungen"] += 1
+                    continue
+                summe = pruefsumme(d["pfad"])
+                danach = os.stat(d["pfad"])
+            except OSError:
+                self.stat["pruefsumme_uebersprungen"] += 1
+                continue
+            if (danach.st_size, danach.st_mtime_ns) != (st.st_size, st.st_mtime_ns):
+                self.stat["pruefsumme_uebersprungen"] += 1     # wird gerade geschrieben
+                continue
+            db.pruefsumme_setzen(self.con, d["id"], summe, st.st_size, st.st_mtime_ns)
+            self.stat["pruefsumme_nachgetragen"] += 1
+            self.aenderungen += 1
+            self._commit_wenn_noetig()
 
     def _ocr_cache_ergaenzen(self) -> None:
         """Bild-Hashes fuer vorhandene OCR-Seiten ohne Hash nachtragen und ihre Texte in den Cache legen.
@@ -1334,6 +1457,11 @@ class Indexer:
                     if self.konfig.textebene == "alle" and not nur_prioritaet and not ohne_ocr:
                         self._phase(tr("Textebene Altbestand"))
                         self._textebene(altbestand=True)
+                if not nur_prioritaet:
+                    # Nach der Textebene: sie aendert Dateien und damit deren Pruefsumme
+                    self._abarbeiten()
+                    self._phase(tr("Prüfsummen ergänzen"))
+                    self._pruefsummen_nachtragen()
             self._abarbeiten()
             if not nur_textebene:
                 self._bedeutung(kurz=bool(nur_prioritaet or nur_pfad))

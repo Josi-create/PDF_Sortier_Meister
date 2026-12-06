@@ -8,6 +8,22 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben
+- **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
+  verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
+  Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
+  Kopie; bei einem schon gefüllten Index konnte er den umgeschriebenen Eintrag sogar entfernen. Erst
+  ein weiterer voller Lauf räumte auf. Jetzt merkt sich der Index jede gemeldete Verschiebung, und
+  der laufende Indexlauf zieht sie nach: Eine Datei, die er gerade gelesen hat, landet unter dem
+  neuen Pfad. Kennt der Index die verschobene Datei noch gar nicht, nimmt die Meldung sie am neuen
+  Ort auf (sofern er unter einem Ordner der Suche liegt). Ist der Index kurz gesperrt, wird die
+  Meldung wiederholt, statt verloren zu gehen. Im Explorer verschobene Dateien erkennt weiterhin
+  der nächste Indexlauf.
+- **Doppelte Dateien in der ganzen Ablage: fehlende Prüfsummen werden nachgetragen** (#531): Ein
+  älterer Suchindex hatte fast nur für Markdown-Dateien Prüfsummen, die Liste übersah deshalb die
+  meisten doppelten PDFs. Ein voller Indexlauf trägt sie jetzt im neuen Schritt „Prüfsummen
+  ergänzen“ nach, nur für Dateien, die ihre Größe mit einer anderen teilen (nur die können doppelt
+  sein). Der Schritt lässt sich wie das übrige Indexieren anhalten und setzt beim nächsten Lauf
+  fort. Dateien, die nur online in der Cloud liegen, werden dafür nicht heruntergeladen.
 - **Update-Prüfung auf frischem Windows** (#551): Die Prüfung auf neue Versionen scheiterte dort
   mit `CERTIFICATE_VERIFY_FAILED`, weil Windows fehlende Stammzertifikate erst nachlädt, wenn es
   selbst eine Verbindung prüft. Das Programm lässt HTTPS-Zertifikate jetzt von Windows (bzw. dem

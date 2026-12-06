@@ -9154,6 +9154,10 @@ msgstr "Apple Mail detected: {0}"
 msgid "OCR-Cache ergänzen"
 msgstr "Completing OCR cache"
 
+#: src/search/indexer.py
+msgid "Prüfsummen ergänzen"
+msgstr "Completing checksums"
+
 #: src/search/konfig.py
 msgid "in den Einstellungen ausgeschaltet"
 msgstr "switched off in the settings"
