@@ -890,7 +890,7 @@ class SearchView(QWidget):
         self.open_button.clicked.connect(lambda: self._mit_aktuellem(self._oeffnen))
         aktionen.addWidget(self.open_button)
         # Issue #387: wie im Rechtsklick-Menue, gleich hinter "Oeffnen"
-        self.folder_button = QPushButton(tr("Im Ordner zeigen"))
+        self.folder_button = QPushButton(tr("Im Ordner anzeigen"))
         self.folder_button.setToolTip(tr("Den Ordner dieser Datei links im Programm öffnen und die Datei auswählen"))
         self.folder_button.clicked.connect(lambda: self._mit_aktuellem(self._im_ordner_anzeigen))
         aktionen.addWidget(self.folder_button)
@@ -957,8 +957,8 @@ class SearchView(QWidget):
         return rechts
 
     def _anhang_knopf(self) -> QPushButton:
-        """Knopf „Anhänge im Scan-Ordner speichern“ (Issue #384); der Aufrufer blendet ihn ein und aus."""
-        knopf = QPushButton(tr("Anhänge im Scan-Ordner speichern"))
+        """Knopf „PDF-Anhänge in den Scan-Ordner legen“ (Issue #384); der Aufrufer blendet ihn ein und aus."""
+        knopf = QPushButton(tr("PDF-Anhänge in den Scan-Ordner legen"))
         knopf.setToolTip(tr("Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; "
                             "Bilder und andere Anhänge bleiben in der Mail"))
         knopf.clicked.connect(lambda: self._mit_aktuellem(self._anhaenge_in_scan_ordner))
