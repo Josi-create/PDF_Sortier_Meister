@@ -21,6 +21,10 @@ status.showMessage(tr("{anzahl} Dateien verschoben").format(anzahl=n))
   die Übersetzung in `locale/en.po` eintragen. Der Test
   `tests/test_i18n.py` schlägt fehl, solange ein markierter Text keinen
   englischen Eintrag hat.
+- `locale/en.po` steht in der Reihenfolge, die `python tools/i18n_werkzeug.py
+  abgleich` schreibt (Reihenfolge im Code, nicht mehr benutzte Einträge fallen
+  weg). Wer von Hand einträgt, danach `abgleich` laufen lassen; der Test
+  `test_abgleich_laesst_en_po_unveraendert` prüft das.
 - Gleicher deutscher Text, verschiedene Übersetzungen: `tr("Datei", "Menü")`
   (wird in der .po-Datei zu `msgctxt`).
 

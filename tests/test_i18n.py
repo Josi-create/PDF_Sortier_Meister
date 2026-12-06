@@ -453,3 +453,31 @@ def test_browser_oberflaeche_bekommt_die_texte_aus_derselben_po_datei(sprache):
     assert "/*I18N*/" not in seite
     # Schlüsselwörter der Suchsyntax bleiben in jeder Sprache gleich
     assert "Mietvertrag ODER Pachtvertrag" in seite and "Rechnung NICHT Mahnung" in seite
+
+
+# Issue #456: en.po steht in der Reihenfolge, die tools/i18n_werkzeug.py schreibt. Sonst
+# verschiebt jeder Aufruf von "eintragen" oder "abgleich" tausende Zeilen, und parallele PRs
+# kollidieren in dieser Datei.
+def test_abgleich_laesst_en_po_unveraendert(monkeypatch, tmp_path, capsys):
+    import argparse
+    import importlib.util
+
+    pfad = SRC.parent / "tools" / "i18n_werkzeug.py"
+    spec = importlib.util.spec_from_file_location("i18n_werkzeug_456", pfad)
+    werkzeug = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(werkzeug)
+
+    original = (i18n.LOCALE_DIR / "en.po").read_text(encoding="utf-8")
+    (tmp_path / "en.po").write_text(original, encoding="utf-8", newline="\n")
+    monkeypatch.setattr(werkzeug, "LOCALE_DIR", tmp_path)
+
+    werkzeug.cmd_abgleich(argparse.Namespace(sprache="en"))
+    capsys.readouterr()
+
+    neu = (tmp_path / "en.po").read_text(encoding="utf-8")
+    # Zeilenenden zählen nicht: Git kann en.po unter Windows mit CRLF auschecken.
+    assert neu.replace("\r\n", "\n") == original.replace("\r\n", "\n"), (
+        "src/i18n/locale/en.po weicht von der Reihenfolge des Werkzeugs ab; einmal "
+        "'python tools/i18n_werkzeug.py abgleich' laufen lassen (ordnet nur um, entfernt "
+        "Einträge, die im Code nicht mehr vorkommen)"
+    )
