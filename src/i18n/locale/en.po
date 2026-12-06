@@ -11203,3 +11203,6 @@ msgid ""
 msgstr ""
 "Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\n"
 "under “Deductible total” for “yes”, and in a separate column for “partly”."
+
+msgid "Erster Start: Windows prüft das Programm, das kann bis zu einer Minute dauern."
+msgstr "First start: Windows is checking the program. This can take up to a minute."

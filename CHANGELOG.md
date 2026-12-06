@@ -7,7 +7,23 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Update-Prüfung auf frischem Windows** (#551): Die Prüfung auf neue Versionen scheiterte dort
+  mit `CERTIFICATE_VERIFY_FAILED`, weil Windows fehlende Stammzertifikate erst nachlädt, wenn es
+  selbst eine Verbindung prüft. Das Programm lässt HTTPS-Zertifikate jetzt von Windows (bzw. dem
+  macOS-Schlüsselbund) prüfen, über das neue Paket `truststore`. Das gilt für alle Netzaufrufe,
+  auch die der KI-Anbieter und des Dienstprogramms `pdfsm-dienst`. Fehlt das Paket oder scheitert
+  es, bleibt alles wie bisher; das Protokoll nennt den Grund.
+- **Einrichtungs-Assistent hängt beim ersten „Weiter“** (#550): Beim ersten Start lädt das
+  Programm seine Bibliotheken erst vor, wenn der Einrichtungs-Assistent geschlossen ist. Auf
+  frischem Windows prüft Defender dabei jede Bibliothek, und der Assistent stand bis zu 45 s
+  still. Ohne Assistent bleibt der Ablauf wie bisher.
+
 ### Geändert
+- **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
+  darin unten links „Erster Start: Windows prüft das Programm, das kann bis zu einer Minute
+  dauern.“ Auf frischem Windows prüft Defender beim ersten Start jede Programmdatei; das dauert
+  rund 40 s, bevor das Programm selbst loslegt. Nur in der installierten Windows-Fassung.
 - **Quelle „automatisch erkannt“ im Detailbereich** (#552): Ohne KI-Antwort steht über den
   Metadaten jetzt „Quelle: automatisch erkannt (noch nicht gespeichert)“ statt „KI-Vorschlag“,
   wenn Datum, Steuerjahr oder Kategorie aus der eigenen Erkennung stammen. „KI-Vorschlag“

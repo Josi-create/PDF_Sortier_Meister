@@ -230,6 +230,9 @@ def main(argv: list[str] | None = None) -> int:
     except RuntimeError:
         pass  # bereits gesetzt (z. B. unter pytest)
     _utf8()
+    # Zertifikate ueber das Betriebssystem pruefen (Issue #551), wie im Hauptprogramm
+    from src.utils.zertifikate import systemzertifikate_nutzen
+    systemzertifikate_nutzen()
     a = parser().parse_args(argv)
     if a.befehl == "migration":
         return _migration(a)
