@@ -53,6 +53,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   legen“. In der **Steuerauswertung** sind die Zahlenspalten so breit wie ihre Überschrift,
   „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
 
+### Neu
+- **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
+  Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
+  der Antwort steht je Termin ein Knopf **„📅 In den Kalender: 31.12.2026 …“**, der den Termin im
+  Kalenderprogramm des Rechners öffnet (Outlook, Apple Kalender, Thunderbird, Windows-Kalender),
+  mit Erinnerung am Vortag. Nennt ein Schreiben mehrere Termine (z. B. Vertragsende und
+  Schlussrechnung), gibt es mehrere Knöpfe. Rechtsklick auf den Knopf: **„Speichern unter…“**
+  legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
+  Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
+  entsteht nie ohne Klick.
+
 ## [0.34.0] - 2026-12-03
 
 ### Neu

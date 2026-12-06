@@ -15,7 +15,7 @@ nummerierungsfrei:
   Suchdatenbank (Nur-Lese-Verbindung, ``query_only``, Schluesselwort-Pruefung,
   Zeitlimit, Zeilen- und Zeichenkappung).
 * :class:`Vorschlag` mit :func:`quelle_pruefen`, :func:`verschieben_pruefen`,
-  :func:`neuer_name_pruefen` und :func:`metadaten_pruefen` - gepruefte
+  :func:`neuer_name_pruefen`, :func:`metadaten_pruefen` und :func:`termin_pruefen` - gepruefte
   Aktionsvorschlaege des Chats (Baustein 2); nur der Chat bietet sie an.
 
 Die Datenklassen tragen Daten, keinen fertigen Text; Werkzeugkasten und
@@ -558,13 +558,16 @@ def sql_tabelle(ergebnis: SqlErgebnis) -> str:
 # clean_category), fuehrt aber nichts aus; die Oberflaeche zeigt ihn als Knopf, und erst
 # der Klick des Nutzers loest die vorhandenen Ablaeufe aus (docs/CHAT_MCP_PLAN.md, 5.1).
 
-VORSCHLAG_ARTEN = ("verschieben", "umbenennen", "metadaten")
+VORSCHLAG_ARTEN = ("verschieben", "umbenennen", "metadaten", "termin")
 METADATEN_FELDER = ("korrespondent", "kategorie", "steuerjahr", "betrag", "datum")
 METADATEN_NAMEN = {"korrespondent": "Korrespondent", "kategorie": "Kategorie", "steuerjahr": "Steuerjahr",
                    "betrag": "Betrag", "datum": "Datum"}
 BEGRUENDUNG_MAX_ZEICHEN = 300
 KORRESPONDENT_MAX_ZEICHEN = 120
 NAME_MAX_ZEICHEN = 180
+# Termin (Issue #540): kurzer Titel und Hinweis, woraus ein errechneter Tag folgt
+TERMIN_TITEL_MAX_ZEICHEN = 100
+ERRECHNET_MAX_ZEICHEN = 200
 _BETRAG_RE = re.compile(r"^-?\d+(?:\.\d{1,2})?$")
 
 
@@ -573,13 +576,16 @@ class Vorschlag:
     """Eine vom Modell vorgeschlagene, gepruefte Aktion; ausgefuehrt wird sie erst per Klick.
 
     Attributes:
-        art: ``"verschieben"``, ``"umbenennen"`` oder ``"metadaten"``.
+        art: ``"verschieben"``, ``"umbenennen"``, ``"metadaten"`` oder ``"termin"``.
         quelle: Pfad des Dokuments.
         ziel: verschieben - Zielordner (Pfad).
         anzeige: verschieben - Zielordner relativ zum Zielordner (``"Ablage/Energie"``).
         name: umbenennen - neuer, bereinigter Dateiname mit Endung.
         felder: metadaten - gepruefte Werte (Schluessel aus ``METADATEN_FELDER``).
         begruendung: Begruendung des Modells (gekuerzt), fuer den Tooltip.
+        datum: termin - Tag ``JJJJ-MM-TT`` (Issue #540).
+        titel: termin - kurzer Titel des Kalendereintrags.
+        errechnet: termin - woraus der Tag errechnet ist, wenn er nicht woertlich im Dokument steht.
     """
 
     art: str
@@ -589,10 +595,19 @@ class Vorschlag:
     name: str = ""
     felder: dict[str, str] = field(default_factory=dict)
     begruendung: str = ""
+    datum: str = ""
+    titel: str = ""
+    errechnet: str = ""
 
     def gleiche_aktion(self, anderer: Vorschlag) -> bool:
-        """Gleiche Art fuer dasselbe Dokument (ein spaeterer Vorschlag ersetzt den frueheren)."""
-        return self.art == anderer.art and gleicher_ort(self.quelle, anderer.quelle)
+        """Gleiche Art fuer dasselbe Dokument (ein spaeterer Vorschlag ersetzt den frueheren).
+
+        Termine (Issue #540) ersetzen sich nur am selben Tag: Ein Schreiben kann mehrere
+        Termine nennen (Vertragsende und Schlussrechnung).
+        """
+        if self.art != anderer.art or not gleicher_ort(self.quelle, anderer.quelle):
+            return False
+        return self.art != "termin" or self.datum == anderer.datum
 
     def felder_text(self) -> str:
         """``"Korrespondent Telekom, Steuerjahr 2024"`` (Reihenfolge wie ``METADATEN_FELDER``)."""
@@ -766,8 +781,31 @@ def metadaten_pruefen(argumente: dict) -> dict[str, str]:
     return felder
 
 
+def termin_pruefen(argumente: dict) -> tuple[str, str, str]:
+    """Termin eines Vorschlags (Issue #540): Tag ``JJJJ-MM-TT``, kurzer Titel, ggf. woraus errechnet.
+
+    Liefert (datum, titel, errechnet). Der Tag muss ein gueltiges Kalenderdatum
+    zwischen 1900 und 2100 sein; der Titel ist Pflicht und wird einzeilig gekuerzt.
+    """
+    datum = text_argument(argumente, "datum")
+    if not datum:
+        raise WerkzeugFehler("Argument „datum“ fehlt.")
+    datum = datum_pruefen(datum, "datum")
+    if not 1900 <= int(datum[:4]) <= 2100:
+        raise WerkzeugFehler(f"Datum „{datum}“ liegt außerhalb von 1900 bis 2100.")
+    titel = " ".join(text_argument(argumente, "titel").split())
+    if not titel:
+        raise WerkzeugFehler("Argument „titel“ fehlt - ein kurzer Titel für den Kalendereintrag.")
+    if len(titel) > TERMIN_TITEL_MAX_ZEICHEN:
+        titel = titel[:TERMIN_TITEL_MAX_ZEICHEN - 1].rstrip() + "…"
+    errechnet = " ".join(text_argument(argumente, "errechnet_aus").split())
+    if len(errechnet) > ERRECHNET_MAX_ZEICHEN:
+        errechnet = errechnet[:ERRECHNET_MAX_ZEICHEN - 1].rstrip() + "…"
+    return datum, titel, errechnet
+
+
 def vorschlag_aufnehmen(liste: list[Vorschlag], neu: Vorschlag) -> list[Vorschlag]:
-    """Hoechstens ein Vorschlag je Art und Dokument: ein spaeterer ersetzt den frueheren (an dessen Stelle)."""
+    """Hoechstens ein Vorschlag je Art und Dokument (Termine: je Tag), ein spaeterer ersetzt den frueheren."""
     for i, alt in enumerate(liste):
         if alt.gleiche_aktion(neu):
             liste[i] = neu

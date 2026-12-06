@@ -31,7 +31,7 @@ STAMMDATEN = "Stadtwerke_Stammdaten.pdf"
 TELEKOM = "Telekom_Rechnung_Internet.pdf"
 FRAGE = "Zu welcher Abnahmestelle gehört dieses Dokument?"
 OHNE_WERKZEUGE = ["suche", "dokument_lesen", "ordner_vorschlag", "korrespondent_info",
-                  "vorschlag_verschieben", "vorschlag_umbenennen", "vorschlag_metadaten"]
+                  "vorschlag_verschieben", "vorschlag_umbenennen", "vorschlag_metadaten", "vorschlag_termin"]
 
 
 class _WerkzeugLLM:

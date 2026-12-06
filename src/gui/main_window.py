@@ -424,6 +424,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Baustein 2: weitere Vorschlaege des Chats und "Im Ordner anzeigen" fuer Quellen
         self.chat_view.umbenennen_requested.connect(self._on_chat_umbenennen)
         self.chat_view.metadaten_requested.connect(self._on_chat_metadaten)
+        # Issue #540: Termine aus dem Chat wie der Knopf „In den Kalender“ (#393)
+        self.chat_view.termin_requested.connect(self._on_frist_in_kalender)
+        self.chat_view.termin_speichern_requested.connect(self._termin_speichern_unter)
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
@@ -4285,6 +4288,30 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.statusbar.showMessage(
             tr("Termin „{titel}“ am {tag} an das Kalenderprogramm übergeben").format(
                 titel=termin.get("titel", ""), tag=fristen.anzeige(termin["frist"])), 6000)
+
+    def _termin_speichern_unter(self, termin: dict):
+        """Issue #540: Termin als .ics-Datei an einen selbst gewaehlten Ort speichern."""
+        from src.core import fristen
+
+        tag = fristen.als_datum(termin.get("frist"))
+        if tag is None:
+            return
+        vorschlag = fristen.ics_dateiname(tag.isoformat(), termin.get("titel", ""))
+        pfad, _ = QFileDialog.getSaveFileName(
+            self, tr("Termin speichern"), str(Path.home() / vorschlag), tr("Kalendertermin (*.ics)"))
+        if not pfad:
+            return
+        ziel = Path(pfad)
+        if ziel.suffix.lower() != ".ics":
+            ziel = ziel.with_name(ziel.name + ".ics")
+        try:
+            inhalt = fristen.ics_inhalt(tag.isoformat(), termin.get("titel", ""), termin.get("beschreibung", ""),
+                                        termin.get("kennung", ""))
+            ziel.write_bytes(inhalt.encode("utf-8"))
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, tr("Fehler"), tr("Der Termin konnte nicht gespeichert werden:\n{e}").format(e=e))
+            return
+        self.statusbar.showMessage(tr("Termin gespeichert: {pfad}").format(pfad=ziel), 5000)
 
     def _on_save_metadata_in_place(self):
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""
