@@ -362,9 +362,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.detail_panel.vorab_listen_setzen, Qt.ConnectionType.QueuedConnection)
         self._listen_vorladen()
 
-        # Initial laden
-        QTimer.singleShot(100, self._start_laden)
-        QTimer.singleShot(300, self._start_warmup)
+        # Initial laden (beim ersten Start erst nach dem Einrichtungs-Assistenten, #550)
+        self._start_zeitgeber_planen()
 
     # Mindestbreiten links / Mitte / rechts im Vorschau-Splitter (Issue #188)
     SPALTEN_MINDESTBREITEN = (300, 320, 240)
@@ -1268,8 +1267,66 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         except Exception as e:
             print(f"Auto-Collect Korrespondenten Warnung: {e}")
 
+    def _start_zeitgeber_planen(self):
+        """Erstes Laden nach 100 ms, Vorladen der Bibliotheken nach 300 ms.
+
+        Beide warten, solange der Einrichtungs-Assistent offen ist (Issue #550,
+        siehe ``einrichtung_beginnt``).
+        """
+        self._einrichtung_offen = False
+        self._laden_wartet = False
+        self._warmup_wartet = False
+        # Beim Bau festhalten, was die Zeitgeber aufrufen (wie frueher der direkt
+        # uebergebene Bound-Method-Slot; Tests ersetzen _start_laden nur fuer den Bau)
+        self._zeitgeber_laden = self._start_laden
+        self._zeitgeber_warmup = self._start_warmup
+        QTimer.singleShot(100, self._start_laden_planmaessig)
+        QTimer.singleShot(300, self._start_warmup_planmaessig)
+
+    def einrichtung_beginnt(self):
+        """Der Einrichtungs-Assistent des ersten Starts oeffnet gleich (Issue #550).
+
+        Bis ``einrichtung_beendet()`` warten das erste Laden und das Vorladen der
+        Bibliotheken. Auf frischem Windows prueft Defender beim ersten Laden jede
+        Programmbibliothek; lief das Vorladen neben dem Assistenten, stand dieser
+        beim ersten „Weiter“ rund 45 s. Der Assistent braucht keins von beiden:
+        er liest und schreibt nur die Einstellungen, und ohne Scan-Ordner gibt es
+        noch nichts zu laden.
+        """
+        self._einrichtung_offen = True
+
+    def einrichtung_beendet(self):
+        """Der Assistent ist zu: wartendes Laden und Vorladen jetzt nachholen.
+
+        Hat ``_apply_wizard_result`` schon geladen (Scan-Ordner gesetzt), faellt
+        das Laden hier weg. Mehrfacher Aufruf schadet nicht.
+        """
+        if not self._einrichtung_offen:
+            return
+        self._einrichtung_offen = False
+        if self._laden_wartet:
+            self._start_laden()
+        if self._warmup_wartet:
+            self._warmup_wartet = False
+            self._start_warmup()
+
+    def _start_laden_planmaessig(self):
+        """Zeitgeber des Starts: laedt gleich oder merkt das Laden fuer nach dem Assistenten vor."""
+        if self._einrichtung_offen:
+            self._laden_wartet = True
+            return
+        self._zeitgeber_laden()
+
+    def _start_warmup_planmaessig(self):
+        """Zeitgeber des Starts: laedt vor oder wartet auf das Ende des Assistenten (Issue #550)."""
+        if self._einrichtung_offen:
+            self._warmup_wartet = True
+            return
+        self._zeitgeber_warmup()
+
     def _start_laden(self):
         """Erstes Laden nach dem Programmstart; die erste Kachel ist gleich ausgewaehlt (Issue #292)."""
+        self._laden_wartet = False
         self.initial_load()
         self._erste_kachel_auswaehlen()
 

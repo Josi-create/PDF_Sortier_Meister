@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import sqlite3
 import threading
 import time
 from collections.abc import Callable
@@ -35,8 +36,18 @@ def standard_quelle():
     return Suchindex(konfig) if konfig.aktiv else None
 
 
+def _gesperrt(fehler: Exception) -> bool:
+    """Datenbank voruebergehend gesperrt (ein Indexlauf haelt das Schreibrecht laenger als ``busy_timeout``)?"""
+    text = str(fehler).lower()
+    return isinstance(fehler, sqlite3.OperationalError) and ("locked" in text or "busy" in text)
+
+
 class IndexMeldungen:
     """Warteschlange mit einem Arbeits-Thread; ``melden`` kehrt sofort zurueck."""
+
+    # Issue #553: Ist der Index gesperrt, wird die Meldung nach diesen Pausen (Sekunden) erneut
+    # versucht, statt verloren zu gehen. Jeder Versuch wartet selbst schon bis zu 30 s (busy_timeout).
+    GESPERRT_WARTEN_S = (5.0, 15.0, 30.0)
 
     def __init__(self, quelle: Callable[[], object] | None = standard_quelle) -> None:
         self._quelle = quelle
@@ -86,13 +97,25 @@ class IndexMeldungen:
             try:
                 idx = index if index is not None else (self._quelle() if self._quelle else None)
                 if idx is not None:
-                    getattr(idx, methode)(*args, **kwargs)
+                    self._ausfuehren(idx, methode, args, kwargs)
                     self.erledigt += 1
             except Exception:  # noqa: BLE001 - Meldungen duerfen die Oberflaeche nie stoeren
                 self.fehler += 1
                 log.warning("Indexmeldung %s%r fehlgeschlagen", methode, args, exc_info=True)
             finally:
                 self._queue.task_done()
+
+    def _ausfuehren(self, idx, methode: str, args, kwargs) -> None:
+        """Meldung anwenden; bei gesperrter Datenbank nach kurzer Pause erneut (Reihenfolge bleibt)."""
+        for pause in (*self.GESPERRT_WARTEN_S, None):
+            try:
+                getattr(idx, methode)(*args, **kwargs)
+                return
+            except sqlite3.OperationalError as e:
+                if pause is None or not _gesperrt(e):
+                    raise
+                log.info("Suchindex gesperrt, Meldung %s wird in %s s wiederholt", methode, pause)
+                time.sleep(pause)
 
 
 meldungen = IndexMeldungen()

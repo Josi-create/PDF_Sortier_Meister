@@ -7,6 +7,52 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
+  verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
+  Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
+  Kopie; bei einem schon gefüllten Index konnte er den umgeschriebenen Eintrag sogar entfernen. Erst
+  ein weiterer voller Lauf räumte auf. Jetzt merkt sich der Index jede gemeldete Verschiebung, und
+  der laufende Indexlauf zieht sie nach: Eine Datei, die er gerade gelesen hat, landet unter dem
+  neuen Pfad. Kennt der Index die verschobene Datei noch gar nicht, nimmt die Meldung sie am neuen
+  Ort auf (sofern er unter einem Ordner der Suche liegt). Ist der Index kurz gesperrt, wird die
+  Meldung wiederholt, statt verloren zu gehen. Im Explorer verschobene Dateien erkennt weiterhin
+  der nächste Indexlauf.
+- **Doppelte Dateien in der ganzen Ablage: fehlende Prüfsummen werden nachgetragen** (#531): Ein
+  älterer Suchindex hatte fast nur für Markdown-Dateien Prüfsummen, die Liste übersah deshalb die
+  meisten doppelten PDFs. Ein voller Indexlauf trägt sie jetzt im neuen Schritt „Prüfsummen
+  ergänzen“ nach, nur für Dateien, die ihre Größe mit einer anderen teilen (nur die können doppelt
+  sein). Der Schritt lässt sich wie das übrige Indexieren anhalten und setzt beim nächsten Lauf
+  fort. Dateien, die nur online in der Cloud liegen, werden dafür nicht heruntergeladen.
+- **Update-Prüfung auf frischem Windows** (#551): Die Prüfung auf neue Versionen scheiterte dort
+  mit `CERTIFICATE_VERIFY_FAILED`, weil Windows fehlende Stammzertifikate erst nachlädt, wenn es
+  selbst eine Verbindung prüft. Das Programm lässt HTTPS-Zertifikate jetzt von Windows (bzw. dem
+  macOS-Schlüsselbund) prüfen, über das neue Paket `truststore`. Das gilt für alle Netzaufrufe,
+  auch die der KI-Anbieter und des Dienstprogramms `pdfsm-dienst`. Fehlt das Paket oder scheitert
+  es, bleibt alles wie bisher; das Protokoll nennt den Grund.
+- **Einrichtungs-Assistent hängt beim ersten „Weiter“** (#550): Beim ersten Start lädt das
+  Programm seine Bibliotheken erst vor, wenn der Einrichtungs-Assistent geschlossen ist. Auf
+  frischem Windows prüft Defender dabei jede Bibliothek, und der Assistent stand bis zu 45 s
+  still. Ohne Assistent bleibt der Ablauf wie bisher.
+- **„Nur verschieben“ und die Steuerauswertung** (#556): Belege, die beim Verschieben mehrerer
+  Dateien mit „Nur verschieben“ abgelegt werden, erscheinen jetzt in der **Steuerauswertung** und
+  mit Steuerjahr, Betrag und Kategorie in der Suche. Die Dateien behalten wie bisher ihre Namen,
+  am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
+
+### Geändert
+- **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
+  darin unten links „Erster Start: Windows prüft das Programm, das kann bis zu einer Minute
+  dauern.“ Auf frischem Windows prüft Defender beim ersten Start jede Programmdatei; das dauert
+  rund 40 s, bevor das Programm selbst loslegt. Nur in der installierten Windows-Fassung.
+- **Quelle „automatisch erkannt“ im Detailbereich** (#552): Ohne KI-Antwort steht über den
+  Metadaten jetzt „Quelle: automatisch erkannt (noch nicht gespeichert)“ statt „KI-Vorschlag“,
+  wenn Datum, Steuerjahr oder Kategorie aus der eigenen Erkennung stammen. „KI-Vorschlag“
+  erscheint nur noch, wenn die KI wirklich geantwortet hat.
+- **Gleiche Namen im Reiter „Suche“** (#533): Der Knopf heißt wie der Rechtsklick „Im Ordner
+  anzeigen“, der Knopf für Mail-Anhänge wie der Rechtsklick „PDF-Anhänge in den Scan-Ordner
+  legen“. In der **Steuerauswertung** sind die Zahlenspalten so breit wie ihre Überschrift,
+  „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
+
 ### Neu
 - **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
   Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
@@ -17,15 +63,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
   Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
   entsteht nie ohne Klick.
-### Geändert
-- **Quelle „automatisch erkannt“ im Detailbereich** (#552): Ohne KI-Antwort steht über den
-  Metadaten jetzt „Quelle: automatisch erkannt (noch nicht gespeichert)“ statt „KI-Vorschlag“,
-  wenn Datum, Steuerjahr oder Kategorie aus der eigenen Erkennung stammen. „KI-Vorschlag“
-  erscheint nur noch, wenn die KI wirklich geantwortet hat.
-- **Gleiche Namen im Reiter „Suche“** (#533): Der Knopf heißt wie der Rechtsklick „Im Ordner
-  anzeigen“, der Knopf für Mail-Anhänge wie der Rechtsklick „PDF-Anhänge in den Scan-Ordner
-  legen“. In der **Steuerauswertung** sind die Zahlenspalten so breit wie ihre Überschrift,
-  „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
 
 ## [0.34.0] - 2026-12-03
 
