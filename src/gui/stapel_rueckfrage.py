@@ -72,6 +72,11 @@ class StapelDialog(QDialog):
         self.nur_knopf = None
         if nur_text:
             self.nur_knopf = knoepfe.addButton(nur_text, QDialogButtonBox.ButtonRole.ActionRole)
+            # Issue #556: sagen, was "Nur verschieben" behaelt
+            self.nur_knopf.setToolTip(tr(
+                "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie "
+                "kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts "
+                "notiert."))
             self.nur_knopf.clicked.connect(lambda: self._waehle(NUR_VERSCHIEBEN))
         knoepfe.addButton(tr("Abbrechen"), QDialogButtonBox.ButtonRole.RejectRole)
         knoepfe.rejected.connect(self.reject)
