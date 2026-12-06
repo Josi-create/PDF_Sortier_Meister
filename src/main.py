@@ -27,6 +27,37 @@ src_path = Path(__file__).parent.parent
 if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
+
+def _erststart_hinweis_planen():
+    """Plant den Hinweis zum langsamen ersten Start im Bootloader-Startbild (Issue #546).
+
+    Auf frischem Windows prueft Defender beim ersten Start jede Programmdatei,
+    und die Imports unten brauchen dann rund 40 s. Schon jetzt laeuft Python,
+    aber noch keine Qt-Oberflaeche; nur das Startbild des PyInstaller-Bootloaders
+    ist zu sehen. Ein Zeitgeber-Thread schreibt den Satz nach 5 s hinein, wenn
+    das Startbild dann noch steht. Nur im gebauten Programm mit Startbild
+    (Windows), sonst ``None``. Die Sprache liest ``src.i18n`` ohne Qt aus der
+    Konfiguration.
+    """
+    if not _HAS_PYI_SPLASH:
+        return None
+    try:
+        from src.i18n import tr
+        from src.utils.startbild import erststart_hinweis_planen
+
+        text = tr("Erster Start: Windows prüft das Programm, das kann bis zu einer Minute dauern.")
+
+        def anzeigen(t):
+            if pyi_splash.is_alive():
+                pyi_splash.update_text(t)
+
+        return erststart_hinweis_planen(anzeigen, text)
+    except Exception:
+        return None
+
+
+_ERSTSTART_HINWEIS = _erststart_hinweis_planen()
+
 from PyQt6.QtWidgets import QApplication, QSplashScreen
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
@@ -130,6 +161,12 @@ def main():
     logger = get_logger("main")
     logger.info(f"Version {__version__}")
     _startzeit(logger, "Programmteile geladen")
+
+    # Zertifikate ueber das Betriebssystem pruefen (Issue #551): Auf frischem
+    # Windows fehlen sonst Stammzertifikate, und die Update-Pruefung scheitert.
+    # Vor jedem Netzaufruf; scheitert es, bleibt alles wie bisher.
+    from src.utils.zertifikate import systemzertifikate_nutzen
+    systemzertifikate_nutzen()
 
     # Ggf. uebergebener Pfad aus Kommandozeile (Explorer-Kontextmenue):
     # entweder ein Ordner ODER eine .pdf-Datei.
@@ -283,6 +320,12 @@ def main():
         scan_target = arg_path if arg_path.is_dir() else arg_path.parent
         config.set_scan_folder(str(scan_target))
 
+    # Beim ersten Start (kein Scan-Ordner) wartet das Vorladen, bis der
+    # Einrichtungs-Assistent geschlossen ist (Issue #550). Vor window.show(),
+    # dessen processEvents() die Start-Zeitgeber sonst schon ausloesen koennte.
+    if not config.get_scan_folder():
+        window.einrichtung_beginnt()
+
     # Hauptfenster anzeigen (unter dem SplashScreen)
     window.show()
     app.processEvents()
@@ -297,6 +340,8 @@ def main():
         if _splash_closed["done"]:
             return
         _splash_closed["done"] = True
+        if _ERSTSTART_HINWEIS is not None:
+            _ERSTSTART_HINWEIS.cancel()
         if splash is not None:
             splash.close()
         if _HAS_PYI_SPLASH:
@@ -325,9 +370,14 @@ def main():
         # Nach dem Wizard: Hauptfenster mit neuem Scan-Ordner und LLM-Status
         # aktualisieren (Closes #65)
         _apply_wizard_result(window, config)
+        # Laden und Vorladen nachholen, die waehrend des Assistenten warteten (#550)
+        window.einrichtung_beendet()
         # Erst jetzt die Erste-Schritte-/Backup-Hinweise, nicht waehrend
         # der Assistent offen ist
         _schedule_startup_hints(window)
+    # Hat ein Zweitstart den Scan-Ordner inzwischen gesetzt, kam kein Assistent:
+    # Vorladen trotzdem freigeben (ohne Wirkung, wenn nichts wartet)
+    window.einrichtung_beendet()
 
     # Update-Pruefung im Hintergrund, kurz nach dem Start (Issue #73).
     # Bewusst hier und nicht im MainWindow-Konstruktor, damit Tests und

@@ -189,6 +189,14 @@ def _ohne_absetzbar(gelernt: Optional[dict]) -> Optional[dict]:
     return {k: v for k, v in gelernt.items() if k != "steuerlich_absetzbar"}
 
 
+def _von_ki(vorschlag) -> bool:
+    """Issue #552: Stammt der Vorschlag (auch teilweise) aus einer Antwort der KI?"""
+    if getattr(vorschlag, "source", "") in ("llm", "hybrid"):
+        return True
+    from src.core.suggestion_order import KIND_KI, kind_from_reason
+    return kind_from_reason(getattr(vorschlag, "reason", "") or "") == KIND_KI
+
+
 class _AbsetzbarCombo(QComboBox):
     """Feld "Absetzbar" (Issue #511): leer, ja, teilweise, nein.
 
@@ -833,9 +841,11 @@ class DetailPanel(QWidget):
                 self._metadata["buchungsdatum"] = str(detected_date)[:10]
 
             # LLM-Metadaten
+            ki_beteiligt = False
             for s in self._suggestions:
                 if s.metadata:
                     self._metadata.update(s.metadata)
+                    ki_beteiligt = _von_ki(s)
                     break
 
             # Bekannter Korrespondent im Text (Issue #109): die vom Nutzer
@@ -875,7 +885,8 @@ class DetailPanel(QWidget):
             self._apply_metadata_to_fields()
             self._loading_metadata = False
             if any(self._metadata.values()):
-                self._metadata_source = "llm"
+                # Issue #552: "KI-Vorschlag" nur, wenn die KI wirklich geantwortet hat
+                self._metadata_source = "llm" if ki_beteiligt else "erkannt"
             else:
                 self._metadata_source = None
             timer.step("felder")
@@ -1582,6 +1593,14 @@ class DetailPanel(QWidget):
                 "background-color: $lila_flaeche; color: $lila_text;"
             )
             self.metadata_status_label.show()
+        elif source == "erkannt":
+            self.metadata_status_label.setText(
+                tr("Quelle: automatisch erkannt (noch nicht gespeichert)"))
+            stil(self.metadata_status_label,
+                "font-size: 10px; padding: 2px 6px; border-radius: 3px; "
+                "background-color: $hinweis_flaeche; color: $orange_text_kraeftig;"
+            )
+            self.metadata_status_label.show()
         elif source == "user":
             self.metadata_status_label.setText(tr("Quelle: editiert (noch nicht gespeichert)"))
             stil(self.metadata_status_label,
@@ -2172,7 +2191,10 @@ class DetailPanel(QWidget):
                             widget.setText(str(value))
                 self._loading_metadata = False
                 if self._metadata_source != "pdf":
-                    self._metadata_source = "llm"
+                    if _von_ki(shown[idx]):
+                        self._metadata_source = "llm"
+                    elif self._metadata_source != "llm":
+                        self._metadata_source = "erkannt"  # Issue #552
                 self._refresh_save_btn()
 
     def _apply_metadata_to_fields(self):
