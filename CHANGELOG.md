@@ -7,6 +7,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+- **Quelle „automatisch erkannt“ im Detailbereich** (#552): Ohne KI-Antwort steht über den
+  Metadaten jetzt „Quelle: automatisch erkannt (noch nicht gespeichert)“ statt „KI-Vorschlag“,
+  wenn Datum, Steuerjahr oder Kategorie aus der eigenen Erkennung stammen. „KI-Vorschlag“
+  erscheint nur noch, wenn die KI wirklich geantwortet hat.
+- **Gleiche Namen im Reiter „Suche“** (#533): Der Knopf heißt wie der Rechtsklick „Im Ordner
+  anzeigen“, der Knopf für Mail-Anhänge wie der Rechtsklick „PDF-Anhänge in den Scan-Ordner
+  legen“. In der **Steuerauswertung** sind die Zahlenspalten so breit wie ihre Überschrift,
+  „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
+
 ## [0.34.0] - 2026-12-03
 
 ### Neu

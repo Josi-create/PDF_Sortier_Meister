@@ -217,7 +217,7 @@ def test_pdf_symbol_nur_bei_mails_mit_pdf_anhang(qtbot, view):
 def test_anhangszeile_und_knoepfe_je_mail(qtbot, view):
     knoepfe = (view.anhang_button, view.anhang_button_unten)
     assert view.anhang_leiste.isHidden() and all(k.isHidden() for k in knoepfe)   # nichts gewaehlt
-    assert {k.text() for k in knoepfe} == {"Anhänge im Scan-Ordner speichern"}
+    assert {k.text() for k in knoepfe} == {"PDF-Anhänge in den Scan-Ordner legen"}
 
     # Mail mit zwei PDFs und einem Bild: Zeile mit allen drei Namen, beide Knoepfe
     view._auswaehlen(_karte_zu(qtbot, view, "Steuer"))
