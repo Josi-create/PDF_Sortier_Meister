@@ -39,7 +39,7 @@ def _dialog(qtbot):
 
 def _spalte(dialog, titel: str) -> int:
     for spalte in range(dialog.table.columnCount()):
-        if dialog.table.horizontalHeaderItem(spalte).text() == titel:
+        if dialog.table.horizontalHeaderItem(spalte).text().replace("\n", " ") == titel:
             return spalte
     raise AssertionError(f"Spalte {titel!r} fehlt")
 
@@ -126,3 +126,17 @@ def test_spalte_teilweise_ist_englisch_uebersetzt(qtbot, db):
 
     spalte = _spalte(dialog, "Partly deductible total")
     assert "Deductible total" in dialog.table.horizontalHeaderItem(spalte).toolTip()
+
+
+def test_ueberschrift_teilweise_absetzbar_nicht_abgeschnitten(qtbot, db):
+    """Issue #533: Die Spalte ist bei Standardgroesse so breit wie ihre Ueberschrift."""
+    dialog = _dialog(qtbot)
+    dialog.resize(dialog.minimumSize())
+    dialog.show()
+    qtbot.waitExposed(dialog)
+    kopf = dialog.table.horizontalHeader()
+    spalte = _spalte(dialog, "Summe teilweise absetzbar")
+    zeilen = dialog.table.horizontalHeaderItem(spalte).text().splitlines()
+    assert zeilen == ["Summe teilweise", "absetzbar"]  # zweizeilig, damit die Spalte schmal bleibt
+    breite_text = max(kopf.fontMetrics().horizontalAdvance(z) for z in zeilen)
+    assert kopf.sectionSize(spalte) >= breite_text

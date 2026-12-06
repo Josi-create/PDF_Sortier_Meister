@@ -1,7 +1,7 @@
-"""Issue #387: Reiter „Suche“ - Knopf „Im Ordner zeigen“ in der Knopfzeile ueber dem Treffer.
+"""Issue #387: Reiter „Suche“ - Knopf „Im Ordner anzeigen“ in der Knopfzeile ueber dem Treffer.
 
 Die Knopfzeile hat dieselben Eintraege wie das Rechtsklick-Menue, in derselben
-Reihenfolge: Oeffnen, Im Ordner zeigen, Im Explorer zeigen, Pfad kopieren.
+Reihenfolge: Oeffnen, Im Ordner anzeigen, Im Explorer zeigen, Pfad kopieren.
 Fixtures aus tests/test_search_view_gui.py (Index und Config in ``tmp_path``).
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ def _knopfzeile(view):
 def test_knopf_steht_hinter_oeffnen(view):
     knoepfe = _knopfzeile(view)
     assert knoepfe[:4] == [view.open_button, view.folder_button, view.show_button, view.copy_button]
-    assert view.folder_button.text() == "Im Ordner zeigen"
+    assert view.folder_button.text() == "Im Ordner anzeigen"
     assert not view.folder_button.isEnabled()          # noch kein Treffer gewaehlt
 
 
