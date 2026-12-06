@@ -11,7 +11,7 @@ def test_umbruch_statt_mindestbreite(qtbot):
     w = QWidget()
     qtbot.addWidget(w)
     lay = UmbruchLayout(w)
-    knoepfe = [QPushButton(t, w) for t in ("Mail öffnen", "Pfad kopieren", "Anhänge im Scan-Ordner speichern")]
+    knoepfe = [QPushButton(t, w) for t in ("Mail öffnen", "Pfad kopieren", "PDF-Anhänge in den Scan-Ordner legen")]
     for k in knoepfe:
         lay.addWidget(k)
     breiten = [k.sizeHint().width() for k in knoepfe]

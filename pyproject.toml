@@ -37,6 +37,7 @@ dependencies = [
     "SQLAlchemy>=2.0.0",
     "python-dateutil>=2.8.0",
     "watchdog>=3.0.0",
+    "truststore>=0.9.0",  # Issue #551: Zertifikate ueber Windows/macOS pruefen
     "numpy>=1.24.0",
     # Dokumentensuche (src/search): Outlook-Mails, Word 97-2003, Excel 97-2003, MCP-Server
     "extract-msg>=0.50.0",

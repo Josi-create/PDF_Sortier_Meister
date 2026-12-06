@@ -247,6 +247,16 @@ msgstr "Custom pattern"
 msgid "Frist"
 msgstr "Deadline"
 
+#: src/core/fristen.py
+#: src/gui/chat_view.py
+msgid "Errechnet aus: {quelle}"
+msgstr "Calculated from: {quelle}"
+
+#: src/core/fristen.py
+#: src/gui/detail_panel.py
+msgid "Dokument: {name}\nOrdner: {ordner}"
+msgstr "Document: {name}\nFolder: {ordner}"
+
 #: src/core/handschrift_ki.py
 msgid "Für „Handschrift mit KI entziffern“ braucht der KI-Assistent ein Modell, das Bilder versteht.\n\nMöglich sind:\n• Ollama mit einem Vision-Modell, z. B. qwen2.5vl, llama3.2-vision oder llava\n• ein Cloud-Anbieter wie Claude, OpenAI oder OpenRouter mit einem Modell, das Bilder versteht\n\nStellen Sie das in den Einstellungen auf der Seite „KI-Assistent (LLM)“ ein."
 msgstr "“Decipher handwriting with AI” requires a model that understands images.\n\nPossible options:\n• Ollama with a vision model, e.g. qwen2.5vl, llama3.2-vision or llava\n• a cloud provider such as Claude, OpenAI or OpenRouter with a model that understands images\n\nSet this in the settings on the “AI assistant (LLM)” page."
@@ -1138,6 +1148,22 @@ msgid "In {quelle} speichern:\n{felder_text}"
 msgstr "Save in {quelle}:\n{felder_text}"
 
 #: src/gui/chat_view.py
+msgid "Termin am {tag} im Kalenderprogramm öffnen:\n{titel}"
+msgstr "Open the appointment on {tag} in the calendar app:\n{titel}"
+
+#: src/gui/chat_view.py
+msgid "📅 {vor}In den Kalender: {tag} {titel}"
+msgstr "📅 {vor}Add to calendar: {tag} {titel}"
+
+#: src/gui/chat_view.py
+msgid "In den Kalender übernehmen"
+msgstr "Add to calendar"
+
+#: src/gui/chat_view.py
+msgid "Speichern unter…"
+msgstr "Save as…"
+
+#: src/gui/chat_view.py
 msgid "{0}\n(erledigt)"
 msgstr "{0}\n(done)"
 
@@ -1459,10 +1485,6 @@ msgid "Erzeugt einen ganztägigen Termin am Tag der Frist mit Erinnerung am Vort
 msgstr "Creates an all-day event on the deadline date with a reminder the day before (.ics file)\nand opens it in this computer's calendar app, e.g. Outlook, Apple Calendar\nor Thunderbird, where you confirm the event."
 
 #: src/gui/detail_panel.py
-msgid "Dokument: {name}\nOrdner: {ordner}"
-msgstr "Document: {name}\nFolder: {ordner}"
-
-#: src/gui/detail_panel.py
 msgid "Quelle der Chat-Antwort: {name}"
 msgstr "Source of the chat answer: {name}"
 
@@ -1509,6 +1531,10 @@ msgstr "Source: read from the PDF - green = new suggestions (not saved yet)"
 #: src/gui/detail_panel.py
 msgid "Quelle: KI-Vorschlag (noch nicht gespeichert)"
 msgstr "Source: AI suggestion (not saved yet)"
+
+#: src/gui/detail_panel.py
+msgid "Quelle: automatisch erkannt (noch nicht gespeichert)"
+msgstr "Source: detected automatically (not saved yet)"
 
 #: src/gui/detail_panel.py
 msgid "Quelle: editiert (noch nicht gespeichert)"
@@ -3809,6 +3835,22 @@ msgstr "Could not open the calendar event — is a calendar app set up for .ics 
 #: src/gui/main_window.py
 msgid "Termin „{titel}“ am {tag} an das Kalenderprogramm übergeben"
 msgstr "Sent event \"{titel}\" on {tag} to calendar app"
+
+#: src/gui/main_window.py
+msgid "Termin speichern"
+msgstr "Save appointment"
+
+#: src/gui/main_window.py
+msgid "Kalendertermin (*.ics)"
+msgstr "Calendar appointment (*.ics)"
+
+#: src/gui/main_window.py
+msgid "Der Termin konnte nicht gespeichert werden:\n{e}"
+msgstr "The appointment could not be saved:\n{e}"
+
+#: src/gui/main_window.py
+msgid "Termin gespeichert: {pfad}"
+msgstr "Appointment saved: {pfad}"
 
 #: src/gui/main_window.py
 #: src/gui/pdf_preview_widget.py
@@ -6325,8 +6367,7 @@ msgid "PDFs wie in den Einstellungen gewählt, andere Dateien mit dem Standardpr
 msgstr "PDFs as chosen in the settings, other files with the default program, mails as .eml with the mail program"
 
 #: src/gui/search_view.py
-#: src/search/static/index.html
-msgid "Im Ordner zeigen"
+msgid "Im Ordner anzeigen"
 msgstr "Show in folder"
 
 #: src/gui/search_view.py
@@ -6351,8 +6392,8 @@ msgid "Treffer auswählen – PDFs erscheinen hier auf der Trefferseite, Office-
 msgstr "Select a result – PDFs appear here on the matching page, Office files, Markdown and mails as text."
 
 #: src/gui/search_view.py
-msgid "Anhänge im Scan-Ordner speichern"
-msgstr "Save attachments to scan folder"
+msgid "PDF-Anhänge in den Scan-Ordner legen"
+msgstr "Put PDF attachments into the scan folder"
 
 #: src/gui/search_view.py
 msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
@@ -6434,10 +6475,6 @@ msgstr "<p>This document is no longer in the index.</p>"
 #: src/gui/search_view.py
 msgid "Mail öffnen"
 msgstr "Open mail"
-
-#: src/gui/search_view.py
-msgid "PDF-Anhänge in den Scan-Ordner legen"
-msgstr "Put PDF attachments into the scan folder"
 
 #: src/gui/search_view.py
 msgid "Die Mail konnte nicht gelesen werden: {e}"
@@ -9027,6 +9064,10 @@ msgstr "Before"
 msgid "Neu"
 msgstr "New"
 
+#: src/gui/stapel_rueckfrage.py
+msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
+msgstr "The files keep their names. Detected values such as tax year, amount and category still go into the tax report and the search; nothing is kept with the document itself."
+
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"
 msgstr "Tax report"
@@ -9233,6 +9274,10 @@ msgstr "Nothing moved yet"
 #: src/gui/zuletzt_verschoben.py
 msgid "{anzahl} verschobene Dateien in „{name}“ markiert"
 msgstr "{anzahl} moved files selected in “{name}”"
+
+#: src/main.py
+msgid "Erster Start: Windows prüft das Programm, das kann bis zu einer Minute dauern."
+msgstr "First start: Windows is checking the program. This can take up to a minute."
 
 #: src/ml/classifier.py
 msgid "Ähnlicher Inhalt ({0}%)"
@@ -10266,6 +10311,10 @@ msgstr "Folder {wurzel}"
 msgid "OCR-Cache ergänzen"
 msgstr "Completing OCR cache"
 
+#: src/search/indexer.py
+msgid "Prüfsummen ergänzen"
+msgstr "Completing checksums"
+
 #: src/search/konfig.py
 msgid "in den Einstellungen ausgeschaltet"
 msgstr "switched off in the settings"
@@ -11058,6 +11107,10 @@ msgstr "Show text"
 #: src/search/static/index.html
 msgid "Mit Programm öffnen"
 msgstr "Open with program"
+
+#: src/search/static/index.html
+msgid "Im Ordner zeigen"
+msgstr "Show in folder"
 
 #: src/search/static/index.html
 msgid ".eml laden"

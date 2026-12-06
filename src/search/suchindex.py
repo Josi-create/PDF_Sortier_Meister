@@ -472,6 +472,12 @@ class Suchindex:
 
         Liefert True, wenn ein Eintrag angepasst wurde. Ein Eintrag, der unter dem
         neuen Pfad schon existierte (ueberschriebene Datei), wird entfernt.
+
+        Issue #553: Jede Meldung wird ausserdem in ``verschiebungen`` festgehalten;
+        ein gerade laufender Indexlauf kennt die Datei noch unter dem alten Pfad
+        (oder liest sie gerade) und zieht die Verschiebung damit nach. Kennt der
+        Index die Datei noch gar nicht, wird sie am neuen Ort aufgenommen, sofern
+        sie dort unter einer Wurzel liegt (``datei_aufnehmen``); dann ebenfalls True.
         """
         if not self.vorhanden():
             return False
@@ -481,19 +487,22 @@ class Suchindex:
         con = self._schreiben()
         try:
             r = con.execute("SELECT id FROM dokumente WHERE pfad = ? AND format != 'mbox'", (alt,)).fetchone()
-            if not r:
-                return False
-            ziel = con.execute("SELECT id FROM dokumente WHERE pfad = ? AND id != ?", (neu, r[0])).fetchone()
-            if ziel:
-                db.loesche(con, [ziel[0]])
-            con.execute(
-                "UPDATE dokumente SET pfad = ?, datei = ?, name = ?, ordner = ?, indiziert_am = ? WHERE id = ?",
-                (neu, neu, os.path.basename(neu), os.path.dirname(neu), db.jetzt(), r[0]),
-            )
+            if r:
+                ziel = con.execute("SELECT id FROM dokumente WHERE pfad = ? AND id != ?", (neu, r[0])).fetchone()
+                if ziel:
+                    db.loesche(con, [ziel[0]])
+                con.execute(
+                    "UPDATE dokumente SET pfad = ?, datei = ?, name = ?, ordner = ?, indiziert_am = ? WHERE id = ?",
+                    (neu, neu, os.path.basename(neu), os.path.dirname(neu), db.jetzt(), r[0]),
+                )
+            db.verschiebung_merken(con, alt, neu)
             con.commit()
-            return True
         finally:
             con.close()
+        if r:
+            return True
+        # Noch nicht im Index (z. B. erster Indexlauf noch nicht so weit): am neuen Ort aufnehmen
+        return self.datei_aufnehmen(neu) is not None
 
     def datei_geloescht(self, pfad: str) -> bool:
         """Loeschen melden; liefert True, wenn ein Eintrag entfernt wurde."""

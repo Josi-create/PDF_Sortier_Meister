@@ -362,9 +362,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.detail_panel.vorab_listen_setzen, Qt.ConnectionType.QueuedConnection)
         self._listen_vorladen()
 
-        # Initial laden
-        QTimer.singleShot(100, self._start_laden)
-        QTimer.singleShot(300, self._start_warmup)
+        # Initial laden (beim ersten Start erst nach dem Einrichtungs-Assistenten, #550)
+        self._start_zeitgeber_planen()
 
     # Mindestbreiten links / Mitte / rechts im Vorschau-Splitter (Issue #188)
     SPALTEN_MINDESTBREITEN = (300, 320, 240)
@@ -425,6 +424,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Baustein 2: weitere Vorschlaege des Chats und "Im Ordner anzeigen" fuer Quellen
         self.chat_view.umbenennen_requested.connect(self._on_chat_umbenennen)
         self.chat_view.metadaten_requested.connect(self._on_chat_metadaten)
+        # Issue #540: Termine aus dem Chat wie der Knopf „In den Kalender“ (#393)
+        self.chat_view.termin_requested.connect(self._on_frist_in_kalender)
+        self.chat_view.termin_speichern_requested.connect(self._termin_speichern_unter)
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
@@ -1265,8 +1267,66 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         except Exception as e:
             print(f"Auto-Collect Korrespondenten Warnung: {e}")
 
+    def _start_zeitgeber_planen(self):
+        """Erstes Laden nach 100 ms, Vorladen der Bibliotheken nach 300 ms.
+
+        Beide warten, solange der Einrichtungs-Assistent offen ist (Issue #550,
+        siehe ``einrichtung_beginnt``).
+        """
+        self._einrichtung_offen = False
+        self._laden_wartet = False
+        self._warmup_wartet = False
+        # Beim Bau festhalten, was die Zeitgeber aufrufen (wie frueher der direkt
+        # uebergebene Bound-Method-Slot; Tests ersetzen _start_laden nur fuer den Bau)
+        self._zeitgeber_laden = self._start_laden
+        self._zeitgeber_warmup = self._start_warmup
+        QTimer.singleShot(100, self._start_laden_planmaessig)
+        QTimer.singleShot(300, self._start_warmup_planmaessig)
+
+    def einrichtung_beginnt(self):
+        """Der Einrichtungs-Assistent des ersten Starts oeffnet gleich (Issue #550).
+
+        Bis ``einrichtung_beendet()`` warten das erste Laden und das Vorladen der
+        Bibliotheken. Auf frischem Windows prueft Defender beim ersten Laden jede
+        Programmbibliothek; lief das Vorladen neben dem Assistenten, stand dieser
+        beim ersten „Weiter“ rund 45 s. Der Assistent braucht keins von beiden:
+        er liest und schreibt nur die Einstellungen, und ohne Scan-Ordner gibt es
+        noch nichts zu laden.
+        """
+        self._einrichtung_offen = True
+
+    def einrichtung_beendet(self):
+        """Der Assistent ist zu: wartendes Laden und Vorladen jetzt nachholen.
+
+        Hat ``_apply_wizard_result`` schon geladen (Scan-Ordner gesetzt), faellt
+        das Laden hier weg. Mehrfacher Aufruf schadet nicht.
+        """
+        if not self._einrichtung_offen:
+            return
+        self._einrichtung_offen = False
+        if self._laden_wartet:
+            self._start_laden()
+        if self._warmup_wartet:
+            self._warmup_wartet = False
+            self._start_warmup()
+
+    def _start_laden_planmaessig(self):
+        """Zeitgeber des Starts: laedt gleich oder merkt das Laden fuer nach dem Assistenten vor."""
+        if self._einrichtung_offen:
+            self._laden_wartet = True
+            return
+        self._zeitgeber_laden()
+
+    def _start_warmup_planmaessig(self):
+        """Zeitgeber des Starts: laedt vor oder wartet auf das Ende des Assistenten (Issue #550)."""
+        if self._einrichtung_offen:
+            self._warmup_wartet = True
+            return
+        self._zeitgeber_warmup()
+
     def _start_laden(self):
         """Erstes Laden nach dem Programmstart; die erste Kachel ist gleich ausgewaehlt (Issue #292)."""
+        self._laden_wartet = False
         self.initial_load()
         self._erste_kachel_auswaehlen()
 
@@ -4228,6 +4288,30 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.statusbar.showMessage(
             tr("Termin „{titel}“ am {tag} an das Kalenderprogramm übergeben").format(
                 titel=termin.get("titel", ""), tag=fristen.anzeige(termin["frist"])), 6000)
+
+    def _termin_speichern_unter(self, termin: dict):
+        """Issue #540: Termin als .ics-Datei an einen selbst gewaehlten Ort speichern."""
+        from src.core import fristen
+
+        tag = fristen.als_datum(termin.get("frist"))
+        if tag is None:
+            return
+        vorschlag = fristen.ics_dateiname(tag.isoformat(), termin.get("titel", ""))
+        pfad, _ = QFileDialog.getSaveFileName(
+            self, tr("Termin speichern"), str(Path.home() / vorschlag), tr("Kalendertermin (*.ics)"))
+        if not pfad:
+            return
+        ziel = Path(pfad)
+        if ziel.suffix.lower() != ".ics":
+            ziel = ziel.with_name(ziel.name + ".ics")
+        try:
+            inhalt = fristen.ics_inhalt(tag.isoformat(), termin.get("titel", ""), termin.get("beschreibung", ""),
+                                        termin.get("kennung", ""))
+            ziel.write_bytes(inhalt.encode("utf-8"))
+        except (OSError, ValueError) as e:
+            QMessageBox.warning(self, tr("Fehler"), tr("Der Termin konnte nicht gespeichert werden:\n{e}").format(e=e))
+            return
+        self.statusbar.showMessage(tr("Termin gespeichert: {pfad}").format(pfad=ziel), 5000)
 
     def _on_save_metadata_in_place(self):
         """Speichert Metadaten aus dem Detail-Panel in die PDF, ohne sie zu verschieben."""

@@ -160,6 +160,9 @@ class ChatView(QWidget):
     # Baustein 2: weitere Vorschlaege des Modells, ausgeloest erst per Klick
     umbenennen_requested = pyqtSignal(str, str)   # Quelle, neuer Dateiname
     metadaten_requested = pyqtSignal(str, dict)   # Quelle, Felder (korrespondent, kategorie, ...)
+    # Issue #540: Termin in den Kalender bzw. als .ics speichern (frist, titel, beschreibung, kennung)
+    termin_requested = pyqtSignal(dict)
+    termin_speichern_requested = pyqtSignal(dict)
     # „Im Ordner anzeigen“ fuer eine Quelle - wie im Reiter Suche
     im_ordner_anzeigen_requested = pyqtSignal(Path)
     # Issue #297: die Quelle, auf die sich die Antwort hauptsaechlich stuetzt
@@ -1283,8 +1286,9 @@ class ChatView(QWidget):
           (Vorschlag im Detail-Panel). Nur mit Bezugsdokument.
         * Je weiterem Vorschlag aus ``response.vorschlaege`` ein Knopf:
           verschieben (anderes Dokument), „✏️ Umbenennen in <Name>“,
-          „🏷️ Metadaten übernehmen: <Felder>“. Bei einem anderen Dokument als
-          dem Bezug steht dessen Name davor.
+          „🏷️ Metadaten übernehmen: <Felder>“, je Termin „📅 In den Kalender:
+          <Tag> <Titel>“ (Issue #540; Rechtsklick: „Speichern unter…“). Bei einem
+          anderen Dokument als dem Bezug steht dessen Name davor.
 
         Tooltip: voller Pfad und Begruendung. Die Knoepfe tragen Art und
         Quelle als Property; :meth:`vorschlag_erledigt` sperrt sie danach.
@@ -1368,7 +1372,51 @@ class ChatView(QWidget):
                                           art=art, quelle=quelle)
             knopf.setProperty("felder", felder)
             return knopf
+        if art == "termin":
+            return self._termin_knopf(vorschlag, quelle, vor, begruendung)
         return None
+
+    def _termin_knopf(self, vorschlag, quelle: str, vor: str, begruendung: str) -> Optional[QPushButton]:
+        """Issue #540: „📅 In den Kalender: 31.12.2026 <Titel>“; Rechtsklick bietet „Speichern unter…“."""
+        from src.core import fristen
+
+        datum = str(getattr(vorschlag, "datum", "") or "")
+        titel = str(getattr(vorschlag, "titel", "") or "")
+        tag = fristen.als_datum(datum)
+        if tag is None or not titel:
+            return None
+        errechnet = str(getattr(vorschlag, "errechnet", "") or "")
+        tag_text = tag.strftime("%d.%m.%Y")
+        was = tr("Termin am {tag} im Kalenderprogramm öffnen:\n{titel}").format(tag=tag_text, titel=titel)
+        if errechnet:
+            was += "\n" + tr("Errechnet aus: {quelle}").format(quelle=errechnet)
+        knopf = self._vorschlag_knopf(tr("📅 {vor}In den Kalender: {tag} {titel}").format(
+                                          vor=vor, tag=tag_text, titel=titel),
+                                      was, begruendung, art="termin", quelle=quelle)
+        # Die Angaben einzeln: nach Umbenennen/Verschieben zieht vorschlag_erledigt die Quelle nach
+        knopf.setProperty("termin_angaben", {"datum": datum, "titel": titel, "begruendung": begruendung,
+                                              "errechnet": errechnet})
+        knopf.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        knopf.customContextMenuRequested.connect(lambda pos, k=knopf: self._termin_menue(k).exec(k.mapToGlobal(pos)))
+        return knopf
+
+    def _termin_menue(self, knopf: QPushButton) -> QMenu:
+        """Rechtsklick auf einen Termin-Knopf: in den Kalender oder als .ics-Datei speichern."""
+        menue = QMenu(knopf)
+        termin = self.termin_aus_knopf(knopf)
+        menue.addAction(tr("In den Kalender übernehmen"), lambda: self.termin_requested.emit(dict(termin)))
+        menue.addAction(tr("Speichern unter…"), lambda: self.termin_speichern_requested.emit(dict(termin)))
+        return menue
+
+    @staticmethod
+    def termin_aus_knopf(knopf: QPushButton) -> dict:
+        """Angaben fuer den Kalendertermin eines Termin-Knopfs, mit dem aktuellen Pfad des Dokuments."""
+        from src.core import fristen
+
+        angaben = dict(knopf.property("termin_angaben") or {})
+        return fristen.chat_termin(angaben.get("datum", ""), angaben.get("titel", ""),
+                                   str(knopf.property("vorschlag_quelle") or ""),
+                                   angaben.get("begruendung", ""), angaben.get("errechnet", ""))
 
     def _vorschlag_knopf(self, text: str, was: str, begruendung: str, *, art: str, quelle: str) -> QPushButton:
         kurz = text if len(text) <= _VORSCHLAG_TEXT_MAX else text[:_VORSCHLAG_TEXT_MAX - 1] + "…"
@@ -1390,6 +1438,8 @@ class ChatView(QWidget):
             self.umbenennen_requested.emit(quelle, str(knopf.property("neuer_name") or ""))
         elif art == "metadaten":
             self.metadaten_requested.emit(quelle, dict(knopf.property("felder") or {}))
+        elif art == "termin":
+            self.termin_requested.emit(self.termin_aus_knopf(knopf))
 
     def vorschlag_knoepfe(self) -> list[QPushButton]:
         """Alle Vorschlags-Knoepfe im Verlauf (fuer MainWindow und Tests)."""

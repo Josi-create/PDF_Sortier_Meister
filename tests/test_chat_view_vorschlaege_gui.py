@@ -278,3 +278,90 @@ def test_quelle_im_ordner_anzeigen_aus_dem_chat(main_window, fresh_singletons):
 
     assert main_window.left_tabs.currentIndex() == 0
     assert main_window.selected_pdf == scan / "b.pdf"
+
+
+# --------------------------------------------------------------------------- Termine (Issue #540)
+
+
+def _termin_knoepfe(view: ChatView) -> list[QPushButton]:
+    return [k for k in view.vorschlag_knoepfe() if k.property("vorschlag_art") == "termin"]
+
+
+def test_termine_je_ein_knopf_mit_signal_und_speichern_unter(qtbot, tmp_path):
+    view = _view(qtbot)
+    bezug = tmp_path / "Scan" / "Neu.pdf"
+    view.set_bezug(bezug)
+    view._zeige_antwort(_antwort([
+        Vorschlag("termin", str(bezug), datum="2026-12-31", titel="Vertrag endet", begruendung="Zählerstand melden"),
+        Vorschlag("termin", str(bezug), datum="2027-02-11", titel="Schlussrechnung",
+                  errechnet="sechs Wochen nach Vertragsende"),
+    ]))
+
+    knoepfe = _termin_knoepfe(view)
+    assert [k.text() for k in knoepfe] == ["📅 In den Kalender: 31.12.2026 Vertrag endet",
+                                          "📅 In den Kalender: 11.02.2027 Schlussrechnung"]
+    assert "Zählerstand melden" in knoepfe[0].toolTip()
+    assert "Errechnet aus: sechs Wochen nach Vertragsende" in knoepfe[1].toolTip()
+
+    with qtbot.waitSignal(view.termin_requested) as signal:
+        knoepfe[1].click()
+    termin = signal.args[0]
+    assert termin["frist"] == "2027-02-11" and termin["titel"] == "Schlussrechnung"
+    assert "Dokument: Neu.pdf" in termin["beschreibung"] and "Errechnet aus" in termin["beschreibung"]
+
+    menue = view._termin_menue(knoepfe[0])
+    aktionen = {a.text(): a for a in menue.actions()}
+    assert set(aktionen) == {"In den Kalender übernehmen", "Speichern unter…"}
+    with qtbot.waitSignal(view.termin_speichern_requested) as signal:
+        aktionen["Speichern unter…"].trigger()
+    assert signal.args[0]["frist"] == "2026-12-31"
+
+
+def test_termin_knopf_folgt_dem_umbenannten_dokument(qtbot, tmp_path):
+    view = _view(qtbot)
+    bezug = tmp_path / "Neu.pdf"
+    view.set_bezug(bezug)
+    view._zeige_antwort(_antwort([
+        Vorschlag("umbenennen", str(bezug), name="Strom.pdf"),
+        Vorschlag("termin", str(bezug), datum="2026-12-31", titel="Vertrag endet"),
+    ]))
+    view.vorschlag_erledigt("umbenennen", str(bezug), str(tmp_path / "Strom.pdf"))
+    knopf, = _termin_knoepfe(view)
+    assert knopf.isEnabled()
+    assert "Dokument: Strom.pdf" in view.termin_aus_knopf(knopf)["beschreibung"]
+
+
+def test_termin_aus_dem_chat_oeffnet_den_kalender(main_window, fresh_singletons, monkeypatch):
+    import src.gui.main_window as mw
+
+    geoeffnet: list[Path] = []
+    monkeypatch.setattr("src.utils.platform_paths.open_with_default_app", lambda p: geoeffnet.append(Path(p)))
+    monkeypatch.setattr(mw, "open_with_default_app", lambda p: geoeffnet.append(Path(p)), raising=False)
+    scan = _make_scan_folder(fresh_singletons["tmp_path"], ["a.pdf"])
+    main_window._navigate_to_folder(scan)
+    _prime_cache(main_window, [scan / "a.pdf"])
+    _bezug_mit_antwort(main_window, scan / "a.pdf", [
+        Vorschlag("termin", str(scan / "a.pdf"), datum="2026-12-31", titel="Vertrag endet"),
+    ])
+
+    _knopf(main_window.chat_view, "termin").click()
+
+    datei, = geoeffnet
+    assert datei.suffix == ".ics"
+    inhalt = datei.read_text(encoding="utf-8")
+    assert "DTSTART;VALUE=DATE:20261231" in inhalt and "SUMMARY:Vertrag endet" in inhalt
+    assert "an das Kalenderprogramm übergeben" in main_window.statusbar.currentMessage()
+
+
+def test_termin_speichern_unter(main_window, fresh_singletons, monkeypatch):
+    from PyQt6.QtWidgets import QFileDialog
+
+    ziel = fresh_singletons["tmp_path"] / "Termin"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(ziel), ""))
+    main_window._termin_speichern_unter(
+        {"frist": "2027-02-11", "titel": "Schlussrechnung", "beschreibung": "Dokument: a.pdf", "kennung": "a"})
+
+    datei = ziel.with_name("Termin.ics")
+    assert datei.exists()
+    assert "DTSTART;VALUE=DATE:20270211" in datei.read_text(encoding="utf-8")
+    assert "Termin gespeichert" in main_window.statusbar.currentMessage()
