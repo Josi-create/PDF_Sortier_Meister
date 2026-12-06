@@ -10,7 +10,8 @@ Termin als ``.ics``-Datei fuer den Standard-Kalender des Rechners.
 
 Dieses Modul kennt nur die Regeln (Schalter, Text saeubern, Termin-Datei
 schreiben), keine Oberflaeche. Bewusst nicht dabei: Fristen nach Gesetz
-nachrechnen, mehrere Fristen je Dokument, eigene Erinnerungen des Programms.
+nachrechnen, eigene Erinnerungen des Programms. Mehrere Termine je Dokument
+schlaegt der Chat vor (Issue #540, :func:`chat_termin`).
 
 GPL-3.0-or-later - Copyright (c) 2026
 """
@@ -124,6 +125,31 @@ def termin_titel(frist_text: str = "", korrespondent: str = "", dateiname: str =
     return f"{kopf}: {wem}" if wem else kopf
 
 
+def chat_termin(datum: str, titel: str, quelle: str, begruendung: str = "", errechnet: str = "") -> dict:
+    """Angaben fuer einen Termin aus dem Chat (Issue #540), wie ``DetailPanel.frist_termin``.
+
+    Die Beschreibung nennt, was zu tun ist (Begruendung des Modells), bei einem
+    errechneten Tag woraus er folgt, und Name und Ordner des Dokuments, damit man
+    vom Termin zum Schreiben findet. ``kennung`` enthaelt den Titel: Zwei Termine
+    am selben Tag zum selben Dokument bleiben im Kalender getrennt.
+    """
+    from src.i18n import tr
+
+    pfad = Path(str(quelle or ""))
+    teile = []
+    if begruendung:
+        teile.append(" ".join(str(begruendung).split()))
+    if errechnet:
+        teile.append(tr("Errechnet aus: {quelle}").format(quelle=" ".join(str(errechnet).split())))
+    teile.append(tr("Dokument: {name}\nOrdner: {ordner}").format(name=pfad.name, ordner=pfad.parent))
+    return {
+        "frist": str(datum or "")[:10],
+        "titel": " ".join(str(titel or "").split()),
+        "beschreibung": "\n".join(teile),
+        "kennung": f"{pfad.name}|{titel}",
+    }
+
+
 def ics_inhalt(frist, titel: str, beschreibung: str = "", kennung: str = "",
                jetzt: Optional[datetime] = None) -> str:
     """Ein ganztaegiger Termin am Tag der Frist mit Erinnerung am Vortag, als iCalendar-Text.
@@ -169,6 +195,12 @@ def ics_inhalt(frist, titel: str, beschreibung: str = "", kennung: str = "",
 _DATEINAME_UNERLAUBT = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 
 
+def ics_dateiname(frist, titel: str) -> str:
+    """``"2026-12-31 Vertrag endet.ics"``: Tag und Titel ohne Zeichen, die Windows im Dateinamen verbietet."""
+    name = " ".join(_DATEINAME_UNERLAUBT.sub(" ", str(titel or "")).split()).strip(" .")[:80].rstrip(" .")
+    return f"{als_datum(frist).isoformat()} {name or 'Frist'}.ics"
+
+
 def ics_datei(frist, titel: str, beschreibung: str = "", kennung: str = "",
               ordner: Optional[Path] = None) -> Path:
     """Den Termin als ``.ics``-Datei schreiben und ihren Pfad liefern.
@@ -180,7 +212,6 @@ def ics_datei(frist, titel: str, beschreibung: str = "", kennung: str = "",
     inhalt = ics_inhalt(frist, titel, beschreibung, kennung)
     ordner = Path(ordner) if ordner else Path(tempfile.gettempdir()) / "PDF Sortier Meister" / "Fristen"
     ordner.mkdir(parents=True, exist_ok=True)
-    name = " ".join(_DATEINAME_UNERLAUBT.sub(" ", str(titel or "")).split()).strip(" .")[:80].rstrip(" .")
-    datei = ordner / f"{als_datum(frist).isoformat()} {name or 'Frist'}.ics"
+    datei = ordner / ics_dateiname(frist, titel)
     datei.write_bytes(inhalt.encode("utf-8"))
     return datei

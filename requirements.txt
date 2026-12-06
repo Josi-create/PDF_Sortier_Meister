@@ -31,6 +31,9 @@ SQLAlchemy>=2.0.0
 # Utilities
 python-dateutil>=2.8.0
 watchdog>=3.0.0
+# HTTPS-Zertifikate ueber Windows bzw. den macOS-Schluesselbund pruefen (Issue #551):
+# Frisches Windows laedt fehlende Stammzertifikate erst nach, wenn Windows selbst prueft
+truststore>=0.9.0
 
 # Dokumentensuche (src/search): Outlook-Mails (.msg), Word/Excel 97-2003, MCP-Server
 extract-msg>=0.50.0

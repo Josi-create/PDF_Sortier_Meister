@@ -382,9 +382,12 @@ class StapelAblageMixin:
         fehler: list[str] = []
         umbenannt = 0
         for e in eintraege:
+            # Issue #556: "Nur verschieben" laesst die Namen, behaelt aber die erkannten
+            # Metadaten fuer Sortierhistorie (Steuerauswertung) und Suchindex
             namen = e.namen if umbenennen else AblageNamen(
                 new_name=None, name_changed=False, learned_name=None, folder_naming_applied=False,
-                metadata={}, office_ext=e.namen.office_ext, dokument_id=e.namen.dokument_id,
+                metadata=dict(e.namen.metadata or {}), office_ext=e.namen.office_ext,
+                dokument_id=e.namen.dokument_id, einheit_kennung=e.namen.einheit_kennung,
             )
             try:
                 neu = self.file_manager.move_file(e.pfad, folder_path, new_name=namen.new_name)
@@ -416,7 +419,8 @@ class StapelAblageMixin:
                 logger.warning(f"Stapel-Ablage: Nacharbeit fuer {neu.name}: {ex}")
             # Erst den Suchindex nachfuehren, dann den Hintergrund-Schreiber starten: beide
             # legen sonst gleichzeitig den Eintrag des neuen Pfads an (UNIQUE-Fehler)
-            if meta and not namen.office_ext:
+            # "Nur verschieben" schreibt nichts in die PDF (Issue #556: nur Datenbank)
+            if umbenennen and meta and not namen.office_ext:
                 self._write_pdf_metadata_async(neu, neu.name, e.keywords, meta)
 
         self.training_label.setText(tr("Gelernt: {0}").format(self.classifier.get_training_count()))

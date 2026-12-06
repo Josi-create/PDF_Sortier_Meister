@@ -497,6 +497,43 @@ msgstr ""
 msgid "Dokument: {name}\nOrdner: {ordner}"
 msgstr "Document: {name}\nFolder: {ordner}"
 
+#: src/core/fristen.py
+#: src/gui/chat_view.py
+msgid "Errechnet aus: {quelle}"
+msgstr "Calculated from: {quelle}"
+
+#: src/gui/chat_view.py
+msgid "Termin am {tag} im Kalenderprogramm öffnen:\n{titel}"
+msgstr "Open the appointment on {tag} in the calendar app:\n{titel}"
+
+#: src/gui/chat_view.py
+msgid "📅 {vor}In den Kalender: {tag} {titel}"
+msgstr "📅 {vor}Add to calendar: {tag} {titel}"
+
+#: src/gui/chat_view.py
+msgid "In den Kalender übernehmen"
+msgstr "Add to calendar"
+
+#: src/gui/chat_view.py
+msgid "Speichern unter…"
+msgstr "Save as…"
+
+#: src/gui/main_window.py
+msgid "Termin speichern"
+msgstr "Save appointment"
+
+#: src/gui/main_window.py
+msgid "Kalendertermin (*.ics)"
+msgstr "Calendar appointment (*.ics)"
+
+#: src/gui/main_window.py
+msgid "Der Termin konnte nicht gespeichert werden:\n{e}"
+msgstr "The appointment could not be saved:\n{e}"
+
+#: src/gui/main_window.py
+msgid "Termin gespeichert: {pfad}"
+msgstr "Appointment saved: {pfad}"
+
 #: src/gui/detail_panel.py
 msgid "Der Kalendertermin konnte nicht geöffnet werden – ist ein Kalenderprogramm für .ics-Dateien eingerichtet?"
 msgstr "Could not open the calendar event — is a calendar app set up for .ics files?"
@@ -1320,6 +1357,10 @@ msgstr "Source: read from the PDF - green = new suggestions (not saved yet)"
 #: src/gui/detail_panel.py
 msgid "Quelle: KI-Vorschlag (noch nicht gespeichert)"
 msgstr "Source: AI suggestion (not saved yet)"
+
+#: src/gui/detail_panel.py
+msgid "Quelle: automatisch erkannt (noch nicht gespeichert)"
+msgstr "Source: detected automatically (not saved yet)"
 
 #: src/gui/detail_panel.py
 msgid "Quelle: editiert (noch nicht gespeichert)"
@@ -7940,6 +7981,10 @@ msgstr "Before"
 msgid "Neu"
 msgstr "New"
 
+#: src/gui/stapel_rueckfrage.py
+msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
+msgstr "The files keep their names. Detected values such as tax year, amount and category still go into the tax report and the search; nothing is kept with the document itself."
+
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"
 msgstr "Tax report"
@@ -9146,6 +9191,10 @@ msgstr "Apple Mail detected: {0}"
 msgid "OCR-Cache ergänzen"
 msgstr "Completing OCR cache"
 
+#: src/search/indexer.py
+msgid "Prüfsummen ergänzen"
+msgstr "Completing checksums"
+
 #: src/search/konfig.py
 msgid "in den Einstellungen ausgeschaltet"
 msgstr "switched off in the settings"
@@ -9864,6 +9913,9 @@ msgid "Mit Programm öffnen"
 msgstr "Open with program"
 
 #: src/gui/search_view.py
+msgid "Im Ordner anzeigen"
+msgstr "Show in folder"
+
 #: src/search/static/index.html
 msgid "Im Ordner zeigen"
 msgstr "Show in folder"
@@ -10499,10 +10551,6 @@ msgstr "{anzahl} attachments: {namen}"
 #: src/gui/search_view.py
 msgid "Diese Mail hat einen PDF-Anhang"
 msgstr "This mail has a PDF attachment"
-
-#: src/gui/search_view.py
-msgid "Anhänge im Scan-Ordner speichern"
-msgstr "Save attachments to scan folder"
 
 #: src/gui/search_view.py
 msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
@@ -11200,3 +11248,6 @@ msgid ""
 msgstr ""
 "Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\n"
 "under “Deductible total” for “yes”, and in a separate column for “partly”."
+
+msgid "Erster Start: Windows prüft das Programm, das kann bis zu einer Minute dauern."
+msgstr "First start: Windows is checking the program. This can take up to a minute."
