@@ -34,6 +34,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Programm seine Bibliotheken erst vor, wenn der Einrichtungs-Assistent geschlossen ist. Auf
   frischem Windows prüft Defender dabei jede Bibliothek, und der Assistent stand bis zu 45 s
   still. Ohne Assistent bleibt der Ablauf wie bisher.
+- **„Nur verschieben“ und die Steuerauswertung** (#556): Belege, die beim Verschieben mehrerer
+  Dateien mit „Nur verschieben“ abgelegt werden, erscheinen jetzt in der **Steuerauswertung** und
+  mit Steuerjahr, Betrag und Kategorie in der Suche. Die Dateien behalten wie bisher ihre Namen,
+  am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
 
 ### Geändert
 - **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint

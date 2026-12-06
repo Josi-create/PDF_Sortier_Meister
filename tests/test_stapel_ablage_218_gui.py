@@ -148,6 +148,26 @@ def test_nur_verschieben_behaelt_die_namen(stapel, monkeypatch):
     assert win.db.get_pdf_by_path(str(ziel / "a.pdf")) is not None  # Suchindex trotzdem nachgefuehrt
 
 
+def test_nur_verschieben_behaelt_metadaten_fuer_die_steuerauswertung(stapel, monkeypatch):
+    """Issue #556: Name bleibt, aber Steuerjahr und Betrag kommen in Sortierhistorie und Suchindex."""
+    win, a, b, ziel = stapel["win"], stapel["a"], stapel["b"], stapel["ziel"]
+    for p in (a, b):
+        win.pdf_cache._cache[p].llm_suggestions[0].metadata.update(
+            {"steuerjahr": "2026", "betrag_brutto": "119,00", "betrag": "119,00"})
+    monkeypatch.setattr(stapel_rueckfrage, "frage", lambda *a_, **k: stapel_rueckfrage.NUR_VERSCHIEBEN)
+    _markieren(win, a, b)
+
+    win.on_suggestion_clicked(ziel)
+
+    assert sorted(p.name for p in ziel.iterdir()) == ["a.pdf", "b.pdf"]  # Namen bleiben
+    assert stapel["geschrieben"] == []  # in die PDF wird nichts geschrieben
+    auswertung = win.db.get_steuerauswertung()
+    assert sum(r["anzahl"] for r in auswertung if r["steuerjahr"] == "2026") == 2
+    assert sum(r["summe_brutto"] for r in auswertung) == pytest.approx(238.0)
+    assert win.db.get_pdf_by_path(str(ziel / "a.pdf")) is not None
+    assert "2026" in win.db.get_distinct_steuerjahre()  # Suchindex kennt das Steuerjahr
+
+
 def test_abbrechen_laesst_alles_liegen(stapel, monkeypatch):
     win, a, b, ziel = stapel["win"], stapel["a"], stapel["b"], stapel["ziel"]
     monkeypatch.setattr(stapel_rueckfrage, "frage", lambda *a_, **k: None)
