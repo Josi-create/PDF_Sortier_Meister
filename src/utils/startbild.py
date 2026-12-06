@@ -15,6 +15,14 @@ Zwei Wege fuehren zum selben Bild:
   brennt ``schreibe_bild_mit_version()`` den Text beim Build ins Bild
   (aufgerufen aus ``pdf_sortier_meister.spec``).
 
+Hinweis beim langsamen ersten Start (Issue #546): Auf frischem Windows prueft
+Defender beim ersten Start jede Programmdatei; bis ``main()`` vergehen dann
+rund 40 s, waehrend Python die Programmteile laedt. In dieser Zeit laeuft noch
+keine Qt-Oberflaeche, nur das Bootloader-Startbild. ``erststart_hinweis_planen()``
+schreibt deshalb nach einigen Sekunden aus einem eigenen Thread ueber
+``pyi_splash.update_text`` einen Satz in dieses Startbild. Wo er steht, legt
+``HINWEIS_POS`` fest (die Spec-Datei uebergibt es an ``Splash(text_pos=...)``).
+
 Das Modul importiert Qt und Pillow erst in den Funktionen, damit die
 Spec-Datei es ohne Qt laden kann.
 """
@@ -22,6 +30,8 @@ Spec-Datei es ohne Qt laden kann.
 from __future__ import annotations
 
 import sys
+import threading
+from collections.abc import Callable
 from pathlib import Path
 
 # Groesse des Qt-Startbilds in geraeteunabhaengigen Pixeln (halbe Bildgroesse)
@@ -43,6 +53,14 @@ _GRUNDFARBE = (247, 238, 216, 215)
 
 
 BILD_NAME = "SplashScreen3.png"
+
+# Hinweis im Bootloader-Startbild (Issue #546). Lage in Bildpunkten des
+# Startbilds (1056 x 576), Ursprung links oben, gemeint ist die linke UNTERE
+# Ecke des Textes: im hellen Papierrand unter dem Spruchband, links vom Mann.
+HINWEIS_POS = (40, 574)
+HINWEIS_SCHRIFT_PX = 14          # negative Groesse fuer Tk = Pixel statt Punkte
+HINWEIS_FARBE = "#3a3a3a"        # dunkles Grau (Magenta waere unter Windows durchsichtig)
+HINWEIS_NACH_S = 5.0             # so lange darf der Start ohne Hinweis dauern
 
 
 def bild_fuer_sprache(ordner, sprache: str = "") -> Path | None:
@@ -243,3 +261,29 @@ def schreibe_bild_mit_version(
     ziel.parent.mkdir(parents=True, exist_ok=True)
     bild.convert("RGB").save(ziel, "PNG")
     return ziel
+
+
+def erststart_hinweis_planen(
+    anzeigen: Callable[[str], None],
+    text: str,
+    nach_s: float = HINWEIS_NACH_S,
+) -> threading.Timer:
+    """Zeigt ``text`` ueber ``anzeigen``, wenn der Start nach ``nach_s`` Sekunden noch laeuft.
+
+    Laeuft in einem eigenen Thread, damit der Hinweis auch erscheint, waehrend
+    der Hauptthread noch Programmteile laedt (Issue #546). Der Aufrufer bricht
+    den Zeitgeber mit ``cancel()`` ab, sobald das Startbild schliesst; ein
+    Fehler beim Anzeigen wird verschluckt, der Hinweis ist nur ein Zusatz.
+    """
+
+    def _zeigen() -> None:
+        try:
+            anzeigen(text)
+        except Exception:  # noqa: BLE001 - Startbild schon zu oder Verbindung weg
+            pass
+
+    zeitgeber = threading.Timer(nach_s, _zeigen)
+    zeitgeber.name = "startbild-hinweis"
+    zeitgeber.daemon = True
+    zeitgeber.start()
+    return zeitgeber
