@@ -59,11 +59,10 @@ Die Auswahl „Gespeicherte Suchen …“ daneben setzt beides wieder und sucht 
 sich die gewählte Suche umbenennen oder löschen.
 
 **Die Knöpfe über dem Treffer:** Über der Ansicht des gewählten Treffers stehen „Öffnen“, „Im
-Ordner zeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“) und „Pfad kopieren“.
-Dasselbe bietet der Rechtsklick auf einen Treffer. „Im Ordner zeigen“ (im Rechtsklick-Menü „Im
-Ordner anzeigen“) öffnet den Ordner des Treffers links im Programm und wählt die Datei aus. Bei
-Mails gibt es den Knopf nicht; bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist
-er grau.
+Ordner anzeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“) und „Pfad kopieren“.
+Dasselbe bietet der Rechtsklick auf einen Treffer. „Im Ordner anzeigen“ öffnet den Ordner des
+Treffers links im Programm und wählt die Datei aus. Bei Mails gibt es den Knopf
+nicht; bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist er grau.
 
 **Das Suchfeld oben:** In der Werkzeugleiste steht das Feld „Suche:“; `Strg+F`
 (**Ansicht › Dokumentensuche...**) setzt den Cursor hinein. Wer dort tippt, landet im Reiter
@@ -84,11 +83,10 @@ Auch Mails stehen in der Trefferliste des Reiters „Suche“.
   Datei ab, z. B. zu den Belegen.
 - Hat eine Mail einen PDF-Anhang, trägt sie in der Trefferliste das Zeichen **„📎 PDF“**.
 - Unter der Ansicht der Mail steht eine Zeile mit Anzahl und Namen aller Anhänge.
-- **„Anhänge im Scan-Ordner speichern“:** Hat die Mail PDF-Anhänge, steht dieser Knopf in der
-  Knopfzeile über der Mail und neben der Zeile mit den Anhängen. Er kopiert die PDF-Anhänge in
-  den Scan-Ordner; dort sortierst du sie wie einen neuen Scan. Bilder und andere Anhänge bleiben
-  in der Mail. Dasselbe macht „PDF-Anhänge in den Scan-Ordner legen“ im Rechtsklick-Menü der
-  Mail.
+- **„PDF-Anhänge in den Scan-Ordner legen“:** Hat die Mail PDF-Anhänge, steht dieser Knopf in
+  der Knopfzeile über der Mail und neben der Zeile mit den Anhängen, dazu im Rechtsklick-Menü der
+  Mail. Er kopiert die PDF-Anhänge in den Scan-Ordner; dort sortierst du sie wie einen neuen
+  Scan. Bilder und andere Anhänge bleiben in der Mail.
 
 ## Chat über die eigenen Dokumente
 
@@ -104,6 +102,15 @@ Seitenangabe, und die Quellen sind anklickbar.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
+- **Termine in den Kalender:** Fragst du nach einer Frist, einem Termin oder einer Erinnerung aus
+  einem Schreiben, steht unter der Antwort je Termin ein Knopf „📅 In den Kalender: <Datum>
+  <Titel>“. Ein Klick öffnet den Termin im Kalenderprogramm des Rechners, mit Erinnerung am
+  Vortag, wie beim Knopf „In den Kalender“ bei den Metadaten (siehe [Sortieren und
+  Benennen](03-sortieren.md)). Nennt ein Schreiben mehrere Termine, gibt es mehrere Knöpfe. Hat
+  die KI den Tag errechnet, statt ihn abzulesen, nennt das Hinweisfeld des Knopfs, woraus
+  („Errechnet aus: …“). Rechtsklick auf den Knopf › „Speichern unter…“ legt den Termin als
+  `.ics`-Datei an einem Ort deiner Wahl ab. Ohne Klick entsteht kein Termin. Solche Knöpfe gibt
+  es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
 
 ## Frage zum Programm

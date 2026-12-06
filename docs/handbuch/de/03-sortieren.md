@@ -26,8 +26,10 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 - **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
   Metadaten am Dokument.
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
-  „Verschieben und umbenennen“ bekommt jede Datei ihren Namen, mit „Nur verschieben“ bleiben die
-  Namen, wie sie sind.
+  „Verschieben und umbenennen“ bekommt jede Datei ihren Namen und die Metadaten werden am
+  Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
+  nichts notiert; Steuerjahr, Betrag und Kategorie kommen trotzdem in die Steuerauswertung und in
+  die Suche.
 - **Kopieren statt verschieben:** Rechtsklick auf einen Zielordner › „PDF hierhin kopieren“, oder
   die PDF mit gedrückter `Strg`-Taste (macOS: Wahltaste) auf den Ordner ziehen. Das Original
   bleibt im Scan-Ordner. So lässt sich eine PDF in mehrere Ordner legen.
@@ -42,9 +44,12 @@ auf den Seiten steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und
 landen sie im Suchindex.
 
 - Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
-  generieren“ fragt die KI noch einmal. Einen Nettobetrag übernimmt PDFSM nur, wenn das Dokument
-  einen ausweist oder Brutto und Netto zu einem üblichen Steuersatz passen. Als Einheit gilt eine
-  genannte Verbrauchsstelle oder Lieferanschrift, nicht die Anschrift des Absenders.
+  generieren“ fragt die KI noch einmal. Über den Feldern steht, woher die Angaben kommen, z. B.
+  „Quelle: KI-Vorschlag (noch nicht gespeichert)“ oder, wenn PDFSM sie ohne Antwort der KI
+  selbst erkannt hat, „Quelle: automatisch erkannt (noch nicht gespeichert)“. Einen Nettobetrag
+  übernimmt PDFSM nur, wenn das Dokument einen ausweist oder Brutto und Netto zu einem üblichen
+  Steuersatz passen. Als Einheit gilt eine genannte Verbrauchsstelle oder Lieferanschrift, nicht
+  die Anschrift des Absenders.
 - Notiert werden die Felder beim Verschieben in einen Zielordner. Soll die PDF bleiben, wo sie
   ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
 - Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie wird von

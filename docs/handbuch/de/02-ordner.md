@@ -112,7 +112,10 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
 - **In der ganzen Ablage:** **Extras › Doppelte in der ganzen Ablage suchen …** findet gleiche
   Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Mails
   zählen nicht mit, und ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
-  Indexlauf geändert wurden, fehlen in der Liste.
+  Indexlauf geändert wurden, fehlen in der Liste. Die Prüfsummen, mit denen die Liste
+  vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
+  findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der
+  Cloud liegen, lädt PDFSM dafür nicht herunter.
 - In beiden Fenstern setzt du Haken bei den Dateien, die in den Papierkorb sollen; „Je Gruppe
   alle außer der ältesten markieren“ erledigt das auf einmal. Von jeder Gruppe bleibt mindestens
   eine Datei. Vor dem Löschen prüft PDFSM jede markierte Datei noch einmal; `Strg+Z` holt sie

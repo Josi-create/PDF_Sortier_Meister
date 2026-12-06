@@ -9,7 +9,8 @@ ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
 - **Windows:** `PDF_Sortier_Meister_Setup.exe` von der Release-Seite auf GitHub laden und starten.
   Windows warnt beim ersten Start („Der Computer wurde durch Windows geschützt“), weil das Programm
   noch nicht signiert ist: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-  Wer nichts installieren möchte, nimmt das portable ZIP.
+  Wer nichts installieren möchte, nimmt das portable ZIP. Der erste Start kann bis zu einer
+  Minute dauern (siehe [Häufige Fragen](09-fragen.md)).
 - **macOS:** Die passende DMG laden (Apple Silicon oder Intel), öffnen und „PDF Sortier Meister“
   auf „Applications“ ziehen.
 - Die Texterkennung (OCR, Tesseract) ist in beiden Fassungen enthalten.
@@ -24,7 +25,8 @@ Beim ersten Start führt ein Assistent durch die Einrichtung:
 2. **Zielordner:** die Ordner, in die du sortierst (z. B. `Steuer 2026`, `Versicherungen`).
 3. **KI-Assistent (freiwillig):** Der Assistent prüft die Grafikkarte und empfiehlt ein lokales
    Modell oder einen Cloud-Anbieter. Ohne KI funktioniert das Sortieren trotzdem.
-4. Je nach Anbieter: **Ollama einrichten** oder den **API-Schlüssel** eingeben.
+4. Je nach Anbieter: **Ollama einrichten**, bei LM Studio ein Modell wählen oder den
+   **API-Key** eingeben. LM Studio steht nur zur Wahl, wenn es auf dem Rechner schon läuft.
 5. **Dokumentensuche:** Beim ersten Einrichten ist „Dokumentensuche einschalten“ schon gesetzt,
    und nur Scan- und Zielordner haben einen Haken. Weitere Ordner und Laufwerke stehen ohne Haken
    darunter. Wer keine Suche möchte, nimmt den Haken heraus.

@@ -84,11 +84,10 @@ Mails appear in the result list of the "Search" tab as well.
   e.g. with your receipts.
 - If a mail has a PDF attachment, it carries the sign **"📎 PDF"** in the result list.
 - Below the view of the mail there is a line with the number and names of all attachments.
-- **"Save attachments to scan folder":** If the mail has PDF attachments, this button is in the
-  button row above the mail and next to the line with the attachments. It copies the PDF
-  attachments into the scan folder; there you sort them like a new scan. Pictures and other
-  attachments stay in the mail. "Put PDF attachments into the scan folder" in the right-click
-  menu of the mail does the same.
+- **"Put PDF attachments into the scan folder":** If the mail has PDF attachments, this button is
+  in the button row above the mail and next to the line with the attachments, and in the
+  right-click menu of the mail. It copies the PDF attachments into the scan folder; there you sort
+  them like a new scan. Pictures and other attachments stay in the mail.
 
 ## Chat about your own documents
 
@@ -103,6 +102,15 @@ page numbers, and the sources are clickable.
   ("Located in: …"). "Back to the selected PDF" shows the PDF selected on the left again.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
+- **Appointments to the calendar:** If you ask about a deadline, an appointment or a reminder
+  from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
+  the answer. One click opens the appointment in the computer's calendar app, with a reminder the
+  day before, like the "Add to calendar" button next to the metadata (see [Sorting and
+  renaming](03-sortieren.md)). If a letter names several dates, there are several buttons. If the
+  AI calculated the day instead of reading it, the button's tooltip says from what ("Calculated
+  from: …"). Right-click the button › "Save as…" stores the appointment as an `.ics` file in a
+  place of your choice. No appointment is created without a click. Such buttons only appear with
+  models that use tool calls.
 - The chat can use a different model than sorting.
 
 ## Question about the program

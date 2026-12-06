@@ -9,7 +9,8 @@ ordinary PDFs in ordinary folders (OneDrive included).
 - **Windows:** Download `PDF_Sortier_Meister_Setup.exe` from the release page on GitHub and run
   it. Windows shows a warning on first start ("Windows protected your PC") because the program
   is not signed yet: click "More info", then "Run anyway". If you prefer not to install
-  anything, use the portable ZIP.
+  anything, use the portable ZIP. The first start can take up to a minute (see
+  [Frequently asked questions](09-fragen.md)).
 - **macOS:** Download the matching DMG (Apple Silicon or Intel), open it and drag
   "PDF Sortier Meister" to "Applications".
 - Text recognition (OCR, Tesseract) is included in both versions.
@@ -24,7 +25,8 @@ On first start, a wizard guides you through the setup:
 2. **Target folders:** the folders you sort into (e.g. `Taxes 2026`, `Insurance`).
 3. **AI assistant (optional):** The wizard checks the graphics card and recommends a local model
    or a cloud provider. Sorting works without AI, too.
-4. Depending on the provider: **set up Ollama** or enter the **API key**.
+4. Depending on the provider: **set up Ollama**, choose a model for LM Studio or enter the
+   **API key**. LM Studio is only offered if it is already running on the computer.
 5. **Document search:** On the first setup, "Enable document search" is already ticked, and
    only the scan and target folders are ticked. Further folders and drives are listed below
    without a tick. If you do not want search, untick it.

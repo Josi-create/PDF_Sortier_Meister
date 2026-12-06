@@ -5,6 +5,13 @@
 The program is not signed yet. In the blue window "Windows protected your PC", click "More info"
 and then "Run anyway".
 
+## The first start takes long
+
+On the first start, Windows often checks every program file; this can take up to a minute. If the
+splash screen is still there after about 5 seconds, it shows at the bottom left "First start:
+Windows is checking the program. This can take up to a minute." Just wait; the next starts are
+faster. The hint only appears on Windows.
+
 ## A scan has no text
 
 Scanned PDFs often contain only an image. PDFSM recognises the text itself (OCR). When you click a
@@ -33,7 +40,8 @@ environment variable `OLLAMA_MODELS` helps; see [AI providers](06-ki.md).
 
 ## Moved or renamed something by mistake
 
-`Ctrl+Z` undoes it. Deleted files are in the Recycle Bin.
+`Ctrl+Z` undoes it. Deleted files are in the Recycle Bin. Where there is no Recycle Bin (e.g. on
+some network drives), PDFSM asks first whether to delete permanently.
 
 ## PaperPort files (.max)
 
