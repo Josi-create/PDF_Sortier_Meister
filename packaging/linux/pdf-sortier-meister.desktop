@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=PDF Sortier Meister
+GenericName=PDF Sorter
+Comment=Scans umbenennen und in Ordner einsortieren
+Comment[en]=Rename scanned PDFs and sort them into folders
+Exec=PDF_Sortier_Meister %f
+Icon=pdf-sortier-meister
+Terminal=false
+Categories=Office;Utility;
+StartupWMClass=PDF_Sortier_Meister

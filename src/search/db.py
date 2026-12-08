@@ -543,6 +543,42 @@ def doppelte_kandidaten(con) -> list[dict]:
     return [dict(r) for r in zeilen]
 
 
+def fast_gleiche_kandidaten(con, min_zeichen: int = 200) -> list[dict]:
+    """PDFs mit erkanntem Text fuer den Textvergleich der fast gleichen Dateien (Issue #566).
+
+    Je Datei ``{"id", "pfad", "seiten", "pruefsumme", "pruefsumme_stand"}``; nur PDFs (keine
+    Mails, keine Office-Dateien) mit mindestens ``min_zeichen`` Zeichen Text. In einer Datenbank
+    ohne die Spalten der Pruefsummen bleiben diese leer.
+    """
+    sql = """
+        SELECT d.id, d.pfad, d.seiten, {summe} AS pruefsumme, {stand} AS pruefsumme_stand
+          FROM dokumente d JOIN seiten s ON s.dok_id = d.id
+         WHERE d.typ = 'pdf' AND d.format = 'pdf' AND s.quelle IN ('text', 'ocr')
+         GROUP BY d.id HAVING SUM(length(s.text)) >= ?
+         ORDER BY d.pfad
+    """
+    try:
+        zeilen = con.execute(sql.format(summe="d.pruefsumme", stand="d.pruefsumme_stand"),
+                             (int(min_zeichen),)).fetchall()
+    except sqlite3.OperationalError:
+        zeilen = con.execute(sql.format(summe="NULL", stand="NULL"), (int(min_zeichen),)).fetchall()
+    return [dict(r) for r in zeilen]
+
+
+def seitentexte(con, dok_ids) -> dict[int, str]:
+    """Der erkannte Text dieser Dokumente, alle Seiten zusammen: ``{id: text}`` (Issue #566)."""
+    ids = [int(i) for i in dok_ids]
+    texte: dict[int, list[str]] = {}
+    for start in range(0, len(ids), 500):
+        teil = ids[start:start + 500]
+        ph = ",".join("?" * len(teil))
+        for dok_id, text in con.execute(
+                f"SELECT dok_id, text FROM seiten WHERE dok_id IN ({ph}) AND quelle IN ('text', 'ocr') "
+                "ORDER BY dok_id, seite", teil):
+            texte.setdefault(dok_id, []).append(text)
+    return {k: "\n".join(v) for k, v in texte.items()}
+
+
 def loesche(con: sqlite3.Connection, dok_ids) -> None:
     ids = list(dok_ids)
     for i in range(0, len(ids), 500):

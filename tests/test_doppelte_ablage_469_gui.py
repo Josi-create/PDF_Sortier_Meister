@@ -46,6 +46,12 @@ class _Index:
     def doppelte_kandidaten(self):
         return list(self.zeilen)
 
+    def fast_gleiche_kandidaten(self):  # Textvergleich (#566): hier ohne Text
+        return []
+
+    def seitentexte(self, ids):
+        return {}
+
     def vorhanden(self):
         return True
 

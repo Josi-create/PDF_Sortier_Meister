@@ -19,6 +19,10 @@ Issue #469: ``DoppelteImIndexDialog`` zeigt im selben Fenster die Doppelten der
 ganzen Ablage. Die Liste kommt aus den Pruefsummen des Suchindex (nichts wird
 neu gelesen); vor dem Loeschen wird jede markierte Datei noch einmal gegen die
 Dateien geprueft, die von ihrer Gruppe bleiben.
+
+Issue #566: Darunter folgt der Abschnitt „Wahrscheinlich doppelt (zweiter Scan)“ mit
+PDFs, deren Text im Suchindex fast gleich ist (``src.core.fast_gleiche``). Vor dem
+Papierkorb wird dort nur geprueft, dass die Dateien noch da sind; gleich sind sie ja nicht.
 """
 
 from __future__ import annotations
@@ -45,7 +49,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
 )
 
-from src.core import duplikate
+from src.core import duplikate, fast_gleiche
 from src.core.file_manager import PapierkorbNichtVerfuegbar
 from src.gui.pfad_aktionen import im_dateimanager_zeigen
 from src.gui.search_view import groesse_text
@@ -54,6 +58,7 @@ from src.i18n import tr
 logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 PFAD_ROLLE = Qt.ItemDataRole.UserRole
+ART_ROLLE = Qt.ItemDataRole.UserRole + 1  # am Kopf: "abschnitt" (Ueberschrift) bzw. "aehnlich" (#566)
 NAMEN_MAX = 10  # so viele Namen nennt die Rueckfrage, der Rest als Zahl
 
 
@@ -263,29 +268,38 @@ class DoppelteAufraeumenDialog(QDialog):
         """(Gruppen-Kopf, [Dateizeilen]) je Gruppe."""
         for i in range(self.liste.topLevelItemCount()):
             kopf = self.liste.topLevelItem(i)
+            if kopf.data(0, ART_ROLLE) == "abschnitt":
+                continue
             yield kopf, [kopf.child(j) for j in range(kopf.childCount())]
 
     def markierte(self) -> list[Path]:
-        return [Path(z.data(0, PFAD_ROLLE)) for _, zeilen in self._zeilen() for z in zeilen
-                if z.checkState(0) == Qt.CheckState.Checked]
+        """Jede Datei einmal, auch wenn sie in zwei Gruppen steht (gleich und fast gleich, #566)."""
+        return list(dict.fromkeys(Path(z.data(0, PFAD_ROLLE)) for _, zeilen in self._zeilen() for z in zeilen
+                                  if z.checkState(0) == Qt.CheckState.Checked))
 
-    def _alle_setzen(self, wert):
+    def _alle_setzen(self, wert, auch_aehnliche: bool = True):
         self.liste.blockSignals(True)
-        for _, zeilen in self._zeilen():
+        for kopf, zeilen in self._zeilen():
+            if not auch_aehnliche and kopf.data(0, ART_ROLLE) == "aehnlich":
+                continue
             for nr, zeile in enumerate(zeilen):
                 zeile.setCheckState(0, wert(nr))
         self.liste.blockSignals(False)
         self._knoepfe_nachfuehren()
 
     def alle_ausser_aeltester_markieren(self):
-        """Die erste Datei jeder Gruppe ist die aelteste (``doppelte_unter``)."""
-        self._alle_setzen(lambda nr: Qt.CheckState.Unchecked if nr == 0 else Qt.CheckState.Checked)
+        """Die erste Datei jeder Gruppe ist die aelteste (``doppelte_unter``).
+
+        Fast gleiche Dateien (#566) markiert man selbst, nachdem man sie angesehen hat.
+        """
+        self._alle_setzen(lambda nr: Qt.CheckState.Unchecked if nr == 0 else Qt.CheckState.Checked,
+                          auch_aehnliche=False)
 
     def keine_markieren(self):
         self._alle_setzen(lambda nr: Qt.CheckState.Unchecked)
 
     def _knoepfe_nachfuehren(self):
-        bereit = not self.sucht() and bool(self.gruppen)
+        bereit = not self.sucht() and any(True for _ in self._zeilen())
         self.alle_ausser_aeltester.setEnabled(bereit)
         self.keine.setEnabled(bereit)
         anzahl = len(self.markierte()) if bereit else 0
@@ -393,51 +407,120 @@ class DoppelteImIndexDialog(DoppelteAufraeumenDialog):
 
     def __init__(self, fenster, suchindex):
         self.suchindex = suchindex
-        self._zusatz = {"veraltet": 0}  # schreibt der Hintergrund-Thread, liest die Oberflaeche danach
+        # schreibt der Hintergrund-Thread, liest die Oberflaeche danach
+        self._zusatz = {"veraltet": 0, "aehnlich": [], "texte": False}
         super().__init__(fenster, None)
         self.setWindowTitle(tr("Doppelte Dateien in der ganzen Ablage"))
 
     def _kopf_text(self) -> str:
         return tr("Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste "
                   "stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal "
-                  "mit den Dateien verglichen, die von ihrer Gruppe bleiben.")
+                  "mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast "
+                  "gleichem Text, etwa ein zweiter Scan desselben Blatts.")
 
     def _suche(self):
         suchindex, zusatz = self.suchindex, self._zusatz
 
         def suche(abbrechen, fortschritt):
+            zusatz["texte"] = False
             gruppen, zusatz["veraltet"] = duplikate.doppelte_im_index(
                 suchindex.doppelte_kandidaten(), abbrechen=abbrechen, fortschritt=fortschritt)
+            zusatz["texte"] = True
+            fortschritt(0, 0)
+            zusatz["aehnlich"] = fast_gleiche.fast_gleiche_im_index(
+                suchindex.fast_gleiche_kandidaten(), suchindex.seitentexte,
+                abbrechen=abbrechen, fortschritt=fortschritt)
             return gruppen
 
         return suche
 
     def _fortschritt_text(self, gelesen: int, gesamt: int) -> str:
+        if self._zusatz.get("texte"):
+            return tr("Vergleiche den Text der PDFs: {gelesen} von {gesamt} …").format(gelesen=gelesen, gesamt=gesamt)
         return tr("Prüfe Einträge des Suchindex: {gelesen} von {gesamt} …").format(gelesen=gelesen, gesamt=gesamt)
+
+    def anzeigen(self, gruppen: list[list[Path]]):
+        """Erst die gleichen Dateien, darunter der Abschnitt der fast gleichen (#566)."""
+        weg = {os.path.normcase(str(p)) for p in self.entfernt}
+        aehnlich = []
+        for prozent, gruppe in self._zusatz.get("aehnlich") or []:
+            rest = [p for p in gruppe if os.path.normcase(str(p)) not in weg]
+            if len(rest) > 1:
+                aehnlich.append((prozent, rest))
+        self._zusatz["aehnlich"] = aehnlich
+        super().anzeigen(gruppen)
+        if not aehnlich:
+            return
+        if not self.gruppen:
+            ohne = tr("Keine Dateien mit genau demselben Inhalt gefunden.")
+            self.status_label.setText(f"{ohne} {self._status_zusatz()}")
+        self.liste.blockSignals(True)
+        abschnitt = QTreeWidgetItem([tr("Wahrscheinlich doppelt (zweiter Scan)")])
+        abschnitt.setData(0, ART_ROLLE, "abschnitt")
+        abschnitt.setFlags(Qt.ItemFlag.ItemIsEnabled)
+        schrift = abschnitt.font(0)
+        schrift.setBold(True)
+        abschnitt.setFont(0, schrift)
+        abschnitt.setToolTip(0, tr("Diese PDFs sind nicht Byte-gleich, ihr Text im Suchindex ist aber fast "
+                                   "gleich. Bitte vor dem Löschen ansehen (Doppelklick)."))
+        self.liste.addTopLevelItem(abschnitt)
+        for prozent, gruppe in aehnlich:
+            kopf = QTreeWidgetItem([tr("{anzahl} fast gleiche Dateien ({prozent} % gleicher Text)").format(
+                anzahl=len(gruppe), prozent=prozent)])
+            kopf.setData(0, ART_ROLLE, "aehnlich")
+            kopf.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            self.liste.addTopLevelItem(kopf)
+            for pfad in gruppe:
+                zeile = QTreeWidgetItem([pfad.name, self._ordner_spalte(pfad), _datum(pfad)])
+                zeile.setData(0, PFAD_ROLLE, str(pfad))
+                zeile.setToolTip(0, str(pfad))
+                zeile.setToolTip(1, str(pfad.parent))
+                zeile.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable
+                               | Qt.ItemFlag.ItemIsUserCheckable)
+                zeile.setCheckState(0, Qt.CheckState.Unchecked)
+                kopf.addChild(zeile)
+            kopf.setExpanded(True)
+        self.liste.blockSignals(False)
+        self._knoepfe_nachfuehren()
 
     def _ordner_spalte(self, pfad: Path) -> str:
         return str(pfad.parent)
 
     def _status_zusatz(self) -> str:
+        teile = []
         veraltet = self._zusatz.get("veraltet", 0)
-        if not veraltet:
-            return ""
         if veraltet == 1:
-            return tr("Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert oder entfernt.")
-        return tr("{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert "
-                  "oder entfernt.").format(anzahl=veraltet)
+            teile.append(tr("Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert "
+                            "oder entfernt."))
+        elif veraltet:
+            teile.append(tr("{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf "
+                            "geändert oder entfernt.").format(anzahl=veraltet))
+        aehnlich = len(self._zusatz.get("aehnlich") or [])
+        if aehnlich == 1:
+            teile.append(tr("Wahrscheinlich doppelt: eine Gruppe fast gleicher PDFs (zweiter Scan)."))
+        elif aehnlich:
+            teile.append(tr("Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan).").format(
+                anzahl=aehnlich))
+        return " ".join(teile)
 
     def _nachpruefen(self, markiert: list[Path]) -> tuple[list[Path], list[Path]]:
-        """Liest die markierten Dateien und je Gruppe die bleibenden (kurz, mit Sanduhr)."""
+        """Liest die markierten Dateien und je Gruppe die bleibenden (kurz, mit Sanduhr).
+
+        Fast gleiche Dateien (#566) sind nicht Byte-gleich; dort genuegt, dass die markierte
+        Datei und mindestens eine bleibende noch da sind.
+        """
         gewaehlt = {os.path.normcase(str(p)) for p in markiert}
         bestaetigt: set[str] = set()
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            for _, zeilen in self._zeilen():
+            for kopf, zeilen in self._zeilen():
                 pfade = [Path(z.data(0, PFAD_ROLLE)) for z in zeilen]
                 weg = [p for p in pfade if os.path.normcase(str(p)) in gewaehlt]
                 bleiben = [p for p in pfade if os.path.normcase(str(p)) not in gewaehlt]
-                if weg:
+                if weg and kopf.data(0, ART_ROLLE) == "aehnlich":
+                    if any(p.exists() for p in bleiben):
+                        bestaetigt.update(os.path.normcase(str(p)) for p in weg if p.exists())
+                elif weg:
                     bestaetigt.update(os.path.normcase(str(p)) for p in duplikate.bestaetigt_doppelt(weg, bleiben))
         finally:
             QApplication.restoreOverrideCursor()

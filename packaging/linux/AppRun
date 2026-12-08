@@ -1,0 +1,5 @@
+#!/bin/sh
+# Startpunkt des AppImage (Linux-Probebau, Issue #421): startet die Oberflaeche
+# aus dem eingebetteten PyInstaller-Ordner.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/PDF_Sortier_Meister/PDF_Sortier_Meister" "$@"
