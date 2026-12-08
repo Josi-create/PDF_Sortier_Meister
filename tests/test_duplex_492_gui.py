@@ -52,9 +52,12 @@ def _quellen(d) -> list[tuple[str, int]]:
 
 @pytest.fixture
 def paar(tmp_path):
-    """Zuerst gescannt (älter): Vorderseiten 1, 3, 5; danach der gewendete Stapel 6, 4, 2."""
-    rueck = _pdf(tmp_path / "Scan 0002.pdf", ["Seite 6", "Seite 4", "Seite 2"])
+    """Zuerst gescannt (älter): Vorderseiten 1, 3, 5; danach der gewendete Stapel 6, 4, 2.
+
+    Die Namen unterscheiden sich nicht nur in der Zahl ("ä"), also entscheidet die Zeit (#563).
+    """
     vorder = _pdf(tmp_path / "Scän 0001.pdf", ["Seite 1", "Seite 3", "Seite 5"], alter=120)
+    rueck = _pdf(tmp_path / "Scan 0002.pdf", ["Seite 6", "Seite 4", "Seite 2"])
     return vorder, rueck
 
 
@@ -126,6 +129,59 @@ def test_namenszusatz_englisch_562(qtbot, paar, fresh_config):
             d.done(0)
     finally:
         i18n.set_language("de")
+
+
+# --- Vorbelegung der Vorderseiten (Issue #563) -------------------------------
+
+
+def test_563_nummer_im_namen_schlaegt_die_zeiten(qtbot, tmp_path, fresh_config):
+    """Die Texterkennung hat scan_0052 neu gespeichert: trotzdem ist sie die Vorderseite."""
+    rueck = _pdf(tmp_path / "scan_0053.pdf", ["Seite 6", "Seite 4", "Seite 2"], alter=300)
+    vorder = _pdf(tmp_path / "scan_0052.pdf", ["Seite 1", "Seite 3", "Seite 5"])  # jünger in beiden Zeiten
+    d = dz.DuplexDialog([rueck, vorder])
+    qtbot.addWidget(d)
+    try:
+        assert d.wahl()[:2] == (vorder, rueck)
+    finally:
+        d.done(0)
+
+
+@pytest.mark.parametrize(("a", "b", "erwartet"), [
+    ("scan_0052", "scan_0053", -1),
+    ("Scan_0010", "scan_0009", 1),     # Groß-/Kleinschreibung zählt nicht, die Zahl als Zahl
+    ("2026-12-08 scan 7", "2026-12-08 scan 12", -1),
+    ("scan_0052", "scan_0052", 0),
+    ("scan_052", "scan_0052", 0),     # gleiche Zahl: nichts entschieden
+    ("rechnung_1", "brief_2", 0),     # verschiedener Text
+    ("scan_1_a", "scan_2_b", 0),      # mehr als eine Stelle verschieden
+    ("scan_1", "scan_1_2", 0),
+    ("vorne", "hinten", 0),
+])
+def test_563_nummer_entscheidet(a, b, erwartet):
+    assert dz._nummer_entscheidet(Path(a + ".pdf"), Path(b + ".pdf")) == erwartet
+
+
+def test_563_erstellzeit_vor_aenderungszeit(monkeypatch, tmp_path):
+    vorder = _pdf(tmp_path / "vorne.pdf", ["1"])
+    rueck = _pdf(tmp_path / "hinten.pdf", ["2"], alter=300)  # ältere Änderungszeit
+    erstellt = {vorder: 100.0, rueck: 200.0}
+    monkeypatch.setattr(dz, "_erstellzeit", lambda pfad: erstellt[pfad])
+    assert dz._zuerst_gescannt_zuerst([rueck, vorder]) == [vorder, rueck]
+
+
+def test_563_ohne_erstellzeit_wie_bisher_die_aenderungszeit(monkeypatch, tmp_path):
+    vorder = _pdf(tmp_path / "vorne.pdf", ["1"], alter=300)
+    rueck = _pdf(tmp_path / "hinten.pdf", ["2"])
+    monkeypatch.setattr(dz, "_erstellzeit", lambda pfad: None)
+    assert dz._zuerst_gescannt_zuerst([rueck, vorder]) == [vorder, rueck]
+    monkeypatch.setattr(dz, "_erstellzeit", lambda pfad: 5.0)  # gleich: entscheidet nicht
+    assert dz._zuerst_gescannt_zuerst([rueck, vorder]) == [vorder, rueck]
+
+
+def test_563_gleichstand_laesst_die_auswahl_und_fehlende_datei_stoert_nicht(monkeypatch, tmp_path):
+    a, b = tmp_path / "fehlt_a.pdf", tmp_path / "fehlt_b.pdf"
+    assert dz._zuerst_gescannt_zuerst([a, b]) == [a, b]
+    assert dz._zuerst_gescannt_zuerst([b, a]) == [b, a]
 
 def test_selbst_getippter_name_bleibt_beim_wechsel(dialog, qtbot):
     dialog.name.clear()

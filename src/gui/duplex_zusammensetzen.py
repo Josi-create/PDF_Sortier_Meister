@@ -7,7 +7,8 @@ zwei PDFs markiert, bietet das Kontextmenü der Kachel "Vorder- und Rückseiten
 zusammensetzen…" an.
 
 Das Fenster zeigt die Seiten in der neuen Reihenfolge als Miniaturen und fragt,
-welche Datei die Vorderseiten enthält (vorbelegt: die ältere) und ob die
+welche Datei die Vorderseiten enthält (vorbelegt: die zuerst gescannte, siehe
+``_zuerst_gescannt_zuerst``) und ob die
 Rückseiten in umgekehrter Reihenfolge gescannt wurden (vorbelegt: ja). Hat die
 Rückseiten-Datei mehr Seiten als die andere, lässt sich nichts zusammensetzen.
 
@@ -21,6 +22,8 @@ GPL-3.0-or-later - Copyright (c) 2026
 from __future__ import annotations
 
 import logging
+import re
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QSize, Qt, QTimer
@@ -58,15 +61,64 @@ def namenszusatz() -> str:
     return tr("_beidseitig")
 
 
-def _aeltere_zuerst(pdfs: list[Path]) -> list[Path]:
-    """Die zuerst gescannte Datei (älteres Änderungsdatum) nach vorn; bei Gleichstand bleibt die Reihenfolge."""
-    def zeit(pfad: Path) -> float:
-        try:
-            return pfad.stat().st_mtime
-        except OSError:
-            return 0.0
+def _nummer_entscheidet(a: Path, b: Path) -> int:
+    """-1, wenn ``a`` vor ``b`` gescannt wurde, 1 umgekehrt, 0 wenn der Name nichts sagt.
 
-    return sorted(pdfs, key=zeit)
+    Unterscheiden sich die beiden Namen nur in einer Zahl (``scan_0052``, ``scan_0053``),
+    kam die kleinere Zahl zuerst aus dem Scanner (Issue #563).
+    """
+    teile_a = re.split(r"(\d+)", a.stem.casefold())
+    teile_b = re.split(r"(\d+)", b.stem.casefold())
+    if len(teile_a) != len(teile_b):
+        return 0
+    verschieden = [i for i, (x, y) in enumerate(zip(teile_a, teile_b)) if x != y]
+    if len(verschieden) != 1 or verschieden[0] % 2 == 0:  # gerade Stellen sind Text, ungerade Zahlen
+        return 0
+    x, y = int(teile_a[verschieden[0]]), int(teile_b[verschieden[0]])
+    return (x > y) - (x < y)
+
+
+def _erstellzeit(pfad: Path) -> float | None:
+    """Erstellzeit der Datei, falls das System sie kennt (Windows, macOS); sonst ``None``."""
+    try:
+        st = pfad.stat()
+    except OSError:
+        return None
+    geburt = getattr(st, "st_birthtime", None)
+    if geburt is not None:
+        return geburt
+    if sys.platform == "win32":  # vor Python 3.12 steht die Erstellzeit unter Windows in st_ctime
+        return st.st_ctime
+    return None  # Linux: st_ctime ist die Zeit der letzten Statusänderung, keine Erstellzeit
+
+
+def _aenderungszeit(pfad: Path) -> float:
+    try:
+        return pfad.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _zuerst_gescannt_zuerst(pdfs: list[Path]) -> list[Path]:
+    """Die zuerst gescannte Datei nach vorn (Issue #563).
+
+    Reihenfolge der Kriterien: 1. eine Zahl, in der sich sonst gleiche Namen unterscheiden,
+    2. die Erstellzeit, 3. die Änderungszeit. Die Änderungszeit allein kippt, sobald das Programm
+    eine der Dateien neu speichert (z. B. die Textebene nach der Texterkennung). Bei Gleichstand
+    bleibt die Reihenfolge der Auswahl.
+    """
+    if len(pdfs) != 2:
+        return sorted(pdfs, key=_aenderungszeit)
+    a, b = pdfs
+    entscheid = _nummer_entscheidet(a, b)
+    if entscheid == 0:
+        zeit_a, zeit_b = _erstellzeit(a), _erstellzeit(b)
+        if zeit_a is not None and zeit_b is not None and zeit_a != zeit_b:
+            entscheid = -1 if zeit_a < zeit_b else 1
+    if entscheid == 0:
+        zeit_a, zeit_b = _aenderungszeit(a), _aenderungszeit(b)
+        entscheid = (zeit_a > zeit_b) - (zeit_a < zeit_b)
+    return [b, a] if entscheid > 0 else [a, b]
 
 
 class DuplexDialog(QDialog):
@@ -74,7 +126,7 @@ class DuplexDialog(QDialog):
 
     def __init__(self, pdfs: list[Path], parent=None):
         super().__init__(parent)
-        self.pdfs = _aeltere_zuerst([Path(p) for p in pdfs])
+        self.pdfs = _zuerst_gescannt_zuerst([Path(p) for p in pdfs])
         self._docs: dict[Path, object] = {}
         self._bilder: dict[tuple[Path, int], QPixmap] = {}
         self._offen: list[QListWidgetItem] = []  # Einträge, deren Miniatur noch fehlt
