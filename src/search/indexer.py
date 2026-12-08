@@ -42,6 +42,8 @@ from src.search import bedeutung, db, extract, mbox, office, plattform, texteben
 from src.search.konfig import SearchConfig
 from src.i18n import tr
 
+_k = plattform.pfad_schluessel   # Pfad-Schluessel fuer ``bekannt``/``gesehen`` (Issue #575)
+
 log = logging.getLogger("pdf_sortier_meister.suche")
 
 TYP = {".pdf": ("pdf", "pdf"), ".md": ("md", "md"), ".eml": ("mail", "eml"), ".msg": ("mail", "msg"),
@@ -532,8 +534,8 @@ class Indexer:
                 self.stat["ocr_cache"] += zaehler["ocr_cache"]
             if zaehler["schief"]:
                 self.stat["schief_erkannt"] += zaehler["schief"]
-            alt_quelle = (self.bekannt.get(basis["pfad"].lower()) or [None] * 6)[5]
-            self.bekannt[basis["pfad"].lower()] = [dok_id, basis["groesse"], basis["mtime_ns"], dok["textstatus"],
+            alt_quelle = (self.bekannt.get(_k(basis["pfad"])) or [None] * 6)[5]
+            self.bekannt[_k(basis["pfad"])] = [dok_id, basis["groesse"], basis["mtime_ns"], dok["textstatus"],
                                                    basis["prioritaet"], alt_quelle]
             self.stat["gelesen"] += 1
             if dok["textstatus"] == "ocr_ausstehend":
@@ -710,7 +712,7 @@ class Indexer:
         self._verschiebung_stand = 0
         self._umgezogen = {}
         self.bekannt = {
-            r["pfad"].lower(): [r["id"], r["groesse"], r["mtime_ns"], r["textstatus"], r["prioritaet"],
+            _k(r["pfad"]): [r["id"], r["groesse"], r["mtime_ns"], r["textstatus"], r["prioritaet"],
                                 r["metadaten_quelle"]]
             for r in self.con.execute(
                 "SELECT id, pfad, groesse, mtime_ns, textstatus, prioritaet, metadaten_quelle "
@@ -737,7 +739,7 @@ class Indexer:
         """
         for nr, alt, neu in db.verschiebungen_seit(self.con, self._verschiebung_stand):
             self._verschiebung_stand = nr
-            ak, nk = os.path.normpath(alt).lower(), os.path.normpath(neu).lower()
+            ak, nk = _k(os.path.normpath(alt)), _k(os.path.normpath(neu))
             self._umgezogen[ak] = neu
             if os.path.exists(neu):
                 self.gesehen.add(nk)
@@ -768,11 +770,11 @@ class Indexer:
             return basis
         self._verschiebungen_nachziehen()
         neu, gesehen = None, set()
-        k = os.path.normpath(basis["pfad"]).lower()
+        k = _k(os.path.normpath(basis["pfad"]))
         while k in self._umgezogen and k not in gesehen:     # auch mehrfach verschoben
             gesehen.add(k)
             neu = self._umgezogen[k]
-            k = os.path.normpath(neu).lower()
+            k = _k(os.path.normpath(neu))
         try:
             st = os.stat(neu) if neu else None
         except OSError:
@@ -793,7 +795,7 @@ class Indexer:
                 "WHERE id = ?",
                 (basis["pfad"], basis["datei"], basis["name"], basis["ordner"], basis["prioritaet"], db.jetzt(), alt[0]))
             del self.bekannt[alt_key]
-            self.bekannt[basis["pfad"].lower()] = [alt[0], alt[1], alt[2], alt[3], basis["prioritaet"], alt[5]]
+            self.bekannt[_k(basis["pfad"])] = [alt[0], alt[1], alt[2], alt[3], basis["prioritaet"], alt[5]]
             self.stat["verschoben"] += 1
         else:
             r = dict(self.con.execute("SELECT * FROM dokumente WHERE id = ?", (alt[0],)).fetchone())
@@ -809,13 +811,13 @@ class Indexer:
             # Dieselbe Datei traegt dieselbe Textebene (bzw. denselben Grund, keine zu haben)
             self.con.execute("UPDATE dokumente SET textebene_am = ?, textebene_grund = ? WHERE id = ?",
                              (r.get("textebene_am"), r.get("textebene_grund"), dok_id))
-            self.bekannt[basis["pfad"].lower()] = [dok_id, alt[1], alt[2], alt[3], basis["prioritaet"],
+            self.bekannt[_k(basis["pfad"])] = [dok_id, alt[1], alt[2], alt[3], basis["prioritaet"],
                                                    r.get("metadaten_quelle")]
             self.stat["kopie"] += 1
         pfade = self.signatur.setdefault((basis["groesse"], basis["mtime_ns"]), [])
         if verschoben and alt_key in pfade:
             pfade.remove(alt_key)
-        pfade.append(basis["pfad"].lower())
+        pfade.append(_k(basis["pfad"]))
         self.aenderungen += 1
 
     def _durchlaufen(self, wurzel: str, prio: int, auslassen: set[str],
@@ -848,8 +850,8 @@ class Indexer:
                         if e.is_dir(follow_symlinks=False):
                             if e.name.lower() in konfig.ordner_ausschliessen:
                                 continue
-                            pl = e.path.lower()
-                            if pl in konfig.pfade_ausschliessen or pl in auslassen:
+                            # Ausschluesse der Einstellungen bleiben klein (Issue #575: bewusst so)
+                            if e.path.lower() in konfig.pfade_ausschliessen or _k(e.path) in auslassen:
                                 continue
                             if plattform.verknuepfung(e.stat(follow_symlinks=False)):
                                 continue
@@ -861,7 +863,7 @@ class Indexer:
                                     self._datei(e, ext, prio)
                             elif ext in TYP and not e.name.startswith("~$") and (
                                     ext in konfig.endungen
-                                    or (ext in NUR_AUF_WUNSCH and e.path.lower() in self.bekannt)):
+                                    or (ext in NUR_AUF_WUNSCH and _k(e.path) in self.bekannt)):
                                 self._datei(e, ext, prio)
                             elif ext == ".icloud":
                                 self._cloud_platzhalter(e, prio)
@@ -874,7 +876,7 @@ class Indexer:
     def _datei(self, e: os.DirEntry, ext: str, prio: int) -> None:
         st = e.stat(follow_symlinks=False)
         pfad = e.path
-        key = pfad.lower()
+        key = _k(pfad)
         self.gesehen.add(key)
         alt = self.bekannt.get(key)
         if alt is None:
@@ -935,7 +937,7 @@ class Indexer:
                       if q != key and q in self.bekannt and self.bekannt[q][3] not in ("cloud", "fehler")]
         if not kandidaten:
             return None, False
-        gleicher_name = [q for q in kandidaten if os.path.basename(q) == name.lower()]
+        gleicher_name = [q for q in kandidaten if os.path.basename(q) == _k(name)]
         reihe = gleicher_name or kandidaten
         weg = [q for q in reihe if q not in self.gesehen and not os.path.exists(q)]
         if weg:
@@ -955,7 +957,7 @@ class Indexer:
         if ext not in self.konfig.endungen or ext not in TYP:
             return
         pfad = os.path.join(os.path.dirname(e.path), echt)
-        key = pfad.lower()
+        key = _k(pfad)
         self.gesehen.add(key)
         st = e.stat(follow_symlinks=False)
         alt = self.bekannt.get(key)
@@ -971,8 +973,8 @@ class Indexer:
 
     def _nur_name(self, basis: dict, status: str) -> None:
         dok_id = db.speichere(self.con, {**basis, "seiten": None, "textstatus": status}, [])
-        alt_quelle = (self.bekannt.get(basis["pfad"].lower()) or [None] * 6)[5]
-        self.bekannt[basis["pfad"].lower()] = [dok_id, basis["groesse"], basis["mtime_ns"], status,
+        alt_quelle = (self.bekannt.get(_k(basis["pfad"])) or [None] * 6)[5]
+        self.bekannt[_k(basis["pfad"])] = [dok_id, basis["groesse"], basis["mtime_ns"], status,
                                                basis["prioritaet"], alt_quelle]
         self.stat[status] += 1
         self.aenderungen += 1
@@ -984,7 +986,7 @@ class Indexer:
     def _aufraeumen(self, wurzel: str) -> None:
         """Eintraege entfernen, deren Datei unter ``wurzel`` nicht mehr existiert."""
         self._verschiebungen_nachziehen()
-        w = wurzel.lower().rstrip(os.sep) + os.sep
+        w = _k(wurzel).rstrip(os.sep) + os.sep
         weg = [(k, v[0]) for k, v in self.bekannt.items()
                if k.startswith(w) and k not in self.gesehen and not self._bleibt(k, v)]
         if weg:
@@ -1001,13 +1003,13 @@ class Indexer:
         ``--nur-pfad``-Laeufen); bisher blieben sie fuer immer stehen. Ohne konfigurierte
         Ordner passiert nichts. Mails (mbox) verwaltet ``_mails`` selbst.
         """
-        wurzeln = [os.path.normpath(w).lower().rstrip(os.sep) + os.sep
+        wurzeln = [_k(os.path.normpath(w)).rstrip(os.sep) + os.sep
                    for w in (*self.konfig.prioritaet, *self.konfig.wurzeln)]
         if not wurzeln:
             return
         self._verschiebungen_nachziehen()
         # Apple-Mail-Dateien in den Postfach-Ordnern gehoeren der Mail-Phase (``_mails_emlx``)
-        mail = [os.path.normpath(w).lower().rstrip(os.sep) + os.sep
+        mail = [_k(os.path.normpath(w)).rstrip(os.sep) + os.sep
                 for w in (self.konfig.mail_ordner_effektiv() if self.konfig.mails_aktiv else [])]
         weg = [(k, v[0]) for k, v in self.bekannt.items()
                if not any(k.startswith(w) for w in wurzeln) and not self._bleibt(k, v)
@@ -1073,7 +1075,7 @@ class Indexer:
     # ---------------------------------------------------------------- Textebene (Phase 5b)
     def _stand_nachziehen(self, pfad: str, groesse: int, mtime_ns: int) -> None:
         """Nach dem Schreiben: Groesse/Aenderungszeit in ``bekannt`` und der Signatur fuer Verschiebungen."""
-        k = pfad.lower()
+        k = _k(pfad)
         alt = self.bekannt.get(k)
         if alt is None:
             return
@@ -1251,7 +1253,7 @@ class Indexer:
     def _mails(self) -> None:
         gefunden: set[str] = set()
         erreichbar = False
-        stand = {r["datei"].lower(): dict(r) for r in self.con.execute("SELECT * FROM mbox_stand")}
+        stand = {_k(r["datei"]): dict(r) for r in self.con.execute("SELECT * FROM mbox_stand")}
         ordner = self.konfig.mail_ordner_effektiv()
         if not ordner:
             log.warning("Keine Postfach-Ordner eingestellt und kein Mailprogramm (Thunderbird, Apple Mail) gefunden")
@@ -1261,12 +1263,12 @@ class Indexer:
                 continue
             erreichbar = True
             for pfad, postfach in mbox.postfaecher(wurzel):
-                gefunden.add(pfad.lower())
+                gefunden.add(_k(pfad))
                 try:
                     st = os.stat(pfad)
                 except OSError:
                     continue
-                alt = stand.get(pfad.lower())
+                alt = stand.get(_k(pfad))
                 if alt and alt["groesse"] == st.st_size:
                     continue  # nur Markierungen geaendert (gelesen/ungelesen)
                 start = 0
@@ -1319,7 +1321,7 @@ class Indexer:
         if not self._durchlaufen(wurzel, 9, set(), nur_endungen={".emlx"}):
             return
         self._abarbeiten()
-        w = wurzel.lower().rstrip(os.sep) + os.sep
+        w = _k(wurzel).rstrip(os.sep) + os.sep
         weg = [(k, v[0]) for k, v in self.bekannt.items()
                if k.startswith(w) and k.endswith(".emlx") and k not in self.gesehen]
         if weg:
@@ -1429,7 +1431,7 @@ class Indexer:
                     if self._durchlaufen(wurzel, prio, erledigt):
                         self._abarbeiten()
                         self._aufraeumen(wurzel)
-                    erledigt.add(wurzel.lower())
+                    erledigt.add(_k(wurzel))
                     if prio == 0 and not ohne_ocr:
                         self._phase(tr("OCR neue Scans: {wurzel}").format(wurzel=wurzel))
                         self._ocr(wurzel)

@@ -69,6 +69,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   gelten jetzt als leer, ebenso „k. A.“, „keine Angabe“, „n.a.“, „?“ und „-“. Echte Werte, die das
   Wort nur enthalten (z. B. ein Absender „Unbekannt GmbH“), bleiben erhalten. Metadaten,
   Kategorie, Wohneinheit und der Bezug im Chat filtern dabei gleich.
+- **Suchindex unter Linux verliert keine Einträge mehr** (#575): Der Index führte Dateipfade intern
+  klein geschrieben. Unter Linux, wo `Rechnung.pdf` und `rechnung.pdf` verschiedene Dateien sind,
+  hielt er deshalb einsortierte Dokumente außerhalb der Suchordner für verschwunden und löschte
+  ihren Eintrag samt Kategorie, und eine Kopie konnte als Verschiebung gelten (Kategorie und Notiz
+  wanderten dann vom Original auf die Kopie). Unter Linux bleibt der Pfad jetzt in seiner echten
+  Schreibweise. Unter Windows und macOS ändert sich nichts.
 
 ### Geändert
 - **Netzwerkpfad im Zielordner-Suchfeld: flüssig tippen, schlafendes NAS wird gefunden** (#532):
