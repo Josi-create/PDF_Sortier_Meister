@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QAction, QDesktopServices, QKeySequence, QPixmap
+from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtGui import QAction, QKeySequence, QPixmap
 from PyQt6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -7681,7 +7681,7 @@ class _BildLink(QLabel):
 
     def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt-Name
         if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
-            QDesktopServices.openUrl(QUrl(self.url))
+            adresse_oeffnen(self.url)
         super().mouseReleaseEvent(event)
 
 

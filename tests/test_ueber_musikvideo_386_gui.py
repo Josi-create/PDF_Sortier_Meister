@@ -22,7 +22,7 @@ def test_bilder_liegen_bei_den_programmdateien_und_im_paket():
 
 def test_vorschau_ist_ein_link_auf_youtube(qtbot, monkeypatch):
     geoeffnet = []
-    monkeypatch.setattr(mw.QDesktopServices, "openUrl", lambda url: geoeffnet.append(url.toString()))
+    monkeypatch.setattr(mw, "adresse_oeffnen", lambda url: geoeffnet.append(url))
     eltern = QWidget()
     qtbot.addWidget(eltern)
     bild = mw.musikvideo_vorschau(eltern)
