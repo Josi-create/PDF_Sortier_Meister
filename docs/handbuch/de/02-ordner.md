@@ -39,7 +39,12 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
   unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
   dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
-  es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an.
+  es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an. Gibt es diesen Ordner noch
+  nicht, steht er als „➕ neu:“ da und wird erst nach einer Rückfrage angelegt (abschaltbar mit
+  „Neue Ordner vorschlagen“ unter **Einstellungen › Allgemein**). Die Jahreszahl wechselt nur im
+  Zielordner und darunter; ein Ordner darüber wie `Archiv 2015` bleibt, wie er ist. Ist der
+  Zielordner selbst ein Jahresordner wie `Steuer 2025`, kommt beim Anlegen von
+  `Steuer 2026/Belege` auch `Steuer 2026` gleich zu den Zielordnern.
 - **Unterordner eines Vorschlags:** Rechtsklick auf eine Vorschlagskachel › „Unterordner“ zeigt
   die Unterordner dieses Ziels. Ein Klick auf einen davon verschiebt die gewählte Datei direkt
   dorthin. Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die gewählte Datei
@@ -107,7 +112,10 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
 - **In der ganzen Ablage:** **Extras › Doppelte in der ganzen Ablage suchen …** findet gleiche
   Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Mails
   zählen nicht mit, und ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
-  Indexlauf geändert wurden, fehlen in der Liste.
+  Indexlauf geändert wurden, fehlen in der Liste. Die Prüfsummen, mit denen die Liste
+  vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
+  findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der
+  Cloud liegen, lädt PDFSM dafür nicht herunter.
 - In beiden Fenstern setzt du Haken bei den Dateien, die in den Papierkorb sollen; „Je Gruppe
   alle außer der ältesten markieren“ erledigt das auf einmal. Von jeder Gruppe bleibt mindestens
   eine Datei. Vor dem Löschen prüft PDFSM jede markierte Datei noch einmal; `Strg+Z` holt sie

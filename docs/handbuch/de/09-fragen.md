@@ -5,6 +5,13 @@
 Das Programm ist noch nicht signiert. Im blauen Fenster „Der Computer wurde durch Windows
 geschützt“ auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
 
+## Der erste Start dauert lange
+
+Beim ersten Start prüft Windows oft jede Programmdatei; das kann bis zu einer Minute dauern. Steht
+das Startbild nach etwa 5 Sekunden noch, erscheint darin unten links „Erster Start: Windows
+prüft das Programm, das kann bis zu einer Minute dauern.“ Warte dann einfach; die nächsten
+Starts gehen schneller. Den Hinweis gibt es nur unter Windows.
+
 ## Ein Scan hat keinen Text
 
 Gescannte PDFs enthalten oft nur ein Bild. PDFSM erkennt den Text selbst (OCR). Beim Anklicken
@@ -33,7 +40,8 @@ verlegt, hilft die Umgebungsvariable `OLLAMA_MODELS`; siehe [KI-Anbieter](06-ki.
 
 ## Etwas versehentlich verschoben oder umbenannt
 
-`Strg+Z` macht es rückgängig. Gelöschte Dateien liegen im Papierkorb.
+`Strg+Z` macht es rückgängig. Gelöschte Dateien liegen im Papierkorb. Wo es keinen Papierkorb
+gibt (z. B. auf manchen Netzlaufwerken), fragt PDFSM vorher, ob endgültig gelöscht werden soll.
 
 ## PaperPort-Dateien (.max)
 
@@ -60,7 +68,11 @@ Sehr hilfreich ist die Protokolldatei `logs\pdf_sortier_meister.log` im Datenord
 liegen meine Daten?“). Den vollen Pfad zeigt auch das Fenster „Hintergrund-Analyse“ in der Zeile
 „Log-Datei:“; es öffnet sich mit einem Doppelklick auf die KI-Anzeige rechts unten in der
 Statusleiste. Meist reichen die letzten 30 bis 50 Zeilen. Die Datei enthält Dateinamen; sieh die
-Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst.
+Zeilen deshalb kurz durch, bevor du sie öffentlich einstellst. Teile von API-Schlüsseln, die mit
+`sk-` beginnen (OpenAI, OpenRouter, Anthropic), schreibt PDFSM nur als `sk-***` hinein.
+
+Dauert der Programmstart lange, steht im Protokoll bei jedem Start, nach wie vielen Sekunden
+die Programmteile geladen, das Hauptfenster gebaut und sichtbar war (Zeilen „Start: …“).
 
 Reagiert das Fenster länger als 10 Sekunden nicht („Keine Rückmeldung“), schreibt PDFSM von
 selbst ins Protokoll, an welcher Stelle im Programm es gerade steht, und danach, wie lange der

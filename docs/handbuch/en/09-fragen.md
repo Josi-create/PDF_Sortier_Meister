@@ -5,6 +5,13 @@
 The program is not signed yet. In the blue window "Windows protected your PC", click "More info"
 and then "Run anyway".
 
+## The first start takes long
+
+On the first start, Windows often checks every program file; this can take up to a minute. If the
+splash screen is still there after about 5 seconds, it shows at the bottom left "First start:
+Windows is checking the program. This can take up to a minute." Just wait; the next starts are
+faster. The hint only appears on Windows.
+
 ## A scan has no text
 
 Scanned PDFs often contain only an image. PDFSM recognises the text itself (OCR). When you click a
@@ -33,7 +40,8 @@ environment variable `OLLAMA_MODELS` helps; see [AI providers](06-ki.md).
 
 ## Moved or renamed something by mistake
 
-`Ctrl+Z` undoes it. Deleted files are in the Recycle Bin.
+`Ctrl+Z` undoes it. Deleted files are in the Recycle Bin. Where there is no Recycle Bin (e.g. on
+some network drives), PDFSM asks first whether to delete permanently.
 
 ## PaperPort files (.max)
 
@@ -60,7 +68,11 @@ The log file `logs\pdf_sortier_meister.log` in the data folder helps a lot (see 
 data?"). The full path is also shown in the "Background analysis" window, in the line "Log
 file:"; it opens with a double-click on the AI indicator at the bottom right of the status bar.
 The last 30 to 50 lines are usually enough. The file contains file names, so have a quick look
-at the lines before you post them publicly.
+at the lines before you post them publicly. Parts of API keys that start with `sk-` (OpenAI,
+OpenRouter, Anthropic) are only written as `sk-***`.
+
+If the program takes long to start, the log shows for every start after how many seconds the
+program parts were loaded and the main window was built and visible (lines "Start: …").
 
 If the window does not respond for more than 10 seconds ("Not responding"), PDFSM writes to the
 log by itself where in the program it currently is, and afterwards how long the standstill

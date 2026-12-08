@@ -39,7 +39,12 @@ a folder moves the selected PDF there.
 - **Suggestions:** PDFSM reads the content of the PDF and shows matching folders above the folder
   tree under "Suggested targets" as green tiles. Clicking a tile moves the PDF there. PDFSM
   learns from each of your decisions. If it finds a year in the document, it offers e.g.
-  `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`.
+  `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`. If this folder does not exist yet, it is
+  shown as "➕ new:" and only created after a confirmation (can be switched off with "Suggest
+  new folders" under **Settings › General**). The year only changes in the target folder and
+  below it; a folder above it such as `Archive 2015` stays as it is. If the target folder itself
+  is a year folder such as `Taxes 2025`, creating `Taxes 2026/Receipts` also adds `Taxes 2026`
+  to the target folders right away.
 - **Subfolders of a suggestion:** right-click a suggestion tile › "Subfolders" lists the
   subfolders of this target. Clicking one of them moves the selected file straight there. At the
   bottom, "New subfolder…" creates a folder and puts the selected file into it. If nothing is
@@ -103,7 +108,10 @@ PDFSM recognises files with exactly the same content, even if their names differ
 - **Across the whole archive:** **Tools › Find duplicates across the entire archive …** finds
   identical files in all folders of the search index, e.g. copies in two different target
   folders. Mails are not included, and without document search the entry is greyed out. Files
-  changed since the last index run are missing from the list.
+  changed since the last index run are missing from the list. The checksums the list compares
+  are added by every full index run in the step "Completing checksums"; an older index therefore
+  finds all duplicate PDFs only after a full run. Files that are only online in the cloud are
+  not downloaded for this.
 - In both windows, tick the files that should go to the Recycle Bin; "Tick all but the oldest in
   each group" does this in one go. At least one file of each group stays. Before deleting, PDFSM
   checks every ticked file once more; `Ctrl+Z` brings them back.
