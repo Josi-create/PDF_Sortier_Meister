@@ -49,6 +49,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Dateien mit „Nur verschieben“ abgelegt werden, erscheinen jetzt in der **Steuerauswertung** und
   mit Steuerjahr, Betrag und Kategorie in der Suche. Die Dateien behalten wie bisher ihre Namen,
   am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
+- **Verschriebene Platzhalter der KI bleiben leer** (#567): Schreibt ein (meist lokales) Modell in
+  ein Feld ohne Wert einen verschriebenen Platzhalter wie „UNBEKNANT“, „Unbek.“ oder „unkown“,
+  landete der bisher als Wert in den Metadaten, etwa bei MwSt-Satz oder IBAN. Solche Platzhalter
+  gelten jetzt als leer, ebenso „k. A.“, „keine Angabe“, „n.a.“, „?“ und „-“. Echte Werte, die das
+  Wort nur enthalten (z. B. ein Absender „Unbekannt GmbH“), bleiben erhalten. Metadaten,
+  Kategorie, Wohneinheit und der Bezug im Chat filtern dabei gleich.
 
 ### Geändert
 - **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
@@ -74,6 +80,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
   Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
   entsteht nie ohne Klick.
+- **Ordnervorschlag ohne KI schon beim ersten Scan** (#564): Wer das Programm neu einrichtet und
+  seine vorhandene Ablage als Zielordner einträgt, bekam ohne KI bisher keinen Ordnervorschlag,
+  solange er noch nichts im Programm einsortiert hatte. Jetzt schlägt das Programm in diesem Fall
+  bis zu zwei Ordner vor, in denen ähnliche Dokumente schon liegen (aus dem Suchindex), mit der
+  Begründung „Ähnliche Dokumente liegen dort“. Gehört das Dokument in ein anderes Jahr, wird der
+  passende Jahresordner genommen, falls es ihn gibt („Steuer 2025“ → „Steuer 2026“). Diese
+  Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen Vorschlag, steht dort
+  jetzt „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“ statt der
+  Aufforderung, eine PDF auszuwählen.
 
 ### Intern
 - **Englische Übersetzungsdatei aufgeräumt** (#456): `en.po` steht jetzt in der Reihenfolge, die

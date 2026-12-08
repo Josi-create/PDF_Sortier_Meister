@@ -695,6 +695,10 @@ msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
 
 #: src/core/similar_documents.py
+msgid "Ähnliche Dokumente liegen dort ({anzahl})"
+msgstr "Similar documents are stored there ({anzahl})"
+
+#: src/core/similar_documents.py
 msgid "KI: ähnliche Dokumente liegen dort"
 msgstr "AI: similar documents are stored there"
 
@@ -5210,6 +5214,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_verschieben_gui.py
+msgid "Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen."
+msgstr "No suggestions yet. They appear once you file documents."
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "📁 Ordner hierhin verschieben"

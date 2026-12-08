@@ -20,6 +20,7 @@ import re
 from pathlib import Path
 from typing import Optional, Sequence
 
+from src.core.platzhalter import ist_platzhalter
 from src.i18n import tr
 
 # Vertrauen: Die Zuordnung stammt aus einer Entscheidung des Nutzers und ist
@@ -30,8 +31,6 @@ VERTRAUEN_EINHEIT = 0.96
 # So viele bekannte Einheiten nennt der Prompt der KI
 EINHEITEN_IM_PROMPT = 12
 MIN_KENNUNG = 4  # kuerzere Kennungen sind zu beliebig
-
-_UNBEKANNT = {"", "unbekannt", "unknown", "null", "none", "n/a", "-"}
 
 
 def kennung_schluessel(wert) -> str:
@@ -52,7 +51,7 @@ def einheit_schluessel(wert) -> str:
     "Straße"/"Strasse"/"Str." werden gleich behandelt.
     """
     s = str(wert or "").casefold().strip()
-    if s in _UNBEKANNT:
+    if ist_platzhalter(s):
         return ""
     s = re.sub(r"stra(?:ß|ss)e|str\.", "str", s)
     return re.sub(r"[^0-9a-zäöüß]", "", s)
@@ -61,7 +60,7 @@ def einheit_schluessel(wert) -> str:
 def saeubern(wert) -> str:
     """Anzeigeform: ohne Rand, ohne Zeilenumbrueche; Platzhalter wie UNBEKANNT werden leer."""
     s = " ".join(str(wert or "").split())
-    return "" if s.casefold() in _UNBEKANNT else s
+    return "" if ist_platzhalter(s) else s
 
 
 # --- Gelernte Zuordnungen ------------------------------------------------------
