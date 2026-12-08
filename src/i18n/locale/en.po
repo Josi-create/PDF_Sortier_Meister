@@ -3338,6 +3338,7 @@ msgid "Installiertes Modell übernehmen …"
 msgstr "Use an installed model …"
 
 #: src/gui/main_window.py
+#: src/gui/settings_dialog.py
 msgid "Ollama starten"
 msgstr "Start Ollama"
 
@@ -6845,6 +6846,10 @@ msgid "Modell:"
 msgstr "Model:"
 
 #: src/gui/settings_dialog.py
+msgid "Startet Ollama auf diesem Rechner und ruft danach die installierten Modelle ab."
+msgstr "Starts Ollama on this computer and then fetches the installed models."
+
+#: src/gui/settings_dialog.py
 msgid "Datenschutz"
 msgstr "Privacy"
 
@@ -8302,8 +8307,16 @@ msgid "Die erste Analyse nach dem Start dauert ein bis zwei Minuten, weil Ollama
 msgstr "The first analysis after startup takes one to two minutes because Ollama first loads the model into memory; after that it is faster."
 
 #: src/gui/settings_dialog.py
-msgid "Ollama läuft nicht. Ollama starten und dann „Modelle aktualisieren“ klicken."
-msgstr "Ollama is not running. Start Ollama, then click “Refresh models”."
+msgid "Ollama wird gestartet … das kann bis zu einer halben Minute dauern."
+msgstr "Starting Ollama … this can take up to half a minute."
+
+#: src/gui/settings_dialog.py
+msgid "Ollama läuft nicht. Mit „Ollama starten“ starten; die Modelle werden danach von selbst abgerufen."
+msgstr "Ollama is not running. Click “Start Ollama”; the models are then fetched automatically."
+
+#: src/gui/settings_dialog.py
+msgid "Ollama läuft nicht und wurde auf diesem Rechner nicht gefunden. Ollama von ollama.com installieren und starten (Windows: Startmenü → Ollama; macOS: Programme → Ollama), dann „Modelle aktualisieren“ klicken."
+msgstr "Ollama is not running and was not found on this computer. Install Ollama from ollama.com and start it (Windows: Start menu → Ollama; macOS: Applications → Ollama), then click “Refresh models”."
 
 #: src/gui/settings_dialog.py
 msgid "Ollama läuft, aber das gespeicherte Modell „{modell}“ ist nicht installiert. Bitte eines der installierten Modelle wählen."

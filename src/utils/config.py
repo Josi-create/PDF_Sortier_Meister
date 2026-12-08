@@ -139,6 +139,7 @@ class Config:
             "api_key": "",  # Key des aktiven Providers (Spiegel von api_keys)
             "api_keys": {},  # API-Keys pro Provider, z.B. {"openrouter": "...", "poe": "..."}
             "model": "",  # z.B. "haiku", "sonnet", "gpt-4o-mini", "llama3.1"
+            "models": {},  # zuletzt gewaehltes Modell pro Provider (Einstellungen merken es)
             "max_tokens": 2000,  # Reasoning-Modelle (GLM, DeepSeek-R1, ...) brauchen Luft
             "temperature": 0.3,
             "auto_use": False,  # LLM automatisch bei niedriger Konfidenz
@@ -408,6 +409,9 @@ class Config:
         """
         llm_config = self.get_llm_config()
         llm_config["model"] = model
+        provider = llm_config.get("provider", "none")
+        if model and provider != "none":
+            llm_config["models"] = {**llm_config.get("models", {}), provider: model}
         self.set("llm", llm_config)
 
     def set_llm_auto_use(self, auto_use: bool) -> None:
