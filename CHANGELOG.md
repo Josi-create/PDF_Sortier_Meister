@@ -40,6 +40,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
 
 ### Geändert
+- **Chat als eigener Reiter neben „Sortieren“ und „Suche“** (#548): Der Chat ist kein Unterreiter
+  unter „Sortieren“ mehr, sondern ein eigener Hauptreiter, aufgebaut wie „Suche“: links das
+  Gespräch, rechts die Vorschau des Dokuments, über das man spricht. Strg+J (Menü „Ansicht“)
+  öffnet ihn von überall und setzt den Cursor ins Eingabefeld. Aus „Sortieren“ wird dabei die
+  ausgewählte PDF zum Bezug, aus „Suche“ der markierte Treffer. Die Hauptquelle einer Antwort und
+  angeklickte Quellen erscheinen rechts auf der richtigen Seite; die Vorschau in „Sortieren“
+  behält dabei ihre PDF (der Knopf „Zurück zur ausgewählten PDF“ ist damit nicht mehr nötig). Links
+  unter „Sortieren“ stehen nur noch „PDFs“ und „Korrespondenten“.
 - **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
   darin unten links „Erster Start: Windows prüft das Programm, das kann bis zu einer Minute
   dauern.“ Auf frischem Windows prüft Defender beim ersten Start jede Programmdatei; das dauert

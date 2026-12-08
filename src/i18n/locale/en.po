@@ -925,6 +925,10 @@ msgstr "{anzahl} PDFs were merged into '{name}'.\n\nMove the {anzahl} single PDF
 msgid "Einzel-PDFs nach dem Zusammenfügen weggeräumt: {0}"
 msgstr "Single PDFs cleared away after merging: {0}"
 
+#: src/gui/chat_seite.py
+msgid "Hier erscheint das Dokument, über das der Chat spricht: die PDF des Bezugs oder die Quelle einer Antwort."
+msgstr "This shows the document the chat is talking about: the referenced PDF or the source of an answer."
+
 #: src/gui/chat_view.py
 msgid "Zitiert"
 msgstr "Cited"
@@ -2967,14 +2971,6 @@ msgid "Scan-Ordner: PDF auswählen, Details prüfen, Zielordner anklicken"
 msgstr "Scan folder: select a PDF, check the details, click a target folder"
 
 #: src/gui/main_window.py
-msgid "Chat"
-msgstr "Chat"
-
-#: src/gui/main_window.py
-msgid "Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen"
-msgstr "Let the AI answer questions about the selected PDF and your collection"
-
-#: src/gui/main_window.py
 #: src/gui/settings_dialog.py
 #: src/search/static/index.html
 msgid "Suche"
@@ -2999,6 +2995,14 @@ msgstr "3-column view: select a PDF, check the details, click a target folder"
 #: src/gui/main_window.py
 msgid "Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails"
 msgstr "Full-text search in PDFs (including scans), Office files, Markdown and mails"
+
+#: src/gui/main_window.py
+msgid "Chat"
+msgstr "Chat"
+
+#: src/gui/main_window.py
+msgid "Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen (Strg+J)"
+msgstr "Let the AI answer questions about the selected PDF and your collection (Ctrl+J)"
 
 #: src/gui/main_window.py
 msgid "Diese Dokumente lassen sich hier nicht bearbeiten (Mail oder Datei fehlt)"
@@ -3514,6 +3518,15 @@ msgstr "Full-text search (“Search” tab)"
 #: src/gui/main_window.py
 msgid "PDFs, Office-Dateien, Markdown und Mails im Suchindex durchsuchen"
 msgstr "Search PDFs, Office files, Markdown and mails in the search index"
+
+#: src/gui/main_window.py
+#: src/gui/settings_dialog.py
+msgid "Chat (Reiter „Chat“)"
+msgstr "Chat (“Chat” tab)"
+
+#: src/gui/main_window.py
+msgid "Öffnet den Chat; die ausgewählte PDF oder der markierte Treffer wird zum Bezug"
+msgstr "Opens the chat; the selected PDF or the highlighted result becomes the reference"
 
 #: src/gui/main_window.py
 msgid "Extras"
@@ -6825,10 +6838,6 @@ msgstr "Maximum text length sent to the LLM.\nLess = faster + cheaper, but less 
 #: src/gui/settings_dialog.py
 msgid "Text-Limit:"
 msgstr "Text limit:"
-
-#: src/gui/settings_dialog.py
-msgid "Chat (Reiter „Chat“)"
-msgstr "Chat (“Chat” tab)"
 
 #: src/gui/settings_dialog.py
 msgid "Eigenes Modell für den Chat verwenden"

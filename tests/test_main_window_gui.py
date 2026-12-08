@@ -156,15 +156,15 @@ def test_reiter_sortieren_auf_englisch():
 
 
 def test_main_window_has_chat_tab(main_window):
-    """Tab 'Chat' (Issue #20) ist vorhanden - seit Phase 3 (#166) in der linken Spalte des Reiters 'Sortieren'."""
+    """Tab 'Chat' (Issue #20) ist vorhanden - seit #548 als eigener Hauptreiter mit Vorschau."""
     tab_titles = [
         main_window.left_tabs.tabText(i)
         for i in range(main_window.left_tabs.count())
     ]
-    assert tab_titles == ["PDFs", "Chat", "Korrespondenten"], f"Tab-Titel: {tab_titles}"  # #160
-    assert main_window.left_tabs.widget(1) is main_window.chat_view
+    assert tab_titles == ["PDFs", "Korrespondenten"], f"Tab-Titel: {tab_titles}"  # #160
     mitte = [main_window.center_tabs.tabText(i) for i in range(main_window.center_tabs.count())]
-    assert "Chat" not in mitte
+    assert mitte == ["Sortieren", "Suche", "Chat"]
+    assert main_window.center_tabs.widget(2) is main_window.chat_seite
 
 
 def test_main_window_has_suche_tab(main_window):
@@ -180,9 +180,9 @@ def test_main_window_has_suche_tab(main_window):
     assert main_window.center_tabs.currentWidget() is view
 
 
-def test_main_window_has_exactly_two_center_tabs(main_window):
-    """Das center_tabs-Widget hat genau 2 Tabs (Sortieren + Suche); der Chat sitzt links im Reiter Sortieren."""
-    assert main_window.center_tabs.count() == 2
+def test_main_window_has_exactly_three_center_tabs(main_window):
+    """Das center_tabs-Widget hat genau 3 Tabs: Sortieren, Suche, Chat (#548)."""
+    assert main_window.center_tabs.count() == 3
 
 
 # --------------------------------------------------------------------- #
@@ -191,19 +191,11 @@ def test_main_window_has_exactly_two_center_tabs(main_window):
 
 
 def test_main_window_can_switch_to_chat_tab(qtbot, main_window):
-    """Tab-Wechsel auf 'Chat' (linke Spalte, Phase 3) setzt den aktuellen Index korrekt."""
-    chat_idx = None
-    for i in range(main_window.left_tabs.count()):
-        if main_window.left_tabs.tabText(i) == "Chat":
-            chat_idx = i
-            break
-    assert chat_idx is not None
+    """Tab-Wechsel auf 'Chat' (Hauptreiter seit #548) setzt den aktuellen Index korrekt."""
     main_window.show_chat_tab()
-    qtbot.waitUntil(lambda: main_window.left_tabs.currentIndex() == chat_idx,
+    qtbot.waitUntil(lambda: main_window.center_tabs.currentWidget() is main_window.chat_seite,
                     timeout=2000)
-    assert main_window.left_tabs.currentWidget() is main_window.chat_view
-    # Der Reiter Sortieren in der Mitte bleibt dabei aktiv
-    assert main_window.center_tabs.tabText(main_window.center_tabs.currentIndex()) == "Sortieren"
+    assert main_window.center_tabs.tabText(main_window.center_tabs.currentIndex()) == "Chat"
 
 
 def test_main_window_can_switch_back_to_sortieren_tab(qtbot, main_window):
@@ -457,8 +449,7 @@ def test_hilfe_frage_zum_programm_oeffnet_den_chat_im_handbuch_modus(qtbot, main
     main_window.center_tabs.setCurrentIndex(1)
     aktion = next(a for a in main_window.findChildren(QAction) if a.text() == "Frage zum Programm…")
     aktion.trigger()
-    assert main_window.center_tabs.currentIndex() == 0
-    assert main_window.left_tabs.currentWidget() is main_window.chat_view
+    assert main_window.center_tabs.currentWidget() is main_window.chat_seite
     assert main_window.chat_view.handbuch_modus
 
     # Link in einer Antwort: das Handbuch geht mit diesem Kapitel auf
@@ -494,25 +485,25 @@ def test_chat_tab_uebernimmt_ausgewaehltes_pdf_als_bezug(main_window, zwei_pdfs)
     win.selected_pdf = a
     win.selected_pdfs = []
 
-    win.left_tabs.setCurrentWidget(win.chat_view)
+    win.center_tabs.setCurrentWidget(win.chat_seite)
     assert win.chat_view.bezug == a
     assert win.chat_view.bezug_label.text() == "Bezug: a.pdf"
 
     # Neue Auswahl gilt beim naechsten Wechsel in den Chat
-    win.left_tabs.setCurrentIndex(0)
+    win.center_tabs.setCurrentIndex(0)
     win.selected_pdf = b
-    win.left_tabs.setCurrentWidget(win.chat_view)
+    win.center_tabs.setCurrentWidget(win.chat_seite)
     assert win.chat_view.bezug == b
 
     # Ohne Auswahl bzw. bei Mehrfachauswahl kein Bezug
-    win.left_tabs.setCurrentIndex(0)
+    win.center_tabs.setCurrentIndex(0)
     win.selected_pdf = None
-    win.left_tabs.setCurrentWidget(win.chat_view)
+    win.center_tabs.setCurrentWidget(win.chat_seite)
     assert win.chat_view.bezug is None
-    win.left_tabs.setCurrentIndex(0)
+    win.center_tabs.setCurrentIndex(0)
     win.selected_pdf = a
     win.selected_pdfs = [a, b]
-    win.left_tabs.setCurrentWidget(win.chat_view)
+    win.center_tabs.setCurrentWidget(win.chat_seite)
     assert win.chat_view.bezug is None
 
 
