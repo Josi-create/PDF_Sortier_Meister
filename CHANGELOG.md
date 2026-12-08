@@ -65,6 +65,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   entsteht nie ohne Klick.
 
 ### Intern
+- **Linux-Probebau** (#421): Ein eigener, nur von Hand gestarteter CI-Lauf baut das Programm
+  versuchsweise für Linux (Programmordner und AppImage) und prüft, ob Oberfläche und Suchdienst
+  starten. Es gibt damit noch **kein** Linux-Paket zum Herunterladen; Windows und macOS bauen
+  unverändert.
 - **Englische Übersetzungsdatei aufgeräumt** (#456): `en.po` steht jetzt in der Reihenfolge, die
   das Übersetzungswerkzeug schreibt. An den Übersetzungen ändert sich nichts; zwei Einträge für
   Texte, die es im Programm nicht mehr gibt, sind weggefallen. Ein Test hält die Reihenfolge

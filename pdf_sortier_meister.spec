@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller Spec-File fuer PDF Sortier Meister (Windows + macOS)
+PyInstaller Spec-File fuer PDF Sortier Meister (Windows + macOS, Linux als Probebau #421)
 
 Erstellt eine Distribution mit:
 - Alle Dependencies gebuendelt (onedir = schneller Start)
@@ -23,6 +23,7 @@ from pathlib import Path
 
 block_cipher = None
 IS_MAC = sys.platform == "darwin"
+IS_WIN = sys.platform == "win32"
 
 # Pfade
 ROOT_DIR = Path(SPECPATH)
@@ -43,7 +44,7 @@ APP_VERSION = _version_match.group(1) if _version_match else "0.0.0"
 # Der Bootloader zeigt das Bild, bevor Python laeuft; zur Laufzeit laesst sich
 # dort nichts malen, also setzt der Build die Version ein.
 SPLASH_BUILD_IMG = SPLASH_IMG
-if SPLASH_IMG.exists() and not IS_MAC:
+if SPLASH_IMG.exists() and IS_WIN:
     try:
         sys.path.insert(0, str(ROOT_DIR))
         from src.utils.startbild import schreibe_bild_mit_version, versionstext
@@ -261,8 +262,8 @@ pyz_dienst = PYZ(a_dienst.pure, a_dienst.zipped_data, cipher=block_cipher)
 # gleichnamige, aeltere libcrypto der Tesseract-Laufzeit (oder eines anderen
 # Programms im PATH, z. B. Git fuer Windows) gewinnen, und
 # "import ssl" scheitert in Oberflaeche und Dienst. Tesseract behaelt seine
-# Dateien unter _internal/tesseract/.
-if not IS_MAC:
+# Dateien unter _internal/tesseract/. Nur Windows (DLLs).
+if IS_WIN:
     sys.path.insert(0, str(ROOT_DIR))
     from scripts.openssl_dlls import binaries_umbiegen, python_openssl_ordner
     _ssl_ordner = python_openssl_ordner()
@@ -277,10 +278,11 @@ if not IS_MAC:
 # Die App schliesst den Splash per pyi_splash.close() sobald das Hauptfenster
 # vollstaendig geladen ist.
 # Auf macOS unterstuetzt PyInstaller Splash() nicht - dort greift der
-# Qt-Fallback-Splash in main.py.
+# Qt-Fallback-Splash in main.py. Unter Linux ebenso (Probebau #421): der
+# Bootloader-Splash braucht dort Tcl/Tk und einen Bildschirm.
 # ---------------------------------------------------------------------------
 splash = None
-if SPLASH_IMG.exists() and not IS_MAC:
+if SPLASH_IMG.exists() and IS_WIN:
     splash = Splash(
         str(SPLASH_BUILD_IMG),
         binaries=a.binaries,
@@ -294,13 +296,14 @@ if SPLASH_IMG.exists() and not IS_MAC:
     )
 
 # Icon optional
-# UPX nur unter Windows - auf macOS zerstoert es Mach-O-Codesignaturen.
+# UPX nur unter Windows - auf macOS zerstoert es Mach-O-Codesignaturen,
+# unter Linux bleibt der Probebau (#421) ohne.
 exe_kwargs = dict(
     name="PDF_Sortier_Meister",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=not IS_MAC,
+    upx=IS_WIN,
     upx_exclude=[],
     console=False,              # GUI-Anwendung, keine Konsole
     disable_windowed_traceback=False,
@@ -319,7 +322,7 @@ dienst_exes = [
     EXE(pyz_dienst, a_dienst.scripts, [], exclude_binaries=True,
         **dict(exe_kwargs, name="pdfsm-dienst", console=True)),
 ]
-if not IS_MAC:
+if IS_WIN:
     dienst_exes.append(
         EXE(pyz_dienst, a_dienst.scripts, [], exclude_binaries=True,
             **dict(exe_kwargs, name="pdfsm-dienstw", console=False, disable_windowed_traceback=True)))
@@ -407,7 +410,7 @@ else:
         a.datas,
         *dienst_toc,
         strip=False,
-        upx=not IS_MAC,
+        upx=IS_WIN,
         upx_exclude=[],
         name="PDF_Sortier_Meister",
     )
