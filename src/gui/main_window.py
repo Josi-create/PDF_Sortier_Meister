@@ -79,7 +79,7 @@ from src.core.file_manager import FileManager, FolderManager, PapierkorbNichtVer
 from src.core.folder_naming import coerce_date
 from src.gui.hierhin_kopieren import HierhinKopierenMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
-from src.gui.ordner_verschieben_gui import OrdnerVerschiebenMixin
+from src.gui.ordner_verschieben_gui import KEINE_VORSCHLAEGE_TEXT, STANDARD_PLATZHALTER, OrdnerVerschiebenMixin
 from src.gui.zuletzt_verschoben import ZuletztVerschobenMixin
 from src.i18n import tr
 
@@ -2019,6 +2019,30 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             text = self.selected_pdf_text or ""
         return text
 
+    def _aehnliche_ordner(self, pdf_path: Path, text: str, year) -> list:
+        """Hoechstens zwei Ordner, in denen aehnliche Dokumente schon liegen (Issue #564).
+
+        Aus Sortierhistorie und Suchindex, also auch ohne KI und ohne Lerndaten. Die
+        Treffer werden je PDF gemerkt, weil die Liste nach der KI-Antwort neu entsteht.
+        """
+        from src.core.similar_documents import find_similar_documents, folder_suggestions_from_similar
+        roots = self.folder_manager.target_folders
+        if not roots or not text:
+            return []
+        schluessel = (Path(pdf_path), len(text))
+        gemerkt = getattr(self, "_aehnliche_gemerkt", None)
+        if gemerkt and gemerkt[0] == schluessel:
+            aehnliche = gemerkt[1]
+        else:
+            try:
+                result = self.pdf_cache.get(pdf_path)
+            except Exception:  # noqa: BLE001 - Stichwoerter sind optional
+                result = None
+            keywords = getattr(result, "keywords", None) if result is not None else None
+            aehnliche = find_similar_documents(text, keywords, roots, db=self.db, limit=10)
+            self._aehnliche_gemerkt = (schluessel, aehnliche)
+        return folder_suggestions_from_similar(aehnliche, roots, year, ausser=Path(pdf_path).parent)
+
     def _with_existing_ki_folder(self, pdf_path: Path, suggestions: list, detected_date: str = None) -> list:
         """KI-Ordner und verknuepfte Dokumente (nur bestehende Ordner)."""
         # Issue #254: Bezugsjahr im Text ("Bescheid fuer 2020"), sonst Steuerjahr der KI,
@@ -2033,6 +2057,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             metas = [getattr(s, "metadata", None) for s in self.pdf_cache.get_llm_suggestions(pdf_path) or []]
             steuerjahr = next((m["steuerjahr"] for m in metas if isinstance(m, dict) and m.get("steuerjahr")), None)
             year = vorschlag_jahr(text, detected_date, steuerjahr)
+            if not suggestions:
+                # Issue #564: ohne Lerndaten die Ablageorte aehnlicher, schon abgelegter Dokumente
+                suggestions = self._aehnliche_ordner(pdf_path, text, year)
             ki = None
             for meta in metas:
                 ki = folder_suggestion_from_metadata(meta, roots, year)
@@ -3745,6 +3772,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._shown_suggestions = list(suggestions or [])
 
         if not suggestions:
+            # Issue #564: PDF ausgewaehlt, aber (noch) nichts gelernt und nichts Aehnliches abgelegt
+            if getattr(self, "selected_pdf", None) is not None:
+                self.no_suggestions_label.setText(KEINE_VORSCHLAEGE_TEXT)
             self.no_suggestions_label.show()
             return
 
@@ -3822,6 +3852,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             widget.deleteLater()
         self.suggestion_widgets.clear()
         self._shown_suggestions = []
+        if self.no_suggestions_label.text() == KEINE_VORSCHLAEGE_TEXT:
+            self.no_suggestions_label.setText(STANDARD_PLATZHALTER)
         self.no_suggestions_label.show()
         # Auch Hervorhebungen in der Baumansicht entfernen
         if hasattr(self, 'folder_tree'):
@@ -7705,12 +7737,12 @@ def musikvideo_vorschau(parent=None) -> Optional[QLabel]:
 
 def _bezug_metadaten(meta: dict) -> dict:
     """KI-Metadaten (kanonische Schluessel) auf die Felder des Chat-Bezugs abbilden (Issue #148)."""
-    unbekannt = {"", "unbekannt", "unknown", "null", "none", "n/a", "-"}
+    from src.core.platzhalter import ist_platzhalter
 
     def wert(*schluessel):
         for s in schluessel:
             v = meta.get(s)
-            if v is not None and str(v).strip().lower() not in unbekannt:
+            if not ist_platzhalter(v):
                 return str(v).strip()
         return ""
 

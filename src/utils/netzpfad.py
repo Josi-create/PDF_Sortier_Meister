@@ -150,6 +150,8 @@ def erreichbar(pfad, warten_s: Optional[float] = None) -> bool:
 
     Wartet hoechstens ``warten_s`` (Vorgabe ``WARTEN_S``; ``WARTEN_FEHLT_S``, wenn die
     Freigabe zuletzt schon fehlte). Sagt nichts darueber, ob es den Pfad selbst gibt.
+    Mit ausdruecklichem ``warten_s`` (nur aus Hintergrund-Threads, Issue #532) wird auch
+    auf eine Pruefung gewartet, die schon jemand anderem zu lange gedauert hat.
     """
     wurzel = netz_wurzel(pfad)
     if wurzel is None:
@@ -164,8 +166,8 @@ def erreichbar(pfad, warten_s: Optional[float] = None) -> bool:
                 target=_pruefen, args=(wurzel, stand), name="Freigabe pruefen", daemon=True
             )
             stand.thread.start()
-        elif stand.ueberfaellig:
-            return False  # die Pruefung haengt noch: nicht noch einmal warten
+        elif stand.ueberfaellig and warten_s is None:
+            return False  # die Pruefung haengt noch: die Oberflaeche wartet nicht noch einmal
         fertig = stand.fertig
         if warten_s is None:
             warten_s = WARTEN_FEHLT_S if stand.ok is False else WARTEN_S

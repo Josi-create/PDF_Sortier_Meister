@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Any
 from enum import Enum
 from src.core import ki_sprache
+from src.core.platzhalter import ist_platzhalter
 from src.i18n import tr
 
 
@@ -160,10 +161,6 @@ eine Firma, Behörde, Praxis bzw. Institution.
 - Ist keine Gegenpartei erkennbar: UNBEKANNT.
 {nutzer}
 """
-
-# Platzhalter, die Modelle fuer "nicht vorhanden" liefern - werden verworfen
-_UNKNOWN_VALUES = {"", "unbekannt", "unknown", "null", "none", "n/a", "-"}
-
 
 # Woerter, die einen Steuersatz im Dokument belegen
 _MWST_WORDS = re.compile(r"mwst|m\.w\.st|ust\b|u\.st|mehrwertsteuer|umsatzsteuer|vat\b|steuersatz", re.I)
@@ -400,7 +397,8 @@ def normalize_llm_metadata(metadata) -> dict:
             continue
         if isinstance(value, str):
             value = value.strip()
-            if value.lower() in _UNKNOWN_VALUES:
+            # Platzhalter fuer "nicht vorhanden", auch verschrieben (Issue #567)
+            if ist_platzhalter(value):
                 continue
         canonical = _canonical(key)
         if canonical == "subject":

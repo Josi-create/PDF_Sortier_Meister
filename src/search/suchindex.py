@@ -369,6 +369,26 @@ class Suchindex:
         finally:
             con.close()
 
+    def fast_gleiche_kandidaten(self) -> list[dict]:
+        """PDFs mit genug Text fuer den Textvergleich (Issue #566); ohne Datenbank leer."""
+        con = self._lesen()
+        if con is None:
+            return []
+        try:
+            return db.fast_gleiche_kandidaten(con)
+        finally:
+            con.close()
+
+    def seitentexte(self, dok_ids) -> dict[int, str]:
+        """Erkannter Text dieser Dokumente ``{id: text}`` (Issue #566); ohne Datenbank leer."""
+        con = self._lesen()
+        if con is None:
+            return {}
+        try:
+            return db.seitentexte(con, dok_ids)
+        finally:
+            con.close()
+
     def status(self) -> dict:
         """Indexstand; ohne Datenbank nur Nullwerte und ``vorhanden = False``."""
         con = self._lesen()
