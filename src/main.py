@@ -73,7 +73,7 @@ from src.utils.single_instance import (
 from src.utils.explorer_integration import refresh_context_menu_label, update_launcher_script
 
 # Versionsnummer zentral definiert
-__version__ = "0.34.0"
+__version__ = "0.35.0"
 
 
 def _schedule_startup_hints(window, delay_ms: int = 300) -> None:

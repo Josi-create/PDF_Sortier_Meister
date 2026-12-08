@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-08
+
 ### Neu
 - **Doppelte Dateien in der ganzen Ablage: auch ein zweiter Scan desselben Blatts** (#566): Unter
   den Dateien mit genau demselben Inhalt zeigt das Fenster jetzt den Abschnitt „Wahrscheinlich doppelt
