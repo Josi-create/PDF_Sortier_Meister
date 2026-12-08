@@ -51,7 +51,11 @@ logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 BILD_BREITE = 150
 BILD_HOEHE = 200
-NAMENSZUSATZ = "_beidseitig"
+
+
+def namenszusatz() -> str:
+    """Zusatz an den Namen der Vorderseiten-Datei für die neue Datei (übersetzt, Issue #562)."""
+    return tr("_beidseitig")
 
 
 def _aeltere_zuerst(pdfs: list[Path]) -> list[Path]:
@@ -174,7 +178,7 @@ class DuplexDialog(QDialog):
         if not an:  # jeder Wechsel meldet sich zweimal (aus und an)
             return
         if not self._name_von_hand:
-            self.name.setText(f"{self.vorder().stem}{NAMENSZUSATZ}.pdf")
+            self.name.setText(f"{self.vorder().stem}{namenszusatz()}.pdf")
         self._neu_reihen()
 
     def _name_getippt(self, _text: str) -> None:

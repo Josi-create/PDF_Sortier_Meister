@@ -8,6 +8,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben
+- **Englische Oberfläche: Dateiname beim Zusammensetzen von Vorder- und Rückseiten** (#562):
+  Der Dialog schlug als Namen der neuen Datei z. B. `scan_0052_beidseitig.pdf` vor, mit einem
+  deutschen Wort im sonst englischen Programm. In der englischen Oberfläche heißt der Vorschlag
+  jetzt `scan_0052_combined.pdf`; deutsch bleibt `_beidseitig`.
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
   Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als

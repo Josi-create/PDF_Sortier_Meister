@@ -108,6 +108,25 @@ def test_andere_datei_als_vorderseiten_dreht_die_rollen_und_den_namen(dialog, pa
     assert _beschriftungen(dialog)[:2] == ["Seite 1 – Vorderseite", "Seite 2 – Rückseite"]
 
 
+
+def test_namenszusatz_englisch_562(qtbot, paar, fresh_config):
+    """Issue #562: in der englischen Oberfläche kein deutsches "_beidseitig" im vorgeschlagenen Namen."""
+    from src import i18n
+
+    vorder, rueck = paar
+    i18n.set_language("en")
+    try:
+        d = dz.DuplexDialog([vorder, rueck])
+        qtbot.addWidget(d)
+        try:
+            assert d.name.text() == "Scän 0001_combined.pdf"
+            d.wahl_knoepfe[1].setChecked(True)
+            assert d.name.text() == "Scan 0002_combined.pdf"
+        finally:
+            d.done(0)
+    finally:
+        i18n.set_language("de")
+
 def test_selbst_getippter_name_bleibt_beim_wechsel(dialog, qtbot):
     dialog.name.clear()
     qtbot.keyClicks(dialog.name, "Mietvertrag.pdf")
