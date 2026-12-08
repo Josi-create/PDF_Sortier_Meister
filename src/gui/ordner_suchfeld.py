@@ -17,12 +17,19 @@ zeigt den Ordner und seine Unterordner, ein Unterordner springt hinein, die
 erste Zeile zeigt den Ordner im Baum oder bietet ihn als neuen Zielordner an
 (``hinzufuegen_gewuenscht(Path)``).
 
+Netzwerkpfade (``\\\\server\\freigabe\\...`` oder ein verbundenes Netzlaufwerk,
+Issue #532) prueft das Feld erst nach ca. 1 s Tipp-Pause und in einem
+Hintergrund-Thread; derweil steht „Prüfe Netzwerkpfad …“ in der Liste. Ein
+schlafendes NAS bekommt bis zu ``NETZ_WARTEN_S``, ein Ergebnis zu altem Text
+wird verworfen.
+
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
 import os
+import threading
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional
 
 from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget
@@ -32,6 +39,7 @@ from src.core.ordnersuche import (
 )
 from src.gui.farben import stil
 from src.i18n import tr
+from src.utils import netzpfad
 
 _ROLLE_PFAD = Qt.ItemDataRole.UserRole
 _ROLLE_AKTION = Qt.ItemDataRole.UserRole + 1
@@ -45,10 +53,13 @@ class OrdnerSuchfeld(QWidget):
     treffer_gewaehlt = pyqtSignal(Path)
     hinzufuegen_gewuenscht = pyqtSignal(Path)  # getippter Pfad liegt unter keiner Wurzel (#258)
     beendet = pyqtSignal()
+    _netz_fertig = pyqtSignal(int, str, object)  # (Nummer, Text, PfadEingabe oder None = nicht erreichbar)
 
     VERZOEGERUNG_MS = 300
     NACHLAUF_MS = 500  # Liste auffrischen, solange der Index noch einliest
     ZEILEN_MAX = 6
+    NETZ_VERZOEGERUNG_MS = 1000  # Netzwerkpfad: erst nach dieser Tipp-Pause pruefen (#532)
+    NETZ_WARTEN_S = 15.0  # so lange darf eine Freigabe zum Antworten brauchen
 
     def __init__(
         self,
@@ -98,9 +109,22 @@ class OrdnerSuchfeld(QWidget):
         self._nachlauf.setSingleShot(True)
         self._nachlauf.setInterval(self.NACHLAUF_MS)
         self._nachlauf.timeout.connect(self._suchen)
+        # Netzwerkpfade (#532): laengere Tipp-Pause, Pruefung im Hintergrund
+        self._netz_timer = QTimer(self)
+        self._netz_timer.setSingleShot(True)
+        self._netz_timer.setInterval(self.NETZ_VERZOEGERUNG_MS)
+        self._netz_timer.timeout.connect(self._suchen)
+        self._netz_nr = 0  # zaehlt bei jeder Eingabe hoch; aeltere Ergebnisse werden verworfen
+        self._netz_laeuft = False
+        self._netz_bekannt: Optional[tuple[str, Optional[PfadEingabe]]] = None
+        self._netz_fertig.connect(self._on_netz_fertig)
         self.eingabe.textChanged.connect(self._on_text_geaendert)
 
     # ----------------------------------------------------------------- Suche
+    def _ist_netzpfad(self, text: str) -> bool:
+        """Netzwerkpfad mit Freigabe (oder Netzlaufwerk) im Feld? Fragt das Netz nicht."""
+        return self._pfad_eingabe and netzpfad.netz_wurzel(text.strip().strip('"').strip()) is not None
+
     def _on_text_geaendert(self, text: str):
         self._abbrechen()
         self._treffer = []  # gehoeren zum alten Text
@@ -108,6 +132,11 @@ class OrdnerSuchfeld(QWidget):
         if not text.strip():
             self._timer.stop()
             self.liste.setVisible(False)
+            return
+        if self._ist_netzpfad(text):
+            self._timer.stop()
+            self._zeige_hinweis(tr("Prüfe Netzwerkpfad …"))
+            self._netz_timer.start()
             return
         self._zeige_hinweis(tr("Suche …"))
         self._timer.start()
@@ -117,11 +146,67 @@ class OrdnerSuchfeld(QWidget):
         self._enter_vorgemerkt = False
         self.vollstaendig = True
         self._nachlauf.stop()
+        self._netz_timer.stop()
+        self._netz_nr += 1  # ein noch laufendes Netz-Ergebnis gilt nicht mehr
+        self._netz_laeuft = False
+
+    def _netz_pruefen_starten(self, text: str):
+        """Prueft den Netzwerkpfad in einem Hintergrund-Thread; das Ergebnis kommt per Signal."""
+        nr = self._netz_nr
+        self._netz_laeuft = True
+        warten_s = self.NETZ_WARTEN_S
+
+        def pruefen():
+            try:
+                pfad = text.strip().strip('"').strip()
+                if netzpfad.erreichbar(pfad, warten_s=warten_s):
+                    ergebnis = pfad_eingabe(text)
+                else:
+                    ergebnis = None
+            except Exception:  # noqa: BLE001 - jede Stoerung heisst: nicht erreichbar
+                ergebnis = None
+            try:
+                self._netz_fertig.emit(nr, text, ergebnis)
+            except RuntimeError:  # Feld inzwischen geschlossen
+                pass
+
+        threading.Thread(target=pruefen, name="Netzwerkpfad pruefen", daemon=True).start()
+
+    def _on_netz_fertig(self, nr: int, text: str, ergebnis: Optional[PfadEingabe]):
+        if nr != self._netz_nr or text != self.eingabe.text():
+            return  # inzwischen weiter getippt
+        self._netz_laeuft = False
+        self._netz_bekannt = (text, ergebnis)
+        if ergebnis is None:
+            self._treffer = []
+            self._pfad_zeilen = []
+            self._zeige_hinweis(tr("Netzlaufwerk nicht erreichbar"))
+            self._enter_vorgemerkt = False
+            return
+        self._zeige_pfad(ergebnis)
+        if self._enter_vorgemerkt and self._pfad_zeilen:
+            self._enter_vorgemerkt = False
+            self._pfad_zeile_ausfuehren(*self._pfad_zeilen[0])
+
+    def pfad_eingabe_jetzt(self) -> Optional[PfadEingabe]:
+        """Der getippte Pfad wie ``pfad_eingabe``; bei Netzwerkpfaden das schon gepruefte Ergebnis.
+
+        Ist ein Netzwerkpfad noch nicht geprueft, wird wie bisher hoechstens
+        ``netzpfad.WARTEN_S`` gewartet.
+        """
+        text = self.eingabe.text()
+        if self._netz_bekannt is not None and self._netz_bekannt[0] == text:
+            return self._netz_bekannt[1] or PfadEingabe(None, [])
+        return pfad_eingabe(text)
 
     def _suchen(self):
         """Filtert den Ordner-Index (im Speicher, schnell); liest er noch ein: gleich nochmal."""
         text = self.eingabe.text()
         if not text.strip():
+            return
+        if self._ist_netzpfad(text):
+            if not self._netz_laeuft:
+                self._netz_pruefen_starten(text)
             return
         eingabe = pfad_eingabe(text) if self._pfad_eingabe else None
         if eingabe is not None:
@@ -292,10 +377,13 @@ class OrdnerSuchfeld(QWidget):
 
     def _enter(self):
         """Enter: markierter Treffer (sonst der erste); noch kein Ergebnis -> sobald eins da ist."""
-        if self._timer.isActive():
+        if self._timer.isActive() or self._netz_timer.isActive():
             self._timer.stop()
+            self._netz_timer.stop()
             self._suchen()
-        if self._pfad_zeilen:
+        if self._netz_laeuft:
+            self._enter_vorgemerkt = True  # Netzwerkpfad wird noch geprueft (#532)
+        elif self._pfad_zeilen:
             zeile = max(self.liste.currentRow(), 0)
             self._pfad_zeile_ausfuehren(*self._pfad_zeilen[min(zeile, len(self._pfad_zeilen) - 1)])
         elif self._treffer:

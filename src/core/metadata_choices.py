@@ -5,6 +5,7 @@ import re
 from typing import Iterable
 
 from src.core import ki_sprache
+from src.core.platzhalter import ist_platzhalter
 
 # Kategorien aus dem KI-Antwortschema - Rueckfall, solange die eigene
 # Sammlung noch keine 10 verschiedenen Kategorien hergibt. Die deutsche
@@ -34,7 +35,6 @@ def remember_category(recent: Iterable[str] | None, category: str) -> list[str]:
 _DEFAULT_LOWER = set(ki_sprache.ALLE_KATEGORIEN_KLEIN)
 # "{'Sonstiges'}", "['Rechnung']", "('Bank',)": Python-Darstellung einer Sammlung
 _SAMMLUNG_RE = re.compile(r"^[\[{(](.*)[\]})]$", re.S)
-_LEER_WERTE = {"", "none", "null", "unbekannt", "unknown", "n/a", "-"}
 # Aufzaehlung mehrerer Kategorien: "Rechnung/Vertrag", "Rechnung, Vertrag", "Rechnung oder Vertrag"
 _AUFZAEHLUNG_RE = re.compile(r"\s*(?:/|,|;|\||\boder\b|\bor\b|:)\s*", re.I)
 
@@ -62,7 +62,7 @@ def clean_category(value) -> str:
     if match:
         return clean_category([t.strip().strip("'\"") for t in match.group(1).split(",")])
     text = text.strip("'\"").strip()
-    if text.lower() in _LEER_WERTE:
+    if ist_platzhalter(text):
         return ""
     parts = [p.strip(" .:").lower() for p in _AUFZAEHLUNG_RE.split(text)]
     if len(parts) > 1 and sum(p in _DEFAULT_LOWER for p in parts) >= 2:

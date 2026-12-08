@@ -33,8 +33,8 @@ def test_rechts_nur_noch_der_zielordner_baum(main_window):
             reiter.append(w)
         w = w.parentWidget()
     assert reiter == [main_window.center_tabs]  # keine Reiterleiste mehr ueber dem Baum
-    assert main_window.left_tabs.widget(2) is main_window.korrespondenten_view
-    assert main_window.left_tabs.tabText(2) == "Korrespondenten"
+    assert main_window.left_tabs.widget(1) is main_window.korrespondenten_view
+    assert main_window.left_tabs.tabText(1) == "Korrespondenten"
 
 
 def test_rechtsklick_im_detailfeld_springt_in_den_reiter(main_window, fresh_singletons):

@@ -695,6 +695,10 @@ msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
 
 #: src/core/similar_documents.py
+msgid "Ähnliche Dokumente liegen dort ({anzahl})"
+msgstr "Similar documents are stored there ({anzahl})"
+
+#: src/core/similar_documents.py
 msgid "KI: ähnliche Dokumente liegen dort"
 msgstr "AI: similar documents are stored there"
 
@@ -924,6 +928,10 @@ msgstr "{anzahl} PDFs were merged into '{name}'.\n\nMove the {anzahl} single PDF
 #: src/gui/bild_aktionen.py
 msgid "Einzel-PDFs nach dem Zusammenfügen weggeräumt: {0}"
 msgstr "Single PDFs cleared away after merging: {0}"
+
+#: src/gui/chat_seite.py
+msgid "Hier erscheint das Dokument, über das der Chat spricht: die PDF des Bezugs oder die Quelle einer Antwort."
+msgstr "This shows the document the chat is talking about: the referenced PDF or the source of an answer."
 
 #: src/gui/chat_view.py
 msgid "Zitiert"
@@ -1633,6 +1641,7 @@ msgid "Doppelte Dateien"
 msgstr "Duplicate files"
 
 #: src/gui/doppelte.py
+#: src/gui/ordner_suchfeld.py
 msgid "Netzlaufwerk nicht erreichbar"
 msgstr "Network drive unreachable"
 
@@ -1837,12 +1846,32 @@ msgid "Doppelte Dateien in der ganzen Ablage"
 msgstr "Duplicate files across the entire archive"
 
 #: src/gui/doppelte_aufraeumen.py
-msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben."
-msgstr "Files with the exact same content across all folders in the search index (excluding emails). The list comes from the last index run; before moving to the recycle bin, each selected file is compared again with the files kept in its group."
+msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast gleichem Text, etwa ein zweiter Scan desselben Blatts."
+msgstr "Files with exactly the same content in all folders of the search index (without e-mails). The list comes from the last indexing run; before anything goes to the recycle bin, each ticked file is compared once more with the files that remain in its group. Below are PDFs with almost the same text, such as a second scan of the same sheet."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Vergleiche den Text der PDFs: {gelesen} von {gesamt} …"
+msgstr "Comparing the text of the PDFs: {gelesen} of {gesamt} …"
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Prüfe Einträge des Suchindex: {gelesen} von {gesamt} …"
 msgstr "Checking search index entries: {gelesen} of {gesamt} …"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Keine Dateien mit genau demselben Inhalt gefunden."
+msgstr "No files with exactly the same content found."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt (zweiter Scan)"
+msgstr "Probably duplicates (second scan)"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Diese PDFs sind nicht Byte-gleich, ihr Text im Suchindex ist aber fast gleich. Bitte vor dem Löschen ansehen (Doppelklick)."
+msgstr "These PDFs are not byte-identical, but their text in the search index is almost the same. Please look at them before deleting (double-click)."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "{anzahl} fast gleiche Dateien ({prozent} % gleicher Text)"
+msgstr "{anzahl} almost identical files ({prozent} % same text)"
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert oder entfernt."
@@ -1851,6 +1880,18 @@ msgstr "One file is missing from the list: it was modified or removed since the 
 #: src/gui/doppelte_aufraeumen.py
 msgid "{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert oder entfernt."
 msgstr "{anzahl} files are missing from the list: they were modified or removed since the last index run."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt: eine Gruppe fast gleicher PDFs (zweiter Scan)."
+msgstr "Probably duplicates: one group of almost identical PDFs (second scan)."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan)."
+msgstr "Probably duplicates: {anzahl} groups of almost identical PDFs (second scan)."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "_beidseitig"
+msgstr "_combined"
 
 #: src/gui/duplex_zusammensetzen.py
 msgid "Vorder- und Rückseiten zusammensetzen"
@@ -2967,14 +3008,6 @@ msgid "Scan-Ordner: PDF auswählen, Details prüfen, Zielordner anklicken"
 msgstr "Scan folder: select a PDF, check the details, click a target folder"
 
 #: src/gui/main_window.py
-msgid "Chat"
-msgstr "Chat"
-
-#: src/gui/main_window.py
-msgid "Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen"
-msgstr "Let the AI answer questions about the selected PDF and your collection"
-
-#: src/gui/main_window.py
 #: src/gui/settings_dialog.py
 #: src/search/static/index.html
 msgid "Suche"
@@ -2999,6 +3032,14 @@ msgstr "3-column view: select a PDF, check the details, click a target folder"
 #: src/gui/main_window.py
 msgid "Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails"
 msgstr "Full-text search in PDFs (including scans), Office files, Markdown and mails"
+
+#: src/gui/main_window.py
+msgid "Chat"
+msgstr "Chat"
+
+#: src/gui/main_window.py
+msgid "Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen (Strg+J)"
+msgstr "Let the AI answer questions about the selected PDF and your collection (Ctrl+J)"
 
 #: src/gui/main_window.py
 msgid "Diese Dokumente lassen sich hier nicht bearbeiten (Mail oder Datei fehlt)"
@@ -3514,6 +3555,15 @@ msgstr "Full-text search (“Search” tab)"
 #: src/gui/main_window.py
 msgid "PDFs, Office-Dateien, Markdown und Mails im Suchindex durchsuchen"
 msgstr "Search PDFs, Office files, Markdown and mails in the search index"
+
+#: src/gui/main_window.py
+#: src/gui/settings_dialog.py
+msgid "Chat (Reiter „Chat“)"
+msgstr "Chat (“Chat” tab)"
+
+#: src/gui/main_window.py
+msgid "Öffnet den Chat; die ausgewählte PDF oder der markierte Treffer wird zum Bezug"
+msgstr "Opens the chat; the selected PDF or the highlighted result becomes the reference"
 
 #: src/gui/main_window.py
 msgid "Extras"
@@ -4854,6 +4904,10 @@ msgstr "<p style='color: $grau_99; font-size: 10px;'>Log file: {log_path}</p>"
 msgid "OK"
 msgstr "OK"
 
+#: src/gui/main_window.py
+msgid "Musikvideo „Sort It, Meister“ bei YouTube ansehen"
+msgstr "Watch the music video “Sort It, Meister” on YouTube"
+
 #: src/gui/nicht_lesbar.py
 msgid "Es wurde nichts verändert."
 msgstr "Nothing was changed."
@@ -5174,6 +5228,10 @@ msgid "Ordner suchen … (z. B. Zeugn*)"
 msgstr "Search folders … (e.g. Cert*)"
 
 #: src/gui/ordner_suchfeld.py
+msgid "Prüfe Netzwerkpfad …"
+msgstr "Checking network path …"
+
+#: src/gui/ordner_suchfeld.py
 #: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Suche …"
@@ -5206,6 +5264,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_verschieben_gui.py
+msgid "Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen."
+msgstr "No suggestions yet. They appear once you file documents."
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "📁 Ordner hierhin verschieben"
@@ -6825,10 +6887,6 @@ msgstr "Maximum text length sent to the LLM.\nLess = faster + cheaper, but less 
 #: src/gui/settings_dialog.py
 msgid "Text-Limit:"
 msgstr "Text limit:"
-
-#: src/gui/settings_dialog.py
-msgid "Chat (Reiter „Chat“)"
-msgstr "Chat (“Chat” tab)"
 
 #: src/gui/settings_dialog.py
 msgid "Eigenes Modell für den Chat verwenden"

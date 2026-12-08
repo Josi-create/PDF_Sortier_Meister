@@ -16,7 +16,7 @@ from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QThread, QFile
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 
 from src.core.office_convert import ist_sortierbar
-from src.core.ordnersuche import anzeigename, index_ordner_neu, indizes_veraltet, pfad_eingabe
+from src.core.ordnersuche import anzeigename, index_ordner_neu, indizes_veraltet
 from src.core.ordner_verschieben import pruefe as ordner_pruefen
 from src.gui.farben import melder, qfarbe, stil
 from src.gui.hierhin_kopieren import drop_aktion_setzen, kopier_eintrag, ordner_aus_mime
@@ -346,7 +346,7 @@ class FolderTreeWidget(QWidget):
 
     def _plus_geklickt(self):
         """Plus am Suchfeld: getippten Ordner aufnehmen, sonst den Auswahldialog oeffnen."""
-        eingabe = pfad_eingabe(self.suchfeld.eingabe.text())
+        eingabe = self.suchfeld.pfad_eingabe_jetzt()  # Netzwerkpfad: schon geprueft (#532)
         pfad = eingabe.ordner if eingabe is not None else None
         if pfad is not None:
             self.suchfeld.zuruecksetzen()
