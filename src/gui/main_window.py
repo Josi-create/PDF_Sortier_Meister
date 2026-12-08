@@ -7651,12 +7651,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
 def _bezug_metadaten(meta: dict) -> dict:
     """KI-Metadaten (kanonische Schluessel) auf die Felder des Chat-Bezugs abbilden (Issue #148)."""
-    unbekannt = {"", "unbekannt", "unknown", "null", "none", "n/a", "-"}
+    from src.core.platzhalter import ist_platzhalter
 
     def wert(*schluessel):
         for s in schluessel:
             v = meta.get(s)
-            if v is not None and str(v).strip().lower() not in unbekannt:
+            if not ist_platzhalter(v):
                 return str(v).strip()
         return ""
 

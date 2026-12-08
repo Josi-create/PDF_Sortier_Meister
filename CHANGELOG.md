@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben
+- **Verschriebene Platzhalter der KI bleiben leer** (#567): Schreibt ein (meist lokales) Modell in
+  ein Feld ohne Wert einen verschriebenen Platzhalter wie „UNBEKNANT“, „Unbek.“ oder „unkown“,
+  landete der bisher als Wert in den Metadaten, etwa bei MwSt-Satz oder IBAN. Solche Platzhalter
+  gelten jetzt als leer, ebenso „k. A.“, „keine Angabe“, „n.a.“, „?“ und „-“. Echte Werte, die das
+  Wort nur enthalten (z. B. ein Absender „Unbekannt GmbH“), bleiben erhalten. Metadaten,
+  Kategorie, Wohneinheit und der Bezug im Chat filtern dabei gleich.
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
   Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
