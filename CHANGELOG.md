@@ -62,6 +62,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
 
 ### Neu
+- **Musikvideo im Über-Fenster** (#386): Unter „Hilfe › Über PDF Sortier Meister“ steht jetzt das
+  Vorschaubild des Musikvideos „Sort It, Meister“. Ein Klick darauf öffnet das Video bei YouTube im
+  Browser. Das Bild wird mit dem Programm ausgeliefert; beim Öffnen des Fensters wird nichts aus dem
+  Netz geladen.
 - **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
   Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
   der Antwort steht je Termin ein Knopf **„📅 In den Kalender: 31.12.2026 …“**, der den Termin im

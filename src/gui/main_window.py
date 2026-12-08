@@ -9,8 +9,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QAction, QKeySequence
+from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QAction, QDesktopServices, QKeySequence, QPixmap
 from PyQt6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -7574,7 +7574,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Dialog erstellen
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Über PDF Sortier Meister"))
-        dialog.setFixedSize(450, 410)
+        dialog.setFixedSize(450, 600)
 
         layout = QVBoxLayout(dialog)
         layout.setSpacing(15)
@@ -7593,6 +7593,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         )
         desc_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(desc_label)
+
+        # Issue #386: Vorschaubild des Musikvideos, ein Klick oeffnet es bei YouTube
+        video = musikvideo_vorschau(dialog)
+        if video is not None:
+            layout.addWidget(video, 0, Qt.AlignmentFlag.AlignCenter)
 
         # Status-Info
         status_label = QLabel(
@@ -7657,6 +7662,45 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         layout.addLayout(button_layout)
 
         dialog.exec()
+
+
+# Issue #386: Musikvideo „Sort It, Meister“ im Über-Fenster. Adresse nur hier aendern.
+MUSIKVIDEO_URL = "https://www.youtube.com/watch?v=ecXdlILPUic"
+MUSIKVIDEO_BILD = Path(__file__).resolve().parent / "bilder" / "musikvideo-vorschau.png"
+MUSIKVIDEO_BREITE = 320  # logische Pixel, 16:9
+
+
+class _BildLink(QLabel):
+    """Bild, das wie ein Link wirkt: Handzeiger, Tooltip, Klick oeffnet ``url`` im Browser."""
+
+    def __init__(self, url: str, parent=None) -> None:
+        super().__init__(parent)
+        self.url = url
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(tr("Musikvideo „Sort It, Meister“ bei YouTube ansehen") + "\n" + url)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt-Name
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            QDesktopServices.openUrl(QUrl(self.url))
+        super().mouseReleaseEvent(event)
+
+
+def musikvideo_vorschau(parent=None) -> Optional[QLabel]:
+    """Vorschaubild des Musikvideos fuer das Über-Fenster; None, wenn das Bild fehlt."""
+    dpr = parent.devicePixelRatioF() if parent is not None else 1.0
+    doppelt = MUSIKVIDEO_BILD.with_name(MUSIKVIDEO_BILD.stem + "@2x" + MUSIKVIDEO_BILD.suffix)
+    quelle = doppelt if dpr > 1 and doppelt.exists() else MUSIKVIDEO_BILD
+    bild = QPixmap(str(quelle))
+    if bild.isNull():
+        return None
+    breite = round(MUSIKVIDEO_BREITE * dpr)
+    bild = bild.scaledToWidth(breite, Qt.TransformationMode.SmoothTransformation)
+    bild.setDevicePixelRatio(dpr)
+    label = _BildLink(MUSIKVIDEO_URL, parent)
+    label.setPixmap(bild)
+    label.setFixedSize(MUSIKVIDEO_BREITE, round(MUSIKVIDEO_BREITE * 9 / 16))
+    label.setScaledContents(False)
+    return label
 
 
 def _bezug_metadaten(meta: dict) -> dict:

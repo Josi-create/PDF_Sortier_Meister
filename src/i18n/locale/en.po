@@ -4867,6 +4867,10 @@ msgstr "<p style='color: $grau_99; font-size: 10px;'>Log file: {log_path}</p>"
 msgid "OK"
 msgstr "OK"
 
+#: src/gui/main_window.py
+msgid "Musikvideo „Sort It, Meister“ bei YouTube ansehen"
+msgstr "Watch the music video “Sort It, Meister” on YouTube"
+
 #: src/gui/nicht_lesbar.py
 msgid "Es wurde nichts verändert."
 msgstr "Nothing was changed."
