@@ -20,6 +20,24 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Vorschaubild des Musikvideos „Sort It, Meister“. Ein Klick darauf öffnet das Video bei YouTube im
   Browser. Das Bild wird mit dem Programm ausgeliefert; beim Öffnen des Fensters wird nichts aus dem
   Netz geladen.
+- **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
+  Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
+  der Antwort steht je Termin ein Knopf **„📅 In den Kalender: 31.12.2026 …“**, der den Termin im
+  Kalenderprogramm des Rechners öffnet (Outlook, Apple Kalender, Thunderbird, Windows-Kalender),
+  mit Erinnerung am Vortag. Nennt ein Schreiben mehrere Termine (z. B. Vertragsende und
+  Schlussrechnung), gibt es mehrere Knöpfe. Rechtsklick auf den Knopf: **„Speichern unter…“**
+  legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
+  Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
+  entsteht nie ohne Klick.
+- **Ordnervorschlag ohne KI schon beim ersten Scan** (#564): Wer das Programm neu einrichtet und
+  seine vorhandene Ablage als Zielordner einträgt, bekam ohne KI bisher keinen Ordnervorschlag,
+  solange er noch nichts im Programm einsortiert hatte. Jetzt schlägt das Programm in diesem Fall
+  bis zu zwei Ordner vor, in denen ähnliche Dokumente schon liegen (aus dem Suchindex), mit der
+  Begründung „Ähnliche Dokumente liegen dort“. Gehört das Dokument in ein anderes Jahr, wird der
+  passende Jahresordner genommen, falls es ihn gibt („Steuer 2025“ → „Steuer 2026“). Diese
+  Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen Vorschlag, steht dort
+  jetzt „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“ statt der
+  Aufforderung, eine PDF auszuwählen.
 
 ### Behoben
 - **Vorder- und Rückseiten zusammensetzen: richtige Datei als Vorderseiten vorbelegt** (#563):
@@ -105,26 +123,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   angeklickte Quellen erscheinen rechts auf der richtigen Seite; die Vorschau in „Sortieren“
   behält dabei ihre PDF (der Knopf „Zurück zur ausgewählten PDF“ ist damit nicht mehr nötig). Links
   unter „Sortieren“ stehen nur noch „PDFs“ und „Korrespondenten“.
-
-### Neu
-- **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
-  Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
-  der Antwort steht je Termin ein Knopf **„📅 In den Kalender: 31.12.2026 …“**, der den Termin im
-  Kalenderprogramm des Rechners öffnet (Outlook, Apple Kalender, Thunderbird, Windows-Kalender),
-  mit Erinnerung am Vortag. Nennt ein Schreiben mehrere Termine (z. B. Vertragsende und
-  Schlussrechnung), gibt es mehrere Knöpfe. Rechtsklick auf den Knopf: **„Speichern unter…“**
-  legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
-  Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
-  entsteht nie ohne Klick.
-- **Ordnervorschlag ohne KI schon beim ersten Scan** (#564): Wer das Programm neu einrichtet und
-  seine vorhandene Ablage als Zielordner einträgt, bekam ohne KI bisher keinen Ordnervorschlag,
-  solange er noch nichts im Programm einsortiert hatte. Jetzt schlägt das Programm in diesem Fall
-  bis zu zwei Ordner vor, in denen ähnliche Dokumente schon liegen (aus dem Suchindex), mit der
-  Begründung „Ähnliche Dokumente liegen dort“. Gehört das Dokument in ein anderes Jahr, wird der
-  passende Jahresordner genommen, falls es ihn gibt („Steuer 2025“ → „Steuer 2026“). Diese
-  Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen Vorschlag, steht dort
-  jetzt „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“ statt der
-  Aufforderung, eine PDF auszuwählen.
 
 ### Intern
 - **Linux-Probebau** (#421): Ein eigener, nur von Hand gestarteter CI-Lauf baut das Programm
