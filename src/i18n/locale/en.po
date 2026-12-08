@@ -1857,6 +1857,10 @@ msgid "{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexla
 msgstr "{anzahl} files are missing from the list: they were modified or removed since the last index run."
 
 #: src/gui/duplex_zusammensetzen.py
+msgid "_beidseitig"
+msgstr "_combined"
+
+#: src/gui/duplex_zusammensetzen.py
 msgid "Vorder- und Rückseiten zusammensetzen"
 msgstr "Combine front and back pages"
 
