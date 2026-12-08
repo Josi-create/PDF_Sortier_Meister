@@ -7,6 +7,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Doppelte Dateien in der ganzen Ablage: auch ein zweiter Scan desselben Blatts** (#566): Unter
+  den Dateien mit genau demselben Inhalt zeigt das Fenster jetzt den Abschnitt „Wahrscheinlich doppelt
+  (zweiter Scan)“. Dort stehen PDFs mit gleicher Seitenzahl, deren erkannter Text im Suchindex zu
+  mindestens 90 % übereinstimmt, mit der Prozentzahl je Gruppe. Verglichen wird nur der Text, der im
+  Index schon liegt; nichts wird neu gelesen. Diese Dateien sind nicht Byte-gleich: Der Knopf „Je
+  Gruppe alle außer der ältesten markieren“ lässt sie deshalb aus, man markiert sie selbst nach dem
+  Ansehen (Doppelklick zeigt die Datei). Löschen wie bisher nur nach Rückfrage in den Papierkorb, von
+  jeder Gruppe bleibt eine Datei, Strg+Z holt sie zurück.
+
 ### Behoben
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem

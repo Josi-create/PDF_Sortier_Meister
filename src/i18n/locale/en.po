@@ -1837,12 +1837,32 @@ msgid "Doppelte Dateien in der ganzen Ablage"
 msgstr "Duplicate files across the entire archive"
 
 #: src/gui/doppelte_aufraeumen.py
-msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben."
-msgstr "Files with the exact same content across all folders in the search index (excluding emails). The list comes from the last index run; before moving to the recycle bin, each selected file is compared again with the files kept in its group."
+msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast gleichem Text, etwa ein zweiter Scan desselben Blatts."
+msgstr "Files with exactly the same content in all folders of the search index (without e-mails). The list comes from the last indexing run; before anything goes to the recycle bin, each ticked file is compared once more with the files that remain in its group. Below are PDFs with almost the same text, such as a second scan of the same sheet."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Vergleiche den Text der PDFs: {gelesen} von {gesamt} …"
+msgstr "Comparing the text of the PDFs: {gelesen} of {gesamt} …"
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Prüfe Einträge des Suchindex: {gelesen} von {gesamt} …"
 msgstr "Checking search index entries: {gelesen} of {gesamt} …"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Keine Dateien mit genau demselben Inhalt gefunden."
+msgstr "No files with exactly the same content found."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt (zweiter Scan)"
+msgstr "Probably duplicates (second scan)"
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Diese PDFs sind nicht Byte-gleich, ihr Text im Suchindex ist aber fast gleich. Bitte vor dem Löschen ansehen (Doppelklick)."
+msgstr "These PDFs are not byte-identical, but their text in the search index is almost the same. Please look at them before deleting (double-click)."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "{anzahl} fast gleiche Dateien ({prozent} % gleicher Text)"
+msgstr "{anzahl} almost identical files ({prozent} % same text)"
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Eine Datei fehlt in der Liste: Sie wurde seit dem letzten Indexlauf geändert oder entfernt."
@@ -1851,6 +1871,14 @@ msgstr "One file is missing from the list: it was modified or removed since the 
 #: src/gui/doppelte_aufraeumen.py
 msgid "{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert oder entfernt."
 msgstr "{anzahl} files are missing from the list: they were modified or removed since the last index run."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt: eine Gruppe fast gleicher PDFs (zweiter Scan)."
+msgstr "Probably duplicates: one group of almost identical PDFs (second scan)."
+
+#: src/gui/doppelte_aufraeumen.py
+msgid "Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan)."
+msgstr "Probably duplicates: {anzahl} groups of almost identical PDFs (second scan)."
 
 #: src/gui/duplex_zusammensetzen.py
 msgid "Vorder- und Rückseiten zusammensetzen"
