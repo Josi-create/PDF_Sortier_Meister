@@ -295,6 +295,9 @@ class SettingsDialog(QDialog):
         # Server-URLs pro lokalem Provider (Ollama, Strata), gleiches Prinzip
         self._base_urls: dict[str, str] = {}
         self._url_provider = ""
+        # Zuletzt gewaehltes Modell je Provider: beim Zurueckwechseln wieder gewaehlt
+        self._models: dict[str, str] = {}
+        self._model_provider = ""
 
         self.provider_combo = QComboBox()
         self.provider_combo.addItems([label for _, label in self._LLM_PROVIDERS])
@@ -360,6 +363,19 @@ class SettingsDialog(QDialog):
         self.ollama_status_label.setVisible(False)
         api_layout.addRow("", self.ollama_status_label)
         self._ollama_modelle: list[str] | None = None  # None = Ollama laeuft nicht
+        # Laeuft Ollama nicht, aber ist installiert: von hier aus starten (wie im
+        # Fenster „Hintergrund-Analyse“, Issue #390); danach Modelle neu abrufen
+        self._ollama_gefunden = False
+        self._ollama_start_hintergrund = _Hintergrund(self)
+        start_row_layout = QHBoxLayout()
+        self.ollama_start_button = QPushButton(tr("Ollama starten"))
+        self.ollama_start_button.setToolTip(
+            tr("Startet Ollama auf diesem Rechner und ruft danach die installierten Modelle ab."))
+        self.ollama_start_button.clicked.connect(self._ollama_starten)
+        self.ollama_start_button.setVisible(False)
+        start_row_layout.addWidget(self.ollama_start_button)
+        start_row_layout.addStretch()
+        api_layout.addRow("", start_row_layout)
 
         layout.addWidget(api_group)
 
@@ -2771,6 +2787,13 @@ class SettingsDialog(QDialog):
         if self._url_provider:
             self._base_urls[self._url_provider] = self.base_url_input.text().strip()
 
+    def _stash_model(self):
+        """Merkt sich das gewaehlte Modell fuer den Provider, dem die Auswahl gehoert."""
+        if self._model_provider:
+            model = self.model_combo.currentText().split(" ")[0].strip()
+            if model:
+                self._models[self._model_provider] = model
+
     def _current_base_url(self, provider_id: str) -> str:
         """Server-URL aus dem Feld, leer -> Standard des Providers."""
         return (self.base_url_input.text().strip()
@@ -2797,7 +2820,9 @@ class SettingsDialog(QDialog):
         self.cloud_consent_check.setEnabled(is_cloud_provider(new_provider))
         self._update_consent_hint()
 
-        # Modelle je nach Provider aktualisieren
+        # Modelle je nach Provider aktualisieren; das bisherige Modell merken
+        self._stash_model()
+        self._model_provider = new_provider if new_provider != "none" else ""
         self.model_combo.clear()
 
         # Server-URL nur fuer lokale Server (Ollama, Strata), je Provider gemerkt
@@ -2810,6 +2835,7 @@ class SettingsDialog(QDialog):
         no_key = new_provider in ("ollama", "lmstudio")
         self.lmstudio_status_label.setVisible(new_provider == "lmstudio")
         self.ollama_status_label.setVisible(new_provider == "ollama")
+        self.ollama_start_button.setVisible(False)  # _detect_ollama zeigt ihn bei Bedarf
 
         if new_provider == "none":
             self.api_key_input.setEnabled(False)
@@ -2829,6 +2855,12 @@ class SettingsDialog(QDialog):
             self._detect_ollama()
         else:
             self.model_combo.addItems(self._models_for_provider(new_provider))
+        # Zuletzt fuer diesen Provider gewaehltes Modell wieder einstellen
+        zuletzt = self._models.get(new_provider, "")
+        if zuletzt:
+            self._select_model_in_combo(self.model_combo, zuletzt)
+            if new_provider == "ollama":
+                self._ollama_modell_markieren(zuletzt)
         self.api_key_input.setPlaceholderText(
             self._API_KEY_PLACEHOLDERS.get(new_provider, "")
         )
@@ -2893,6 +2925,8 @@ class SettingsDialog(QDialog):
         else:
             self.model_combo.addItems(self._models_for_provider("ollama"))
         self._ollama_modelle = list(modelle) if laeuft else None
+        self._ollama_gefunden = not laeuft and bool(
+            ollama_launcher.find_ollama_app() or ollama_launcher.find_ollama_executable())
         if current:
             self.model_combo.setCurrentText(current)
         self._ollama_status_zeigen()
@@ -2901,8 +2935,17 @@ class SettingsDialog(QDialog):
     def _ollama_status_zeigen(self, fehlt: str = "") -> None:
         """Statuszeile unter der Modellauswahl fuer Ollama (``fehlt``: gespeichertes Modell fehlt)."""
         modelle = self._ollama_modelle
-        if modelle is None:
-            text = tr("Ollama läuft nicht. Ollama starten und dann „Modelle aktualisieren“ klicken.")
+        if modelle is None and getattr(self, "_ollama_start_laeuft", False):
+            text = tr("Ollama wird gestartet … das kann bis zu einer halben Minute dauern.")
+            color = "$orange_text"
+        elif modelle is None and self._ollama_gefunden:
+            text = tr("Ollama läuft nicht. Mit „Ollama starten“ starten; die Modelle werden "
+                      "danach von selbst abgerufen.")
+            color = "$rot_text_status"
+        elif modelle is None:
+            text = tr("Ollama läuft nicht und wurde auf diesem Rechner nicht gefunden. Ollama von "
+                      "ollama.com installieren und starten (Windows: Startmenü → Ollama; macOS: "
+                      "Programme → Ollama), dann „Modelle aktualisieren“ klicken.")
             color = "$rot_text_status"
         elif fehlt:
             text = tr("Ollama läuft, aber das gespeicherte Modell „{modell}“ ist nicht installiert. "
@@ -2916,6 +2959,52 @@ class SettingsDialog(QDialog):
             color = "$orange_text"
         self.ollama_status_label.setText(f"{text}\n{self._OLLAMA_ERSTER_START}")
         stil(self.ollama_status_label, f"color: {color};")
+        ist_ollama = self._provider_id_at(self.provider_combo.currentIndex()) == "ollama"
+        self.ollama_start_button.setVisible(ist_ollama and modelle is None and self._ollama_gefunden)
+        self.ollama_start_button.setEnabled(not getattr(self, "_ollama_start_laeuft", False))
+
+    def _ollama_starten(self) -> bool:
+        """Knopf „Ollama starten“: startet Ollama im Hintergrund (Logik wie im Hauptfenster).
+
+        Nutzt ``ollama_launcher.ensure_running`` (erst die Ollama-App, sonst
+        ``ollama serve``; Windows und macOS). Der Dialog bleibt bedienbar.
+
+        Returns:
+            True, wenn ein Start angestossen wurde (nicht schon einer laeuft).
+        """
+        if getattr(self, "_ollama_start_laeuft", False):
+            return False
+        from src.ml import ollama_launcher
+
+        base_url = self._current_base_url("ollama")
+        self._ollama_start_laeuft = True
+        self._ollama_status_zeigen()
+        self._ollama_start_hintergrund.starten(
+            lambda: ollama_launcher.ensure_running(base_url), self._ollama_gestartet)
+        return True
+
+    def _ollama_gestartet(self, ergebnis) -> None:
+        """Ergebnis von ``_ollama_starten`` (GUI-Thread): Modelle neu abrufen oder Fehler zeigen."""
+        self._ollama_start_laeuft = False
+        ok, meldung = (False, str(ergebnis)) if isinstance(ergebnis, Exception) else ergebnis
+        if self._provider_id_at(self.provider_combo.currentIndex()) == "ollama":
+            if ok:
+                # Wie „Modelle aktualisieren“, aber ohne Erfolgsfenster: Auswahl und
+                # Statuszeile neu, der Knopf verschwindet
+                gewaehlt = self.model_combo.currentText().split(" ")[0]
+                modelle = self._detect_ollama()
+                if modelle:
+                    self.config.set_cached_models("ollama", modelle)
+                self._ollama_modell_markieren(gewaehlt)
+            else:
+                self._ollama_status_zeigen()
+        if not ok:
+            QMessageBox.warning(self, tr("Ollama starten"), meldung)
+            return
+        # Hauptfenster: Verbindung neu pruefen, auch wenn der Dialog abgebrochen wird
+        melden = getattr(self.parent(), "_on_ollama_start_ergebnis", None)
+        if callable(melden):
+            melden(True, "")
 
     def _ollama_modell_markieren(self, model: str) -> None:
         """Markiert ein gespeichertes Ollama-Modell, das nicht (mehr) installiert ist (Issue #390).
@@ -2929,7 +3018,12 @@ class SettingsDialog(QDialog):
         modelle = self._ollama_modelle
         if not model or not modelle or _ollama_model_installed(model, modelle):
             return
-        self.model_combo.insertItem(0, tr("{modell} (nicht installiert)").format(modell=model))
+        eintrag = tr("{modell} (nicht installiert)").format(modell=model)
+        if self.model_combo.findText(eintrag) >= 0:  # schon markiert (Anbieterwechsel)
+            self.model_combo.setCurrentIndex(self.model_combo.findText(eintrag))
+            self._ollama_status_zeigen(fehlt=model)
+            return
+        self.model_combo.insertItem(0, eintrag)
         self.model_combo.setItemData(0, farben.qfarbe("rot_text_status"), Qt.ItemDataRole.ForegroundRole)
         self.model_combo.setCurrentIndex(0)
         self._ollama_status_zeigen(fehlt=model)
@@ -3090,6 +3184,10 @@ class SettingsDialog(QDialog):
         """Waehlt das gespeicherte Modell in einer Modell-Combo (sonst als Freitext)."""
         if not model:
             return
+        for i in range(combo.count()):  # erst genau dieser Name, dann Teilstueck
+            if combo.itemText(i).split(" ")[0] == model:
+                combo.setCurrentIndex(i)
+                return
         for i in range(combo.count()):
             if model in combo.itemText(i).lower():
                 combo.setCurrentIndex(i)
@@ -3125,6 +3223,12 @@ class SettingsDialog(QDialog):
         if legacy_url:
             owner = provider if provider in self._URL_PROVIDER_DEFAULTS else "ollama"
             self._base_urls.setdefault(owner, legacy_url)
+
+        # Modell je Provider; das Einzelfeld "model" gehoert dem aktiven Provider
+        self._model_provider = ""
+        self._models = dict(llm_config.get("models", {}))
+        if llm_config.get("model", "") and provider != "none":
+            self._models[provider] = llm_config["model"]
 
         self.provider_combo.setCurrentIndex(self._index_for_provider(provider))
         # Explizit aufrufen, falls sich der Index nicht geaendert hat (kein Signal)
@@ -3281,6 +3385,10 @@ class SettingsDialog(QDialog):
         api_keys = {k: v for k, v in self._api_keys.items() if v}
         self._stash_base_url()
         base_urls = {k: v for k, v in self._base_urls.items() if v}
+        self._stash_model()
+        models = {k: v for k, v in self._models.items() if v}
+        if model and provider != "none":
+            models[provider] = model
 
         # Bestehende Werte (cloud_consent, cached_models, ...) erhalten,
         # nur die Dialog-Felder ueberschreiben.
@@ -3290,6 +3398,7 @@ class SettingsDialog(QDialog):
             "api_key": api_keys.get(provider, ""),
             "api_keys": api_keys,
             "model": model,
+            "models": models,
             "max_tokens": self.max_tokens_spin.value(),
             "temperature": self.temperature_spin.value(),
             "text_limit": self.text_limit_spin.value(),
