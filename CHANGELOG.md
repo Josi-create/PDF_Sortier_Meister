@@ -60,6 +60,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
 
 ### Neu
+- **Ordnervorschlag ohne KI schon beim ersten Scan** (#564): Wer das Programm neu einrichtet und
+  seine vorhandene Ablage als Zielordner einträgt, bekam ohne KI bisher keinen Ordnervorschlag,
+  solange er noch nichts im Programm einsortiert hatte. Jetzt schlägt das Programm in diesem Fall
+  bis zu zwei Ordner vor, in denen ähnliche Dokumente schon liegen (aus dem Suchindex), mit der
+  Begründung „Ähnliche Dokumente liegen dort“. Gehört das Dokument in ein anderes Jahr, wird der
+  passende Jahresordner genommen, falls es ihn gibt („Steuer 2025“ → „Steuer 2026“). Diese
+  Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen Vorschlag, steht dort
+  jetzt „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“ statt der
+  Aufforderung, eine PDF auszuwählen.
 - **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer
   Frist oder einer Erinnerung aus einem Schreiben, kommt kein ICS-Text zum Abtippen mehr. Unter
   der Antwort steht je Termin ein Knopf **„📅 In den Kalender: 31.12.2026 …“**, der den Termin im
