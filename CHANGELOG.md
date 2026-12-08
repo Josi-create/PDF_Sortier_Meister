@@ -16,6 +16,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Gruppe alle außer der ältesten markieren“ lässt sie deshalb aus, man markiert sie selbst nach dem
   Ansehen (Doppelklick zeigt die Datei). Löschen wie bisher nur nach Rückfrage in den Papierkorb, von
   jeder Gruppe bleibt eine Datei, Strg+Z holt sie zurück.
+- **Musikvideo im Über-Fenster** (#386): Unter „Hilfe › Über PDF Sortier Meister“ steht jetzt das
+  Vorschaubild des Musikvideos „Sort It, Meister“. Ein Klick darauf öffnet das Video bei YouTube im
+  Browser. Das Bild wird mit dem Programm ausgeliefert; beim Öffnen des Fensters wird nichts aus dem
+  Netz geladen.
 
 ### Behoben
 - **Vorder- und Rückseiten zusammensetzen: richtige Datei als Vorderseiten vorbelegt** (#563):
@@ -87,6 +91,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   anzeigen“, der Knopf für Mail-Anhänge wie der Rechtsklick „PDF-Anhänge in den Scan-Ordner
   legen“. In der **Steuerauswertung** sind die Zahlenspalten so breit wie ihre Überschrift,
   „Summe teilweise absetzbar“ wird nicht mehr abgeschnitten.
+- **Chat als eigener Reiter neben „Sortieren“ und „Suche“** (#548): Der Chat ist kein Unterreiter
+  unter „Sortieren“ mehr, sondern ein eigener Hauptreiter, aufgebaut wie „Suche“: links das
+  Gespräch, rechts die Vorschau des Dokuments, über das man spricht. Strg+J (Menü „Ansicht“)
+  öffnet ihn von überall und setzt den Cursor ins Eingabefeld. Aus „Sortieren“ wird dabei die
+  ausgewählte PDF zum Bezug, aus „Suche“ der markierte Treffer. Die Hauptquelle einer Antwort und
+  angeklickte Quellen erscheinen rechts auf der richtigen Seite; die Vorschau in „Sortieren“
+  behält dabei ihre PDF (der Knopf „Zurück zur ausgewählten PDF“ ist damit nicht mehr nötig). Links
+  unter „Sortieren“ stehen nur noch „PDFs“ und „Korrespondenten“.
 
 ### Neu
 - **Termine aus dem Chat in den Kalender** (#540): Fragt man im Chat nach einem Termin, einer

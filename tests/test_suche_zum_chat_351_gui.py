@@ -195,8 +195,7 @@ def test_hauptfenster_wechselt_in_den_chat(fenster, monkeypatch, tmp_path, sende
     win.search_view.search_edit.setText("Wie viele Verträge habe ich?")
     (win.search_view.frage_button if senden else win.search_view.chat_button).click()
 
-    assert win.center_tabs.currentIndex() == 0
-    assert win.left_tabs.currentWidget() is win.chat_view
+    assert win.center_tabs.currentWidget() is win.chat_seite  # eigener Reiter seit #548
     assert win.chat_view.bezug is None
     assert win.chat_view.input_edit.toPlainText() == "Wie viele Verträge habe ich?"
     assert gesendet == (["Wie viele Verträge habe ich?"] if senden else [])

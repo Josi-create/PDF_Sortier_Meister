@@ -1,11 +1,11 @@
-"""Issue #297: Die Hauptquelle einer Chat-Antwort erscheint in der Vorschau der Mitte.
+"""Issue #297: Die Hauptquelle einer Chat-Antwort erscheint in der Vorschau.
 
 * ``beste_zitierte_quelle``: am haeufigsten zitiert gewinnt, bei Gleichstand die
   zuerst zitierte; ungueltige Zitate zaehlen nicht
 * ChatView meldet die Quelle (Pfad, Seite) per ``beste_quelle`` nach einer Antwort
 * MainWindow laedt sie in die Vorschau und springt auf die Seite der Fundstelle;
-  seit #355 auch dann, wenn links eine PDF ausgewaehlt ist (die Auswahl bleibt,
-  ein Knopf fuehrt zurueck, siehe test_chat_hauptquelle_355_gui.py)
+  seit #548 in die eigene Vorschau des Hauptreiters „Chat“, Auswahl und Vorschau
+  in „Sortieren“ bleiben unberuehrt
 """
 from __future__ import annotations
 
@@ -86,49 +86,61 @@ def _pdf(tmp_path: Path, name: str = "Brief Müller.pdf") -> Path:
     return pfad
 
 
-def test_vorschau_zeigt_quelle_ohne_auswahl_und_springt_auf_seite(fenster, tmp_path, monkeypatch):
+def test_vorschau_zeigt_quelle_und_springt_auf_seite(fenster, tmp_path, monkeypatch):
     win = fenster()
+    vorschau = win.chat_seite.vorschau
     geladen, seiten = [], []
-    monkeypatch.setattr(win.detail_panel.preview, "load_pdf", lambda p: geladen.append(Path(p)))
-    monkeypatch.setattr(win.detail_panel.preview, "go_to_page", lambda i: seiten.append(i))
+    monkeypatch.setattr(vorschau, "load_pdf", lambda p: geladen.append(Path(p)))
+    monkeypatch.setattr(vorschau, "go_to_page", lambda i: seiten.append(i))
     pfad = _pdf(tmp_path)
-    assert win.selected_pdf is None
 
     win.chat_view.beste_quelle.emit(str(pfad), 4)
     assert geladen == [pfad]
-    win._on_detail_vorschau_geladen(pfad)
+    assert win.chat_view.angezeigt == pfad  # Leiste oben im Chat
+    win.chat_seite._geladen(pfad)
     assert seiten == [3]  # 0-basiert
-    win._on_detail_vorschau_geladen(pfad)  # nur einmal
+    win.chat_seite._geladen(pfad)  # nur einmal
     assert seiten == [3]
 
 
-def test_quelle_erscheint_auch_bei_ausgewaehlter_pdf(fenster, tmp_path, monkeypatch):
-    """Issue #355: Die Hauptquelle kommt immer in die Vorschau; Auswahl und Bezug bleiben."""
+def test_quelle_laesst_auswahl_in_sortieren_unberuehrt(fenster, tmp_path, monkeypatch):
+    """Issue #548: Die Vorschau in „Sortieren“ tauscht ihren Inhalt nicht mehr (#355 entfaellt)."""
     win = fenster()
-    geladen = []
-    monkeypatch.setattr(win.detail_panel.preview, "load_pdf", lambda p: geladen.append(Path(p)))
+    geladen_mitte, geladen_chat = [], []
+    monkeypatch.setattr(win.detail_panel.preview, "load_pdf", lambda p: geladen_mitte.append(Path(p)))
+    monkeypatch.setattr(win.chat_seite.vorschau, "load_pdf", lambda p: geladen_chat.append(Path(p)))
     auswahl = _pdf(tmp_path, "Auswahl.pdf")
     win.selected_pdf = auswahl
     win.detail_panel._current_pdf = auswahl
     quelle = _pdf(tmp_path)
 
     win.chat_view.beste_quelle.emit(str(quelle), 2)
-    assert geladen == [quelle]
-    assert win.detail_panel.zeigt_chat_quelle()
-    assert win.selected_pdf == auswahl and win.detail_panel.get_current_pdf() == auswahl
-    assert win._chat_quelle_seite == (quelle, 2)
-
-    # Klick auf die schon ausgewaehlte Kachel fuehrt zurueck zur Auswahl
-    win.on_pdf_clicked(auswahl)
-    assert geladen == [quelle, auswahl]
+    assert geladen_chat == [quelle]
+    assert geladen_mitte == []
     assert not win.detail_panel.zeigt_chat_quelle()
-    assert win.selected_pdf == auswahl
+    assert win.selected_pdf == auswahl and win.detail_panel.get_current_pdf() == auswahl
+
+
+def test_zitat_klick_zeigt_pdf_in_der_chat_vorschau(fenster, tmp_path, monkeypatch):
+    """Klick auf eine Quelle springt in der Vorschau des Reiters „Chat“ auf die Seite (#548)."""
+    win = fenster()
+    geladen, geoeffnet = [], []
+    monkeypatch.setattr(win.chat_seite.vorschau, "load_pdf", lambda p: geladen.append(Path(p)))
+    monkeypatch.setattr(type(win), "open_pdf", lambda self, p, seite=None: geoeffnet.append(Path(p)))
+    pfad = _pdf(tmp_path)
+    win.chat_view.open_pdf_page_requested.emit(str(pfad), 2)
+    assert geladen == [pfad]
+    assert win.chat_seite._seite_vorgemerkt == (pfad, 2)
+    docx = tmp_path / "Notiz.docx"
+    docx.write_bytes(b"x")
+    win.chat_view.open_pdf_requested.emit(str(docx))  # keine PDF: wie bisher nach Einstellung
+    assert geoeffnet == [docx]
 
 
 def test_keine_pdf_oder_fehlende_datei_wird_nicht_geladen(fenster, tmp_path, monkeypatch):
     win = fenster()
     geladen = []
-    monkeypatch.setattr(win.detail_panel.preview, "load_pdf", lambda p: geladen.append(Path(p)))
+    monkeypatch.setattr(win.chat_seite.vorschau, "load_pdf", lambda p: geladen.append(Path(p)))
     docx = tmp_path / "Notiz.docx"
     docx.write_bytes(b"x")
     win.chat_view.beste_quelle.emit(str(docx), 0)

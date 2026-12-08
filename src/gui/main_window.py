@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import QEvent, QSize, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QAction, QKeySequence
+from PyQt6.QtGui import QAction, QKeySequence, QPixmap
 from PyQt6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -124,6 +124,7 @@ from src.gui.office_thumbnail import OfficeThumbnailWidget
 from src.ml.classifier import get_classifier, Suggestion
 from src.ml.hybrid_classifier import get_hybrid_classifier, source_folder_hint
 from src.ml.provider_factory import erzeuge_provider, grund_text
+from src.gui.chat_seite import ChatSeite
 from src.gui.chat_view import ChatView
 from src.rag.bezug import Bezug
 from src.gui.search_view import SearchView
@@ -401,9 +402,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         splitter = QSplitter(Qt.Orientation.Horizontal)
         preview_layout.addWidget(splitter, 1)
 
-        # Linke Spalte: PDF-Thumbnails und daneben der Chat als zweiter Reiter
-        # (Phase 3, Issue #166/#167): Mitte und Zielordner bleiben sichtbar, die
-        # Antwort des Chats laesst sich direkt in ein Verschieben umsetzen
+        # Linke Spalte: PDF-Thumbnails und Korrespondenten. Der Chat hat seit
+        # Issue #548 einen eigenen Hauptreiter (mit eigener Vorschau, siehe unten).
         pdf_panel = self.create_pdf_panel()
         self.chat_view = ChatView(
             self.db,
@@ -428,19 +428,16 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.chat_view.termin_requested.connect(self._on_frist_in_kalender)
         self.chat_view.termin_speichern_requested.connect(self._termin_speichern_unter)
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
-        # Issue #297: beste Quelle einer Antwort in der Vorschau der Mitte
+        # Issue #297/#548: beste Quelle einer Antwort in der Vorschau des Reiters „Chat“
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
         self.chat_view.handbuch_requested.connect(self.show_handbuch_stelle)  # Issue #365
         # Issue #336: Antwort auf eine Frage zum Programm führt zur Einstellung
         self._einstellungs_orte_liste: Optional[list] = None
         self.chat_view.einstellungs_orte = self._einstellungs_orte
         self.chat_view.einstellung_requested.connect(self.zeige_einstellung)
-        self._chat_quelle_seite: Optional[tuple[Path, int]] = None
         self.left_tabs = QTabWidget()
         self.left_tabs.addTab(pdf_panel, tr("PDFs"))
         self.left_tabs.setTabToolTip(0, tr("Scan-Ordner: PDF auswählen, Details prüfen, Zielordner anklicken"))
-        self.left_tabs.addTab(self.chat_view, tr("Chat"))
-        self.left_tabs.setTabToolTip(1, tr("Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen"))
         # Korrespondenten aus dem Suchindex mit ihren Dokumenten (Issue #160)
         self.korrespondenten_view = KorrespondentenView(
             self.db, self.config, self.hybrid_classifier,
@@ -451,7 +448,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.korrespondenten_view.ordner_oeffnen.connect(self._on_korrespondent_ordner)
         self.korrespondenten_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
         self.left_tabs.addTab(self.korrespondenten_view, tr("Korrespondenten"))
-        self.left_tabs.setTabToolTip(2, tr("Alle Korrespondenten aus dem Suchindex - anklicken zeigt ihre Dokumente"))
+        self.left_tabs.setTabToolTip(1, tr("Alle Korrespondenten aus dem Suchindex - anklicken zeigt ihre Dokumente"))
         self.left_tabs.currentChanged.connect(self._on_left_tab_changed)
         splitter.addWidget(self.left_tabs)
 
@@ -467,9 +464,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.enlarge_preview_requested.connect(self.show_preview_window)
         self.detail_panel.edit_pattern_requested.connect(self.open_filename_settings)
         self.detail_panel.korrespondent_dokumente_requested.connect(self.show_korrespondent)
-        # Chat links oben: Name und Ordner des Dokuments in der Vorschau
-        self.detail_panel.vorschau_dokument_geaendert.connect(self._on_vorschau_dokument_geaendert)
-        self.detail_panel.preview.document_loaded.connect(self._on_detail_vorschau_geladen)
         # Aufteilung Details/Vorschau aus der letzten Sitzung wiederherstellen
         saved_sizes = self.config.get("detail_splitter_sizes") or []
         if (len(saved_sizes) == 2 and all(isinstance(v, int) and v > 0 for v in saved_sizes)):
@@ -509,10 +503,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             0, tr("3-Spalten-Ansicht: PDF auswählen, Details prüfen, Zielordner anklicken")
         )
 
-        # Der Chat ist seit Phase 3 (Issue #166/#167) ein Reiter der linken
-        # Spalte des Vorschau-Reiters (siehe oben), nicht mehr ein eigener
-        # mittlerer Reiter.
-
         # Tab "Suche": Volltextsuche im Index der Dokumentensuche (PDFsuche-Integration, Phase 4)
         self.search_view = SearchView(self.config)
         self.search_view.open_pdf_requested.connect(self.open_pdf)
@@ -526,25 +516,54 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             1, tr("Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails")
         )
 
+        # Issue #548: Chat als eigener Hauptreiter, links das Gespraech, rechts die Vorschau
+        self.chat_seite = ChatSeite(self.chat_view)
+        self.chat_seite.open_external_requested.connect(self.open_pdf_external)
+        self.center_tabs.addTab(self.chat_seite, tr("Chat"))
+        self.center_tabs.setTabToolTip(
+            2, tr("Fragen zur ausgewählten PDF und zur Sammlung per KI beantworten lassen (Strg+J)")
+        )
+
         # Indexstand aktualisieren, wenn der Tab gewaehlt wird
+        self._voriger_hauptreiter: Optional[QWidget] = self.center_tabs.currentWidget()
         self.center_tabs.currentChanged.connect(self._on_center_tab_changed)
 
     def _on_center_tab_changed(self, index: int) -> None:
-        """Aktualisiert den Indexstand (Suche), wenn der Tab sichtbar wird."""
+        """Aktualisiert den Indexstand (Suche); beim Wechsel in den Chat kommt der Bezug mit (#548)."""
         widget = self.center_tabs.widget(index)
+        vorher, self._voriger_hauptreiter = self._voriger_hauptreiter, widget
         if widget is self.search_view:
             self.search_view.tab_gezeigt()
+        elif widget is self.chat_seite:
+            if vorher is self.search_view:
+                treffer = self._suche_markierte_pdf()
+                if treffer is not None:
+                    self._chat_bezug_setzen(treffer)
+            elif vorher is not None and vorher is not self.chat_seite:
+                self._chat_bezug_setzen(self._chat_bezug_pfad())
+            self.chat_view.refresh_llm_status()
+
+    def _suche_markierte_pdf(self) -> Optional[Path]:
+        """Der markierte Treffer im Reiter „Suche“, falls er eine vorhandene PDF ist."""
+        karte = self.search_view.aktuelle_karte()
+        pfad = karte.dok.get("pfad") if karte is not None else None
+        if not pfad or Path(pfad).suffix.lower() != ".pdf" or not ist_datei(Path(pfad)):
+            return None
+        return Path(pfad)
+
+    def _chat_bezug_setzen(self, pfad: Optional[Path]) -> None:
+        """Bezug des Chats setzen und die PDF rechts in der Vorschau des Reiters „Chat“ zeigen."""
+        self.chat_view.set_bezug(pfad)
+        if pfad is not None:
+            self.chat_seite.zeige(pfad)
 
     def _on_left_tab_changed(self, index: int) -> None:
-        """Linke Spalte: beim Wechsel in den Chat wird das ausgewaehlte PDF zum Bezugsdokument (Issue #148)."""
+        """Linke Spalte: Korrespondenten auffrischen bzw. die Auswahl der Liste "PDFs" wiederherstellen."""
         widget = self.left_tabs.widget(index)
         if widget is self.korrespondenten_view:
             self.korrespondenten_view.refresh()
         elif self._korr_aktiv:
             self._korr_auswahl_beenden()  # die Auswahl der Liste "PDFs" gilt wieder (#160)
-        if widget is self.chat_view:
-            self.chat_view.set_bezug(self._chat_bezug_pfad())
-            self.chat_view.refresh_llm_status()
 
     def show_korrespondent(self, name: str) -> None:
         """Reiter "Korrespondenten" mit diesem Korrespondenten zeigen (Rechtsklick im Detailbereich, #160)."""
@@ -640,16 +659,20 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.detail_panel.clear()
 
     def show_chat_tab(self) -> None:
-        """Wechselt in der linken Spalte auf den Chat."""
-        self.left_tabs.setCurrentWidget(self.chat_view)
+        """Wechselt auf den Hauptreiter „Chat“ und setzt den Cursor ins Eingabefeld (Strg+J, #548).
+
+        Kommt man aus „Sortieren“, wird die ausgewaehlte PDF zum Bezug, aus „Suche“ der
+        markierte Treffer (siehe :meth:`_on_center_tab_changed`).
+        """
+        self.center_tabs.setCurrentWidget(self.chat_seite)
+        self.chat_view.input_edit.setFocus()
 
     def _on_suche_zum_chat(self, text: str, senden: bool) -> None:
         """Reiter „Suche“ → Chat (Issue #351): Vorschau mit dem Chat zeigen, Text übernehmen.
 
         Eine Frage aus der Suche gilt der ganzen Sammlung, nicht der PDF, die im Reiter
-        „Vorschau“ zufällig ausgewählt ist: der Bezug wird deshalb entfernt.
+        „Sortieren“ zufällig ausgewählt ist: der Bezug wird deshalb entfernt.
         """
-        self.center_tabs.setCurrentIndex(0)
         self.show_chat_tab()
         self.chat_view.set_handbuch_modus(False)  # die Frage gilt den Dokumenten (Issue #365)
         self.chat_view.set_bezug(None)
@@ -657,7 +680,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def frage_zum_programm(self) -> None:
         """Hilfe › Frage zum Programm… (Issue #365): Chat zeigen, Antworten kommen aus dem Handbuch."""
-        self.center_tabs.setCurrentIndex(0)
         self.show_chat_tab()
         self.chat_view.set_handbuch_modus(True)
 
@@ -687,6 +709,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             neu = Path(ordner_pfad) / bezug.name
             self.chat_view.vorschlag_erledigt("verschieben", str(bezug), str(neu) if existiert(neu) else "")
             self.chat_view.set_bezug(None)
+            self.center_tabs.setCurrentIndex(0)  # weiter mit der naechsten PDF in „Sortieren“
             self.left_tabs.setCurrentIndex(0)
 
     # Felder eines Metadaten-Vorschlags (src.rag.werkzeug_kern.METADATEN_FELDER) -> Felder des Detail-Panels
@@ -866,51 +889,35 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.fokus()
 
     def _open_pdf_external(self, file_path: str) -> None:
-        """Oeffnet eine PDF aus dem Chat (Zitat-Link) - je nach Einstellung."""
+        """Quelle aus dem Chat (Zitat-Link): PDFs in der Vorschau des Reiters „Chat“ (#548), sonst nach Einstellung."""
         if not file_path:
             return
-        self.open_pdf(Path(file_path))
+        if not self._chat_vorschau_zeigen(file_path, 0):
+            self.open_pdf(Path(file_path))
 
     def _open_pdf_page(self, file_path: str, seite: int) -> None:
-        """Zitat mit Seite (Phase 5): die integrierte Vorschau springt auf die Fundstelle."""
+        """Zitat mit Seite (Phase 5): die Vorschau des Reiters „Chat“ springt auf die Fundstelle."""
         if not file_path:
             return
-        self.open_pdf(Path(file_path), seite=seite)
+        if not self._chat_vorschau_zeigen(file_path, seite):
+            self.open_pdf(Path(file_path), seite=seite)
 
-    def _on_chat_beste_quelle(self, file_path: str, seite: int) -> None:
-        """Issues #297, #355: Die Hauptquelle einer Chat-Antwort in der Vorschau der Mitte zeigen.
-
-        Immer, auch wenn links eine PDF ausgewaehlt ist (Entscheidung des CEO, #355): Die
-        Auswahl, ihre Felder und der Bezug des Chats bleiben, ueber der Vorschau fuehrt der
-        Knopf "Zurück zur ausgewählten PDF" zurueck. Zeigt die Vorschau die Quelle schon,
-        springt sie nur auf die Seite. Nur PDFs; Word, Excel und Bilder brauchen eine Umwandlung.
-        """
-        if not file_path:
-            return
+    def _chat_vorschau_zeigen(self, file_path: str, seite: int) -> bool:
+        """Vorhandene PDF rechts im Reiter „Chat“ zeigen; False fuer Word, Excel, Bilder oder fehlende Dateien."""
         pfad = Path(file_path)
         if pfad.suffix.lower() != ".pdf" or not ist_datei(pfad):
-            return
-        seite = int(seite) if seite and int(seite) > 0 else 0
-        vorschau = self.detail_panel.preview
-        if vorschau.current_path == pfad and vorschau.is_showing_document():
-            self._chat_quelle_seite = None
-            if seite:
-                vorschau.go_to_page(seite - 1)
-            return
-        self._chat_quelle_seite = (pfad, seite) if seite else None
-        self.detail_panel.chat_quelle_zeigen(pfad)
+            return False
+        self.chat_seite.zeige(pfad, int(seite or 0))
+        return True
 
-    def _on_vorschau_dokument_geaendert(self, pfad) -> None:
-        """Der Chat zeigt oben, welches Dokument die Vorschau zeigt und in welchem Ordner es liegt."""
-        chat = getattr(self, "chat_view", None)
-        if chat is not None:
-            chat.set_angezeigt(pfad)
+    def _on_chat_beste_quelle(self, file_path: str, seite: int) -> None:
+        """Issues #297, #548: Die Hauptquelle einer Chat-Antwort rechts im Reiter „Chat“ zeigen.
 
-    def _on_detail_vorschau_geladen(self, path: Path) -> None:
-        """Vorgemerkte Seite der Chat-Quelle (Issue #297) anspringen, sobald die PDF steht."""
-        vorgemerkt, self._chat_quelle_seite = self._chat_quelle_seite, None
-        if vorgemerkt and Path(path) == vorgemerkt[0]:
-            self.detail_panel.preview.go_to_page(vorgemerkt[1] - 1)
+        Zeigt die Vorschau die Quelle schon, springt sie nur auf die Seite. Nur PDFs; Word,
+        Excel und Bilder brauchen eine Umwandlung. Auswahl und Vorschau in „Sortieren“ bleiben.
+        """
+        if file_path:
+            self._chat_vorschau_zeigen(file_path, seite)
 
     # ------------------------------------------------------------------ #
     # PDF oeffnen / Vorschau (Issues #74, #76)
@@ -2371,15 +2378,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if pdf_path in self.selected_pdfs:
             self.selected_pdfs.remove(pdf_path)
 
-        # War die PDF der Bezug des Chats (Phase 3, Issue #166): Bezug loeschen
-        # und die linke Spalte wieder auf "PDFs" stellen - gleich, ob aus dem
-        # Chat, per Klick auf Zielordner oder Vorschlag verschoben wurde
+        # War die PDF der Bezug des Chats (Phase 3, Issue #166): Bezug loeschen -
+        # gleich, ob aus dem Chat, per Klick auf Zielordner oder Vorschlag verschoben wurde
         chat_view = getattr(self, "chat_view", None)
-        left_tabs = getattr(self, "left_tabs", None)
         if chat_view is not None and chat_view.bezug and Path(chat_view.bezug) == Path(pdf_path):
             chat_view.set_bezug(None)
-            if left_tabs is not None and left_tabs.currentWidget() is chat_view:
-                left_tabs.setCurrentIndex(0)
 
         return index
 
@@ -2808,6 +2811,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         volltext_action.setToolTip(tr("PDFs, Office-Dateien, Markdown und Mails im Suchindex durchsuchen"))
         volltext_action.triggered.connect(self.show_search_tab)
         view_menu.addAction(volltext_action)
+
+        # Issue #548: Chat von jedem Reiter aus, mit der Auswahl bzw. dem markierten Treffer als Bezug
+        chat_action = QAction(tr("Chat (Reiter „Chat“)"), self)
+        chat_action.setShortcut("Ctrl+J")
+        chat_action.setToolTip(tr("Öffnet den Chat; die ausgewählte PDF oder der markierte Treffer wird zum Bezug"))
+        chat_action.triggered.connect(self.show_chat_tab)
+        view_menu.addAction(chat_action)
 
         # Extras-Menü
         extras_menu = menubar.addMenu(tr("Extras"))
@@ -7596,7 +7606,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Dialog erstellen
         dialog = QDialog(self)
         dialog.setWindowTitle(tr("Über PDF Sortier Meister"))
-        dialog.setFixedSize(450, 410)
+        dialog.setFixedSize(450, 600)
 
         layout = QVBoxLayout(dialog)
         layout.setSpacing(15)
@@ -7615,6 +7625,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         )
         desc_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(desc_label)
+
+        # Issue #386: Vorschaubild des Musikvideos, ein Klick oeffnet es bei YouTube
+        video = musikvideo_vorschau(dialog)
+        if video is not None:
+            layout.addWidget(video, 0, Qt.AlignmentFlag.AlignCenter)
 
         # Status-Info
         status_label = QLabel(
@@ -7679,6 +7694,45 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         layout.addLayout(button_layout)
 
         dialog.exec()
+
+
+# Issue #386: Musikvideo „Sort It, Meister“ im Über-Fenster. Adresse nur hier aendern.
+MUSIKVIDEO_URL = "https://www.youtube.com/watch?v=ecXdlILPUic"
+MUSIKVIDEO_BILD = Path(__file__).resolve().parent / "bilder" / "musikvideo-vorschau.png"
+MUSIKVIDEO_BREITE = 320  # logische Pixel, 16:9
+
+
+class _BildLink(QLabel):
+    """Bild, das wie ein Link wirkt: Handzeiger, Tooltip, Klick oeffnet ``url`` im Browser."""
+
+    def __init__(self, url: str, parent=None) -> None:
+        super().__init__(parent)
+        self.url = url
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip(tr("Musikvideo „Sort It, Meister“ bei YouTube ansehen") + "\n" + url)
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 - Qt-Name
+        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            adresse_oeffnen(self.url)
+        super().mouseReleaseEvent(event)
+
+
+def musikvideo_vorschau(parent=None) -> Optional[QLabel]:
+    """Vorschaubild des Musikvideos fuer das Über-Fenster; None, wenn das Bild fehlt."""
+    dpr = parent.devicePixelRatioF() if parent is not None else 1.0
+    doppelt = MUSIKVIDEO_BILD.with_name(MUSIKVIDEO_BILD.stem + "@2x" + MUSIKVIDEO_BILD.suffix)
+    quelle = doppelt if dpr > 1 and doppelt.exists() else MUSIKVIDEO_BILD
+    bild = QPixmap(str(quelle))
+    if bild.isNull():
+        return None
+    breite = round(MUSIKVIDEO_BREITE * dpr)
+    bild = bild.scaledToWidth(breite, Qt.TransformationMode.SmoothTransformation)
+    bild.setDevicePixelRatio(dpr)
+    label = _BildLink(MUSIKVIDEO_URL, parent)
+    label.setPixmap(bild)
+    label.setFixedSize(MUSIKVIDEO_BREITE, round(MUSIKVIDEO_BREITE * 9 / 16))
+    label.setScaledContents(False)
+    return label
 
 
 def _bezug_metadaten(meta: dict) -> dict:

@@ -174,7 +174,7 @@ def test_linke_spalte_ohne_ziehen_oder_im_chat_bleibt(main_window, qtbot):  # no
     qtbot.wait(50)
     win.linke_spalte_einrasten()  # nicht gezogen
     assert win.main_splitter.sizes() == vorher
-    win.left_tabs.setCurrentIndex(1)  # Chat: keine Kacheln
+    win.left_tabs.setCurrentIndex(1)  # Korrespondenten: keine Kacheln
     win._links_gezogen = True
     win.linke_spalte_einrasten()
     assert win.main_splitter.sizes() == vorher
