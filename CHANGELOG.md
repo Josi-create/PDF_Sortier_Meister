@@ -7,7 +7,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-08
+
 ### Neu
+- **Knopf „Ollama starten“ in den Einstellungen** (#580): Ist Ollama installiert, läuft aber nicht,
+  steht unter der Modellauswahl (Einstellungen › KI-Assistent) ein Knopf „Ollama starten“. Danach
+  werden die installierten Modelle von selbst abgerufen. Ist Ollama gar nicht installiert, sagt der
+  Hinweis, wie man es installiert (Windows und macOS).
+- **Modell je Anbieter merken** (#580): Wer zwischen KI-Anbietern wechselt, findet bei jedem wieder
+  das dort zuletzt gewählte Modell, auch nach einem Neustart.
 - **Doppelte Dateien in der ganzen Ablage: auch ein zweiter Scan desselben Blatts** (#566): Unter
   den Dateien mit genau demselben Inhalt zeigt das Fenster jetzt den Abschnitt „Wahrscheinlich doppelt
   (zweiter Scan)“. Dort stehen PDFs mit gleicher Seitenzahl, deren erkannter Text im Suchindex zu
