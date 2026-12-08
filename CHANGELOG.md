@@ -57,6 +57,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Kategorie, Wohneinheit und der Bezug im Chat filtern dabei gleich.
 
 ### Geändert
+- **Netzwerkpfad im Zielordner-Suchfeld: flüssig tippen, schlafendes NAS wird gefunden** (#532):
+  Wer im Suchfeld über den Zielordnern einen Netzwerkpfad tippt (`\\NAS\Freigabe\...` oder ein
+  verbundenes Netzlaufwerk), sieht jetzt nach einer Sekunde Tipp-Pause „Prüfe Netzwerkpfad …“. Die
+  Prüfung läuft im Hintergrund, das Fenster bleibt dabei bedienbar, auch wenn die Freigabe gar nicht
+  antwortet. Ein NAS, dessen Platten erst anlaufen müssen, hat bis zu 15 Sekunden Zeit (bisher 2
+  Sekunden, danach hieß es „Ordner nicht gefunden“); antwortet es auch dann nicht, steht dort
+  „Netzlaufwerk nicht erreichbar“. Wer inzwischen weitergetippt hat, bekommt kein veraltetes Ergebnis.
+  Enter während der Prüfung nimmt den Ordner, sobald sie fertig ist.
 - **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
   darin unten links „Erster Start: Windows prüft das Programm, das kann bis zu einer Minute
   dauern.“ Auf frischem Windows prüft Defender beim ersten Start jede Programmdatei; das dauert

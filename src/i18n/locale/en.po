@@ -1637,6 +1637,7 @@ msgid "Doppelte Dateien"
 msgstr "Duplicate files"
 
 #: src/gui/doppelte.py
+#: src/gui/ordner_suchfeld.py
 msgid "Netzlaufwerk nicht erreichbar"
 msgstr "Network drive unreachable"
 
@@ -5180,6 +5181,10 @@ msgstr "{anzahl} new files in the scan folder"
 #: src/gui/ordner_suchfeld.py
 msgid "Ordner suchen … (z. B. Zeugn*)"
 msgstr "Search folders … (e.g. Cert*)"
+
+#: src/gui/ordner_suchfeld.py
+msgid "Prüfe Netzwerkpfad …"
+msgstr "Checking network path …"
 
 #: src/gui/ordner_suchfeld.py
 #: src/gui/search_view.py
