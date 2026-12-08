@@ -695,6 +695,10 @@ msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
 
 #: src/core/similar_documents.py
+msgid "Ähnliche Dokumente liegen dort ({anzahl})"
+msgstr "Similar documents are stored there ({anzahl})"
+
+#: src/core/similar_documents.py
 msgid "KI: ähnliche Dokumente liegen dort"
 msgstr "AI: similar documents are stored there"
 
@@ -1633,6 +1637,7 @@ msgid "Doppelte Dateien"
 msgstr "Duplicate files"
 
 #: src/gui/doppelte.py
+#: src/gui/ordner_suchfeld.py
 msgid "Netzlaufwerk nicht erreichbar"
 msgstr "Network drive unreachable"
 
@@ -1879,6 +1884,10 @@ msgstr "Probably duplicates: one group of almost identical PDFs (second scan)."
 #: src/gui/doppelte_aufraeumen.py
 msgid "Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan)."
 msgstr "Probably duplicates: {anzahl} groups of almost identical PDFs (second scan)."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "_beidseitig"
+msgstr "_combined"
 
 #: src/gui/duplex_zusammensetzen.py
 msgid "Vorder- und Rückseiten zusammensetzen"
@@ -5202,6 +5211,10 @@ msgid "Ordner suchen … (z. B. Zeugn*)"
 msgstr "Search folders … (e.g. Cert*)"
 
 #: src/gui/ordner_suchfeld.py
+msgid "Prüfe Netzwerkpfad …"
+msgstr "Checking network path …"
+
+#: src/gui/ordner_suchfeld.py
 #: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Suche …"
@@ -5234,6 +5247,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_verschieben_gui.py
+msgid "Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen."
+msgstr "No suggestions yet. They appear once you file documents."
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "📁 Ordner hierhin verschieben"

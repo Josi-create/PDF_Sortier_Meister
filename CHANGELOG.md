@@ -18,6 +18,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   jeder Gruppe bleibt eine Datei, Strg+Z holt sie zurück.
 
 ### Behoben
+- **Vorder- und Rückseiten zusammensetzen: richtige Datei als Vorderseiten vorbelegt** (#563):
+  Bisher galt die Datei mit der älteren Änderungszeit als Vorderseiten. Hatte das Programm eine
+  der beiden Dateien vorher selbst neu gespeichert (z. B. nach der Texterkennung), kippte die
+  Vorbelegung, und es kam eine falsche Reihenfolge oder die Meldung „mehr Rückseiten als
+  Vorderseiten“ heraus. Jetzt zählt zuerst die Nummer im Namen (`scan_0052` vor `scan_0053`),
+  dann die Erstellzeit der Datei und erst zuletzt die Änderungszeit. Die Wahl lässt sich im Dialog
+  wie bisher umdrehen.
+- **Englische Oberfläche: Dateiname beim Zusammensetzen von Vorder- und Rückseiten** (#562):
+  Der Dialog schlug als Namen der neuen Datei z. B. `scan_0052_beidseitig.pdf` vor, mit einem
+  deutschen Wort im sonst englischen Programm. In der englischen Oberfläche heißt der Vorschlag
+  jetzt `scan_0052_combined.pdf`; deutsch bleibt `_beidseitig`.
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
   Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
@@ -48,8 +59,22 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Dateien mit „Nur verschieben“ abgelegt werden, erscheinen jetzt in der **Steuerauswertung** und
   mit Steuerjahr, Betrag und Kategorie in der Suche. Die Dateien behalten wie bisher ihre Namen,
   am Dokument selbst notiert „Nur verschieben“ weiterhin nichts. Ein Hinweis am Knopf erklärt das.
+- **Verschriebene Platzhalter der KI bleiben leer** (#567): Schreibt ein (meist lokales) Modell in
+  ein Feld ohne Wert einen verschriebenen Platzhalter wie „UNBEKNANT“, „Unbek.“ oder „unkown“,
+  landete der bisher als Wert in den Metadaten, etwa bei MwSt-Satz oder IBAN. Solche Platzhalter
+  gelten jetzt als leer, ebenso „k. A.“, „keine Angabe“, „n.a.“, „?“ und „-“. Echte Werte, die das
+  Wort nur enthalten (z. B. ein Absender „Unbekannt GmbH“), bleiben erhalten. Metadaten,
+  Kategorie, Wohneinheit und der Bezug im Chat filtern dabei gleich.
 
 ### Geändert
+- **Netzwerkpfad im Zielordner-Suchfeld: flüssig tippen, schlafendes NAS wird gefunden** (#532):
+  Wer im Suchfeld über den Zielordnern einen Netzwerkpfad tippt (`\\NAS\Freigabe\...` oder ein
+  verbundenes Netzlaufwerk), sieht jetzt nach einer Sekunde Tipp-Pause „Prüfe Netzwerkpfad …“. Die
+  Prüfung läuft im Hintergrund, das Fenster bleibt dabei bedienbar, auch wenn die Freigabe gar nicht
+  antwortet. Ein NAS, dessen Platten erst anlaufen müssen, hat bis zu 15 Sekunden Zeit (bisher 2
+  Sekunden, danach hieß es „Ordner nicht gefunden“); antwortet es auch dann nicht, steht dort
+  „Netzlaufwerk nicht erreichbar“. Wer inzwischen weitergetippt hat, bekommt kein veraltetes Ergebnis.
+  Enter während der Prüfung nimmt den Ordner, sobald sie fertig ist.
 - **Hinweis beim langsamen ersten Start** (#546): Steht das Startbild nach 5 s noch, erscheint
   darin unten links „Erster Start: Windows prüft das Programm, das kann bis zu einer Minute
   dauern.“ Auf frischem Windows prüft Defender beim ersten Start jede Programmdatei; das dauert
@@ -73,6 +98,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   legt die `.ics`-Datei an einem selbst gewählten Ort ab. Im Eintrag stehen, was zu tun ist,
   Name und Ordner des Dokuments und bei einem errechneten Tag, woraus er folgt. Ein Termin
   entsteht nie ohne Klick.
+- **Ordnervorschlag ohne KI schon beim ersten Scan** (#564): Wer das Programm neu einrichtet und
+  seine vorhandene Ablage als Zielordner einträgt, bekam ohne KI bisher keinen Ordnervorschlag,
+  solange er noch nichts im Programm einsortiert hatte. Jetzt schlägt das Programm in diesem Fall
+  bis zu zwei Ordner vor, in denen ähnliche Dokumente schon liegen (aus dem Suchindex), mit der
+  Begründung „Ähnliche Dokumente liegen dort“. Gehört das Dokument in ein anderes Jahr, wird der
+  passende Jahresordner genommen, falls es ihn gibt („Steuer 2025“ → „Steuer 2026“). Diese
+  Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen Vorschlag, steht dort
+  jetzt „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“ statt der
+  Aufforderung, eine PDF auszuwählen.
 
 ### Intern
 - **Englische Übersetzungsdatei aufgeräumt** (#456): `en.po` steht jetzt in der Reihenfolge, die

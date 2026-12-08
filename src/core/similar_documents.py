@@ -293,6 +293,56 @@ def find_similar_documents(
     return result
 
 
+# --- Vorschlagsliste ohne KI (Issue #564) --------------------------------------
+
+# Hoechstens so viele Ordner aus aehnlichen Dokumenten; das Vertrauen liegt unter
+# dem der KI (0.85) und der verknuepften Dokumente (ab 0.9)
+AEHNLICHE_ORDNER_MAX = 2
+VERTRAUEN_AEHNLICHE = 0.5
+
+
+def folder_suggestions_from_similar(
+    similar: Sequence[SimilarDocument],
+    root_folders: Sequence[Path],
+    year: Optional[int],
+    limit: int = AEHNLICHE_ORDNER_MAX,
+    ausser: Path | str | None = None,
+) -> list:
+    """Ordnervorschlaege aus den Ablageorten aehnlicher, schon abgelegter Dokumente.
+
+    Fuer eine frische Installation ohne Lerndaten: Die Ordner, in denen die
+    meisten aehnlichen Dokumente liegen, mit der Jahres-Variante fuer ``year``,
+    sofern sie existiert ("Steuer 2025" -> "Steuer 2026"). ``ausser`` (der Ordner
+    der PDF selbst) wird nie vorgeschlagen. Liefert
+    :class:`src.ml.classifier.Suggestion`, beste zuerst.
+    """
+    from src.ml.classifier import Suggestion
+
+    ausser_pfad = Path(ausser) if ausser else None
+    treffer: dict[Path, list[int]] = {}  # Ordner -> [Anzahl, Punkte], in Reihenfolge des ersten Treffers
+    for doc in similar:
+        if not doc.folder:
+            continue
+        rel = year_adjusted_folder(doc.folder, year, root_folders) or doc.folder
+        path = resolve_relative_folder(rel, root_folders)
+        if path is None or path == ausser_pfad:
+            continue
+        zaehler = treffer.setdefault(path, [0, 0])
+        zaehler[0] += 1
+        zaehler[1] += doc.score
+    beste = sorted(treffer, key=lambda p: (-treffer[p][0], -treffer[p][1]))[:max(limit, 0)]
+    return [
+        Suggestion(
+            folder_path=path,
+            folder_name=path.name,
+            confidence=round(VERTRAUEN_AEHNLICHE - 0.05 * i, 2),
+            reason=tr("Ähnliche Dokumente liegen dort ({anzahl})").format(anzahl=treffer[path][0]),
+            relative_path=relative_folder(path, root_folders) or path.name,
+        )
+        for i, path in enumerate(beste)
+    ]
+
+
 # --- Prompt --------------------------------------------------------------------
 
 def describe_similar_for_prompt(

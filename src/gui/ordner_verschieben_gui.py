@@ -32,6 +32,8 @@ from src.i18n import tr
 logger = logging.getLogger("pdf_sortier_meister.ordner")
 
 STANDARD_PLATZHALTER = tr("Wählen Sie eine PDF aus für Vorschläge")
+# Issue #564: PDF ausgewaehlt, aber kein Vorschlag
+KEINE_VORSCHLAEGE_TEXT = tr("Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.")
 STANDARD_UEBERSCHRIFT = tr("Vorgeschlagene Ziele:")
 
 # Laufende Hintergrundjobs: die Python-Referenz muss bis zum Ende erhalten bleiben,
