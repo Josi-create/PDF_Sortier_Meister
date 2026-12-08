@@ -91,6 +91,17 @@ def ist_macos() -> bool:
     return sys.platform == "darwin"
 
 
+def pfad_schluessel(pfad: str) -> str:
+    """Schluessel, unter dem der Index einen Pfad intern fuehrt (Issue #575).
+
+    Windows und macOS unterscheiden Gross-/Kleinschreibung im Dateinamen nicht:
+    dort klein geschrieben, damit ``Brief.pdf`` und ``brief.pdf`` derselbe Eintrag
+    sind. Linux (und andere Unix-Systeme) unterscheiden sie: dort bleibt der Pfad
+    unveraendert, sonst haelt der Index vorhandene Dateien fuer verschwunden.
+    """
+    return pfad.lower() if sys.platform in ("win32", "darwin") else pfad
+
+
 def _home() -> Path:
     return Path.home()
 

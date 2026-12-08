@@ -138,12 +138,6 @@ def test_metadaten_aus_der_pdf_und_vorrang_von_pdfsm(tmp_path):
     assert idx.suche("", korrespondent="Telekom AG")["treffer"][0]["name"] == "rechnung.pdf"
 
 
-@pytest.mark.xfail(
-    sys.platform.startswith("linux"), strict=True,
-    reason="Echter Fehler unter Linux (Liste in Issue #434): Der Indexer prueft mit dem klein "
-           "geschriebenen Pfad, ob die Datei noch da ist. Linux unterscheidet Gross- und "
-           "Kleinschreibung, findet sie so nicht und loescht den Eintrag.",
-)
 def test_aufraeumen_behaelt_pdfsm_verwaltete_dokumente(tmp_path):
     ablage = tmp_path / "Ablage"
     ablage.mkdir()
@@ -160,6 +154,50 @@ def test_aufraeumen_behaelt_pdfsm_verwaltete_dokumente(tmp_path):
     fremd.unlink()
     assert Indexer(konfig, synchron=True).lauf() == 0
     assert idx.dokument_nach_pfad(str(fremd)) is None   # Datei weg -> Eintrag weg
+
+
+def test_pfad_schluessel_klein_nur_unter_windows_und_macos(monkeypatch):
+    """Issue #575: Windows/macOS wie bisher klein, Linux in echter Schreibweise."""
+    from src.search import plattform
+
+    for system, erwartet in (("win32", "/ablage/rechnung.pdf"), ("darwin", "/ablage/rechnung.pdf"),
+                             ("linux", "/Ablage/Rechnung.pdf")):
+        monkeypatch.setattr(sys, "platform", system)
+        assert plattform.pfad_schluessel("/Ablage/Rechnung.pdf") == erwartet
+
+
+def test_verwaltetes_dokument_mit_grossbuchstaben_bleibt_ueber_zwei_laeufe(tmp_path):
+    """Issue #575: ``Rechnung.pdf`` ausserhalb der Wurzeln bleibt samt Kategorie im Index (auch unter Linux)."""
+    ablage = tmp_path / "Ablage"
+    ablage.mkdir()
+    woanders = tmp_path / "Woanders"
+    woanders.mkdir()
+    h.pdf_mit_text(ablage / "a.pdf", ["Im Zielordner"])
+    datei = h.pdf_mit_text(woanders / "Rechnung.pdf", ["Rechnung von Max Mustermann"])
+    konfig = h.konfig_fuer(tmp_path, wurzeln=[str(ablage)])
+    idx = Suchindex(konfig)
+    assert idx.metadaten_setzen(str(datei), {"kategorie": "Rechnung"}, pdf_id="r1")
+    for _ in range(2):
+        assert Indexer(konfig, synchron=True).lauf() == 0
+        assert idx.dokument_nach_pfad(str(datei))["kategorie"] == "Rechnung"
+
+
+def test_kopie_mit_grossbuchstaben_ist_keine_verschiebung(tmp_path):
+    """Issue #575: Eine Kopie (gleiche Groesse und Aenderungszeit) laesst das Original samt Kategorie stehen."""
+    ablage = tmp_path / "Ablage"
+    (ablage / "Archiv").mkdir(parents=True)
+    original = h.pdf_mit_text(ablage / "Rechnung.pdf", ["Rechnung von Max Mustermann"])
+    konfig = h.konfig_fuer(tmp_path, wurzeln=[str(ablage)])
+    assert Indexer(konfig, synchron=True).lauf() == 0
+    idx = Suchindex(konfig)
+    assert idx.metadaten_setzen(str(original), {"kategorie": "Rechnung"}, pdf_id="r1")
+    kopie = ablage / "Archiv" / "Rechnung.pdf"
+    shutil.copy2(original, kopie)
+    assert Indexer(konfig, synchron=True).lauf() == 0
+    stat = _statistik(konfig)
+    assert stat.get("kopie") == 1 and not stat.get("verschoben")
+    assert idx.dokument_nach_pfad(str(original))["kategorie"] == "Rechnung"
+    assert idx.dokument_nach_pfad(str(kopie)) is not None
 
 
 # --------------------------------------------------------------------------- OCR-Cache nach Bildinhalt

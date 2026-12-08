@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben
+- **Suchindex unter Linux verliert keine Einträge mehr** (#575): Der Index führte Dateipfade intern
+  klein geschrieben. Unter Linux, wo `Rechnung.pdf` und `rechnung.pdf` verschiedene Dateien sind,
+  hielt er deshalb einsortierte Dokumente außerhalb der Suchordner für verschwunden und löschte
+  ihren Eintrag samt Kategorie, und eine Kopie konnte als Verschiebung gelten (Kategorie und Notiz
+  wanderten dann vom Original auf die Kopie). Unter Linux bleibt der Pfad jetzt in seiner echten
+  Schreibweise. Unter Windows und macOS ändert sich nichts.
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
   Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
