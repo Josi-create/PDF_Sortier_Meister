@@ -695,6 +695,10 @@ msgid "Die Datei gibt es schon"
 msgstr "The file already exists"
 
 #: src/core/similar_documents.py
+msgid "Ähnliche Dokumente liegen dort ({anzahl})"
+msgstr "Similar documents are stored there ({anzahl})"
+
+#: src/core/similar_documents.py
 msgid "KI: ähnliche Dokumente liegen dort"
 msgstr "AI: similar documents are stored there"
 
@@ -1852,6 +1856,10 @@ msgstr "One file is missing from the list: it was modified or removed since the 
 #: src/gui/doppelte_aufraeumen.py
 msgid "{anzahl} Dateien fehlen in der Liste: Sie wurden seit dem letzten Indexlauf geändert oder entfernt."
 msgstr "{anzahl} files are missing from the list: they were modified or removed since the last index run."
+
+#: src/gui/duplex_zusammensetzen.py
+msgid "_beidseitig"
+msgstr "_combined"
 
 #: src/gui/duplex_zusammensetzen.py
 msgid "Vorder- und Rückseiten zusammensetzen"
@@ -5211,6 +5219,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_verschieben_gui.py
+msgid "Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen."
+msgstr "No suggestions yet. They appear once you file documents."
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "📁 Ordner hierhin verschieben"
