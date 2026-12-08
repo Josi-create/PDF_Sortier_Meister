@@ -8,6 +8,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Behoben
+- **Vorder- und Rückseiten zusammensetzen: richtige Datei als Vorderseiten vorbelegt** (#563):
+  Bisher galt die Datei mit der älteren Änderungszeit als Vorderseiten. Hatte das Programm eine
+  der beiden Dateien vorher selbst neu gespeichert (z. B. nach der Texterkennung), kippte die
+  Vorbelegung, und es kam eine falsche Reihenfolge oder die Meldung „mehr Rückseiten als
+  Vorderseiten“ heraus. Jetzt zählt zuerst die Nummer im Namen (`scan_0052` vor `scan_0053`),
+  dann die Erstellzeit der Datei und erst zuletzt die Änderungszeit. Die Wahl lässt sich im Dialog
+  wie bisher umdrehen.
+- **Englische Oberfläche: Dateiname beim Zusammensetzen von Vorder- und Rückseiten** (#562):
+  Der Dialog schlug als Namen der neuen Datei z. B. `scan_0052_beidseitig.pdf` vor, mit einem
+  deutschen Wort im sonst englischen Programm. In der englischen Oberfläche heißt der Vorschlag
+  jetzt `scan_0052_combined.pdf`; deutsch bleibt `_beidseitig`.
 - **Suche zeigt nach dem Verschieben gleich den neuen Ort** (#553): Wurde eine Datei im Programm
   verschoben oder umbenannt, während gerade ein Indexlauf lief (vor allem der erste nach dem
   Einschalten der Suche), trug der Lauf sie danach noch unter dem alten Pfad ein oder zusätzlich als
