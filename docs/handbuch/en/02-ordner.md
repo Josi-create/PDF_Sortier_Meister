@@ -11,6 +11,10 @@ like a file manager.
   ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
   goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
   out.
+- **Delete an empty subfolder:** right-click the row › "🗑️ Delete folder (to the Recycle
+  Bin)", as in the folder tree on the right. This only works for folders that contain nothing at
+  all; otherwise the entry is greyed out. After a confirmation the folder goes to the Recycle
+  Bin, and `Ctrl+Z` brings it back.
 - **Tile size and order:** Above the tiles you find the folder name, the count and two
   selection boxes: one for the tile size (Small, Medium or Large as in Explorer), one for the
   order of the files. If the left column is narrow, the two selection boxes move to a second

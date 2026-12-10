@@ -111,6 +111,7 @@ class FolderTreeWidget(QWidget):
     move_here_requested = pyqtSignal(Path)  # Kontextmenue "Hierhin verschieben" (Issue #93)
     folder_renamed = pyqtSignal(Path, Path)  # Ordner umbenannt (alt, neu)
     status_message = pyqtSignal(str)  # Kurzinfo fuer die Statusleiste
+    folder_trashed = pyqtSignal(Path, str)  # leerer Ordner im Papierkorb: (Ordner, Pfad dort oder "")
     copy_here_requested = pyqtSignal(Path)  # Kontextmenue "Hierhin kopieren" (Issue #179)
     pdf_copy_dropped = pyqtSignal(list, Path)  # Strg+Drop: (Dateien, Ordner), Issue #179
     favorit_umschalten = pyqtSignal(Path)  # Favorit merken bzw. entfernen (Issue #114)
@@ -975,28 +976,34 @@ class FolderTreeWidget(QWidget):
             if parent is not None:
                 parent.sortChildren(0, Qt.SortOrder.AscendingOrder)
 
-    def _delete_folder(self, folder: Path):
-        """Legt einen leeren Ordner in den Papierkorb (nach Rueckfrage)."""
+    def _delete_folder(self, folder: Path) -> bool:
+        """Legt einen leeren Ordner in den Papierkorb (nach Rueckfrage).
+
+        Auch fuer die Ordnerzeilen links (Rechtsklick "Ordner löschen"); der Ordner
+        muss dafuer nicht im Baum stehen. Gibt True zurueck, wenn er weg ist, und
+        meldet ihn dann ueber ``folder_trashed`` (Rueckgaengig mit Strg+Z).
+        """
         folder = Path(folder)
         if not self._is_empty_dir(folder):
             QMessageBox.information(
                 self, tr("Ordner nicht leer"),
                 tr("Es können nur leere Ordner gelöscht werden."),
             )
-            return
+            return False
         answer = QMessageBox.question(
             self, tr("Ordner löschen"),
             tr("Leeren Ordner „{name}“ in den Papierkorb legen?").format(name=folder.name),
         )
         if answer != QMessageBox.StandardButton.Yes:
-            return
+            return False
         result = QFile.moveToTrash(str(folder))
         trashed = result[0] if isinstance(result, tuple) else bool(result)
+        im_papierkorb = (result[1] or "") if isinstance(result, tuple) and len(result) > 1 else ""
         if not trashed:
             QMessageBox.critical(
                 self, tr("Fehler"), tr("Ordner konnte nicht in den Papierkorb gelegt werden:\n{folder}").format(folder=folder)
             )
-            return
+            return False
         item = self._items.pop(folder, None)
         self._unloaded.discard(folder)
         if item is not None:
@@ -1008,6 +1015,8 @@ class FolderTreeWidget(QWidget):
         if self._selected_folder == folder:
             self._selected_folder = None
         self.status_message.emit(tr("🗑️ Ordner in den Papierkorb gelegt: {name}").format(name=folder.name))
+        self.folder_trashed.emit(folder, str(im_papierkorb))
+        return True
 
     def _open_in_explorer(self, folder_path: Path):
         """Öffnet den Ordner im Dateimanager des Systems."""

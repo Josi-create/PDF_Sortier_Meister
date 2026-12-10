@@ -14,6 +14,7 @@ oder kopiert); die Zeile laesst sich auch auf den Zielbaum ziehen.
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -47,6 +48,15 @@ from src.gui.pfad_aktionen import (
 from src.i18n import tr
 
 
+def _ist_leer(ordner: Path) -> bool:
+    """True, wenn der Ordner gar nichts enthaelt (auch keine versteckten Dateien)."""
+    try:
+        with os.scandir(ordner) as it:
+            return next(it, None) is None
+    except OSError:
+        return False
+
+
 class FolderTileWidget(QFrame):
     """Zeile fuer einen Ordner im Scan-Bereich (Issue #147).
 
@@ -67,6 +77,7 @@ class FolderTileWidget(QFrame):
     markieren_requested = pyqtSignal(Path)  # Rechtsklick: Ordner markieren, ohne umzuschalten (#196)
     ordner_ziel_gewaehlt = pyqtSignal(Path, Path, bool)  # (Ordner, Ziel, kopieren), Issue #196
     ordner_ziel_waehlen = pyqtSignal(Path, bool)  # Menue "Anderen Ordner wählen …" (Issue #196)
+    delete_requested = pyqtSignal(Path)  # Menue "Ordner löschen (in den Papierkorb)", nur leere Ordner
     zurueck_requested = pyqtSignal()  # Knopf "Zurück" in der ".."-Zeile (Issue #342)
 
     ROW_HEIGHT = 26  # feste Zeilenhoehe in Pixeln
@@ -325,6 +336,15 @@ class FolderTileWidget(QFrame):
             menu.addAction(tr("Aus Zielliste entfernen") if drin else tr("⭐ Als Zielordner merken")).triggered.connect(
                 lambda: self.target_toggle_requested.emit(self.folder_path)
             )
+            # wie im Zielordner-Baum (#93): nur leere Ordner, in den Papierkorb, mit Rueckfrage
+            loeschen = menu.addAction(tr("🗑️ Ordner löschen (in den Papierkorb)"))
+            if drin:
+                loeschen.setEnabled(False)
+                loeschen.setToolTip(tr("Zielordner zuerst aus der Zielliste entfernen"))
+            elif not _ist_leer(self.folder_path):
+                loeschen.setEnabled(False)
+                loeschen.setToolTip(tr("Nur leere Ordner können gelöscht werden"))
+            loeschen.triggered.connect(lambda: self.delete_requested.emit(self.folder_path))
             menu.addSeparator()
         open_action = menu.addAction(oeffnen_text())
         open_action.triggered.connect(self._open_in_file_manager)
