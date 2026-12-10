@@ -1,5 +1,5 @@
 """Issues #109/#110: Korrespondenten im Text wiederfinden, Kategorie-Auswahl."""
-from src.core.korrespondent_match import find_known_korrespondent
+from src.core.korrespondent_match import bekannter_statt_ki, find_known_korrespondent
 from src.core.metadata_choices import DEFAULT_CATEGORIES, category_choices, normalize_for_field, remember_category
 
 TEXT = (
@@ -31,6 +31,44 @@ def test_no_text_or_short_names_give_none():
     assert find_known_korrespondent("", [{"name": "Commerzbank"}]) is None
     assert find_known_korrespondent(TEXT, [{"name": "AG"}, {"name": ""}]) is None
     assert find_known_korrespondent(TEXT, []) is None
+
+
+RECHNUNG_1UND1 = (
+    "Übersicht\nIhre Sammelrechnung\n1&1 Telecom GmbH\nElgendorfer Str. 57\n56410 Montabaur\n"
+    "Rechnungsnummer: 151191641352\nBei Fragen: 1&1 Kundenservice 0721 96 00\n"
+    "1&1 Telecom GmbH · Hauptsitz Montabaur · Amtsgericht Montabaur · HRB 22331\n"
+    "Commerzbank AG · BLZ 500 400 00 · Konto 589 011 600 · IBAN DE97 5004 0000 0589 0116 00 · BIC COBADEFFXXX\n"
+)
+
+
+def test_bank_in_bankdaten_zeile_ist_kein_korrespondent():
+    """Die Hausbank des Absenders im Rechnungsfuss wurde als Korrespondent gesetzt (1&1-Rechnung -> "Commerzbank")."""
+    entries = [{"name": "Commerzbank", "aliases": []}]
+    assert find_known_korrespondent(RECHNUNG_1UND1, entries) is None
+    assert bekannter_statt_ki(RECHNUNG_1UND1, "1&1 Telecom GmbH", entries) is None
+    assert find_known_korrespondent("Bankverbindung: Commerzbank Münster\nKonto 123", entries) is None
+    # Ein Schreiben der Bank selbst nennt sie auch ausserhalb der Bankdaten
+    brief = "Commerzbank AG\nFiliale Münster\nIhr Depotauszug\nCommerzbank AG · BLZ 500 400 00 · IBAN DE97 5004"
+    assert find_known_korrespondent(brief, entries) == "Commerzbank"
+
+
+def test_ki_absender_im_text_schlaegt_blosse_erwaehnung():
+    text = "Elektro Meier GmbH\nRechnung 4711\n1 Stück Bosch Akkuschrauber 99,00 EUR\nZahlbar an die Commerzbank Münster"
+    entries = [{"name": "Commerzbank", "aliases": []}, {"name": "Bosch", "aliases": []}]
+    # ohne KI bleibt es beim Treffer aus dem Text
+    assert bekannter_statt_ki(text, None, entries) == "Commerzbank"
+    # die KI nennt den Absender, der im Dokument steht (auch ohne Rechtsform geschrieben)
+    assert bekannter_statt_ki(text, "Elektro Meier GmbH", entries) is None
+    assert bekannter_statt_ki(text, "Elektro  Meier", entries) is None
+    # der Name der KI steht nicht im Dokument: der bekannte Korrespondent gewinnt wie bisher
+    assert bekannter_statt_ki(text, "Testfirma GmbH", entries) == "Commerzbank"
+
+
+def test_schreibweise_des_nutzers_schlaegt_ki_schreibweise():
+    entries = [{"name": "1&1", "aliases": []}, {"name": "Stadtwerke München", "aliases": ["SWM"]}]
+    assert bekannter_statt_ki(RECHNUNG_1UND1, "1&1 Telecom GmbH", entries) == "1&1"
+    assert bekannter_statt_ki("SWM Rechnung der SWM Versorgungs GmbH", "SWM Versorgungs GmbH", entries) == "Stadtwerke München"
+    assert bekannter_statt_ki("", "1&1", entries) is None
 
 
 def test_category_choices_recent_first_then_db_then_defaults():

@@ -7,6 +7,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+- **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
+  des Absenders („Commerzbank AG · BLZ … · IBAN …“) und war diese Bank schon als Korrespondent bekannt,
+  ersetzte sie den richtigen KI-Vorschlag (z. B. „Commerzbank“ statt „1&1 Telecom GmbH“) und brachte
+  auch gleich ihre gelernte Kategorie und ihren MwSt-Satz mit. Namen in Zeilen mit Bankdaten zählen
+  jetzt nicht mehr. Nennt die KI einen anderen Absender, der selbst im Dokument steht, bleibt ihr
+  Vorschlag; ein bekannter Korrespondent ersetzt ihn nur noch, wenn er dieselbe Gegenpartei in der
+  eigenen Schreibweise ist oder der Name der KI im Dokument nicht vorkommt.
+
 ## [0.35.0] - 2026-12-08
 
 ### Neu

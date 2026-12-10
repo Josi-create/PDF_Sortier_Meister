@@ -849,8 +849,10 @@ class DetailPanel(QWidget):
                     break
 
             # Bekannter Korrespondent im Text (Issue #109): die vom Nutzer
-            # gelernte Schreibweise schlaegt den KI-Vorschlag
-            known = self._known_korrespondent(extracted_text)
+            # gelernte Schreibweise schlaegt den KI-Vorschlag - aber nicht, wenn
+            # die KI einen anderen Absender nennt, der selbst im Dokument steht
+            # (dann ist der bekannte Name nur erwaehnt, z. B. die Bank im Fuss)
+            known = self._known_korrespondent(extracted_text, self._metadata.get("korrespondent"))
             if known:
                 self._metadata["korrespondent"] = known
             elif self._metadata.get("korrespondent"):
@@ -1860,15 +1862,15 @@ class DetailPanel(QWidget):
             logger.debug(f"Kategorie nicht gemerkt: {e}")
         self._load_category_choices()
 
-    def _known_korrespondent(self, text: str) -> Optional[str]:
-        """Bekannter Korrespondent (Verwaltung), der im Dokumenttext vorkommt.
+    def _known_korrespondent(self, text: str, ki_name: Optional[str] = None) -> Optional[str]:
+        """Bekannter Korrespondent (Verwaltung), der im Dokumenttext vorkommt und den KI-Vorschlag ersetzen soll.
 
         Der Nutzer selbst und Formularverlage zaehlen nicht (Issue #160): ihr
         Name steht auf vielen Dokumenten, ohne die Gegenpartei zu sein.
         """
         if not text:
             return None
-        from src.core.korrespondent_match import find_known_korrespondent
+        from src.core.korrespondent_match import bekannter_statt_ki
         from src.core.korrespondenten import erkennbare_eintraege, owner_namen
 
         try:
@@ -1877,7 +1879,7 @@ class DetailPanel(QWidget):
             entries = erkennbare_eintraege(get_database().list_korrespondenten(), owner_namen(get_config()))
         except Exception:
             return None
-        return find_known_korrespondent(text, entries)
+        return bekannter_statt_ki(text, ki_name, entries)
 
     @staticmethod
     def _kanonisch(name: str) -> str:
