@@ -31,7 +31,6 @@ from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
-    QFrame,
     QGridLayout,
     QSizePolicy,
     QSplitter,
@@ -258,15 +257,12 @@ class DetailPanel(QWidget):
     notiz_speichern_requested = pyqtSignal(Path, str)
     # Issue #393: Knopf „In den Kalender“ - Termin (frist, titel, beschreibung, kennung) als .ics oeffnen
     frist_kalender_requested = pyqtSignal(dict)
-    # Welches Dokument die Vorschau gerade zeigt (Auswahl oder Chat-Quelle), None = keins.
-    # Der Chat links zeigt damit oben Name und Ordner an.
+    # Welches Dokument die Vorschau gerade zeigt, None = keins.
     vorschau_dokument_geaendert = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._current_pdf: Optional[Path] = None
-        # Issue #355: Hauptquelle einer Chat-Antwort, die die Vorschau statt der Auswahl zeigt
-        self._chat_quelle: Optional[Path] = None
         self._suggestions: list[RenameSuggestion] = []
         # Tatsaechlich angezeigte Liste (#99/#106): _suggestions + ein
         # Muster-Vorschlag je Vorlage, sortiert nach der gemerkten Rangfolge;
@@ -741,39 +737,10 @@ class DetailPanel(QWidget):
         # Markierten Text aus der Vorschau in ein Metadaten-Feld (Issue #109)
         self.preview.apply_text_requested.connect(self._on_preview_text_applied)
 
-        # Issue #355: Zeigt die Vorschau die Hauptquelle einer Chat-Antwort statt der
-        # ausgewaehlten PDF, steht darueber eine Leiste mit Knopf zurueck zur Auswahl
-        self.chat_quelle_leiste = QFrame()
-        self.chat_quelle_leiste.setObjectName("chatQuelleLeiste")
-        stil(self.chat_quelle_leiste,
-            "#chatQuelleLeiste { background-color: $blau_flaeche; border-radius: 3px; }"
-        )
-        leiste = QHBoxLayout(self.chat_quelle_leiste)
-        leiste.setContentsMargins(6, 3, 6, 3)
-        self.chat_quelle_label = QLabel()
-        # Lange Dateinamen werden abgeschnitten statt das Panel zu verbreitern (Tooltip: ganzer Pfad)
-        self.chat_quelle_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.chat_quelle_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        leiste.addWidget(self.chat_quelle_label, 1)
-        # Ordner der Quelle im Explorer/Finder zeigen (Datei markiert)
-        from src.gui.pfad_aktionen import zeigen_text
-        self.chat_quelle_ordner_btn = QPushButton("📂")
-        self.chat_quelle_ordner_btn.setToolTip(zeigen_text())
-        self.chat_quelle_ordner_btn.clicked.connect(self._chat_quelle_im_ordner_zeigen)
-        leiste.addWidget(self.chat_quelle_ordner_btn)
-        self.zurueck_zur_auswahl_btn = QPushButton(tr("Zurück zur ausgewählten PDF"))
-        self.zurueck_zur_auswahl_btn.setToolTip(
-            tr("Die Vorschau zeigt wieder die links ausgewählte PDF.")
-        )
-        self.zurueck_zur_auswahl_btn.clicked.connect(self.zurueck_zur_auswahl)
-        leiste.addWidget(self.zurueck_zur_auswahl_btn)
-        self.chat_quelle_leiste.hide()
-
         self.vorschau_bereich = QWidget()
         vorschau_layout = QVBoxLayout(self.vorschau_bereich)
         vorschau_layout.setContentsMargins(0, 0, 0, 0)
         vorschau_layout.setSpacing(2)
-        vorschau_layout.addWidget(self.chat_quelle_leiste)
         vorschau_layout.addWidget(self.preview, 1)
 
         self.splitter = QSplitter(Qt.Orientation.Vertical, self)
@@ -804,8 +771,6 @@ class DetailPanel(QWidget):
         # Schritte einzeln ins Log (ab 100 ms), damit ein langsamer Klick die Ursache nennt
         timer = StepTimer("Detail")
         self.notiz_sichern()  # Issue #382: die Notiz des bisherigen Dokuments geht nicht verloren
-        # Issue #355: Frische KI-Vorschlaege fuer dieselbe PDF verdraengen eine gezeigte Chat-Quelle nicht
-        vorschau_behalten = self._chat_quelle is not None and pdf_path == self._current_pdf
         self._current_pdf = pdf_path
         self._suggestions = suggestions or []
         self._detected_date = detected_date
@@ -813,10 +778,8 @@ class DetailPanel(QWidget):
         jahr = bezugsjahr(extracted_text or "")
         self._bezugsjahr = str(jahr) if jahr else ""
 
-        if not vorschau_behalten:
-            self._vorschau_laden(pdf_path)
-        # Header: Name und Ordner der ausgewaehlten PDF (nach der Vorschau, damit der
-        # Chat links das Dokument erfaehrt, das die Vorschau nun zeigt)
+        self._vorschau_laden(pdf_path)
+        # Header: Name und Ordner der ausgewaehlten PDF (nach der Vorschau)
         self.header_setzen(pdf_path)
         timer.step("vorschau")
 
@@ -1035,7 +998,6 @@ class DetailPanel(QWidget):
         self._auto_name = ""
         self._date_prev_iso = None
         self._date_invalid = False
-        self._chat_quelle_beenden()
         self.preview.clear()
         self.header_label.clear()
         self.header_label.setToolTip("")
@@ -1245,34 +1207,6 @@ class DetailPanel(QWidget):
         """Gibt den Pfad der aktuell angezeigten PDF zurück."""
         return self._current_pdf
 
-    # --- Hauptquelle einer Chat-Antwort in der Vorschau (Issue #355) --- #
-
-    def chat_quelle_zeigen(self, pfad: Path) -> None:
-        """Zeigt die Hauptquelle einer Chat-Antwort in der Vorschau; Auswahl und Felder bleiben.
-
-        Ist eine PDF ausgewaehlt, erscheint ueber der Vorschau eine Leiste mit dem Namen der
-        Quelle und dem Knopf "Zurück zur ausgewählten PDF". Ist die Quelle die Auswahl selbst,
-        zeigt die Vorschau einfach wieder die Auswahl.
-        """
-        pfad = Path(pfad)
-        if self._current_pdf is None:
-            self._chat_quelle_beenden()
-            self.preview.load_pdf(pfad)
-            self.vorschau_dokument_geaendert.emit(pfad)
-            return
-        if pfad == self._current_pdf:
-            self.zurueck_zur_auswahl()
-            return
-        self._chat_quelle = pfad
-        self.chat_quelle_label.setText(
-            tr("Quelle der Chat-Antwort: {name}").format(name=pfad.name)
-            + "\n" + tr("Liegt in: {ordner}").format(ordner=pfad.parent)
-        )
-        self.chat_quelle_label.setToolTip(str(pfad))
-        self.chat_quelle_leiste.show()
-        self.preview.load_pdf(pfad)
-        self.vorschau_dokument_geaendert.emit(pfad)
-
     def header_setzen(self, pdf_path: Path) -> None:
         """Kopfzeile oben in der Mitte: Name und Ordner der ausgewaehlten PDF.
 
@@ -1285,32 +1219,11 @@ class DetailPanel(QWidget):
             + "\n" + tr("Ordner: {ordner}").format(ordner=pdf_path.parent)
         )
         self.header_label.setToolTip(str(pdf_path))
-        if self._current_pdf is not None and self._chat_quelle is None:
-            self.vorschau_dokument_geaendert.emit(pdf_path)
-
-    def _chat_quelle_im_ordner_zeigen(self) -> None:
-        if self._chat_quelle is not None:
-            from src.gui.pfad_aktionen import im_dateimanager_zeigen
-            im_dateimanager_zeigen(self._chat_quelle)
-
-    def zeigt_chat_quelle(self) -> bool:
-        """Zeigt die Vorschau gerade eine Chat-Quelle statt der ausgewaehlten PDF?"""
-        return self._chat_quelle is not None
-
-    def zurueck_zur_auswahl(self) -> None:
-        """Knopf "Zurück zur ausgewählten PDF": die Vorschau zeigt wieder die Auswahl."""
-        self._chat_quelle_beenden()
         if self._current_pdf is not None:
-            self._vorschau_laden(self._current_pdf)
-            self.vorschau_dokument_geaendert.emit(self._current_pdf)
-
-    def _chat_quelle_beenden(self) -> None:
-        self._chat_quelle = None
-        self.chat_quelle_leiste.hide()
+            self.vorschau_dokument_geaendert.emit(pdf_path)
 
     def _vorschau_laden(self, pdf_path: Path):
         """Vorschau unten nachladen (Issue #74) - liest im Hintergrund."""
-        self._chat_quelle_beenden()  # Issue #355: eine neue Auswahl verdraengt die Chat-Quelle
         if ist_office_datei(pdf_path):
             self.preview.show_message(tr("Vorschau wird erstellt …"))
             self.office_preview_requested.emit(pdf_path)

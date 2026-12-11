@@ -117,7 +117,6 @@ def test_quelle_laesst_auswahl_in_sortieren_unberuehrt(fenster, tmp_path, monkey
     win.chat_view.beste_quelle.emit(str(quelle), 2)
     assert geladen_chat == [quelle]
     assert geladen_mitte == []
-    assert not win.detail_panel.zeigt_chat_quelle()
     assert win.selected_pdf == auswahl and win.detail_panel.get_current_pdf() == auswahl
 
 

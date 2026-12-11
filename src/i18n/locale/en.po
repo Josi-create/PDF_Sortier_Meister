@@ -1426,14 +1426,6 @@ msgid "Vorschau der ausgewählten PDF.\nDoppelklick auf die Seite oder „Groß�
 msgstr "Preview of the selected PDF.\nDouble-clicking the page or “Large” opens the large view."
 
 #: src/gui/detail_panel.py
-msgid "Zurück zur ausgewählten PDF"
-msgstr "Back to the selected PDF"
-
-#: src/gui/detail_panel.py
-msgid "Die Vorschau zeigt wieder die links ausgewählte PDF."
-msgstr "The preview shows the PDF selected on the left again."
-
-#: src/gui/detail_panel.py
 #: src/gui/rename_dialog.py
 msgid "Metadaten (gelernt + am Dokument notiert)"
 msgstr "Metadata (learned + kept with the document)"
@@ -1491,14 +1483,6 @@ msgstr "Add to calendar"
 #: src/gui/detail_panel.py
 msgid "Erzeugt einen ganztägigen Termin am Tag der Frist mit Erinnerung am Vortag (Datei .ics)\nund öffnet ihn im Kalenderprogramm dieses Rechners, z. B. Outlook, Apple Kalender\noder Thunderbird. Dort bestätigen Sie den Termin."
 msgstr "Creates an all-day event on the deadline date with a reminder the day before (.ics file)\nand opens it in this computer's calendar app, e.g. Outlook, Apple Calendar\nor Thunderbird, where you confirm the event."
-
-#: src/gui/detail_panel.py
-msgid "Quelle der Chat-Antwort: {name}"
-msgstr "Source of the chat answer: {name}"
-
-#: src/gui/detail_panel.py
-msgid "Liegt in: {ordner}"
-msgstr "Located in: {ordner}"
 
 #: src/gui/detail_panel.py
 msgid "Original: {name}"
