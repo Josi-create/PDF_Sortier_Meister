@@ -12,7 +12,9 @@ you clicked it first.
 ## AI assistant (LLM)
 
 Provider, model and API key, consent for cloud providers and the length of the text excerpt. The
-chat can have a model of its own. More in the chapter [AI providers](06-ki.md).
+chat can have a model of its own. If you switch providers, the model you last used with that
+provider is selected again, even after a restart. More in the chapter
+[AI providers](06-ki.md).
 
 ## Personal data
 

@@ -17,7 +17,10 @@ mit den Seiten 1, 3, 5 und eine mit 6, 4, 2. Markiere genau diese zwei PDFs und 
 **Rechtsklick › „Vorder- und Rückseiten zusammensetzen…“**. Das Fenster zeigt die Seiten in der
 neuen Reihenfolge und fragt:
 
-- **Welche Datei enthält die Vorderseiten?** Vorbelegt ist die ältere der beiden.
+- **Welche Datei enthält die Vorderseiten?** Vorbelegt ist die zuerst gescannte: die mit der
+  kleineren Nummer im Namen (`scan_0052` vor `scan_0053`), sonst die zuerst angelegte Datei.
+  Stimmt das nicht, wählst du die andere. Als Namen der neuen Datei schlägt das Fenster den
+  Namen der Vorderseiten-Datei mit dem Zusatz `_beidseitig` vor.
 - **„Rückseiten wurden in umgekehrter Reihenfolge gescannt“:** Der Haken ist gesetzt, das ist der
   übliche Fall beim gewendeten Stapel. Nimm ihn heraus, wenn die Rückseiten in derselben
   Reihenfolge wie die Vorderseiten gescannt wurden.

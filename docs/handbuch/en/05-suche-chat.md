@@ -91,9 +91,13 @@ Mails appear in the result list of the "Search" tab as well.
 
 ## Chat about your own documents
 
-The **"Chat"** tab on the left answers questions with the AI you have set up. Ask in plain words,
-e.g. "How much did I pay for electricity in 2025?". The chat searches the same index, cites with
-page numbers, and the sources are clickable.
+The **"Chat"** tab at the top, next to "Sort" and "Search", answers questions with the AI you
+have set up: the conversation on the left, on the right the preview of the document it is
+about. `Ctrl+J` (**View › Chat ("Chat" tab)**) opens it from anywhere and puts the cursor in the
+input field. Coming from "Sort", the selected PDF becomes the reference; coming from "Search",
+the highlighted hit, if it is a PDF. Ask in plain words, e.g. "How much did I pay for
+electricity in 2025?". The chat searches the same index, cites with page numbers, and the
+sources are clickable: the preview on the right jumps to the passage.
 
 - The selected PDF is the reference: contract, meter and customer numbers from it bring in linked
   documents (statement, contract, mails).

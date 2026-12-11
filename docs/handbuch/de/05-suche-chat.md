@@ -90,9 +90,13 @@ Auch Mails stehen in der Trefferliste des Reiters „Suche“.
 
 ## Chat über die eigenen Dokumente
 
-Der Reiter **„Chat“** links beantwortet Fragen mit der eingerichteten KI. Frag in normalen
-Worten, z. B. „Was habe ich 2025 für Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit
-Seitenangabe, und die Quellen sind anklickbar.
+Der Reiter **„Chat“** oben neben „Sortieren“ und „Suche“ beantwortet Fragen mit der
+eingerichteten KI: links das Gespräch, rechts die Vorschau des Dokuments, um das es geht.
+`Strg+J` (**Ansicht › Chat (Reiter „Chat“)**) öffnet ihn von überall und setzt den Cursor ins
+Eingabefeld. Kommst du aus „Sortieren“, wird die ausgewählte PDF zum Bezug, aus „Suche“ der
+markierte Treffer, wenn er eine PDF ist. Frag in normalen Worten, z. B. „Was habe ich 2025 für
+Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit Seitenangabe, und die Quellen sind
+anklickbar: Die Vorschau rechts springt auf die Fundstelle.
 
 - Die gewählte PDF ist der Bezug: Vertrags-, Zähler- und Kundennummern daraus holen verknüpfte
   Unterlagen (Abrechnung, Vertrag, Mails) dazu.

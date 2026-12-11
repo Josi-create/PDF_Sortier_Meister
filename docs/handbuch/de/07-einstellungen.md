@@ -13,8 +13,9 @@ vorher angeklickt hast.
 ## KI-Assistent (LLM)
 
 Anbieter, Modell und API-Schlüssel, die Einwilligung für Cloud-Anbieter und die Länge des
-Textauszugs. Für den Chat lässt sich ein eigenes Modell wählen. Mehr dazu im Kapitel
-[KI-Anbieter](06-ki.md).
+Textauszugs. Für den Chat lässt sich ein eigenes Modell wählen. Wechselst du den Anbieter, ist
+wieder das Modell gewählt, das du bei diesem Anbieter zuletzt hattest, auch nach einem
+Neustart. Mehr dazu im Kapitel [KI-Anbieter](06-ki.md).
 
 ## Persönliche Daten
 

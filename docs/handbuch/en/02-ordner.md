@@ -14,7 +14,7 @@ like a file manager.
 - **Delete an empty subfolder:** right-click the row › "🗑️ Delete folder (to the Recycle
   Bin)", as in the folder tree on the right. This only works for folders that contain nothing at
   all; otherwise the entry is greyed out. After a confirmation the folder goes to the Recycle
-  Bin, and `Ctrl+Z` brings it back.
+  Bin, and `Ctrl+Z` brings it back, also after deleting in the folder tree.
 - **Tile size and order:** Above the tiles you find the folder name, the count and two
   selection boxes: one for the tile size (Small, Medium or Large as in Explorer), one for the
   order of the files. If the left column is narrow, the two selection boxes move to a second
@@ -49,6 +49,13 @@ a folder moves the selected PDF there.
   below it; a folder above it such as `Archive 2015` stays as it is. If the target folder itself
   is a year folder such as `Taxes 2025`, creating `Taxes 2026/Receipts` also adds `Taxes 2026`
   to the target folders right away.
+- **Suggestions from the start:** If PDFSM has not learned anything for a document yet, e.g. right
+  after setting it up with an archive that is already filled, it suggests up to two folders where
+  similar documents are already stored ("Similar documents are stored there (…)"). This also
+  works without AI. If the document belongs to another year, PDFSM takes the matching year
+  folder if it exists. These suggestions come after the learned ones and those of the AI. If
+  there is no suggestion at all, it says "No suggestions yet. They appear once you file
+  documents."
 - **Subfolders of a suggestion:** right-click a suggestion tile › "Subfolders" lists the
   subfolders of this target. Clicking one of them moves the selected file straight there. At the
   bottom, "New subfolder…" creates a folder and puts the selected file into it. If nothing is
@@ -62,7 +69,10 @@ a folder moves the selected PDF there.
 - **Search folders:** In the field "Search folders (e.g. Cert*) or enter a path" above the folder
   tree, type part of a folder name. A full path works too, and so does a network path such as
   `\\server\share\…`. Below it you can click through its subfolders; if it is not yet under your
-  target folders, the line with ➕ adds it.
+  target folders, the line with ➕ adds it. PDFSM checks a network path in the background after
+  you pause typing for a second; meanwhile it says "Checking network path …", and the window
+  stays usable. A NAS that first has to wake up gets up to 15 seconds. If it does not answer, it
+  says "Network drive unreachable".
 - **Network drives:** The scan folder and target folders may be on a network drive (`Z:\`) or a
   share (`\\server\share`); you add them like any other folder. If the drive is not responding,
   PDFSM waits only briefly instead of freezing. The target folder stays in the list and is shown
@@ -116,6 +126,13 @@ PDFSM recognises files with exactly the same content, even if their names differ
   are added by every full index run in the step "Completing checksums"; an older index therefore
   finds all duplicate PDFs only after a full run. Files that are only online in the cloud are
   not downloaded for this.
+- **Second scan of the same sheet:** In the window for the whole archive, the identical files
+  are followed by the section "Probably duplicates (second scan)". It lists PDFs that are not
+  exactly identical but whose text in the search index matches by at least 90 %, with the
+  percentage for each group. Only PDFs with the same number of pages and enough text are
+  compared; nothing is read again for this. "Tick all but the oldest in each group" leaves these
+  files out: look at them first (double-click shows the file in the file manager) and tick them
+  yourself.
 - In both windows, tick the files that should go to the Recycle Bin; "Tick all but the oldest in
   each group" does this in one go. At least one file of each group stays. Before deleting, PDFSM
   checks every ticked file once more; `Ctrl+Z` brings them back.

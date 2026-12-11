@@ -16,6 +16,7 @@ On the Mac, use `Cmd` instead of `Ctrl`.
 | `Alt+←` | Back |
 | `Ctrl+F` | Cursor into the "Search:" field at the top (leads to the "Search" tab) |
 | `Ctrl+Shift+F` | Open the "Search" tab |
+| `Ctrl+J` | Open the "Chat" tab, cursor in the input field |
 | `Ctrl+Q` | Quit |
 
 Next: [Frequently asked questions and problems](09-fragen.md)

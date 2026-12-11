@@ -13,7 +13,7 @@ einen Dateimanager.
 - **Leeren Unterordner löschen:** Rechtsklick auf die Zeile › „🗑️ Ordner löschen (in den
   Papierkorb)“, wie im Ordnerbaum rechts. Das geht nur bei Ordnern, in denen gar nichts liegt;
   sonst ist der Eintrag grau. Nach einer Rückfrage landet der Ordner im Papierkorb, `Strg+Z`
-  holt ihn zurück.
+  holt ihn zurück, auch nach dem Löschen im Ordnerbaum.
 - **Kachelgröße und Reihenfolge:** Über den Kacheln stehen der Ordnername, die Anzahl und zwei
   Auswahlfelder: eines für die Kachelgröße (Klein, Mittel oder Groß wie im Explorer), eines für
   die Reihenfolge der Dateien. Ist die linke Spalte schmal, stehen die beiden Auswahlfelder in
@@ -49,6 +49,12 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
   Zielordner und darunter; ein Ordner darüber wie `Archiv 2015` bleibt, wie er ist. Ist der
   Zielordner selbst ein Jahresordner wie `Steuer 2025`, kommt beim Anlegen von
   `Steuer 2026/Belege` auch `Steuer 2026` gleich zu den Zielordnern.
+- **Vorschläge von Anfang an:** Hat PDFSM für ein Dokument noch nichts gelernt, etwa gleich nach
+  dem Einrichten mit einer schon gefüllten Ablage, schlägt es bis zu zwei Ordner vor, in denen
+  ähnliche Dokumente schon liegen („Ähnliche Dokumente liegen dort (…)“). Das geht auch ohne KI.
+  Gehört das Dokument in ein anderes Jahr, nimmt PDFSM den passenden Jahresordner, wenn es ihn
+  gibt. Diese Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen
+  Vorschlag, steht dort „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“
 - **Unterordner eines Vorschlags:** Rechtsklick auf eine Vorschlagskachel › „Unterordner“ zeigt
   die Unterordner dieses Ziels. Ein Klick auf einen davon verschiebt die gewählte Datei direkt
   dorthin. Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die gewählte Datei
@@ -62,7 +68,10 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Ordner suchen:** Im Feld „Ordner suchen (z. B. Zeugn*) oder Pfad eingeben“ über dem
   Ordnerbaum tippst du einen Teil des Ordnernamens. Ein ganzer Pfad geht auch, ebenso ein
   Netzwerkpfad wie `\\server\freigabe\…`. Darunter lassen sich seine Unterordner durchklicken;
-  liegt er noch nicht unter deinen Zielordnern, nimmt ihn die Zeile mit ➕ auf.
+  liegt er noch nicht unter deinen Zielordnern, nimmt ihn die Zeile mit ➕ auf. Einen
+  Netzwerkpfad prüft PDFSM nach einer Sekunde Tipp-Pause im Hintergrund; so lange steht dort
+  „Prüfe Netzwerkpfad …“, und das Fenster bleibt bedienbar. Ein NAS, das erst aufwachen muss, hat
+  bis zu 15 Sekunden Zeit. Antwortet es nicht, steht dort „Netzlaufwerk nicht erreichbar“.
 - **Netzlaufwerke:** Scan-Ordner und Zielordner dürfen auf einem Netzlaufwerk (`Z:\`) oder einer
   Freigabe (`\\server\freigabe`) liegen; du trägst sie ein wie jeden anderen Ordner. Antwortet
   das Laufwerk gerade nicht, wartet PDFSM nur kurz, statt stehen zu bleiben. Der Zielordner
@@ -120,6 +129,13 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
   vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
   findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der
   Cloud liegen, lädt PDFSM dafür nicht herunter.
+- **Zweiter Scan desselben Blatts:** Im Fenster für die ganze Ablage folgt auf die gleichen
+  Dateien der Abschnitt „Wahrscheinlich doppelt (zweiter Scan)“. Dort stehen PDFs, die nicht
+  genau gleich sind, deren Text im Suchindex aber zu mindestens 90 % übereinstimmt, je Gruppe
+  mit der Prozentzahl. Verglichen werden nur PDFs mit gleicher Seitenzahl und genug Text; neu
+  gelesen wird dafür nichts. Diese Dateien markiert „Je Gruppe alle außer der ältesten markieren“
+  nicht: Sieh sie dir vorher an (ein Doppelklick zeigt die Datei im Dateimanager) und setze die
+  Haken selbst.
 - In beiden Fenstern setzt du Haken bei den Dateien, die in den Papierkorb sollen; „Je Gruppe
   alle außer der ältesten markieren“ erledigt das auf einmal. Von jeder Gruppe bleibt mindestens
   eine Datei. Vor dem Löschen prüft PDFSM jede markierte Datei noch einmal; `Strg+Z` holt sie
