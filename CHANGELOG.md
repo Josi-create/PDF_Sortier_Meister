@@ -23,6 +23,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Vorschlag; ein bekannter Korrespondent ersetzt ihn nur noch, wenn er dieselbe Gegenpartei in der
   eigenen Schreibweise ist oder der Name der KI im Dokument nicht vorkommt.
 
+### Entfernt
+- **Leiste „Quelle der Chat-Antwort“ mit „Zurück zur ausgewählten PDF“** (#576): Seit der Chat
+  einen eigenen Reiter mit eigener Vorschau hat (0.35.0), erschien diese Leiste in „Sortieren“
+  nicht mehr. Ihr Programmcode und der Satz dazu im Handbuch sind jetzt entfernt; an der
+  Bedienung ändert sich nichts.
+
 ## [0.35.0] - 2026-12-08
 
 ### Neu

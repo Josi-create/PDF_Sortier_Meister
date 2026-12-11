@@ -97,8 +97,6 @@ Seitenangabe, und die Quellen sind anklickbar.
 - Die gewählte PDF ist der Bezug: Vertrags-, Zähler- und Kundennummern daraus holen verknüpfte
   Unterlagen (Abrechnung, Vertrag, Mails) dazu.
 - Oben im Chat steht, welches Dokument die Vorschau gerade zeigt und in welchem Ordner es liegt.
-- Zeigt die Vorschau in der Mitte die Quelle einer Antwort, steht darüber deren Ordner
-  („Liegt in: …“). „Zurück zur ausgewählten PDF“ zeigt wieder die links gewählte PDF.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
