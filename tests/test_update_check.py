@@ -71,8 +71,32 @@ def test_expected_asset_name_macos(arch, expected):
     assert uc.expected_asset_name("darwin", arch) == expected
 
 
+@pytest.mark.parametrize("arch, expected", [
+    ("x86_64", "PDF_Sortier_Meister-x86_64.AppImage"),
+    ("AMD64", "PDF_Sortier_Meister-x86_64.AppImage"),
+    ("aarch64", "PDF_Sortier_Meister-aarch64.AppImage"),
+    ("arm64", "PDF_Sortier_Meister-aarch64.AppImage"),
+])
+def test_expected_asset_name_linux(arch, expected):
+    # Name wie in build_linux.sh (Issue #421)
+    assert uc.expected_asset_name("linux", arch) == expected
+
+
 def test_expected_asset_name_unknown_platform():
-    assert uc.expected_asset_name("linux") is None
+    assert uc.expected_asset_name("freebsd") is None
+
+
+def test_pick_download_linux_appimage():
+    rel = _release(assets=[
+        {"name": "PDF_Sortier_Meister_Setup.exe",
+         "browser_download_url": "https://dl/Setup.exe"},
+        {"name": "PDF_Sortier_Meister-x86_64.AppImage",
+         "browser_download_url": "https://dl/x86_64.AppImage"},
+    ])
+    assert uc.pick_download(rel, "linux", "x86_64") == (
+        "https://dl/x86_64.AppImage", "PDF_Sortier_Meister-x86_64.AppImage")
+    # Fuer ARM gibt es (noch) kein AppImage -> Release-Seite
+    assert uc.pick_download(rel, "linux", "aarch64") == (rel["html_url"], "")
 
 
 def _release(tag="v0.19.0", assets=None, **extra):
@@ -103,7 +127,9 @@ def test_pick_download_falls_back_to_release_page():
     # Intel-DMG fehlt im Release -> Release-Seite
     assert uc.pick_download(rel, "darwin", "x86_64") == (rel["html_url"], "")
     # Unbekannte Plattform -> Release-Seite
-    assert uc.pick_download(rel, "linux") == (rel["html_url"], "")
+    assert uc.pick_download(rel, "freebsd") == (rel["html_url"], "")
+    # Linux-AppImage fehlt im Release -> Release-Seite
+    assert uc.pick_download(rel, "linux", "x86_64") == (rel["html_url"], "")
     # Auch ohne html_url gibt es einen brauchbaren Link
     assert uc.pick_download({"assets": []}, "win32") == (uc.RELEASES_PAGE_URL, "")
 

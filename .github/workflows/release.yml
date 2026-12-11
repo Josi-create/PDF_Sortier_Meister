@@ -1,11 +1,13 @@
 name: Release-Builds
 
-# Baut bei einem Versions-Tag (v*) die Release-Assets fuer Windows und
-# macOS (arm64 + x86_64) und haengt sie an ein Draft-Release. Der
+# Baut bei einem Versions-Tag (v*) die Release-Assets fuer Windows,
+# macOS (arm64 + x86_64) und Linux (AppImage x86_64, #421) und haengt sie
+# an ein Draft-Release. Der
 # bisherige manuelle Release-Flow (release/vX.Y.Z-Branch -> Tag) bleibt -
 # nur der Asset-Bau ist automatisiert.
 #
-# workflow_dispatch baut nur die Artefakte (zum Testen), ohne Release.
+# workflow_dispatch baut nur die Artefakte (zum Testen), ohne Release:
+# Der Job "release" laeuft nur bei einem Tag v* (Bedingung unten).
 #
 # Benoetigte Secrets fuer signierte macOS-Builds (ohne sie entsteht ein
 # unsignierter Build):
@@ -135,9 +137,20 @@ jobs:
           path: dist/installer/PDF_Sortier_Meister-macos-${{ matrix.arch }}.dmg
           if-no-files-found: error
 
+  # Linux: derselbe Bau wie im Linux-Probebau (inkl. Rauchtests von Ordner und
+  # AppImage), damit beide nicht auseinanderlaufen.
+  build-linux:
+    uses: ./.github/workflows/linux-probebau.yml
+
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-windows, build-macos]
+    # Nur bei einem Tag v*. Linux ist neu und wenig erprobt: Scheitert nur der
+    # Linux-Bau, entsteht das Release trotzdem (ohne AppImage); Windows und
+    # macOS muessen wie bisher gelingen.
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') && !cancelled()
+      && needs.build-windows.result == 'success'
+      && needs.build-macos.result == 'success'
+    needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -151,7 +164,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           draft: true
-          files: assets/*
+          # Nur die Pakete; das Linux-Artifact enthaelt zusaetzlich das
+          # tar.gz und ein Bildschirmfoto aus dem Probebau, die nicht ins Release gehoeren.
+          files: |
+            assets/*.exe
+            assets/*.zip
+            assets/*.dmg
+            assets/*.AppImage
           # Hinweis auf die SmartScreen-Warnung steht in jeder Release-Beschreibung
           # oben (solange die Programme nicht signiert sind, #163). Die Release-Notes
           # kommen von Hand darunter, siehe docs/RELEASE_CHECKLISTE.md.
@@ -169,5 +188,7 @@ jobs:
             > Der Grund: Das Programm ist noch nicht signiert (siehe #163). Windows kennt deshalb den Herausgeber nicht. Der Quellcode ist öffentlich einsehbar.
             >
             > **English:** Windows shows **“Windows protected your PC”** when you start the setup file. Click **“More info”**, then **“Run anyway”**. The program is not code-signed yet (see #163).
+
+            **Linux (neu, wenig erprobt / new, little tested):** `PDF_Sortier_Meister-x86_64.AppImage` herunterladen, ausführbar machen (`chmod +x`), starten. Tesseract über die Paketverwaltung installieren (z. B. `sudo apt install tesseract-ocr tesseract-ocr-deu`). / Download, make executable, run; install Tesseract with your package manager.
 
             <!-- Release-Notes hier darunter einfuegen (Neu / Behoben / Fuer Beta-Tester) -->
