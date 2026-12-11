@@ -106,6 +106,7 @@ def test_ordnerkachel_menue(qtbot, tmp_path, gezeigt, is_parent):
             "📁 Ordner verschieben nach …", "📁 Ordner kopieren nach …",
             "📄 PDF hierhin kopieren", "➡ PDF hierhin verschieben",
             "🌳 Rechts im Baum zeigen", "⭐ Als Zielordner merken",
+            "🗑️ Ordner löschen (in den Papierkorb)",  # wie im Zielordner-Baum (#93)
         ] + erwartet
     assert _texte(menu) == erwartet
 

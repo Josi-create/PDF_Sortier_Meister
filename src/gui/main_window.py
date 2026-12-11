@@ -1222,6 +1222,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_tree.move_here_requested.connect(self.on_tree_folder_selected)  # Issue #93
         self.folder_tree.folder_renamed.connect(self.on_tree_folder_renamed)
         self.folder_tree.status_message.connect(lambda t: self.statusbar.showMessage(t, 8000))
+        self.folder_tree.folder_trashed.connect(self.on_ordner_in_papierkorb)  # Ordner löschen, Strg+Z
         self.folder_tree.has_pdf_selection = lambda: bool(
             self.selected_pdf or self.selected_pdfs or self._markierter_ordner is not None
         )
@@ -5399,6 +5400,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             original_wegraeumen.rueckgaengig(self, entry)
         elif entry_type == "ordner":  # Issue #196: ganzer Ordner verschoben/kopiert
             self._undo_ordner(entry)
+        elif entry_type == "ordner_geloescht":  # leerer Ordner im Papierkorb
+            self._undo_ordner_geloescht(entry)
         else:
             self._undo_move(entry)
 

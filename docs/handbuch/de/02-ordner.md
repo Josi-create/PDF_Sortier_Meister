@@ -10,6 +10,10 @@ einen Dateimanager.
 - **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
   „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
   Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
+- **Leeren Unterordner löschen:** Rechtsklick auf die Zeile › „🗑️ Ordner löschen (in den
+  Papierkorb)“, wie im Ordnerbaum rechts. Das geht nur bei Ordnern, in denen gar nichts liegt;
+  sonst ist der Eintrag grau. Nach einer Rückfrage landet der Ordner im Papierkorb, `Strg+Z`
+  holt ihn zurück.
 - **Kachelgröße und Reihenfolge:** Über den Kacheln stehen der Ordnername, die Anzahl und zwei
   Auswahlfelder: eines für die Kachelgröße (Klein, Mittel oder Groß wie im Explorer), eines für
   die Reihenfolge der Dateien. Ist die linke Spalte schmal, stehen die beiden Auswahlfelder in

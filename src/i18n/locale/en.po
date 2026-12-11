@@ -2323,6 +2323,21 @@ msgid "⭐ Als Zielordner merken"
 msgstr "⭐ Remember as target folder"
 
 #: src/gui/folder_tile.py
+#: src/gui/folder_tree_widget.py
+msgid "🗑️ Ordner löschen (in den Papierkorb)"
+msgstr "🗑️ Delete folder (to the Recycle Bin)"
+
+#: src/gui/folder_tile.py
+#: src/gui/folder_tree_widget.py
+msgid "Zielordner zuerst aus der Zielliste entfernen"
+msgstr "Remove target folders from the target list first"
+
+#: src/gui/folder_tile.py
+#: src/gui/folder_tree_widget.py
+msgid "Nur leere Ordner können gelöscht werden"
+msgstr "Only empty folders can be deleted"
+
+#: src/gui/folder_tile.py
 msgid "(noch keine Vorschläge)"
 msgstr "(no suggestions yet)"
 
@@ -2422,18 +2437,6 @@ msgstr "➕ Create new subfolder"
 #: src/gui/folder_tree_widget.py
 msgid "✏️ Ordner umbenennen"
 msgstr "✏️ Rename folder"
-
-#: src/gui/folder_tree_widget.py
-msgid "🗑️ Ordner löschen (in den Papierkorb)"
-msgstr "🗑️ Delete folder (to the Recycle Bin)"
-
-#: src/gui/folder_tree_widget.py
-msgid "Zielordner zuerst aus der Zielliste entfernen"
-msgstr "Remove target folders from the target list first"
-
-#: src/gui/folder_tree_widget.py
-msgid "Nur leere Ordner können gelöscht werden"
-msgstr "Only empty folders can be deleted"
 
 #: src/gui/folder_tree_widget.py
 msgid "❌ Aus Zielliste entfernen"
@@ -2630,6 +2633,33 @@ msgstr "copy"
 #: src/gui/hierhin_kopieren.py
 msgid "verschieben"
 msgstr "move"
+
+#: src/gui/hierhin_kopieren.py
+msgid "Ordner {name} gelöscht"
+msgstr "Folder {name} deleted"
+
+#: src/gui/hierhin_kopieren.py
+#: src/gui/main_window.py
+#: src/gui/stapel_ablage.py
+msgid "Rückgängig nicht möglich"
+msgstr "Undo not possible"
+
+#: src/gui/hierhin_kopieren.py
+msgid "Am ursprünglichen Ort existiert bereits '{name}'."
+msgstr "'{name}' already exists in the original location."
+
+#: src/gui/hierhin_kopieren.py
+#: src/gui/main_window.py
+msgid "Rückgängig fehlgeschlagen"
+msgstr "Undo failed"
+
+#: src/gui/hierhin_kopieren.py
+#: src/gui/main_window.py
+#: src/gui/ordner_verschieben_gui.py
+#: src/gui/original_wegraeumen.py
+#: src/gui/seiten_bearbeiten.py
+msgid "Rückgängig: {description}"
+msgstr "Undone: {description}"
 
 #: src/gui/hierhin_kopieren.py
 msgid "Name des neuen Ordners in „{name}“:"
@@ -4101,13 +4131,6 @@ msgid "Stapeln konnte nicht rückgängig gemacht werden:\n{e}"
 msgstr "Stacking could not be undone:\n{e}"
 
 #: src/gui/main_window.py
-#: src/gui/ordner_verschieben_gui.py
-#: src/gui/original_wegraeumen.py
-#: src/gui/seiten_bearbeiten.py
-msgid "Rückgängig: {description}"
-msgstr "Undone: {description}"
-
-#: src/gui/main_window.py
 #: src/gui/seiten_bearbeiten.py
 msgid "{name}: Die Datei ist geöffnet oder gesperrt."
 msgstr "{name}: The file is open or locked."
@@ -4219,11 +4242,6 @@ msgid "Keine Aktion zum Rückgängig machen"
 msgstr "No action to undo"
 
 #: src/gui/main_window.py
-#: src/gui/stapel_ablage.py
-msgid "Rückgängig nicht möglich"
-msgstr "Undo not possible"
-
-#: src/gui/main_window.py
 msgid "'{name}' ist nicht mehr im Papierkorb.\n\nMöglicherweise wurde der Papierkorb geleert oder die Datei wiederhergestellt."
 msgstr "'{name}' is no longer in the Recycle Bin.\n\nThe Recycle Bin may have been emptied or the file restored."
 
@@ -4231,10 +4249,6 @@ msgstr "'{name}' is no longer in the Recycle Bin.\n\nThe Recycle Bin may have be
 #: src/gui/original_wegraeumen.py
 msgid "Am ursprünglichen Ort existiert bereits eine Datei '{name}'."
 msgstr "A file '{name}' already exists in the original location."
-
-#: src/gui/main_window.py
-msgid "Rückgängig fehlgeschlagen"
-msgstr "Undo failed"
 
 #: src/gui/main_window.py
 msgid "Die Datei '{name}' wurde nicht gefunden.\n\nMöglicherweise wurde sie bereits manuell umbenannt oder gelöscht."
