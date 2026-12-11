@@ -24,9 +24,12 @@ GITHUB_REPO = "Josi-create/PDF_Sortier_Meister"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE_URL = f"https://github.com/{GITHUB_REPO}/releases/latest"
 
-# Feste Asset-Namen aus dem Release-Workflow (installer.iss / build.sh)
+# Feste Asset-Namen aus dem Release-Workflow (installer.iss / build.sh /
+# build_linux.sh). Unter Linux wird bisher nur x86_64 gebaut; fuer andere
+# Architekturen fehlt das Asset und der Hinweis fuehrt auf die Release-Seite.
 WINDOWS_ASSET = "PDF_Sortier_Meister_Setup.exe"
 MACOS_ASSET_TEMPLATE = "PDF_Sortier_Meister-macos-{arch}.dmg"
+LINUX_ASSET_TEMPLATE = "PDF_Sortier_Meister-{arch}.AppImage"
 
 DEFAULT_TIMEOUT = 3.0
 
@@ -80,6 +83,12 @@ def expected_asset_name(platform_name: str | None = None,
         arch = (arch or platform.machine() or "").lower()
         arch = "arm64" if arch in ("arm64", "aarch64") else "x86_64"
         return MACOS_ASSET_TEMPLATE.format(arch=arch)
+    if platform_name.startswith("linux"):
+        arch = (arch or platform.machine() or "").lower()
+        arch = {"amd64": "x86_64", "x64": "x86_64", "arm64": "aarch64"}.get(arch, arch)
+        if not arch:
+            return None
+        return LINUX_ASSET_TEMPLATE.format(arch=arch)
     return None
 
 

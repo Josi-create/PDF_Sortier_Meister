@@ -13,6 +13,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
   Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
   zurück, jetzt auch nach dem Löschen im Baum.
+- **Linux-Paket (AppImage, neu und wenig erprobt)** (#421): Zu jeder neuen Version gibt es ab
+  jetzt auch eine Linux-Datei `PDF_Sortier_Meister-x86_64.AppImage` zum Herunterladen (ausführbar
+  machen und starten). Tesseract für die Texterkennung kommt über die Paketverwaltung, z. B.
+  `sudo apt install tesseract-ocr tesseract-ocr-deu`. Der Hinweis auf eine neue Version nennt
+  unter Linux diese Datei.
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
