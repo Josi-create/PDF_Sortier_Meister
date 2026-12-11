@@ -35,11 +35,12 @@ You can run the wizard again at any time via **Tools › Setup wizard...**.
 
 ## The main window
 
-At the top there are two tabs: **"Sort"** and **"Search"** (full-text search, see
-[Search, mails and chat](05-suche-chat.md)). The "Sort" tab has three columns:
+At the top there are three tabs: **"Sort"**, **"Search"** (full-text search) and **"Chat"**
+(questions to the AI; both see [Search, mails and chat](05-suche-chat.md)). The "Sort" tab has
+three columns:
 
-- **Left:** the files of the scan folder as tiles. Above them the tabs **"PDFs"**, **"Chat"**
-  and **"Correspondents"**.
+- **Left:** the files of the scan folder as tiles. Above them the tabs **"PDFs"** and
+  **"Correspondents"**.
 - **Middle:** the selected PDF: at the top its name and the folder it is in, plus the suggested
   file name, the metadata and the preview.
 - **Right:** the target folders: "Suggested targets" as green tiles at the top, the folder tree
@@ -48,6 +49,8 @@ At the top there are two tabs: **"Sort"** and **"Search"** (full-text search, se
 **Help › Getting started** shows the short guide to this workflow again. **Help › Manual**
 (`F1`) opens this manual. With **Help › Question about the program…** the chat answers questions
 about using the program from the manual (see [Search, mails and chat](05-suche-chat.md)).
+**Help › About PDF Sortmeister** also shows the preview image of the music video "Sort It,
+Meister"; clicking it opens the video on YouTube in your browser.
 
 ## The workflow in three steps
 

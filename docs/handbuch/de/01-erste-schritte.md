@@ -35,11 +35,12 @@ Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent...
 
 ## Das Hauptfenster
 
-Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsuche, siehe
-[Suche, Mails und Chat](05-suche-chat.md)). Der Reiter „Sortieren“ hat drei Spalten:
+Oben stehen drei Reiter: **„Sortieren“**, **„Suche“** (die Volltextsuche) und **„Chat“**
+(Fragen an die KI; beide siehe [Suche, Mails und Chat](05-suche-chat.md)). Der Reiter
+„Sortieren“ hat drei Spalten:
 
-- **Links** die Dateien des Scan-Ordners als Kacheln. Darüber die Reiter **„PDFs“**, **„Chat“**
-  und **„Korrespondenten“**.
+- **Links** die Dateien des Scan-Ordners als Kacheln. Darüber die Reiter **„PDFs“** und
+  **„Korrespondenten“**.
 - **In der Mitte** die gewählte PDF: oben ihr Name und der Ordner, in dem sie liegt, dazu der
   vorgeschlagene Dateiname, die Metadaten und die Vorschau.
 - **Rechts** die Zielordner: oben „Vorgeschlagene Ziele“ als grüne Kacheln, darunter der
@@ -48,6 +49,8 @@ Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsu
 **Hilfe › Erste Schritte** zeigt die Kurzanleitung zu diesem Ablauf noch einmal. **Hilfe ›
 Handbuch** (`F1`) öffnet dieses Handbuch. Mit **Hilfe › Frage zum Programm…** beantwortet der Chat
 Fragen zur Bedienung aus dem Handbuch (siehe [Suche, Mails und Chat](05-suche-chat.md)).
+**Hilfe › Über PDF Sortier Meister** zeigt auch das Vorschaubild des Musikvideos „Sort It,
+Meister“; ein Klick darauf öffnet das Video bei YouTube im Browser.
 
 ## Der Ablauf in drei Schritten
 

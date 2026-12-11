@@ -17,7 +17,10 @@ with pages 1, 3, 5 and one with 6, 4, 2. Select exactly these two PDFs and choos
 **right-click › "Combine front and back pages…"**. The window shows the pages in the new order
 and asks:
 
-- **Which file contains the front pages?** The older of the two is preselected.
+- **Which file contains the front pages?** The one scanned first is preselected: the one with
+  the lower number in its name (`scan_0052` before `scan_0053`), otherwise the file created
+  first. If that is wrong, choose the other one. As the name of the new file, the window
+  suggests the name of the front-pages file with `_combined` added.
 - **"Back pages were scanned in reverse order":** the box is ticked, which is the usual case for
   a pile that was turned over. Untick it if the back pages were scanned in the same order as the
   front pages.
