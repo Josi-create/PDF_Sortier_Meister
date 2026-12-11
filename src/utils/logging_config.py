@@ -17,6 +17,7 @@ from src.utils.platform_paths import get_app_data_dir
 
 # Globale Logger-Instanz
 _logger: logging.Logger | None = None
+_start_gemeldet = False
 
 # API-Schluessel (OpenAI ``sk-...``, ``sk-proj-...``, OpenRouter ``sk-or-...``,
 # Anthropic ``sk-ant-...``) tauchen gekuerzt in Fehlermeldungen der Anbieter
@@ -104,8 +105,15 @@ def setup_logging(
         file_handler.setFormatter(detailed_format)
         logger.addHandler(file_handler)
 
-        # Erste Log-Nachricht mit Startzeit
-        logger.info(f"=== PDF Sortier Meister gestartet ===")
+        # Erste Log-Nachricht mit Startzeit, nur einmal je Programmstart.
+        # Ein Modul, das beim Import schon ``get_logger()`` ruft, richtet das
+        # Protokoll vor ``main()`` ein; main() richtet es dann neu ein. Frueher
+        # stand dadurch "gestartet" zweimal im Protokoll, auf frischem Windows
+        # rund 40 s auseinander, und sah aus wie zwei Starts (Issue #546).
+        global _start_gemeldet
+        if not _start_gemeldet:
+            _start_gemeldet = True
+            logger.info(f"=== PDF Sortier Meister gestartet ===")
         logger.debug(f"Log-Datei: {log_file}")
 
     _logger = logger

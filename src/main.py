@@ -62,6 +62,10 @@ from PyQt6.QtWidgets import QApplication, QSplashScreen
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QIcon
 
+# Issue #546: Zwischenzeit nach Qt, damit das Protokoll zeigt, ob die Zeit beim
+# Laden von Qt oder beim Laden der eigenen Programmteile vergeht.
+_QT_GELADEN = time.monotonic() - _START
+
 from src.gui.main_window import MainWindow
 from src.gui.setup_wizard import SetupWizard
 from src.utils.config import get_config
@@ -160,6 +164,7 @@ def main():
     setup_logging()
     logger = get_logger("main")
     logger.info(f"Version {__version__}")
+    logger.info(f"Start: Qt geladen nach {_QT_GELADEN:.1f} s")
     _startzeit(logger, "Programmteile geladen")
 
     # Zertifikate ueber das Betriebssystem pruefen (Issue #551): Auf frischem

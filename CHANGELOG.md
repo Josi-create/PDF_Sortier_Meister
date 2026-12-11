@@ -22,6 +22,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   jetzt nicht mehr. Nennt die KI einen anderen Absender, der selbst im Dokument steht, bleibt ihr
   Vorschlag; ein bekannter Korrespondent ersetzt ihn nur noch, wenn er dieselbe Gegenpartei in der
   eigenen Schreibweise ist oder der Name der KI im Dokument nicht vorkommt.
+- **Schnellerer erster Start auf frischem Windows** (#546): Das Programm lädt beim Start die
+  Rechenbibliotheken für das Entzerren von Fotos (NumPy, SciPy) nicht mehr mit, sondern erst beim
+  ersten Entzerren. Beim Start werden damit etwa halb so viele Programmbibliotheken geöffnet, die
+  Windows Defender beim allerersten Start einzeln prüft. Außerdem steht „gestartet“ nur noch einmal
+  im Protokoll (der zweite Eintrag war kein zweiter Start), und das Protokoll nennt zusätzlich, wann
+  Qt geladen war.
 
 ## [0.35.0] - 2026-12-08
 
