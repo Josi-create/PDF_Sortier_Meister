@@ -339,6 +339,14 @@ def test_known_korrespondent_in_text_beats_ki_suggestion(qtbot, monkeypatch, tmp
                   detected_date="2024-01-31")
     assert panel.get_metadata()["korrespondent"] == "Testfirma GmbH"
 
+    # Die Hausbank des Absenders im Rechnungsfuss ist nur erwaehnt: der Absender der KI bleibt,
+    # auch wenn die Bank ausserhalb der Bankdaten-Zeile noch einmal genannt wird
+    panel.set_pdf(pdf_path=pdf, suggestions=[_ki_suggestion()],
+                  extracted_text="Testfirma GmbH\nRechnung 4711\nZahlbar an die Coba\n"
+                                 "Commerzbank AG · BLZ 500 400 00 · IBAN DE97 5004 0000 0589 0116 00",
+                  keywords=["rechnung"], detected_date="2024-01-31")
+    assert panel.get_metadata()["korrespondent"] == "Testfirma GmbH"
+
 
 def test_wiedererkennen_ohne_nutzer_und_formularverlag_und_alias_160(qtbot, monkeypatch, tmp_path):
     """Issue #160: "Haus & Grund" im Formularkopf und der eigene Name setzen sich nicht selbst;
