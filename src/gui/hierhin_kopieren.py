@@ -332,6 +332,58 @@ class HierhinKopierenMixin:
         zeile.show_in_tree_requested.connect(self.on_show_in_tree_requested)
         zeile.target_toggle_requested.connect(self.on_target_toggle_requested)
         zeile.ziel_pruefer = lambda p: Path(p) in self.config.get_target_folders()
+        zeile.delete_requested.connect(self.folder_tree._delete_folder)  # wie im Baum, meldet folder_trashed
+
+    def on_ordner_in_papierkorb(self, ordner: Path, im_papierkorb: str = "") -> None:
+        """Ein leerer Ordner liegt jetzt im Papierkorb (Baum oder Ordnerzeile): Zeile weg, Strg+Z merken."""
+        ordner = Path(ordner)
+        weg = [k for k in self.folder_tiles if not k.is_parent and k.folder_path == ordner]
+        if weg:
+            for kachel in weg:
+                self.folder_rows_layout.removeWidget(kachel)
+                if hasattr(kachel, "cleanup"):
+                    kachel.cleanup()
+                kachel.hide()
+                kachel.deleteLater()
+            self.folder_tiles = [k for k in self.folder_tiles if k not in weg]
+            self._place_folder_rows()
+            self._ordner_markierung_anwenden()  # markierter Ordner weg -> Markierung weg (#196)
+        self._invalidate_folder_caches()
+        self._push_undo({
+            "type": "ordner_geloescht",
+            "ordner": ordner,
+            "papierkorb": im_papierkorb or None,
+            "description": tr("Ordner {name} gelöscht").format(name=ordner.name),
+        })
+
+    def _undo_ordner_geloescht(self, entry: dict) -> None:
+        """Strg+Z nach "Ordner löschen": aus dem Papierkorb zurueck, sonst leer neu anlegen."""
+        import shutil
+
+        ordner = Path(entry["ordner"])
+        self._undo_stack.pop()
+        self._update_undo_ui()
+        if ordner.exists():
+            QMessageBox.warning(
+                self, tr("Rückgängig nicht möglich"),
+                tr("Am ursprünglichen Ort existiert bereits '{name}'.").format(name=ordner.name),
+            )
+            return
+        papierkorb = Path(entry["papierkorb"]) if entry.get("papierkorb") else None
+        try:
+            ordner.parent.mkdir(parents=True, exist_ok=True)
+            if papierkorb is not None and papierkorb.is_dir():
+                shutil.move(str(papierkorb), str(ordner))
+            else:
+                ordner.mkdir()  # der Ordner war leer: neu anlegen ist dasselbe
+        except OSError as e:
+            QMessageBox.warning(self, tr("Rückgängig fehlgeschlagen"), f"{ordner.name}:\n{e}")
+            return
+        self.folder_tree.add_folder_incremental(ordner)
+        self._invalidate_folder_caches()
+        self.statusbar.showMessage(tr("Rückgängig: {description}").format(description=entry["description"]), 3000)
+        if self.file_manager.scan_folder is not None and Path(self.file_manager.scan_folder) == ordner.parent:
+            self.load_pdfs()  # Ordnerzeile wieder zeigen
 
     def verbinde_zielkachel(self, kachel) -> None:
         """Zusatzeintraege einer bestehenden Vorschlagskachel (Issue #427)."""

@@ -7,6 +7,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- **Ordner löschen auch in den Ordnerzeilen links:** Der Rechtsklick auf einen Unterordner
+  über den Kacheln hat jetzt „🗑️ Ordner löschen (in den Papierkorb)“, wie bisher nur der
+  Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
+  Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
+  zurück, jetzt auch nach dem Löschen im Baum.
+
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
   des Absenders („Commerzbank AG · BLZ … · IBAN …“) und war diese Bank schon als Korrespondent bekannt,
