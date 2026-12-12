@@ -20,6 +20,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Zeile lässt sich abwählen. „Ablegen“ verschiebt und benennt alle angehakten Dateien wie beim
   Verschieben mehrerer Dateien, ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist
   gelb umrandet: dort entscheidet man wie bisher selbst (#591).
+- **Wo liegt das Papier-Original?** Neues Feld „Original“ im Detail-Panel, z. B. „Ordner 7, Keller“
+  (#593). Es wird am Dokument notiert wie die übrigen Angaben; beim Tippen erscheinen die zuletzt
+  benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
+  Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
+  setzen; vorgeschlagen ist der zuletzt benutzte.
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung

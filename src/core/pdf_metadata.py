@@ -54,6 +54,9 @@ class PDFMetadata:
     # (eine entfernte Frist nimmt ihren Text mit). Beim Lesen: None = keine.
     frist: Optional[str] = None
     frist_text: Optional[str] = None
+    # Standort des Papier-Originals (Issue #593), z. B. "Ordner 7, Keller". Beim Schreiben:
+    # None = der der Datei bleibt, "" = entfernen. Beim Lesen: None = keiner.
+    standort: Optional[str] = None
 
     def has_any_data(self) -> bool:
         """Prüft ob mindestens ein Feld gesetzt ist."""
@@ -64,7 +67,7 @@ class PDFMetadata:
             self.iban, self.waehrung, self.mwst_satz,
             self.steuerlich_absetzbar, self.einheit,
         ]) or any(wert is not None for wert in (
-            self.schlagwoerter, self.notiz, self.frist, self.frist_text))
+            self.schlagwoerter, self.notiz, self.frist, self.frist_text, self.standort))
 
     def to_dict(self) -> dict:
         """Gibt alle gesetzten Felder als Dictionary zurück."""
@@ -74,7 +77,7 @@ class PDFMetadata:
             "korrespondent", "buchungsdatum", "steuerjahr",
             "betrag", "betrag_netto", "betrag_brutto", "iban",
             "waehrung", "mwst_satz", "steuerlich_absetzbar", "einheit", "notiz",
-            "frist", "frist_text",
+            "frist", "frist_text", "standort",
         ]:
             value = getattr(self, field_name)
             if value:
@@ -280,6 +283,14 @@ def _write_custom_fields(pdf, metadata: PDFMetadata):
         elif "/FristText" in info:
             del info["/FristText"]
 
+    # Standort des Papier-Originals (Issue #593): wie die Notiz
+    if metadata.standort is not None:
+        standort = " ".join(str(metadata.standort).split())
+        if standort:
+            info["/StandortOriginal"] = standort
+        elif "/StandortOriginal" in info:
+            del info["/StandortOriginal"]
+
     pdf.docinfo = info
 
 
@@ -304,6 +315,7 @@ def _read_custom_fields(pdf, metadata: PDFMetadata):
         "/Notiz": "notiz",  # Issue #298
         "/Frist": "frist",  # Issue #393
         "/FristText": "frist_text",
+        "/StandortOriginal": "standort",  # Issue #593
     }
 
     for pdf_key, attr_name in field_mapping.items():

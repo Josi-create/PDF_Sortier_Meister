@@ -13,10 +13,14 @@ from typing import Optional
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import (
+    QCheckBox,
+    QCompleter,
     QDialog,
     QDialogButtonBox,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -31,10 +35,16 @@ NAME_BLEIBT = tr("(Name bleibt)")
 
 
 class StapelDialog(QDialog):
-    """Rueckfrage mit der Liste alt -> neu; ``wahl`` ist danach UMBENENNEN, NUR_VERSCHIEBEN oder None."""
+    """Rueckfrage mit der Liste alt -> neu; ``wahl`` ist danach UMBENENNEN, NUR_VERSCHIEBEN oder None.
+
+    Mit ``standort`` (Issue #593, ``{"vorschlag": str, "liste": [str]}``) steht unter der Liste
+    "Standort des Originals für alle setzen"; nach dem Schliessen steht in ``standort["wert"]``
+    der eingegebene Standort oder None (nicht gesetzt bzw. abgebrochen).
+    """
 
     def __init__(self, titel: str, text: str, zeilen: list[tuple[str, Optional[str]]],
-                 ja_text: str, nur_text: Optional[str] = None, parent=None):
+                 ja_text: str, nur_text: Optional[str] = None, parent=None,
+                 standort: Optional[dict] = None):
         super().__init__(parent)
         self.setWindowTitle(titel)
         self.wahl: Optional[str] = None
@@ -65,6 +75,28 @@ class StapelDialog(QDialog):
         self.liste.setColumnWidth(0, min(self.liste.columnWidth(0) + 16, 320))
         layout.addWidget(self.liste)
 
+        self._standort = standort
+        self.standort_check: Optional[QCheckBox] = None
+        self.standort_edit: Optional[QLineEdit] = None
+        if standort is not None:
+            standort["wert"] = None
+            zeile = QHBoxLayout()
+            self.standort_check = QCheckBox(tr("Standort des Originals für alle setzen:"))
+            self.standort_check.setToolTip(tr(
+                "Wo die Papier-Originale dieser Dokumente liegen, z. B. „Ordner 7, Keller“. Wird an "
+                "jedem Dokument notiert, auch bei „Nur verschieben“; die Suche kann danach filtern."))
+            self.standort_edit = QLineEdit(str(standort.get("vorschlag") or ""))
+            self.standort_edit.setPlaceholderText(tr("z. B. Ordner 7, Keller"))
+            vorschlaege = QCompleter(list(standort.get("liste") or []), self.standort_edit)
+            vorschlaege.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+            vorschlaege.setFilterMode(Qt.MatchFlag.MatchContains)
+            self.standort_edit.setCompleter(vorschlaege)
+            # Wer etwas eintippt, will den Standort setzen
+            self.standort_edit.textEdited.connect(lambda t: self.standort_check.setChecked(bool(t.strip())))
+            zeile.addWidget(self.standort_check)
+            zeile.addWidget(self.standort_edit, 1)
+            layout.addLayout(zeile)
+
         knoepfe = QDialogButtonBox()
         self.ja_knopf = knoepfe.addButton(ja_text, QDialogButtonBox.ButtonRole.AcceptRole)
         self.ja_knopf.setDefault(True)
@@ -87,13 +119,18 @@ class StapelDialog(QDialog):
 
     def _waehle(self, wahl: str):
         self.wahl = wahl
+        if self._standort is not None and self.standort_check.isChecked():
+            self._standort["wert"] = " ".join(self.standort_edit.text().split()) or None
         self.accept()
 
 
 def frage(parent, titel: str, text: str, zeilen: list[tuple[str, Optional[str]]],
-          ja_text: str, nur_text: Optional[str]) -> Optional[str]:
-    """Zeigt den :class:`StapelDialog` modal und gibt die Wahl zurueck (None = Abbrechen)."""
-    dialog = StapelDialog(titel, text, zeilen, ja_text, nur_text, parent)
+          ja_text: str, nur_text: Optional[str], standort: Optional[dict] = None) -> Optional[str]:
+    """Zeigt den :class:`StapelDialog` modal und gibt die Wahl zurueck (None = Abbrechen).
+
+    ``standort`` siehe :class:`StapelDialog` (Issue #593); der Standort steht danach in ``standort["wert"]``.
+    """
+    dialog = StapelDialog(titel, text, zeilen, ja_text, nur_text, parent, standort=standort)
     dialog.exec()
     wahl = dialog.wahl
     dialog.deleteLater()
