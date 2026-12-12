@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QCompleter,
     QFrame,
     QGridLayout,
     QSizePolicy,
@@ -43,6 +44,7 @@ logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 from src.core import datum_eingabe
 from src.core import fristen
 from src.core import schlagwoerter as schlagwort_regeln
+from src.core import standort_original
 from src.core.document_date import bezugsjahr, is_iso_date, parse_user_date
 from src.gui.farben import css, melder, qfarbe, stil
 from src.gui.mausrad_schutz import mausrad_schuetzen
@@ -509,6 +511,7 @@ class DetailPanel(QWidget):
             ("iban", "IBAN"),
             ("einheit", tr("Einheit")),  # Issue #257
             ("steuerlich_absetzbar", tr("Absetzbar")),  # Issue #511
+            ("standort", tr("Original")),  # Issue #593: wo das Papier-Original liegt
             ("frist", tr("Frist")),  # Issue #393: eigene Zeile mit Text und Knopf, nur bei eingeschaltetem Schalter
             ("schlagwoerter", tr("Schlagwörter")),  # Issue #231
             ("description", tr("Zusammenfassung")),
@@ -544,6 +547,10 @@ class DetailPanel(QWidget):
                 tr("Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt den\n"
                 "Bruttobetrag bei „ja“ unter „Summe absetzbar“, bei „teilweise“ in einer eigenen Spalte.")
             ),
+            "standort": (
+                tr("Wo das Papier-Original aufbewahrt wird, z. B. „Ordner 7, Keller“.\n"
+                "Die Suche kann danach filtern. Beim Tippen erscheinen die zuletzt benutzten Orte.")
+            ),
             "frist": (
                 tr("Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\n"
                 "Die KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\n"
@@ -564,8 +571,8 @@ class DetailPanel(QWidget):
 
         # Zweispaltig, damit unten mehr Platz fuer die PDF-Vorschau bleibt:
         # Datum|Steuerjahr, Kategorie|Korrespondent, Netto|Brutto, Waehrung|MwSt,
-        # IBAN|Einheit, Absetzbar (Issue #511), Frist (Issue #393, volle Breite); Schlagwoerter und Zusammenfassung
-        # laufen ueber die volle Breite.
+        # IBAN|Einheit, Absetzbar (Issue #511)|Original (Issue #593), Frist (Issue #393, volle Breite);
+        # Schlagwoerter und Zusammenfassung laufen ueber die volle Breite.
         grid = QGridLayout()
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(3)
@@ -611,6 +618,12 @@ class DetailPanel(QWidget):
                     input_field = QLineEdit()
                 input_field.setPlaceholderText(f"{field_label}...")
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
+                if field_key == "standort":
+                    input_field.setPlaceholderText(tr("z. B. Ordner 7, Keller"))
+                    self._standort_completer = QCompleter([], input_field)
+                    self._standort_completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+                    self._standort_completer.setFilterMode(Qt.MatchFlag.MatchContains)
+                    input_field.setCompleter(self._standort_completer)
                 if field_key == "buchungsdatum":
                     input_field.setPlaceholderText(tr("z. B. 3.5.24"))
                     # Vor dem allgemeinen textChanged-Handler: Steuerjahr nachziehen
@@ -651,6 +664,7 @@ class DetailPanel(QWidget):
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
         metadata_layout.addLayout(grid)
+        self._load_standort_choices()
         self._frist_zeigen(fristen.aktiv())
 
         # Buttons: KI + Speichern
@@ -1198,8 +1212,11 @@ class DetailPanel(QWidget):
         return self._frist_aktiv and bool(self._saved_metadata_snapshot.get("frist"))
 
     def mit_frist_leerung(self, metadata: dict) -> dict:
-        """Metadaten zum Speichern: eine geleerte Frist bzw. ihr geleerter Text als ``""`` (= entfernen)."""
+        """Metadaten zum Speichern: eine geleerte Frist bzw. ihr geleerter Text als ``""`` (= entfernen),
+        ebenso ein geleerter Standort des Originals (Issue #593)."""
         metadata = dict(metadata or {})
+        if "standort" not in metadata and self._saved_metadata_snapshot.get("standort"):
+            metadata["standort"] = ""
         if not self._frist_aktiv:
             return metadata
         if "frist" not in metadata:
@@ -1370,6 +1387,7 @@ class DetailPanel(QWidget):
             "description": pdf_meta.description,
             "schlagwoerter": pdf_meta.schlagwoerter,
             "notiz": pdf_meta.notiz,  # Issue #298
+            "standort": pdf_meta.standort,  # Issue #593
         }
         if self._frist_aktiv:  # Issue #393
             field_map["frist"] = pdf_meta.frist
@@ -1419,6 +1437,7 @@ class DetailPanel(QWidget):
         self._show_saved_schlagwoerter()
         self._remember_category()
         self._remember_schlagwoerter()
+        self._remember_standort()
         self._refresh_save_btn()
 
     def _on_metadata_user_edit(self, *args):
@@ -1861,6 +1880,31 @@ class DetailPanel(QWidget):
         except Exception as e:  # noqa: BLE001 - Komfort, kein Muss
             logger.debug(f"Kategorie nicht gemerkt: {e}")
         self._load_category_choices()
+
+    def _load_standort_choices(self):
+        """Vorschlagsliste "Original" (Issue #593): die zuletzt benutzten Standorte."""
+        completer = getattr(self, "_standort_completer", None)
+        if completer is None:
+            return
+        try:
+            from src.utils.config import get_config
+            eintraege = standort_original.liste(get_config())
+        except Exception:  # noqa: BLE001 - Komfort, kein Muss
+            eintraege = []
+        from PyQt6.QtCore import QStringListModel
+        completer.setModel(QStringListModel(eintraege, completer))
+
+    def _remember_standort(self):
+        """Den gerade gespeicherten Standort des Originals nach vorn in die Vorschlagsliste."""
+        wert = self.get_metadata().get("standort", "")
+        if not wert:
+            return
+        try:
+            from src.utils.config import get_config
+            standort_original.merken(get_config(), wert)
+        except Exception as e:  # noqa: BLE001 - Komfort, kein Muss
+            logger.debug(f"Standort nicht gemerkt: {e}")
+        self._load_standort_choices()
 
     def _known_korrespondent(self, text: str, ki_name: Optional[str] = None) -> Optional[str]:
         """Bekannter Korrespondent (Verwaltung), der im Dokumenttext vorkommt und den KI-Vorschlag ersetzen soll.

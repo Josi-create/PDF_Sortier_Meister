@@ -1307,6 +1307,10 @@ msgid "Absetzbar"
 msgstr "Deductible"
 
 #: src/gui/detail_panel.py
+msgid "Original"
+msgstr "Original"
+
+#: src/gui/detail_panel.py
 msgid "Schlagwörter"
 msgstr "Tags"
 
@@ -1360,6 +1364,10 @@ msgid "Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt 
 msgstr "Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\nunder “Deductible total” for “yes”, and in a separate column for “partly”."
 
 #: src/gui/detail_panel.py
+msgid "Wo das Papier-Original aufbewahrt wird, z. B. „Ordner 7, Keller“.\nDie Suche kann danach filtern. Beim Tippen erscheinen die zuletzt benutzten Orte."
+msgstr "Where the paper original is kept, e.g. “Binder 7, basement”.\nSearch can filter by it. While typing, the places used most recently appear."
+
+#: src/gui/detail_panel.py
 msgid "Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\nDie KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\nFrei eintippen wie beim Datum (15.12.26); gespeichert wird JJJJ-MM-TT."
 msgstr "Date by which this document requires action, e.g. payment or objection.\nThe AI fills it in if it appears as a date in the document; it does not calculate deadlines.\nEnter freely like a date (15.12.26); saved as YYYY-MM-DD."
 
@@ -1382,6 +1390,11 @@ msgstr "Your own note, e.g. “Original is with the tax advisor”"
 #: src/gui/detail_panel.py
 msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
+
+#: src/gui/detail_panel.py
+#: src/gui/stapel_rueckfrage.py
+msgid "z. B. Ordner 7, Keller"
+msgstr "e.g. Binder 7, basement"
 
 #: src/gui/detail_panel.py
 msgid "z. B. 3.5.24"
@@ -6172,6 +6185,10 @@ msgid "Frist {frist}"
 msgstr "Deadline {frist}"
 
 #: src/gui/search_view.py
+msgid "Original: {standort}"
+msgstr "Original: {standort}"
+
+#: src/gui/search_view.py
 msgid "Blatt {seite}"
 msgstr "Sheet {seite}"
 
@@ -6413,6 +6430,14 @@ msgstr "Deadline in the next {tage} days"
 #: src/gui/search_view.py
 msgid "Nur Dokumente zeigen, deren Frist von heute bis in {tage} Tagen abläuft;\nohne Suchbegriff steht die nächste Frist oben."
 msgstr "Show only documents whose deadline expires between today and {tage} days from now;\nwithout a search query, the earliest deadline appears first."
+
+#: src/gui/search_view.py
+msgid "Original:"
+msgstr "Original:"
+
+#: src/gui/search_view.py
+msgid "Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"
+msgstr "Only show documents whose paper original is kept at this place"
 
 #: src/gui/search_view.py
 #: src/search/static/index.html
@@ -9148,6 +9173,14 @@ msgstr "Before"
 #: src/gui/stapel_rueckfrage.py
 msgid "Neu"
 msgstr "New"
+
+#: src/gui/stapel_rueckfrage.py
+msgid "Standort des Originals für alle setzen:"
+msgstr "Set location of the originals for all:"
+
+#: src/gui/stapel_rueckfrage.py
+msgid "Wo die Papier-Originale dieser Dokumente liegen, z. B. „Ordner 7, Keller“. Wird an jedem Dokument notiert, auch bei „Nur verschieben“; die Suche kann danach filtern."
+msgstr "Where the paper originals of these documents are kept, e.g. “Binder 7, basement”. Noted on every document, also with “Move only”; search can filter by it."
 
 #: src/gui/stapel_rueckfrage.py
 msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
