@@ -266,6 +266,11 @@ class HierhinKopierenMixin:
             except Exception as e:  # noqa: BLE001 - Lernen ist Zusatz, die Ablage ist schon erfolgt
                 print(f"Einheit nicht gelernt: {e}")
 
+        # Issue #593: der Standort des Originals wird beim naechsten Mal vorgeschlagen
+        if metadata and metadata.get("standort"):
+            from src.core import standort_original
+            standort_original.merken(self.config, metadata["standort"])
+
         # Aus der Entscheidung lernen
         if text and neu(("sortierung", namen.dokument_id, str(folder_path))):
             self.classifier.learn(

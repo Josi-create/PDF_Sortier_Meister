@@ -256,7 +256,8 @@ def pdf_bild_hashes(pfad: str, seiten: list[int]) -> dict:
 
 _INFO_FELDER = {"Korrespondent": "korrespondent", "Steuerjahr": "steuerjahr", "Buchungsdatum": "buchungsdatum",
                 "Subject": "zusammenfassung", "Keywords": "schlagwoerter", "Notiz": "notiz",
-                "Frist": "frist", "FristText": "frist_text"}  # Issue #393
+                "Frist": "frist", "FristText": "frist_text",  # Issue #393
+                "StandortOriginal": "standort"}  # Issue #593
 _INFO_LAENGE = {"notiz": 2000}  # Issue #298: eine Notiz darf laenger sein als die uebrigen Felder
 _XMP_SUBJECT = re.compile(r"<dc:subject[^>]*>(.*?)</dc:subject>", re.S)
 _TAG = re.compile(r"<[^>]+>")
