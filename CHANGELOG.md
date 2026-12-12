@@ -32,6 +32,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
 
 ### Behoben
+- **Suche mit Klammer und ODER neben weiteren Wörtern:** `(ENSTROGA ODER immergrün) kWh` suchte
+  bisher alle drei Wörter mit UND, weil die Suchmaschine neben einer Klammer kein stilles UND kennt
+  und die Suche dann ohne Hinweis auf „alle Wörter einzeln“ zurückfiel. Jetzt wird dort UND
+  ergänzt, die Klammer bleibt ein ODER (Oberfläche, Such-Dienst, MCP und Chat). Fällt die Suche
+  wegen einer wirklich fehlerhaften Abfrage doch zurück, sagt die Trefferliste für MCP und Dienst das
+  dazu (#607).
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
   des Absenders („Commerzbank AG · BLZ … · IBAN …“) und war diese Bank schon als Korrespondent bekannt,
   ersetzte sie den richtigen KI-Vorschlag (z. B. „Commerzbank“ statt „1&1 Telecom GmbH“) und brachte

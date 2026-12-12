@@ -943,12 +943,48 @@ def _als_woerter(text: str) -> str:
     return " ".join(teile)
 
 
+_FTS_STUECK = re.compile(r'"[^"]*(?:"|$)\*?|NEAR\s*\([^)]*\)?|\(|\)|[^\s()"]+')
+
+
+def _und_an_klammern(t: str) -> str:
+    """Explizites AND neben Klammergruppen einsetzen (Issue #607).
+
+    FTS5 verknuepft Begriffe nur untereinander stillschweigend mit AND; ``(A OR B) C``,
+    ``C (A OR B)`` und ``(A) (B)`` sind dort Syntaxfehler. Wo zwei Operanden ohne Operator
+    aneinanderstossen und einer davon eine Klammer oder eine NEAR-Gruppe ist, kommt ``AND``
+    dazwischen. Zwischen einfachen Begriffen bleibt alles, wie es ist.
+    """
+    teile, zuletzt, vorher = [], 0, None  # vorher: Art des letzten Stuecks
+    for m in _FTS_STUECK.finditer(t):
+        stueck = m.group()
+        if stueck in ("AND", "OR", "NOT"):
+            art = "op"
+        elif stueck == "(":
+            art = "auf"
+        elif stueck == ")":
+            art = "zu"
+        elif stueck.startswith("NEAR") and "(" in stueck:
+            art = "gruppe"
+        else:
+            art = "wort"
+        if (vorher in ("zu", "wort", "gruppe") and art in ("auf", "wort", "gruppe")
+                and (vorher, art) != ("wort", "wort")):
+            teile.append(t[zuletzt:m.start()].rstrip() + " AND ")
+            zuletzt = m.start()
+        vorher = art
+    teile.append(t[zuletzt:])
+    return "".join(teile)
+
+
 def fts_abfrage(text: str) -> str:
-    """Deutsche Operatoren (UND, ODER, NICHT, NAHE) in FTS5-Syntax uebersetzen."""
+    """Deutsche Operatoren (UND, ODER, NICHT, NAHE) in FTS5-Syntax uebersetzen.
+
+    Neben Klammergruppen wird ``AND`` ausgeschrieben, weil FTS5 dort kein stilles UND kennt (Issue #607).
+    """
     t = text.strip()
     for de, en in _OPS.items():
         t = re.sub(rf"(?<![\w\"]){de}(?![\w\"])", en, t)
-    return t
+    return _und_an_klammern(t)
 
 
 def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=None, kategorie=None,
@@ -1084,7 +1120,8 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
     """Volltextsuche. Liefert ``{'treffer': [...], 'gesamt': n, 'mehr': bool, 'abfrage': fts, 'dauer_ms': ms}``.
 
     Ausschnitte enthalten die Marker ``\\x02`` (Beginn) und ``\\x03`` (Ende) um Fundstellen.
-    Bei FTS5-Syntaxfehlern wird die Abfrage als Folge einzelner Woerter wiederholt.
+    Bei FTS5-Syntaxfehlern wird die Abfrage als Folge einzelner Woerter wiederholt;
+    dann steht ``'ersatz': True`` im Ergebnis (Issue #607).
     Die Metadatenfilter (Version 2) sind Gleichheitsbedingungen auf ``dokumente``;
     ``betrag_von/bis`` sind Zahlen. Ohne ``abfrage`` liefert die Suche alle
     Dokumente, die zu den Filtern passen (neueste zuerst bzw. nach ``sortierung``).
@@ -1152,12 +1189,14 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         return zeilen, namen, meta, len(zeilen) >= grenze
 
     fts = fts_abfrage(abfrage)
+    ersatz = False  # Issue #607: Operatoren nicht verstanden, alle Woerter mit UND gesucht
     try:
         zeilen, namen, meta, abgeschnitten = ausfuehren(fts)
     except sqlite3.OperationalError:
         fts = _als_woerter(abfrage)
+        ersatz = True
         if not fts:
-            return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts, "dauer_ms": 0}
+            return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts, "dauer_ms": 0, "ersatz": True}
         zeilen, namen, meta, abgeschnitten = ausfuehren(fts)
 
     dok: dict[int, dict] = {}
@@ -1180,7 +1219,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
 
     if not dok:
         return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts,
-                "dauer_ms": round((time.perf_counter() - t0) * 1000)}
+                "dauer_ms": round((time.perf_counter() - t0) * 1000), "ersatz": ersatz}
 
     # Metadaten laden
     ids = list(dok)
@@ -1207,6 +1246,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         "mehr": abgeschnitten,
         "abfrage": fts,
         "dauer_ms": round((time.perf_counter() - t0) * 1000),
+        "ersatz": ersatz,
     }
 
 
