@@ -382,46 +382,14 @@ class StapelAblageMixin:
         fehler: list[str] = []
         umbenannt = 0
         for e in eintraege:
-            # Issue #556: "Nur verschieben" laesst die Namen, behaelt aber die erkannten
-            # Metadaten fuer Sortierhistorie (Steuerauswertung) und Suchindex
-            namen = e.namen if umbenennen else AblageNamen(
-                new_name=None, name_changed=False, learned_name=None, folder_naming_applied=False,
-                metadata=dict(e.namen.metadata or {}), office_ext=e.namen.office_ext,
-                dokument_id=e.namen.dokument_id, einheit_kennung=e.namen.einheit_kennung,
-            )
             try:
-                neu = self.file_manager.move_file(e.pfad, folder_path, new_name=namen.new_name)
+                neu, geaendert = self._stapel_eintrag_ablegen(e, folder_path, relative_path, umbenennen)
             except Exception as ex:  # noqa: BLE001 - die uebrigen Dateien trotzdem verschieben
                 fehler.append(f"{e.pfad.name}: {ex}")
                 continue
             paare.append((e.pfad, neu))
-            if namen.name_changed:
+            if geaendert:
                 umbenannt += 1
-            self.pdf_cache.migrate_cache_entry(e.pfad, neu)
-            meta = namen.metadata or {}
-            try:
-                self._aus_ablage_lernen(e.pfad, folder_path, relative_path, neu, namen,
-                                        text=e.text, keywords=e.keywords, dates=e.dates)
-                self.db.update_pdf_path(
-                    old_path=str(e.pfad),
-                    new_path=str(neu),
-                    new_filename=neu.name,
-                    extracted_text=e.text or "",
-                    keywords=", ".join(e.keywords) if e.keywords else "",
-                    korrespondent=meta.get("korrespondent", ""),
-                    kategorie=meta.get("subject", ""),
-                    steuerjahr=meta.get("steuerjahr", ""),
-                    betrag=meta.get("betrag", ""),
-                    zusammenfassung=meta.get("description", ""),
-                    target_folder=relative_path,
-                )
-            except Exception as ex:  # noqa: BLE001 - Datei liegt schon richtig, Lernen ist Zugabe
-                logger.warning(f"Stapel-Ablage: Nacharbeit fuer {neu.name}: {ex}")
-            # Erst den Suchindex nachfuehren, dann den Hintergrund-Schreiber starten: beide
-            # legen sonst gleichzeitig den Eintrag des neuen Pfads an (UNIQUE-Fehler)
-            # "Nur verschieben" schreibt nichts in die PDF (Issue #556: nur Datenbank)
-            if umbenennen and meta and not namen.office_ext:
-                self._write_pdf_metadata_async(neu, neu.name, e.keywords, meta)
 
         self.training_label.setText(tr("Gelernt: {0}").format(self.classifier.get_training_count()))
         if paare:
@@ -474,6 +442,47 @@ class StapelAblageMixin:
             self._korr_auswahl_leeren()  # Dokumente aus dem Reiter "Korrespondenten" sind abgelegt
         if paare:
             self._auto_collect_korrespondenten()
+
+    def _stapel_eintrag_ablegen(self, e: StapelEintrag, folder_path: Path, relative_path: str,
+                                umbenennen: bool) -> tuple[Path, bool]:
+        """Verschiebt eine Datei des Stapels, lernt daraus und fuehrt den Suchindex nach.
+
+        Rueckgabe: (neuer Pfad, umbenannt). Scheitert das Verschieben selbst, fliegt der Fehler weiter.
+        """
+        # Issue #556: "Nur verschieben" laesst die Namen, behaelt aber die erkannten
+        # Metadaten fuer Sortierhistorie (Steuerauswertung) und Suchindex
+        namen = e.namen if umbenennen else AblageNamen(
+            new_name=None, name_changed=False, learned_name=None, folder_naming_applied=False,
+            metadata=dict(e.namen.metadata or {}), office_ext=e.namen.office_ext,
+            dokument_id=e.namen.dokument_id, einheit_kennung=e.namen.einheit_kennung,
+        )
+        neu = self.file_manager.move_file(e.pfad, folder_path, new_name=namen.new_name)
+        self.pdf_cache.migrate_cache_entry(e.pfad, neu)
+        meta = namen.metadata or {}
+        try:
+            self._aus_ablage_lernen(e.pfad, folder_path, relative_path, neu, namen,
+                                    text=e.text, keywords=e.keywords, dates=e.dates)
+            self.db.update_pdf_path(
+                old_path=str(e.pfad),
+                new_path=str(neu),
+                new_filename=neu.name,
+                extracted_text=e.text or "",
+                keywords=", ".join(e.keywords) if e.keywords else "",
+                korrespondent=meta.get("korrespondent", ""),
+                kategorie=meta.get("subject", ""),
+                steuerjahr=meta.get("steuerjahr", ""),
+                betrag=meta.get("betrag", ""),
+                zusammenfassung=meta.get("description", ""),
+                target_folder=relative_path,
+            )
+        except Exception as ex:  # noqa: BLE001 - Datei liegt schon richtig, Lernen ist Zugabe
+            logger.warning(f"Stapel-Ablage: Nacharbeit fuer {neu.name}: {ex}")
+        # Erst den Suchindex nachfuehren, dann den Hintergrund-Schreiber starten: beide
+        # legen sonst gleichzeitig den Eintrag des neuen Pfads an (UNIQUE-Fehler)
+        # "Nur verschieben" schreibt nichts in die PDF (Issue #556: nur Datenbank)
+        if umbenennen and meta and not namen.office_ext:
+            self._write_pdf_metadata_async(neu, neu.name, e.keywords, meta)
+        return neu, bool(namen.name_changed)
 
     # --- Umbenennen am Platz --------------------------------------------------
 

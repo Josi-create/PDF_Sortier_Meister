@@ -201,6 +201,7 @@ class PDFThumbnailWidget(QFrame):
     )
     AI_TOOLTIP_SUFFIX = tr("\n\nKI-Vorschlag vorhanden (grün hinterlegt).")
     OCR_TOOLTIP_SUFFIX = tr("\n\nText schlecht erkannt – Rechtsklick für andere Erkennung")
+    SELBST_TOOLTIP_SUFFIX = tr("\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet).")
     SCHLOSS_TOOLTIP_SUFFIX = tr("\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)")
     ANDERSWO_HOECHSTENS = 3  # so viele Orte nennt der Tooltip (Issue #429), der Rest als Zahl
 
@@ -215,6 +216,7 @@ class PDFThumbnailWidget(QFrame):
         self._selected = False
         self._stack_target = False  # gerade wird eine PDF darueber gezogen
         self._has_ai_suggestion = False  # Issue #81: KI-Vorschlag im Cache
+        self._selbst_entscheiden = False  # Issue #591: nach "Sichere Vorschläge ablegen" liegen geblieben
         self._ocr_schlecht = False  # Issue #47: OCR-Text schlecht erkannt (Warndreieck)
         self._geschuetzt = False  # Issue #244: laesst sich nur mit Passwort oeffnen (Schloss)
         self._anderswo: list[Path] = []  # Issue #429: Dateien gleichen Inhalts in anderen Ordnern
@@ -548,6 +550,15 @@ class PDFThumbnailWidget(QFrame):
             stil(self,
                 "PDFThumbnailWidget { background-color: $auswahl_flaeche; border: 2px solid $auswahl_rand; border-radius: 5px; }"
             )
+        elif self._selbst_entscheiden:
+            # Issue #591: gelber Rahmen, Flaeche wie sonst (gruen bleibt gruen)
+            bg = ((self._typ_farben() or (self.AI_BACKGROUND,))[0] if self._has_ai_suggestion
+                  else "$weiss")
+            stil(self,
+                f"PDFThumbnailWidget {{ background-color: {bg}; "
+                "border: 2px solid $gelb_rand_kraeftig; border-radius: 5px; }"
+                "PDFThumbnailWidget:hover { border: 2px solid $gelb_rand; }"
+            )
         elif self._has_ai_suggestion:
             bg, border, hover_bg, hover_border = self._typ_farben() or (
                 self.AI_BACKGROUND, self.AI_BORDER, "$ki_hover_flaeche", "$ki_hover_rand")
@@ -576,12 +587,27 @@ class PDFThumbnailWidget(QFrame):
         self._update_tooltip()
         self._update_style()
 
+    @property
+    def selbst_entscheiden(self) -> bool:
+        """True: beim Ablegen der sicheren Vorschlaege liegen geblieben (gelber Rahmen, Issue #591)."""
+        return self._selbst_entscheiden
+
+    @selbst_entscheiden.setter
+    def selbst_entscheiden(self, value: bool):
+        value = bool(value)
+        if value == self._selbst_entscheiden:
+            return
+        self._selbst_entscheiden = value
+        self._update_tooltip()
+        self._update_style()
+
     def _update_tooltip(self):
         self.setToolTip(
             self._BASE_TOOLTIP
             + (self.AI_TOOLTIP_SUFFIX if self._has_ai_suggestion else "")
             + (self.OCR_TOOLTIP_SUFFIX if self._ocr_schlecht else "")
             + (self.SCHLOSS_TOOLTIP_SUFFIX if self._geschuetzt else "")
+            + (self.SELBST_TOOLTIP_SUFFIX if self._selbst_entscheiden else "")
             + self._anderswo_tooltip()
             + self._lesefehler_tooltip
         )
