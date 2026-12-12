@@ -27,7 +27,7 @@ from typing import Optional
 from PyQt6.QtCore import QEventLoop, Qt, QTimer
 from PyQt6.QtWidgets import QMessageBox, QProgressDialog
 
-from src.core import namen_unterscheiden
+from src.core import namen_unterscheiden, standort_original
 from src.core.office_convert import ist_office_datei
 from src.core.pdf_cache import PDFAnalysisResult
 from src.gui import stapel_rueckfrage
@@ -318,15 +318,41 @@ class StapelAblageMixin:
             self.statusbar.showMessage(tr("Gleiche Namen nicht unterschieden: {0}").format(fehler[0]), 6000)
 
     def _stapel_rueckfrage(self, titel: str, frage: str, eintraege: list[StapelEintrag],
-                           ja_text: str, ja_ohne_namen: str, nur_text: Optional[str]) -> Optional[str]:
+                           ja_text: str, ja_ohne_namen: str, nur_text: Optional[str],
+                           standort: Optional[dict] = None) -> Optional[str]:
         zeilen = [(e.pfad.name, e.namen.new_name if e.namen.name_changed else None) for e in eintraege]
         if namen_unterscheiden.doppelte_gruppen([neu for _alt, neu in zeilen]):
             frage += (tr("\n\nEinige Dateien bekämen denselben Namen; beim Umbenennen wird "
                       "„ (1)“, „ (2)“ … angehängt."))
+        # Issue #593: das Feld "Standort des Originals" nur, wenn es gebraucht wird (sonst bleibt der
+        # Aufruf wie bisher - Tests ersetzen ``frage`` durch Funktionen ohne dieses Argument)
+        extra = {"standort": standort} if standort is not None else {}
         if any(neu for _alt, neu in zeilen):
-            return stapel_rueckfrage.frage(self, titel, frage, zeilen, ja_text, nur_text)
+            return stapel_rueckfrage.frage(self, titel, frage, zeilen, ja_text, nur_text, **extra)
         # Kein Name aendert sich: "Nur verschieben" waere dasselbe
-        return stapel_rueckfrage.frage(self, titel, frage, zeilen, ja_ohne_namen, None)
+        return stapel_rueckfrage.frage(self, titel, frage, zeilen, ja_ohne_namen, None, **extra)
+
+    def _standort_schreiben_async(self, pdf_path: Path, standort: str) -> None:
+        """Issue #593: nur den Standort des Originals am Dokument notieren (bei "Nur verschieben")."""
+        from src.core.pdf_metadata import PDFMetadata, ist_pdf, write_metadata
+
+        if not ist_pdf(pdf_path):
+            return
+
+        def _run():
+            try:
+                if write_metadata(pdf_path, PDFMetadata(standort=standort)):
+                    self.db.set_document_metadata(str(pdf_path), {"standort": standort}, sofort=False)
+                else:
+                    self._metadaten_fehler_melden(pdf_path)
+            except Exception as ex:  # noqa: BLE001 - die Datei liegt schon richtig
+                logger.warning(f"Standort des Originals nicht notiert ({pdf_path.name}): {ex}")
+            finally:
+                self._pending_metadata_writes.pop(pdf_path, None)
+
+        t = threading.Thread(target=_run, name="pdf-standort-write", daemon=True)
+        self._pending_metadata_writes[pdf_path] = t
+        t.start()
 
     # --- Verschieben ----------------------------------------------------------
 
@@ -349,6 +375,11 @@ class StapelAblageMixin:
 
         self._stapel_vorbereiten(dateien)
         eintraege = self._stapel_eintraege(dateien, folder_path, relative_path)
+        # Issue #593: bei mehreren PDFs den Standort des Papier-Originals fuer alle anbieten
+        standort = None
+        if len(dateien) > 1 and any(not ist_office_datei(p) for p in dateien):
+            standort = {"vorschlag": standort_original.zuletzt(self.config),
+                        "liste": standort_original.liste(self.config)}
         wahl = self._stapel_rueckfrage(
             tr("Mehrere Dateien verschieben") if len(dateien) > 1 else tr("Datei verschieben"),
             tr("{wer} nach '{relative_path}' verschieben?").format(
@@ -361,10 +392,14 @@ class StapelAblageMixin:
             ja_text=tr("Verschieben und umbenennen"),
             ja_ohne_namen=tr("Verschieben"),
             nur_text=tr("Nur verschieben"),
+            standort=standort,
         )
         if wahl is None:
             return
         umbenennen = wahl == UMBENENNEN
+        standort_wert = (standort or {}).get("wert") or ""
+        if standort_wert:
+            standort_original.merken(self.config, standort_wert)
 
         angelegt: list[Path] = []
         if neu_anlegen:
@@ -399,6 +434,8 @@ class StapelAblageMixin:
                 umbenannt += 1
             self.pdf_cache.migrate_cache_entry(e.pfad, neu)
             meta = namen.metadata or {}
+            if standort_wert and not namen.office_ext:
+                meta = {**meta, "standort": standort_wert}  # Issue #593: gilt fuer alle
             try:
                 self._aus_ablage_lernen(e.pfad, folder_path, relative_path, neu, namen,
                                         text=e.text, keywords=e.keywords, dates=e.dates)
@@ -422,6 +459,8 @@ class StapelAblageMixin:
             # "Nur verschieben" schreibt nichts in die PDF (Issue #556: nur Datenbank)
             if umbenennen and meta and not namen.office_ext:
                 self._write_pdf_metadata_async(neu, neu.name, e.keywords, meta)
+            elif standort_wert and not namen.office_ext:
+                self._standort_schreiben_async(neu, standort_wert)  # Issue #593: auch bei "Nur verschieben"
 
         self.training_label.setText(tr("Gelernt: {0}").format(self.classifier.get_training_count()))
         if paare:

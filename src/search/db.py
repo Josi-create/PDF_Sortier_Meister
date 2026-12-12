@@ -176,8 +176,12 @@ FRIST_SPALTEN = {
     "frist": "TEXT",             # Tag, bis zu dem etwas zu tun ist (ISO JJJJ-MM-TT)
     "frist_text": "TEXT",        # kurzer Text dazu, z. B. "Einspruch bis"
 }
+# Issue #593: Standort des Papier-Originals (z. B. "Ordner 7, Keller"); wie die Frist nicht in V2_SPALTEN
+STANDORT_SPALTEN = {
+    "standort": "TEXT",
+}
 METADATEN_FELDER = ("korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-                    "schlagwoerter", "notiz", "frist", "frist_text")
+                    "schlagwoerter", "notiz", "frist", "frist_text", "standort")
 _META_FTS = "korrespondent, kategorie, zusammenfassung, schlagwoerter, notiz"
 _META_FTS_NEU = ", ".join(f"coalesce(new.{f}, '')" for f in _META_FTS.split(", "))
 _META_FTS_ALT = ", ".join(f"coalesce(old.{f}, '')" for f in _META_FTS.split(", "))
@@ -321,7 +325,7 @@ def ergaenze_schema(con) -> bool:
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
-    for name, typ in (*PRUEFSUMME_SPALTEN.items(), *FRIST_SPALTEN.items()):
+    for name, typ in (*PRUEFSUMME_SPALTEN.items(), *FRIST_SPALTEN.items(), *STANDORT_SPALTEN.items()):
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
@@ -637,7 +641,8 @@ def metadaten_setzen(con, dok_id: int, felder: dict, pdf_id: str | None = None, 
         # Nur leere Werte: nichts ueberschreiben und keinen Vorrang beanspruchen (z. B. reiner pdf_id-Nachtrag).
         # Ausnahme: eine ausdruecklich geleerte Notiz ("") verschwindet auch allein (Issue #382)
         # und ebenso eine geleerte Frist samt ihrem Text (Issue #393)
-        werte = {k: None for k in ("notiz", "frist", "frist_text") if (felder or {}).get(k) == ""}
+        # und ein geleerter Standort des Originals (Issue #593)
+        werte = {k: None for k in ("notiz", "frist", "frist_text", "standort") if (felder or {}).get(k) == ""}
     if pdf_id:
         werte["pdf_id"] = str(pdf_id)
     if not werte:
@@ -948,7 +953,7 @@ def fts_abfrage(text: str) -> str:
 
 def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=None, kategorie=None,
             korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-            steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> tuple[str, list]:
+            steuerjahr_bis=None, schlagwort=None, frist_tage=None, standort=None) -> tuple[str, list]:
     sql, args = [], []
     if frist_tage:
         # Issue #393: Frist von heute bis in ``frist_tage`` Tagen (ISO-Text sortiert wie das Datum)
@@ -983,7 +988,7 @@ def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=N
         sql.append("d.textstatus = ?")
         args.append(status)
     for spalte, wert in (("steuerjahr", steuerjahr), ("kategorie", kategorie), ("korrespondent", korrespondent),
-                         ("pdf_id", pdf_id)):
+                         ("pdf_id", pdf_id), ("standort", standort)):
         if isinstance(wert, (list, tuple)):
             # Issue #442: mehrere Schreibweisen aus einem Feld im Suchtext (korrespondent:stadtwerke)
             sql.append(f"d.{spalte} IN ({','.join('?' * len(wert))})")
@@ -1075,7 +1080,7 @@ def _felder_im_text(con, abfrage: str) -> tuple[str, dict]:
 def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortierung="relevanz",
           anzahl=30, start=0, max_stellen=3, nur_namen=False, steuerjahr=None, kategorie=None,
           korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-          steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> dict:
+          steuerjahr_bis=None, schlagwort=None, frist_tage=None, standort=None) -> dict:
     """Volltextsuche. Liefert ``{'treffer': [...], 'gesamt': n, 'mehr': bool, 'abfrage': fts, 'dauer_ms': ms}``.
 
     Ausschnitte enthalten die Marker ``\\x02`` (Beginn) und ``\\x03`` (Ende) um Fundstellen.
@@ -1087,9 +1092,11 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
     setzen dieselben Filter und gehen einem gleichnamigen Argument vor.
     ``frist_tage`` (Issue #393) laesst nur Dokumente durch, deren Frist von heute bis in
     so vielen Tagen ablaeuft; ohne Suchbegriff stehen sie nach der Frist sortiert, die naechste zuerst.
+    ``standort`` (Issue #593) laesst nur Dokumente mit diesem Standort des Papier-Originals durch.
     """
-    if frist_tage and "frist" not in _spalten(con, "dokumente"):
-        # Index noch ohne die Spalte (wird beim naechsten Schreiben ergaenzt): kein Dokument hat eine Frist
+    if ((frist_tage and "frist" not in _spalten(con, "dokumente"))
+            or (standort and "standort" not in _spalten(con, "dokumente"))):
+        # Index noch ohne die Spalte (wird beim naechsten Schreiben ergaenzt): kein Dokument hat sie gefuellt
         return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": "", "dauer_ms": 0}
     abfrage, aus_text = _felder_im_text(con, abfrage or "")
     if aus_text:
@@ -1101,7 +1108,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         if "von" in aus_text:
             von, bis = aus_text["von"], aus_text["bis"]
     filt, fargs = _filter(typ, ordner, von, bis, None, steuerjahr, kategorie, korrespondent, betrag_von, betrag_bis,
-                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort, frist_tage)
+                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort, frist_tage, standort)
     t0 = time.perf_counter()
     if not (abfrage or "").strip():
         return _nur_filter(con, filt, fargs, "frist" if frist_tage and sortierung == "relevanz" else sortierung,
@@ -1244,7 +1251,7 @@ def _kurz(r: dict) -> dict:
         "id", "pfad", "datei", "name", "ordner", "typ", "format", "groesse", "datum", "seiten",
         "textstatus", "ocr_seiten", "mail_von", "mail_an", "mail_datum", "mail_betreff", "mail_anhaenge", "fehler",
         "pdf_id", "korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-        "schlagwoerter", "notiz", "metadaten_quelle", "frist", "frist_text",
+        "schlagwoerter", "notiz", "metadaten_quelle", "frist", "frist_text", "standort",
     )}
 
 

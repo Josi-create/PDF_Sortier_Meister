@@ -89,6 +89,7 @@ class StatusAbfrage(QThread):
                 "kategorie": self.index.werte("kategorie"),
                 "korrespondent": self.index.werte("korrespondent"),
                 "schlagwort": self.index.schlagwoerter(),
+                "standort": self.index.werte("standort"),  # Issue #593
             }
         except Exception as e:  # noqa: BLE001
             status = {"vorhanden": False, "fehler": str(e)}

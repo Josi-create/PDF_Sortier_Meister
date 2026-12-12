@@ -84,6 +84,7 @@ weiter: Version 2 entfernt und benennt nichts.
 | `buchungsdatum` | Dokumentdatum (ISO) |
 | `zusammenfassung`, `schlagwoerter` | Text der KI bzw. des Nutzers |
 | `notiz` | Eigene Notiz des Nutzers zum Dokument (Issue #298, in der PDF unter `/Notiz` im Info-Dict) |
+| `standort` | Wo das Papier-Original liegt, z. B. „Ordner 7, Keller“ (Issue #593, in der PDF unter `/StandortOriginal` im Info-Dict; Spalte kommt per `ergaenze_schema` dazu) |
 | `metadaten_quelle` | `pdf` = beim Indizieren aus der Datei gelesen (XMP/Info), `pdfsm` = von PDFSM gesetzt |
 | `textebene_am` | Zeitpunkt, zu dem die OCR als unsichtbare Textebene in die PDF geschrieben wurde; `NULL` = nicht |
 | `textebene_grund` | Warum (noch) keine Textebene geschrieben wurde, z. B. `signiert`, `gesperrt` |

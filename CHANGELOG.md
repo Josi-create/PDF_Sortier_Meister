@@ -13,6 +13,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
   Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
   zurück, jetzt auch nach dem Löschen im Baum.
+- **Wo liegt das Papier-Original?** Neues Feld „Original“ im Detail-Panel, z. B. „Ordner 7, Keller“
+  (#593). Es wird am Dokument notiert wie die übrigen Angaben; beim Tippen erscheinen die zuletzt
+  benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
+  Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
+  setzen; vorgeschlagen ist der zuletzt benutzte.
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
