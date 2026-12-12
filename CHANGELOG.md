@@ -25,6 +25,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
   Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
   setzen; vorgeschlagen ist der zuletzt benutzte.
+- **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
+  gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
+  Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
+  „Ollama Cloud oder anderen Anbieter wählen“. „Ausblenden“ blendet es dauerhaft aus (#596).
+  Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
