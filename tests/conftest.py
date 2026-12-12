@@ -457,6 +457,8 @@ def stapel_rueckfrage_ja(monkeypatch):
     from src.gui import stapel_rueckfrage
 
     monkeypatch.setattr(stapel_rueckfrage, "frage", lambda *args, **kwargs: stapel_rueckfrage.UMBENENNEN)
+    # Issue #591: Uebersicht "Sichere Vorschläge ablegen" - alle Zeilen angehakt
+    monkeypatch.setattr(stapel_rueckfrage, "auswahl", lambda parent, titel, text, zeilen, ja_text: list(range(len(zeilen))))
 
 
 @pytest.fixture(autouse=True)

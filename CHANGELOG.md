@@ -13,6 +13,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
   Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
   zurück, jetzt auch nach dem Löschen im Baum.
+- **Ganzen Scan-Stapel mit einem Klick einsortieren:** Der neue Knopf „Sichere Vorschläge
+  ablegen (N)“ in der Werkzeugleiste zählt die Dateien, deren bester Zielordner-Vorschlag
+  eindeutig ist (so sicher wie beim Regenbogen-Rahmen, deutlich vor dem zweitbesten, kein neuer
+  Ordner nötig). Ein Klick zeigt erst eine Übersicht mit Datei, neuem Namen und Zielordner; jede
+  Zeile lässt sich abwählen. „Ablegen“ verschiebt und benennt alle angehakten Dateien wie beim
+  Verschieben mehrerer Dateien, ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist
+  gelb umrandet: dort entscheidet man wie bisher selbst (#591).
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
