@@ -1727,6 +1727,7 @@ msgstr "{anzahl} already existing files moved to the Recycle Bin"
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
 #: src/gui/ordner_verschieben_gui.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Teilweise fehlgeschlagen"
 msgstr "Partially failed"
@@ -1738,6 +1739,7 @@ msgstr "Not moved to the Recycle Bin (the files stay in the folder):\n{0}"
 #: src/gui/doppelte_aufraeumen.py
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
+#: src/gui/stapel_rueckfrage.py
 #: src/gui/textebene_dialog.py
 msgid "Datei"
 msgstr "File"
@@ -2718,6 +2720,7 @@ msgstr "Some files could not be copied:\n{0}"
 
 #: src/gui/hierhin_kopieren.py
 #: src/gui/ordner_verschieben_gui.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Gelernt: {0}"
 msgstr "Learned: {0}"
@@ -3163,6 +3166,7 @@ msgid "Kein Scan-Ordner ausgewählt.\n\nKlicken Sie auf 'Scan-Ordner' in der Wer
 msgstr "No scan folder selected.\n\nClick 'Scan folder' in the toolbar\nto choose a folder with PDFs."
 
 #: src/gui/main_window.py
+#: src/gui/stapel_rueckfrage.py
 msgid "Zielordner"
 msgstr "Target folders"
 
@@ -3739,6 +3743,15 @@ msgid "+ Zielordner"
 msgstr "+ Target folder"
 
 #: src/gui/main_window.py
+#: src/gui/sichere_ablage.py
+msgid "Sichere Vorschläge ablegen ({anzahl})"
+msgstr "File confident suggestions ({anzahl})"
+
+#: src/gui/main_window.py
+msgid "Legt alle Dateien, deren bester Zielordner-Vorschlag eindeutig ist, auf einmal ab – vorher kommt eine Übersicht, in der sich jede Datei abwählen lässt. Ein Schritt „Rückgängig“ holt alle zurück."
+msgstr "Files every document whose best target folder suggestion is unambiguous in one go – first an overview lets you untick any file. A single “Undo” brings them all back."
+
+#: src/gui/main_window.py
 msgid "↩ Rückgängig"
 msgstr "↩ Undo"
 
@@ -4283,6 +4296,10 @@ msgid "Datei zurückverschieben?\n\n{name}\nvon: {parent}\nnach: {parent2}"
 msgstr "Move file back?\n\n{name}\nfrom: {parent}\nto: {parent2}"
 
 #: src/gui/main_window.py
+msgid "{anzahl} Dateien aus {ordner} Ordnern zurückverschieben?\n\nNach: {parent2}"
+msgstr "Move {anzahl} files back from {ordner} folders?\n\nTo: {parent2}"
+
+#: src/gui/main_window.py
 msgid "{anzahl} Dateien zurückverschieben?\n\nVon: {parent}\nNach: {parent2}"
 msgstr "Move {anzahl} files back?\n\nFrom: {parent}\nTo: {parent2}"
 
@@ -4397,6 +4414,7 @@ msgid "{moved_count} PDFs nach '{relative_path}' verschoben"
 msgstr "{moved_count} PDFs moved to '{relative_path}'"
 
 #: src/gui/main_window.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Einige Dateien konnten nicht verschoben werden:\n{0}"
 msgstr "Some files could not be moved:\n{0}"
@@ -5734,6 +5752,10 @@ msgstr "\n\nAI suggestion available (green background)."
 #: src/gui/pdf_thumbnail.py
 msgid "\n\nText schlecht erkannt – Rechtsklick für andere Erkennung"
 msgstr "\n\nText poorly recognized – right-click for a different recognition"
+
+#: src/gui/pdf_thumbnail.py
+msgid "\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet)."
+msgstr "\n\nNo confident suggestion – please decide yourself (yellow border)."
 
 #: src/gui/pdf_thumbnail.py
 msgid "\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)"
@@ -8953,6 +8975,30 @@ msgstr "< Back"
 msgid "Die Dokumentensuche ist eingerichtet, aber der tägliche Lauf ließ sich nicht planen:\n\n{e}\n\nUnter Einstellungen > Suche lässt er sich erneut speichern."
 msgstr "The document search is set up, but the daily run could not be scheduled:\n\n{e}\n\nIt can be saved again under Settings > Search."
 
+#: src/gui/sichere_ablage.py
+msgid "Keine sicheren Vorschläge – bitte selbst entscheiden"
+msgstr "No confident suggestions – please decide yourself"
+
+#: src/gui/sichere_ablage.py
+msgid "Sichere Vorschläge ablegen"
+msgstr "File confident suggestions"
+
+#: src/gui/sichere_ablage.py
+msgid "Diese {anzahl} Dateien haben einen eindeutigen Zielordner. Haken entfernen, um eine Datei liegen zu lassen. Ein Schritt „Rückgängig“ (Ctrl+Z) holt alle zurück."
+msgstr "These {anzahl} files have an unambiguous target folder. Untick a file to leave it where it is. A single “Undo” (Ctrl+Z) brings them all back."
+
+#: src/gui/sichere_ablage.py
+msgid "Ablegen"
+msgstr "File"
+
+#: src/gui/sichere_ablage.py
+msgid "{anzahl} sichere Vorschläge abgelegt"
+msgstr "{anzahl} confident suggestions filed"
+
+#: src/gui/sichere_ablage.py
+msgid "{anzahl} Dateien abgelegt, {bleiben} bleiben zum Selbst-Entscheiden liegen"
+msgstr "{anzahl} files filed, {bleiben} left for you to decide"
+
 #: src/gui/split_pdf_dialog.py
 msgid "<b>{name}</b><br>{page_count} Seiten"
 msgstr "<b>{name}</b><br>{page_count} pages"
@@ -9152,6 +9198,10 @@ msgstr "New"
 #: src/gui/stapel_rueckfrage.py
 msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
 msgstr "The files keep their names. Detected values such as tax year, amount and category still go into the tax report and the search; nothing is kept with the document itself."
+
+#: src/gui/stapel_rueckfrage.py
+msgid "Neuer Name"
+msgstr "New name"
 
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"

@@ -78,6 +78,7 @@ from src.core.backup_reminder import is_question_due, macrium_last_backup, parse
 from src.core.file_manager import FileManager, FolderManager, PapierkorbNichtVerfuegbar
 from src.core.folder_naming import coerce_date
 from src.gui.hierhin_kopieren import HierhinKopierenMixin
+from src.gui.sichere_ablage import SichereAblageMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
 from src.gui.ordner_verschieben_gui import KEINE_VORSCHLAEGE_TEXT, STANDARD_PLATZHALTER, OrdnerVerschiebenMixin
 from src.gui.zuletzt_verschoben import ZuletztVerschobenMixin
@@ -216,7 +217,7 @@ class _UpdateCheckThread(QThread):
 
 
 class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin, StapelAblageMixin,
-                 KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
+                 SichereAblageMixin, KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
                  ZuletztVerschobenMixin, QMainWindow):
     """Hauptfenster der Anwendung."""
 
@@ -327,6 +328,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # PDF-Cache Signale verbinden
         self.pdf_cache.pdf_analyzed.connect(self._on_pdf_analyzed)
         self.pdf_cache.llm_suggestions_ready.connect(self._on_llm_suggestions_ready)
+        # Issue #591: Zahl im Knopf "Sichere Vorschläge ablegen (N)" nachfuehren
+        self.pdf_cache.pdf_analyzed.connect(self._sicher_zaehlen_spaeter)
+        self.pdf_cache.llm_suggestions_ready.connect(self._sicher_zaehlen_spaeter)
         # Aktivitaetsanzeige (Issue #68): solange die KI arbeitet, tickt die
         # Statusleiste sekuendlich mit laufender Uhr und Schaetzung.
         from src.core.llm_activity import get_llm_activity
@@ -1574,6 +1578,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._schedule_pre_caching(pdf_files)
         # Inhaltsgleiche Dateien kennzeichnen (Issue #245); gerechnet wird im Hintergrund
         self._doppelte_im_ordner.neu_geladen()
+        self._sicher_zaehlen_spaeter()  # Issue #591
 
     def _erzeuge_ordnerzeile(self, folder: Path, pdf_count, is_parent: bool = False) -> FolderTileWidget:
         """Ordnerzeile mit allen Signalen (``load_pdfs`` und Ordner-Beobachtung, Issue #319)."""
@@ -2368,6 +2373,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # PDF-Zähler aktualisieren
         self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(self.pdf_widgets)))
+        self._sicher_zaehlen_spaeter()  # Issue #591
 
         # Falls es die ausgewählte PDF war, Auswahl zurücksetzen
         if self.selected_pdf == pdf_path:
@@ -2979,6 +2985,16 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         toolbar.addAction(add_folder_action)
 
         toolbar.addSeparator()
+
+        # Issue #591: alle sicheren Vorschlaege auf einmal ablegen (Zahl folgt nach der Analyse)
+        self.sicher_action = QAction(tr("Sichere Vorschläge ablegen ({anzahl})").format(anzahl=0), self)
+        self.sicher_action.setToolTip(tr(
+            "Legt alle Dateien, deren bester Zielordner-Vorschlag eindeutig ist, auf einmal ab – "
+            "vorher kommt eine Übersicht, in der sich jede Datei abwählen lässt. "
+            "Ein Schritt „Rückgängig“ holt alle zurück."))
+        self.sicher_action.triggered.connect(self.sichere_vorschlaege_ablegen)
+        self.sicher_action.setEnabled(False)
+        toolbar.addAction(self.sicher_action)
 
         # Rückgängig-Button
         self.undo_toolbar_action = QAction(tr("↩ Rückgängig"), self)
@@ -5529,6 +5545,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if len(moves) == 1:
             source, dest = moves[0]
             msg = tr("Datei zurückverschieben?\n\n{name}\nvon: {parent}\nnach: {parent2}").format(name=dest.name, parent=dest.parent, parent2=source.parent)
+        elif len({dest.parent for _source, dest in moves}) > 1:  # Issue #591: aus mehreren Zielordnern
+            msg = tr("{anzahl} Dateien aus {ordner} Ordnern zurückverschieben?\n\nNach: {parent2}").format(
+                anzahl=len(moves), ordner=len({dest.parent for _source, dest in moves}), parent2=moves[0][0].parent)
         else:
             msg = tr("{anzahl} Dateien zurückverschieben?\n\nVon: {parent}\nNach: {parent2}").format(anzahl=len(moves), parent=moves[0][1].parent, parent2=moves[0][0].parent)
 
