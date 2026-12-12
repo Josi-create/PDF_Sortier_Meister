@@ -13,6 +13,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
   Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
   zurück, jetzt auch nach dem Löschen im Baum.
+- **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
+  gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
+  Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
+  „Ollama Cloud oder anderen Anbieter wählen“. „Ausblenden“ blendet es dauerhaft aus (#596).
+  Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
 
 ### Behoben
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung

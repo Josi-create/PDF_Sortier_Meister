@@ -2738,6 +2738,22 @@ msgstr "📄 copied to {0}"
 msgid "Kopiert nach {p}"
 msgstr "Copied to {p}"
 
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Ollama Cloud oder anderen Anbieter wählen"
+msgstr "Choose Ollama Cloud or another provider"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Ausblenden"
+msgstr "Hide"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Diesen Hinweis nicht mehr zeigen"
+msgstr "Do not show this notice again"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Die lokale KI (Ollama) rechnet auf diesem Rechner ohne passende Grafikkarte, also auf dem Prozessor. Je Dokument dauert das eine halbe bis mehrere Minuten; für {anzahl} Dokumente rechnen Sie mit etwa {von} bis {bis} Minuten. Das Programm hängt nicht, der Zähler unten rechts zeigt den Fortschritt."
+msgstr "The local AI (Ollama) runs on this computer without a suitable graphics card, i.e. on the processor. Each document takes half a minute to several minutes; for {anzahl} documents expect about {von} to {bis} minutes. The program is not frozen, the counter at the bottom right shows the progress."
+
 #: src/gui/ki_trennen_dialog.py
 msgid "KI-unterstütztes Trennen"
 msgstr "AI-assisted splitting"
@@ -3030,6 +3046,12 @@ msgid "Unerwarteter Fehler: {e}"
 msgstr "Unexpected error: {e}"
 
 #: src/gui/main_window.py
+#: src/gui/ocr_schwer_lesbar.py
+#: src/gui/settings_dialog.py
+msgid "KI-Assistent (LLM)"
+msgstr "AI assistant (LLM)"
+
+#: src/gui/main_window.py
 msgid "PDFs"
 msgstr "PDFs"
 
@@ -3288,8 +3310,8 @@ msgid "KI kommt nicht weiter ({llm_done}/{total}): {problem}"
 msgstr "AI is stuck ({llm_done}/{total}): {problem}"
 
 #: src/gui/main_window.py
-msgid "KI verschlagwortet Ihre PDFs… {llm_done}/{total} abgeschlossen"
-msgstr "AI is tagging your PDFs… {llm_done}/{total} done"
+msgid "KI verschlagwortet Ihre PDFs… Dokument {nummer} von {total}"
+msgstr "AI is tagging your PDFs… document {nummer} of {total}"
 
 #: src/gui/main_window.py
 msgid "KI arbeitet{label} {0}"
@@ -4926,11 +4948,6 @@ msgstr "Watch the music video “Sort It, Meister” on YouTube"
 #: src/gui/nicht_lesbar.py
 msgid "Es wurde nichts verändert."
 msgstr "Nothing was changed."
-
-#: src/gui/ocr_schwer_lesbar.py
-#: src/gui/settings_dialog.py
-msgid "KI-Assistent (LLM)"
-msgstr "AI assistant (LLM)"
 
 #: src/gui/ocr_schwer_lesbar.py
 msgid "Handschrift mit KI entziffern"

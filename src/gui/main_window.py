@@ -388,6 +388,15 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.filter_bar = self._create_filter_bar()
         main_layout.addWidget(self.filter_bar)
 
+        # Issue #596: Hinweis, wenn die lokale KI ohne Grafikkarte rechnet
+        from src.gui.hinweis_ohne_grafikkarte import HinweisOhneGrafikkarte
+        self.hinweis_ohne_grafikkarte = HinweisOhneGrafikkarte(central_widget)
+        self.hinweis_ohne_grafikkarte.anbieter_waehlen.connect(
+            lambda: self._open_settings_dialog(tab=tr("KI-Assistent (LLM)")))
+        self.hinweis_ohne_grafikkarte.ausgeblendet.connect(self._hinweis_ohne_grafikkarte_aus)
+        self._hinweis_ohne_grafikkarte_geprueft = False
+        main_layout.addWidget(self.hinweis_ohne_grafikkarte)
+
         # Center-Bereich: QTabWidget mit Tabs "Sortieren" (bis #385 "Vorschau") + "Suche"
         self.center_tabs = QTabWidget()
         main_layout.addWidget(self.center_tabs, 1)
@@ -1796,10 +1805,29 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Startet das Pre-Caching für alle PDFs im Hintergrund."""
         analysis_n, llm_n = self.pdf_cache.pre_cache(pdf_files)
         self._update_cache_status()
+        self._hinweis_ohne_grafikkarte_pruefen(analysis_n + llm_n)
         if analysis_n:
             self.statusbar.showMessage(tr("Analysiere {analysis_n} PDFs im Hintergrund...").format(analysis_n=analysis_n), 2000)
         elif llm_n:
             self.statusbar.showMessage(tr("Hole KI-Vorschläge für {llm_n} PDFs im Hintergrund...").format(llm_n=llm_n), 2000)
+
+    def _hinweis_ohne_grafikkarte_pruefen(self, anzahl: int) -> None:
+        """Beim ersten Analysieren der Sitzung: Hinweis, wenn Ollama auf dem Prozessor rechnet (Issue #596)."""
+        from src.gui.hinweis_ohne_grafikkarte import KONFIG_AUS, rechnet_lokal_ohne_grafikkarte
+        if anzahl <= 0 or self._hinweis_ohne_grafikkarte_geprueft:
+            return
+        if self.config.get(KONFIG_AUS, False):
+            return
+        if not (self.hybrid_classifier.is_llm_available()
+                and self.config.get("llm_precache_enabled", True)):
+            return
+        self._hinweis_ohne_grafikkarte_geprueft = True
+        if rechnet_lokal_ohne_grafikkarte(self.hybrid_classifier):
+            self.hinweis_ohne_grafikkarte.zeigen(anzahl)
+
+    def _hinweis_ohne_grafikkarte_aus(self) -> None:
+        from src.gui.hinweis_ohne_grafikkarte import KONFIG_AUS
+        self.config.set(KONFIG_AUS, True)
 
     def _precache_progress(self) -> tuple[int, int, int]:
         """Liefert (analysiert, mit KI-Vorschlägen, gesamt) für die geladenen PDFs."""
@@ -1838,7 +1866,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 parts.append(tr("KI kommt nicht weiter ({llm_done}/{total}): {problem}").format(
                     llm_done=llm_done, total=total, problem=hinweis.problem))
             elif llm_active and llm_done < total:
-                parts.append(tr("KI verschlagwortet Ihre PDFs… {llm_done}/{total} abgeschlossen").format(llm_done=llm_done, total=total))
+                # Issue #596: Zaehler „Dokument 3 von 12“ (das gerade bearbeitete)
+                parts.append(tr("KI verschlagwortet Ihre PDFs… Dokument {nummer} von {total}").format(
+                    nummer=llm_done + 1, total=total))
         # Laufender KI-Aufruf (Pre-Cache, Metadaten, Chat): Uhr + Schaetzung (Issue #68)
         jobs = activity.jobs()
         if jobs:
@@ -7320,6 +7350,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.hybrid_classifier._init_llm_provider()
         self._llm_connection = None  # anderer Provider/Server: neu pruefen
         self._llm_request_error = None
+        # Issue #596: Anbieter vielleicht gewechselt - der Hinweis passt dann nicht mehr
+        self.hinweis_ohne_grafikkarte.hide()
         # Eigenes Chat-Modell (Issue #166/#167): Cache verwerfen, Chat informieren.
         # provider_geaendert() entsteht parallel in der ChatView - getattr-defensiv.
         self._chat_llm_provider = None

@@ -132,4 +132,4 @@ def test_statusleiste_nennt_das_fehlende_modell(qtbot):
 
 def test_statusleiste_ohne_fehler_zaehlt_wie_bisher(qtbot):
     text = _fenster(qtbot, None, llm_done=3)
-    assert text == "KI verschlagwortet Ihre PDFs… 3/125 abgeschlossen"
+    assert text == "KI verschlagwortet Ihre PDFs… Dokument 4 von 125"
