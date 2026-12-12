@@ -98,3 +98,77 @@ def frage(parent, titel: str, text: str, zeilen: list[tuple[str, Optional[str]]]
     wahl = dialog.wahl
     dialog.deleteLater()
     return wahl
+
+
+class AuswahlDialog(QDialog):
+    """Uebersicht "Sichere Vorschläge ablegen" (Issue #591): Datei, neuer Name, Zielordner, je Zeile abwaehlbar.
+
+    ``gewaehlt`` ist danach die Liste der angehakten Zeilennummern, bei Abbrechen None.
+    """
+
+    def __init__(self, titel: str, text: str, zeilen: list[tuple[str, Optional[str], str]],
+                 ja_text: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(titel)
+        self.gewaehlt: Optional[list[int]] = None
+
+        layout = QVBoxLayout(self)
+        label = QLabel(text)
+        label.setWordWrap(True)
+        layout.addWidget(label)
+
+        self.liste = QTreeWidget()
+        self.liste.setHeaderLabels([tr("Datei"), tr("Neuer Name"), tr("Zielordner")])
+        self.liste.setRootIsDecorated(False)
+        self.liste.setUniformRowHeights(True)
+        grau = self.palette().color(QPalette.ColorRole.PlaceholderText)
+        for alt, neu, ordner in zeilen:
+            item = QTreeWidgetItem([alt, neu or NAME_BLEIBT, ordner])
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(0, Qt.CheckState.Checked)
+            item.setToolTip(0, alt)
+            item.setToolTip(1, neu or alt)
+            item.setToolTip(2, ordner)
+            if not neu:
+                item.setForeground(1, grau)
+            self.liste.addTopLevelItem(item)
+        kopf = self.liste.header()
+        kopf.setStretchLastSection(True)
+        for spalte in (0, 1):
+            kopf.setSectionResizeMode(spalte, QHeaderView.ResizeMode.Interactive)
+            self.liste.resizeColumnToContents(spalte)
+            self.liste.setColumnWidth(spalte, min(self.liste.columnWidth(spalte) + 16, 300))
+        self.liste.itemChanged.connect(lambda *_: self._knopf_pruefen())
+        layout.addWidget(self.liste)
+
+        knoepfe = QDialogButtonBox()
+        self.ja_knopf = knoepfe.addButton(ja_text, QDialogButtonBox.ButtonRole.AcceptRole)
+        self.ja_knopf.setDefault(True)
+        self.ja_knopf.clicked.connect(self._ablegen)
+        knoepfe.addButton(tr("Abbrechen"), QDialogButtonBox.ButtonRole.RejectRole)
+        knoepfe.rejected.connect(self.reject)
+        layout.addWidget(knoepfe)
+
+        zeilen_hoehe = max(self.liste.sizeHintForRow(0), 20) if zeilen else 20
+        self.resize(900, min(600, 170 + zeilen_hoehe * max(len(zeilen), 2)))
+
+    def angehakt(self) -> list[int]:
+        return [i for i in range(self.liste.topLevelItemCount())
+                if self.liste.topLevelItem(i).checkState(0) == Qt.CheckState.Checked]
+
+    def _knopf_pruefen(self):
+        self.ja_knopf.setEnabled(bool(self.angehakt()))
+
+    def _ablegen(self):
+        self.gewaehlt = self.angehakt()
+        self.accept()
+
+
+def auswahl(parent, titel: str, text: str, zeilen: list[tuple[str, Optional[str], str]],
+            ja_text: str) -> Optional[list[int]]:
+    """Zeigt den :class:`AuswahlDialog` modal; Rueckgabe: angehakte Zeilen (None = Abbrechen)."""
+    dialog = AuswahlDialog(titel, text, zeilen, ja_text, parent)
+    dialog.exec()
+    gewaehlt = dialog.gewaehlt
+    dialog.deleteLater()
+    return gewaehlt
