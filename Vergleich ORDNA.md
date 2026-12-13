@@ -1,6 +1,8 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 12. Dezember 2026 (PDFSM v0.35.0; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 13. Dezember 2026 (PDFSM v0.35.0 und `main` d106089; ORDNA 0.53.2 vom 05.12.2026)**
+
+Am 13.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 drei Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593 und #596; die Tabelle nennt sie mit „auf `main`“.
 
 Quellen: Produktseite und Änderungsverlauf von ORDNA (zuentec.de/ordna.html, zuentec.de/changelog.html,
 am 12.12.2026 gelesen), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
@@ -34,31 +36,31 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Funktion | PDFSM v0.35.0 | ORDNA 0.53.2 |
 |---|---|---|
 | Vorschau und Bestätigung vor dem Ablegen | ✅ Kachel mit Vorschau, grüner Zielordner-Vorschlag | ❌ legt ab, Berichtigen danach, ohne Vorschau im Dialog |
-| Ganzen Ordner in einem Rutsch einsortieren | ❌ Kachel für Kachel (Vorschlag #591, freigegeben) | ✅ Kernablauf |
+| Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
 | Eigene Ordnerstruktur lernen | ✅ | ❌ feste Dokumentarten |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
 | Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
 | Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
-| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ❌ (Vorschlag #602) | ✅ |
+| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ❌ (#602, freigegeben, in Arbeit) | ✅ |
 | Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
-| Standort des Papier-Originals | ❌ (Vorschlag #593, freigegeben) | ✅ |
+| Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
-| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ❌ nicht gesondert behandelt (Vorschlag #601) | ✅ seit 0.45.1 |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ❌ nicht gesondert behandelt (#601 und #606, freigegeben, in Arbeit) | ✅ seit 0.45.1 |
 | Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
 | Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
 | Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
 | Eingangsfilter („nicht archivieren“) | ❌ bewusst: der Mensch entscheidet je Kachel | ✅ Regeln, nichts wird gelöscht |
 | Steuer- und Rechnungsübersicht | ✅ Steuerauswertung brutto/netto, CSV | ◐ Excel-Mappe je Dokumentart; ohne Excel nicht zu öffnen |
 | Datensicherung | ◐ Programmdaten (Verlauf, Lernmodell, Einstellungen) als ZIP (#98) und Backup-Erinnerung (#14); die Dokumente liegen ohnehin in den eigenen (Cloud-)Ordnern | ✅ geplante Sicherung des Archivs auf ein anderes Laufwerk (0.53.0) |
-| Hinweis „KI ohne Grafikkarte langsam“ | ◐ nur im Einrichtungs-Assistenten (Vorschlag #596, freigegeben) | ✅ |
+| Hinweis „KI ohne Grafikkarte langsam“ | ✅ auf `main` (#596): gelbes Band beim ersten Analysieren mit Wechsel zu einem anderen Anbieter | ✅ |
 | Seiten bearbeiten, PDFs zusammenfügen, Rückgängig | ✅ | ❌ |
 
 ## 3. Was PDFSM übernehmen kann
 
-Schon als Issue: #591 (ganzer Ordner, freigegeben), #592 (Wiedervorlage), #593 (Standort, freigegeben),
-#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, freigegeben), #597 (Kontoauszüge).
+Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
+#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge).
 
 Neu vorgeschlagen am 12.12.2026 (Abschnitt 4).
 
