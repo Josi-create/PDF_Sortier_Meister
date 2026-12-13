@@ -10217,6 +10217,10 @@ msgid "Letzter Lauf: {beginn} bis {0} – {status} ({phase})"
 msgstr "Last run: {beginn} to {0} – {status} ({phase})"
 
 #: src/search/ausgabe.py
+msgid "Hinweis: Die Operatoren der Abfrage (ODER, NICHT, Klammern) waren ungültig; gesucht wurde nach allen Wörtern zugleich."
+msgstr "Note: the query's operators (OR, NOT, parentheses) were invalid; searched for all words together."
+
+#: src/search/ausgabe.py
 msgid "Keine Treffer für: {abfrage}  (FTS-Abfrage: {abfrage2})"
 msgstr "No results for: {abfrage}  (FTS query: {abfrage2})"
 
