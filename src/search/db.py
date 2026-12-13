@@ -176,8 +176,12 @@ FRIST_SPALTEN = {
     "frist": "TEXT",             # Tag, bis zu dem etwas zu tun ist (ISO JJJJ-MM-TT)
     "frist_text": "TEXT",        # kurzer Text dazu, z. B. "Einspruch bis"
 }
+# Issue #593: Standort des Papier-Originals (z. B. "Ordner 7, Keller"); wie die Frist nicht in V2_SPALTEN
+STANDORT_SPALTEN = {
+    "standort": "TEXT",
+}
 METADATEN_FELDER = ("korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-                    "schlagwoerter", "notiz", "frist", "frist_text")
+                    "schlagwoerter", "notiz", "frist", "frist_text", "standort")
 _META_FTS = "korrespondent, kategorie, zusammenfassung, schlagwoerter, notiz"
 _META_FTS_NEU = ", ".join(f"coalesce(new.{f}, '')" for f in _META_FTS.split(", "))
 _META_FTS_ALT = ", ".join(f"coalesce(old.{f}, '')" for f in _META_FTS.split(", "))
@@ -321,7 +325,7 @@ def ergaenze_schema(con) -> bool:
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
-    for name, typ in (*PRUEFSUMME_SPALTEN.items(), *FRIST_SPALTEN.items()):
+    for name, typ in (*PRUEFSUMME_SPALTEN.items(), *FRIST_SPALTEN.items(), *STANDORT_SPALTEN.items()):
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
@@ -637,7 +641,8 @@ def metadaten_setzen(con, dok_id: int, felder: dict, pdf_id: str | None = None, 
         # Nur leere Werte: nichts ueberschreiben und keinen Vorrang beanspruchen (z. B. reiner pdf_id-Nachtrag).
         # Ausnahme: eine ausdruecklich geleerte Notiz ("") verschwindet auch allein (Issue #382)
         # und ebenso eine geleerte Frist samt ihrem Text (Issue #393)
-        werte = {k: None for k in ("notiz", "frist", "frist_text") if (felder or {}).get(k) == ""}
+        # und ein geleerter Standort des Originals (Issue #593)
+        werte = {k: None for k in ("notiz", "frist", "frist_text", "standort") if (felder or {}).get(k) == ""}
     if pdf_id:
         werte["pdf_id"] = str(pdf_id)
     if not werte:
@@ -938,17 +943,53 @@ def _als_woerter(text: str) -> str:
     return " ".join(teile)
 
 
+_FTS_STUECK = re.compile(r'"[^"]*(?:"|$)\*?|NEAR\s*\([^)]*\)?|\(|\)|[^\s()"]+')
+
+
+def _und_an_klammern(t: str) -> str:
+    """Explizites AND neben Klammergruppen einsetzen (Issue #607).
+
+    FTS5 verknuepft Begriffe nur untereinander stillschweigend mit AND; ``(A OR B) C``,
+    ``C (A OR B)`` und ``(A) (B)`` sind dort Syntaxfehler. Wo zwei Operanden ohne Operator
+    aneinanderstossen und einer davon eine Klammer oder eine NEAR-Gruppe ist, kommt ``AND``
+    dazwischen. Zwischen einfachen Begriffen bleibt alles, wie es ist.
+    """
+    teile, zuletzt, vorher = [], 0, None  # vorher: Art des letzten Stuecks
+    for m in _FTS_STUECK.finditer(t):
+        stueck = m.group()
+        if stueck in ("AND", "OR", "NOT"):
+            art = "op"
+        elif stueck == "(":
+            art = "auf"
+        elif stueck == ")":
+            art = "zu"
+        elif stueck.startswith("NEAR") and "(" in stueck:
+            art = "gruppe"
+        else:
+            art = "wort"
+        if (vorher in ("zu", "wort", "gruppe") and art in ("auf", "wort", "gruppe")
+                and (vorher, art) != ("wort", "wort")):
+            teile.append(t[zuletzt:m.start()].rstrip() + " AND ")
+            zuletzt = m.start()
+        vorher = art
+    teile.append(t[zuletzt:])
+    return "".join(teile)
+
+
 def fts_abfrage(text: str) -> str:
-    """Deutsche Operatoren (UND, ODER, NICHT, NAHE) in FTS5-Syntax uebersetzen."""
+    """Deutsche Operatoren (UND, ODER, NICHT, NAHE) in FTS5-Syntax uebersetzen.
+
+    Neben Klammergruppen wird ``AND`` ausgeschrieben, weil FTS5 dort kein stilles UND kennt (Issue #607).
+    """
     t = text.strip()
     for de, en in _OPS.items():
         t = re.sub(rf"(?<![\w\"]){de}(?![\w\"])", en, t)
-    return t
+    return _und_an_klammern(t)
 
 
 def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=None, kategorie=None,
             korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-            steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> tuple[str, list]:
+            steuerjahr_bis=None, schlagwort=None, frist_tage=None, standort=None) -> tuple[str, list]:
     sql, args = [], []
     if frist_tage:
         # Issue #393: Frist von heute bis in ``frist_tage`` Tagen (ISO-Text sortiert wie das Datum)
@@ -983,7 +1024,7 @@ def _filter(typ=None, ordner=None, von=None, bis=None, status=None, steuerjahr=N
         sql.append("d.textstatus = ?")
         args.append(status)
     for spalte, wert in (("steuerjahr", steuerjahr), ("kategorie", kategorie), ("korrespondent", korrespondent),
-                         ("pdf_id", pdf_id)):
+                         ("pdf_id", pdf_id), ("standort", standort)):
         if isinstance(wert, (list, tuple)):
             # Issue #442: mehrere Schreibweisen aus einem Feld im Suchtext (korrespondent:stadtwerke)
             sql.append(f"d.{spalte} IN ({','.join('?' * len(wert))})")
@@ -1075,11 +1116,12 @@ def _felder_im_text(con, abfrage: str) -> tuple[str, dict]:
 def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortierung="relevanz",
           anzahl=30, start=0, max_stellen=3, nur_namen=False, steuerjahr=None, kategorie=None,
           korrespondent=None, betrag_von=None, betrag_bis=None, pdf_id=None, steuerjahr_von=None,
-          steuerjahr_bis=None, schlagwort=None, frist_tage=None) -> dict:
+          steuerjahr_bis=None, schlagwort=None, frist_tage=None, standort=None) -> dict:
     """Volltextsuche. Liefert ``{'treffer': [...], 'gesamt': n, 'mehr': bool, 'abfrage': fts, 'dauer_ms': ms}``.
 
     Ausschnitte enthalten die Marker ``\\x02`` (Beginn) und ``\\x03`` (Ende) um Fundstellen.
-    Bei FTS5-Syntaxfehlern wird die Abfrage als Folge einzelner Woerter wiederholt.
+    Bei FTS5-Syntaxfehlern wird die Abfrage als Folge einzelner Woerter wiederholt;
+    dann steht ``'ersatz': True`` im Ergebnis (Issue #607).
     Die Metadatenfilter (Version 2) sind Gleichheitsbedingungen auf ``dokumente``;
     ``betrag_von/bis`` sind Zahlen. Ohne ``abfrage`` liefert die Suche alle
     Dokumente, die zu den Filtern passen (neueste zuerst bzw. nach ``sortierung``).
@@ -1087,9 +1129,11 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
     setzen dieselben Filter und gehen einem gleichnamigen Argument vor.
     ``frist_tage`` (Issue #393) laesst nur Dokumente durch, deren Frist von heute bis in
     so vielen Tagen ablaeuft; ohne Suchbegriff stehen sie nach der Frist sortiert, die naechste zuerst.
+    ``standort`` (Issue #593) laesst nur Dokumente mit diesem Standort des Papier-Originals durch.
     """
-    if frist_tage and "frist" not in _spalten(con, "dokumente"):
-        # Index noch ohne die Spalte (wird beim naechsten Schreiben ergaenzt): kein Dokument hat eine Frist
+    if ((frist_tage and "frist" not in _spalten(con, "dokumente"))
+            or (standort and "standort" not in _spalten(con, "dokumente"))):
+        # Index noch ohne die Spalte (wird beim naechsten Schreiben ergaenzt): kein Dokument hat sie gefuellt
         return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": "", "dauer_ms": 0}
     abfrage, aus_text = _felder_im_text(con, abfrage or "")
     if aus_text:
@@ -1101,7 +1145,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         if "von" in aus_text:
             von, bis = aus_text["von"], aus_text["bis"]
     filt, fargs = _filter(typ, ordner, von, bis, None, steuerjahr, kategorie, korrespondent, betrag_von, betrag_bis,
-                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort, frist_tage)
+                          pdf_id, steuerjahr_von, steuerjahr_bis, schlagwort, frist_tage, standort)
     t0 = time.perf_counter()
     if not (abfrage or "").strip():
         return _nur_filter(con, filt, fargs, "frist" if frist_tage and sortierung == "relevanz" else sortierung,
@@ -1145,12 +1189,14 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         return zeilen, namen, meta, len(zeilen) >= grenze
 
     fts = fts_abfrage(abfrage)
+    ersatz = False  # Issue #607: Operatoren nicht verstanden, alle Woerter mit UND gesucht
     try:
         zeilen, namen, meta, abgeschnitten = ausfuehren(fts)
     except sqlite3.OperationalError:
         fts = _als_woerter(abfrage)
+        ersatz = True
         if not fts:
-            return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts, "dauer_ms": 0}
+            return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts, "dauer_ms": 0, "ersatz": True}
         zeilen, namen, meta, abgeschnitten = ausfuehren(fts)
 
     dok: dict[int, dict] = {}
@@ -1173,7 +1219,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
 
     if not dok:
         return {"treffer": [], "gesamt": 0, "mehr": False, "abfrage": fts,
-                "dauer_ms": round((time.perf_counter() - t0) * 1000)}
+                "dauer_ms": round((time.perf_counter() - t0) * 1000), "ersatz": ersatz}
 
     # Metadaten laden
     ids = list(dok)
@@ -1200,6 +1246,7 @@ def suche(con, abfrage: str, typ=None, ordner=None, von=None, bis=None, sortieru
         "mehr": abgeschnitten,
         "abfrage": fts,
         "dauer_ms": round((time.perf_counter() - t0) * 1000),
+        "ersatz": ersatz,
     }
 
 
@@ -1244,7 +1291,7 @@ def _kurz(r: dict) -> dict:
         "id", "pfad", "datei", "name", "ordner", "typ", "format", "groesse", "datum", "seiten",
         "textstatus", "ocr_seiten", "mail_von", "mail_an", "mail_datum", "mail_betreff", "mail_anhaenge", "fehler",
         "pdf_id", "korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-        "schlagwoerter", "notiz", "metadaten_quelle", "frist", "frist_text",
+        "schlagwoerter", "notiz", "metadaten_quelle", "frist", "frist_text", "standort",
     )}
 
 

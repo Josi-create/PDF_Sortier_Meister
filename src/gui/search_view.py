@@ -70,7 +70,7 @@ STATUS_MARKEN = {
     "cloud": tr("nur in der Cloud"), "zu_gross": tr("zu groß"), "verschluesselt": tr("verschlüsselt"), "leer": tr("ohne Text"),
     "ausstehend": tr("noch nicht gelesen"),
 }
-METADATEN_FILTER = ("steuerjahr", "kategorie", "korrespondent", "schlagwort")
+METADATEN_FILTER = ("steuerjahr", "kategorie", "korrespondent", "schlagwort", "standort")
 TYP_NAMEN = {"pdf": "PDF", "office": tr("Office"), "md": tr("Markdown"), "mail": tr("Mails")}
 TABELLEN_FORMATE = ("xlsx", "xlsm", "xls")
 
@@ -239,6 +239,8 @@ def metadaten_zeile(d: dict) -> str:
     frist = fristen.anzeige(d.get("frist"), d.get("frist_text") or "")
     if frist:  # Issue #393
         teile.append(tr("Frist {frist}").format(frist=frist))
+    if d.get("standort"):  # Issue #593: wo das Papier-Original liegt
+        teile.append(tr("Original: {standort}").format(standort=d["standort"]))
     return " · ".join(str(x) for x in teile if x)
 
 
@@ -808,7 +810,21 @@ class SearchView(QWidget):
                "ohne Suchbegriff steht die nächste Frist oben.").format(tage=fristen.FILTER_TAGE))
         self.frist_check.toggled.connect(lambda _an: self._filter_geaendert())
         self.frist_check.setVisible(fristen.aktiv(self.config))
-        lay.addWidget(self.frist_check)
+        filter4 = QHBoxLayout()
+        filter4.addWidget(self.frist_check)
+        # Issue #593: Standort des Papier-Originals; erst sichtbar, wenn ein Dokument einen traegt
+        self.standort_label = QLabel(tr("Original:"))
+        combo = QComboBox()
+        combo.addItem(tr("Alle"), "")
+        combo.setMinimumWidth(90)
+        combo.setToolTip(tr("Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"))
+        combo.currentIndexChanged.connect(lambda _i: self._filter_geaendert())
+        self.meta_combos["standort"] = combo
+        filter4.addWidget(self.standort_label)
+        filter4.addWidget(combo, 1)
+        filter4.addStretch(1)
+        lay.addLayout(filter4)
+        self._standort_zeigen()
 
         self.count_label = QLabel("")
         stil(self.count_label, "color: $grau_66;")
@@ -1099,7 +1115,7 @@ class SearchView(QWidget):
 
     def suchen(self, text: str, typ: str | None = None, steuerjahr: str = "", kategorie: str = "",
                korrespondent: str = "", von: str = "", bis: str = "", betrag_von: float = 0.0,
-               betrag_bis: float = 0.0, schlagwort: str = "") -> None:
+               betrag_bis: float = 0.0, schlagwort: str = "", standort: str = "") -> None:
         """Suche von aussen (Werkzeugleiste, Strg+F): Suchbegriff und Filter setzen, sofort suchen."""
         for w in (self.search_edit, self.sort_combo, self.ordner_edit, self.zeitraum_edit,
                   self.betrag_von_spin, self.betrag_bis_spin, *self.meta_combos.values()):
@@ -1110,7 +1126,7 @@ class SearchView(QWidget):
             if typ is not None and typ in self.typ_buttons:
                 self.typ_buttons[typ].setChecked(True)
             for feld, wert in (("steuerjahr", steuerjahr), ("kategorie", kategorie), ("korrespondent", korrespondent),
-                               ("schlagwort", schlagwort)):
+                               ("schlagwort", schlagwort), ("standort", standort)):
                 self._combo_waehlen(self.meta_combos[feld], wert)
             self.zeitraum_edit.setGrenzen(von, bis)
             self.betrag_von_spin.setValue(float(betrag_von or 0))
@@ -1200,6 +1216,7 @@ class SearchView(QWidget):
         finally:
             for w in felder:
                 w.blockSignals(False)
+        self._standort_zeigen()
 
     def gespeicherte_suchen(self) -> list[dict]:
         """Die gespeicherten Suchen aus den Einstellungen, nach Namen sortiert."""
@@ -1308,6 +1325,14 @@ class SearchView(QWidget):
                 self._combo_waehlen(combo, aktuell)
             finally:
                 combo.blockSignals(False)
+        self._standort_zeigen()
+
+    def _standort_zeigen(self) -> None:
+        """Filter "Original:" (Issue #593) nur, wenn es Standorte gibt oder einer gewaehlt ist."""
+        combo = self.meta_combos["standort"]
+        sichtbar = combo.count() > 1
+        self.standort_label.setVisible(sichtbar)
+        combo.setVisible(sichtbar)
 
     def _suche_starten(self, start: int = 0) -> None:
         """Abfrage mit den aktuellen Filtern starten; ``start`` > 0 haengt weitere Treffer an."""

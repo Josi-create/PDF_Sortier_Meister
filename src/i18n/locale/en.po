@@ -1307,6 +1307,10 @@ msgid "Absetzbar"
 msgstr "Deductible"
 
 #: src/gui/detail_panel.py
+msgid "Original"
+msgstr "Original"
+
+#: src/gui/detail_panel.py
 msgid "Schlagwörter"
 msgstr "Tags"
 
@@ -1360,6 +1364,10 @@ msgid "Ist der Beleg steuerlich absetzbar? Die Steuerauswertung (Extras) zählt 
 msgstr "Is this receipt tax-deductible? The tax report (Tools) counts the gross amount\nunder “Deductible total” for “yes”, and in a separate column for “partly”."
 
 #: src/gui/detail_panel.py
+msgid "Wo das Papier-Original aufbewahrt wird, z. B. „Ordner 7, Keller“.\nDie Suche kann danach filtern. Beim Tippen erscheinen die zuletzt benutzten Orte."
+msgstr "Where the paper original is kept, e.g. “Binder 7, basement”.\nSearch can filter by it. While typing, the places used most recently appear."
+
+#: src/gui/detail_panel.py
 msgid "Tag, bis zu dem dieses Dokument etwas verlangt, z. B. Zahlung oder Einspruch.\nDie KI trägt ihn ein, wenn er als Datum im Dokument steht; sie rechnet keine Fristen aus.\nFrei eintippen wie beim Datum (15.12.26); gespeichert wird JJJJ-MM-TT."
 msgstr "Date by which this document requires action, e.g. payment or objection.\nThe AI fills it in if it appears as a date in the document; it does not calculate deadlines.\nEnter freely like a date (15.12.26); saved as YYYY-MM-DD."
 
@@ -1382,6 +1390,11 @@ msgstr "Your own note, e.g. “Original is with the tax advisor”"
 #: src/gui/detail_panel.py
 msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
+
+#: src/gui/detail_panel.py
+#: src/gui/stapel_rueckfrage.py
+msgid "z. B. Ordner 7, Keller"
+msgstr "e.g. Binder 7, basement"
 
 #: src/gui/detail_panel.py
 msgid "z. B. 3.5.24"
@@ -1727,6 +1740,7 @@ msgstr "{anzahl} already existing files moved to the Recycle Bin"
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
 #: src/gui/ordner_verschieben_gui.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Teilweise fehlgeschlagen"
 msgstr "Partially failed"
@@ -1738,6 +1752,7 @@ msgstr "Not moved to the Recycle Bin (the files stay in the folder):\n{0}"
 #: src/gui/doppelte_aufraeumen.py
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
+#: src/gui/stapel_rueckfrage.py
 #: src/gui/textebene_dialog.py
 msgid "Datei"
 msgstr "File"
@@ -2718,6 +2733,7 @@ msgstr "Some files could not be copied:\n{0}"
 
 #: src/gui/hierhin_kopieren.py
 #: src/gui/ordner_verschieben_gui.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Gelernt: {0}"
 msgstr "Learned: {0}"
@@ -2737,6 +2753,22 @@ msgstr "📄 copied to {0}"
 #: src/gui/hierhin_kopieren.py
 msgid "Kopiert nach {p}"
 msgstr "Copied to {p}"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Ollama Cloud oder anderen Anbieter wählen"
+msgstr "Choose Ollama Cloud or another provider"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Ausblenden"
+msgstr "Hide"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Diesen Hinweis nicht mehr zeigen"
+msgstr "Do not show this notice again"
+
+#: src/gui/hinweis_ohne_grafikkarte.py
+msgid "Die lokale KI (Ollama) rechnet auf diesem Rechner ohne passende Grafikkarte, also auf dem Prozessor. Je Dokument dauert das eine halbe bis mehrere Minuten; für {anzahl} Dokumente rechnen Sie mit etwa {von} bis {bis} Minuten. Das Programm hängt nicht, der Zähler unten rechts zeigt den Fortschritt."
+msgstr "The local AI (Ollama) runs on this computer without a suitable graphics card, i.e. on the processor. Each document takes half a minute to several minutes; for {anzahl} documents expect about {von} to {bis} minutes. The program is not frozen, the counter at the bottom right shows the progress."
 
 #: src/gui/ki_trennen_dialog.py
 msgid "KI-unterstütztes Trennen"
@@ -3030,6 +3062,12 @@ msgid "Unerwarteter Fehler: {e}"
 msgstr "Unexpected error: {e}"
 
 #: src/gui/main_window.py
+#: src/gui/ocr_schwer_lesbar.py
+#: src/gui/settings_dialog.py
+msgid "KI-Assistent (LLM)"
+msgstr "AI assistant (LLM)"
+
+#: src/gui/main_window.py
 msgid "PDFs"
 msgstr "PDFs"
 
@@ -3163,6 +3201,7 @@ msgid "Kein Scan-Ordner ausgewählt.\n\nKlicken Sie auf 'Scan-Ordner' in der Wer
 msgstr "No scan folder selected.\n\nClick 'Scan folder' in the toolbar\nto choose a folder with PDFs."
 
 #: src/gui/main_window.py
+#: src/gui/stapel_rueckfrage.py
 msgid "Zielordner"
 msgstr "Target folders"
 
@@ -3288,8 +3327,8 @@ msgid "KI kommt nicht weiter ({llm_done}/{total}): {problem}"
 msgstr "AI is stuck ({llm_done}/{total}): {problem}"
 
 #: src/gui/main_window.py
-msgid "KI verschlagwortet Ihre PDFs… {llm_done}/{total} abgeschlossen"
-msgstr "AI is tagging your PDFs… {llm_done}/{total} done"
+msgid "KI verschlagwortet Ihre PDFs… Dokument {nummer} von {total}"
+msgstr "AI is tagging your PDFs… document {nummer} of {total}"
 
 #: src/gui/main_window.py
 msgid "KI arbeitet{label} {0}"
@@ -3737,6 +3776,15 @@ msgstr "Start the scanning program (set under Settings › General › Scanning)
 #: src/gui/main_window.py
 msgid "+ Zielordner"
 msgstr "+ Target folder"
+
+#: src/gui/main_window.py
+#: src/gui/sichere_ablage.py
+msgid "Sichere Vorschläge ablegen ({anzahl})"
+msgstr "File confident suggestions ({anzahl})"
+
+#: src/gui/main_window.py
+msgid "Legt alle Dateien, deren bester Zielordner-Vorschlag eindeutig ist, auf einmal ab – vorher kommt eine Übersicht, in der sich jede Datei abwählen lässt. Ein Schritt „Rückgängig“ holt alle zurück."
+msgstr "Files every document whose best target folder suggestion is unambiguous in one go – first an overview lets you untick any file. A single “Undo” brings them all back."
 
 #: src/gui/main_window.py
 msgid "↩ Rückgängig"
@@ -4283,6 +4331,10 @@ msgid "Datei zurückverschieben?\n\n{name}\nvon: {parent}\nnach: {parent2}"
 msgstr "Move file back?\n\n{name}\nfrom: {parent}\nto: {parent2}"
 
 #: src/gui/main_window.py
+msgid "{anzahl} Dateien aus {ordner} Ordnern zurückverschieben?\n\nNach: {parent2}"
+msgstr "Move {anzahl} files back from {ordner} folders?\n\nTo: {parent2}"
+
+#: src/gui/main_window.py
 msgid "{anzahl} Dateien zurückverschieben?\n\nVon: {parent}\nNach: {parent2}"
 msgstr "Move {anzahl} files back?\n\nFrom: {parent}\nTo: {parent2}"
 
@@ -4397,6 +4449,7 @@ msgid "{moved_count} PDFs nach '{relative_path}' verschoben"
 msgstr "{moved_count} PDFs moved to '{relative_path}'"
 
 #: src/gui/main_window.py
+#: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
 msgid "Einige Dateien konnten nicht verschoben werden:\n{0}"
 msgstr "Some files could not be moved:\n{0}"
@@ -4926,11 +4979,6 @@ msgstr "Watch the music video “Sort It, Meister” on YouTube"
 #: src/gui/nicht_lesbar.py
 msgid "Es wurde nichts verändert."
 msgstr "Nothing was changed."
-
-#: src/gui/ocr_schwer_lesbar.py
-#: src/gui/settings_dialog.py
-msgid "KI-Assistent (LLM)"
-msgstr "AI assistant (LLM)"
 
 #: src/gui/ocr_schwer_lesbar.py
 msgid "Handschrift mit KI entziffern"
@@ -5736,6 +5784,10 @@ msgid "\n\nText schlecht erkannt – Rechtsklick für andere Erkennung"
 msgstr "\n\nText poorly recognized – right-click for a different recognition"
 
 #: src/gui/pdf_thumbnail.py
+msgid "\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet)."
+msgstr "\n\nNo confident suggestion – please decide yourself (yellow border)."
+
+#: src/gui/pdf_thumbnail.py
 msgid "\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)"
 msgstr "\n\nPassword-protected – right-click: remove password protection (copy without protection)"
 
@@ -6172,6 +6224,10 @@ msgid "Frist {frist}"
 msgstr "Deadline {frist}"
 
 #: src/gui/search_view.py
+msgid "Original: {standort}"
+msgstr "Original: {standort}"
+
+#: src/gui/search_view.py
 msgid "Blatt {seite}"
 msgstr "Sheet {seite}"
 
@@ -6413,6 +6469,14 @@ msgstr "Deadline in the next {tage} days"
 #: src/gui/search_view.py
 msgid "Nur Dokumente zeigen, deren Frist von heute bis in {tage} Tagen abläuft;\nohne Suchbegriff steht die nächste Frist oben."
 msgstr "Show only documents whose deadline expires between today and {tage} days from now;\nwithout a search query, the earliest deadline appears first."
+
+#: src/gui/search_view.py
+msgid "Original:"
+msgstr "Original:"
+
+#: src/gui/search_view.py
+msgid "Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"
+msgstr "Only show documents whose paper original is kept at this place"
 
 #: src/gui/search_view.py
 #: src/search/static/index.html
@@ -8953,6 +9017,30 @@ msgstr "< Back"
 msgid "Die Dokumentensuche ist eingerichtet, aber der tägliche Lauf ließ sich nicht planen:\n\n{e}\n\nUnter Einstellungen > Suche lässt er sich erneut speichern."
 msgstr "The document search is set up, but the daily run could not be scheduled:\n\n{e}\n\nIt can be saved again under Settings > Search."
 
+#: src/gui/sichere_ablage.py
+msgid "Keine sicheren Vorschläge – bitte selbst entscheiden"
+msgstr "No confident suggestions – please decide yourself"
+
+#: src/gui/sichere_ablage.py
+msgid "Sichere Vorschläge ablegen"
+msgstr "File confident suggestions"
+
+#: src/gui/sichere_ablage.py
+msgid "Diese {anzahl} Dateien haben einen eindeutigen Zielordner. Haken entfernen, um eine Datei liegen zu lassen. Ein Schritt „Rückgängig“ (Ctrl+Z) holt alle zurück."
+msgstr "These {anzahl} files have an unambiguous target folder. Untick a file to leave it where it is. A single “Undo” (Ctrl+Z) brings them all back."
+
+#: src/gui/sichere_ablage.py
+msgid "Ablegen"
+msgstr "File"
+
+#: src/gui/sichere_ablage.py
+msgid "{anzahl} sichere Vorschläge abgelegt"
+msgstr "{anzahl} confident suggestions filed"
+
+#: src/gui/sichere_ablage.py
+msgid "{anzahl} Dateien abgelegt, {bleiben} bleiben zum Selbst-Entscheiden liegen"
+msgstr "{anzahl} files filed, {bleiben} left for you to decide"
+
 #: src/gui/split_pdf_dialog.py
 msgid "<b>{name}</b><br>{page_count} Seiten"
 msgstr "<b>{name}</b><br>{page_count} pages"
@@ -9150,8 +9238,20 @@ msgid "Neu"
 msgstr "New"
 
 #: src/gui/stapel_rueckfrage.py
+msgid "Standort des Originals für alle setzen:"
+msgstr "Set location of the originals for all:"
+
+#: src/gui/stapel_rueckfrage.py
+msgid "Wo die Papier-Originale dieser Dokumente liegen, z. B. „Ordner 7, Keller“. Wird an jedem Dokument notiert, auch bei „Nur verschieben“; die Suche kann danach filtern."
+msgstr "Where the paper originals of these documents are kept, e.g. “Binder 7, basement”. Noted on every document, also with “Move only”; search can filter by it."
+
+#: src/gui/stapel_rueckfrage.py
 msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."
 msgstr "The files keep their names. Detected values such as tax year, amount and category still go into the tax report and the search; nothing is kept with the document itself."
+
+#: src/gui/stapel_rueckfrage.py
+msgid "Neuer Name"
+msgstr "New name"
 
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"
@@ -10115,6 +10215,10 @@ msgstr "Skewed scans straightened ({gerade}): {0} PDFs"
 #: src/search/ausgabe.py
 msgid "Letzter Lauf: {beginn} bis {0} – {status} ({phase})"
 msgstr "Last run: {beginn} to {0} – {status} ({phase})"
+
+#: src/search/ausgabe.py
+msgid "Hinweis: Die Operatoren der Abfrage (ODER, NICHT, Klammern) waren ungültig; gesucht wurde nach allen Wörtern zugleich."
+msgstr "Note: the query's operators (OR, NOT, parentheses) were invalid; searched for all words together."
 
 #: src/search/ausgabe.py
 msgid "Keine Treffer für: {abfrage}  (FTS-Abfrage: {abfrage2})"
