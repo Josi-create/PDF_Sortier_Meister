@@ -1364,6 +1364,25 @@ class DetailPanel(QWidget):
             pdf_meta = None
         self._apply_pdf_metadata(pdf_meta)
 
+    def feld_leeren(self, key: str) -> None:
+        """Issue #602: Ein Feld, das Strg+Z nach "Feld für alle setzen" aus der Datei entfernt hat,
+        auch im Panel leeren (``load_metadata_from_pdf`` setzt nur vorhandene Werte)."""
+        self._metadata.pop(key, None)
+        self._saved_metadata_snapshot.pop(key, None)
+        self._pdf_field_keys.discard(key)
+        widget = self._metadata_inputs.get(key)
+        if widget is None:
+            return
+        vorher = self._loading_metadata
+        self._loading_metadata = True
+        try:
+            if isinstance(widget, QPlainTextEdit):
+                widget.setPlainText("")
+            else:
+                widget.setText("")
+        finally:
+            self._loading_metadata = vorher
+
     def _apply_pdf_metadata(self, pdf_meta):
         """Uebertraegt PDFMetadata in die Felder und setzt Quelle auf 'pdf'."""
         if pdf_meta is None or not pdf_meta.has_any_data():
