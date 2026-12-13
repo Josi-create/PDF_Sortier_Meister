@@ -113,6 +113,7 @@ def pdf_text(pfad: str, min_zeichen: int, gerade: bool = False) -> dict:
             erg["metadaten"] = pdf_metadaten(doc)
         except Exception:
             erg["metadaten"] = {}
+        suchtext = _erechnung_ergaenzen(doc, erg["metadaten"])  # Issue #606
         for i in range(doc.page_count):
             try:
                 seite = doc[i]
@@ -131,6 +132,9 @@ def pdf_text(pfad: str, min_zeichen: int, gerade: bool = False) -> dict:
                 erg["seiten"].append((i + 1, "text", t))
             if gerade and seite is not None:
                 _schraeglage_messen(doc, seite, i + 1, erg)
+        if suchtext and erg["seiten"] and erg["seiten"][0][1] == "text":
+            nr, quelle, t = erg["seiten"][0]
+            erg["seiten"][0] = (nr, quelle, f"{t}\n\n{suchtext}" if t.strip() else suchtext)
         if erg["ohne_text"]:
             erg["status"] = "ocr_ausstehend"
         elif not any(t.strip() for _, _, t in erg["seiten"]):
@@ -140,6 +144,27 @@ def pdf_text(pfad: str, min_zeichen: int, gerade: bool = False) -> dict:
     finally:
         doc.close()
     return erg
+
+
+def _erechnung_ergaenzen(doc, metadaten: dict) -> str:
+    """E-Rechnung (Issue #606): Absender, Betrag und Datum aus dem eingebetteten XML, wo die PDF selbst nichts
+    nennt; liefert einen kurzen Suchtext (Rechnungsnummer, Absender, Empfaenger, IBAN, Positionen) oder ""."""
+    try:
+        from src.core import erechnung
+
+        name = erechnung.anlage_pymupdf(doc)
+        if name is None or doc.embfile_info(name).get("length", 0) > erechnung.MAX_XML_BYTES:
+            return ""
+        daten = erechnung.rechnungsdaten(doc.embfile_get(name))
+    except Exception:  # noqa: BLE001 - dann eben ohne
+        return ""
+    if daten is None:
+        return ""
+    for feld, wert in (("korrespondent", daten.verkaeufer), ("betrag", daten.brutto),
+                       ("buchungsdatum", daten.datum if daten.datum and len(daten.datum) == 10 else None)):
+        if wert and not metadaten.get(feld):
+            metadaten[feld] = wert
+    return daten.suchtext()
 
 
 def _schraeglage_messen(doc, seite, nr: int, erg: dict) -> None:

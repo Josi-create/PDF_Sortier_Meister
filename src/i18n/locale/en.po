@@ -157,6 +157,39 @@ msgstr "Black and white"
 msgid "Die PDF ist eine E-Rechnung (ZUGFeRD/Factur-X) und bleibt unverändert: Die Rechnungsdaten stecken als XML in der Datei und gingen beim Bearbeiten, Drehen, Zusammenfügen oder Trennen verloren. E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind."
 msgstr "The PDF is an e-invoice (ZUGFeRD/Factur-X) and stays unchanged: the invoice data is embedded in the file as XML and would be lost when editing, rotating, merging or splitting. E-invoices must be kept exactly as they were received."
 
+#: src/core/erechnung.py
+#: src/gui/pdf_thumbnail.py
+msgid "E-Rechnung"
+msgstr "E-invoice"
+
+#: src/core/erechnung.py
+msgid "Die Rechnung nennt keine Währung (BT-5)."
+msgstr "The invoice states no currency (BT-5)."
+
+#: src/core/erechnung.py
+msgid "Die Positionen ergeben {summe}, die Rechnung nennt als Summe der Positionen {wert} (BT-106)."
+msgstr "The line items add up to {summe}, the invoice states {wert} as the sum of line items (BT-106)."
+
+#: src/core/erechnung.py
+msgid "Summe der Positionen mit Nachlässen und Zuschlägen ergibt {summe}, die Rechnung nennt netto {wert} (BT-109)."
+msgstr "The sum of line items with allowances and charges comes to {summe}, the invoice states {wert} net (BT-109)."
+
+#: src/core/erechnung.py
+msgid "Die Steuerbeträge je Steuersatz ergeben {summe}, die Rechnung nennt als Steuer {wert} (BT-110)."
+msgstr "The VAT amounts per rate add up to {summe}, the invoice states {wert} as VAT (BT-110)."
+
+#: src/core/erechnung.py
+msgid "{satz} % auf {basis} ergeben {erwartet}, die Rechnung nennt {steuer} (Rundungsabweichung)."
+msgstr "{satz} % of {basis} comes to {erwartet}, the invoice states {steuer} (rounding difference)."
+
+#: src/core/erechnung.py
+msgid "Netto {netto} und Steuer {steuer} ergeben {summe}, die Rechnung nennt brutto {brutto} (BT-112)."
+msgstr "Net {netto} plus VAT {steuer} comes to {summe}, the invoice states {brutto} gross (BT-112)."
+
+#: src/core/erechnung.py
+msgid "Die eingebettete Rechnung ließ sich nicht lesen."
+msgstr "The embedded invoice could not be read."
+
 #: src/core/file_manager.py
 msgid "Ordner existiert nicht: {folder}"
 msgstr "Folder does not exist: {folder}"
@@ -1196,6 +1229,10 @@ msgid "KI denkt…"
 msgstr "AI is thinking…"
 
 #: src/gui/detail_panel.py
+msgid "Metadaten (E-Rechnung: nur im Suchindex, Datei bleibt unverändert)"
+msgstr "Metadata (e-invoice: search index only, file stays unchanged)"
+
+#: src/gui/detail_panel.py
 #: src/search/ausgabe.py
 msgid "ja"
 msgstr "yes"
@@ -1528,6 +1565,14 @@ msgstr "Creating preview …"
 #: src/gui/detail_panel.py
 msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
+
+#: src/gui/detail_panel.py
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
+msgstr "E-invoice{nummer}: the details come from the embedded invoice. The file stays unchanged; what you save is kept in the search index only."
+
+#: src/gui/detail_panel.py
+msgid "Achtung:"
+msgstr "Note:"
 
 #: src/gui/detail_panel.py
 msgid "Datum des Dokuments - Quelle für {datum} im Dateinamen\nund Vorlage für das Steuerjahr.\nFrei eintippen: 3.5.24, 03.05.2024, 3. Mai 2024 oder 2024-05-03;\ngespeichert wird JJJJ-MM-TT. Oder das Datum in der Vorschau\nmarkieren und per Rechtsklick „Als Datum übernehmen“."
@@ -5802,10 +5847,6 @@ msgstr "\n\nPassword-protected – right-click: remove password protection (copy
 #: src/gui/pdf_thumbnail.py
 msgid "Laden..."
 msgstr "Loading..."
-
-#: src/gui/pdf_thumbnail.py
-msgid "E-Rechnung"
-msgstr "E-invoice"
 
 #: src/gui/pdf_thumbnail.py
 msgid "Fehler\nbeim Laden"

@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **E-Rechnungen lesen statt raten:** Bei einer E-Rechnung (ZUGFeRD, Factur-X) füllt das
+  Programm Absender, Rechnungsdatum, Netto, Brutto, Währung, MwSt-Satz und IBAN direkt aus der
+  eingebetteten Rechnung, statt sie per Texterkennung oder KI zu schätzen (#606, erster Teil).
+  Das Detail-Panel nennt die Rechnungsnummer und warnt, wenn Positionen, Steuer und Summen um
+  einen Cent oder mehr auseinanderliegen. Die Suche findet E-Rechnungen auch über
+  Rechnungsnummer, Empfänger, IBAN und Positionen. Die Ansicht reiner XRechnung-XML-Dateien
+  kommt später.
 - **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
   XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
   Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,
