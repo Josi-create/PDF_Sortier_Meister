@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 from typing import Iterable, Optional
 from src.i18n import tr
+from src.core.erechnung import anlage_pikepdf, anlage_pymupdf
 
 # Gleiche Wartezeiten wie FileManager.MOVE_RETRY_DELAYS (Windows-Dateisperre)
 RETRY_DELAYS = (0.1, 0.2, 0.3, 0.5, 0.8)
@@ -45,6 +46,13 @@ def tmp_pfad(pfad: Path) -> Path:
     """Temporaere Datei im selben Ordner (``~$``/``.tmp``: OneDrive und Suche lassen sie aus)."""
     kennung = hashlib.blake2b(os.path.normcase(pfad.name).encode("utf-8"), digest_size=3).hexdigest()
     return pfad.with_name(f"~${pfad.stem[:40]}.{kennung}{TMP_ENDUNG}")
+
+
+def _keine_erechnung(anlage) -> None:
+    """Issue #601: E-Rechnungen (eingebettete Rechnung ``anlage``) bleiben unveraendert."""
+    if anlage:
+        from src.core.erechnung import sperrtext
+        raise DrehenNichtMoeglich(sperrtext())
 
 
 def _signiert(pdf) -> bool:
@@ -104,6 +112,7 @@ def rotate_pdf(path: Path | str, grad: int, seiten: Optional[Iterable[int]] = No
                 raise DrehenNichtMoeglich(tr("Die PDF ist verschlüsselt; beim Drehen ginge der Schutz verloren."))
             if _signiert(pdf):
                 raise DrehenNichtMoeglich(tr("Die PDF ist digital signiert; Drehen würde die Signatur ungültig machen."))
+            _keine_erechnung(anlage_pikepdf(pdf))
             anzahl = len(pdf.pages)
             nummern = list(range(1, anzahl + 1)) if seiten is None else list(seiten)
             for nr in nummern:
@@ -149,6 +158,7 @@ def _schreibbar(doc) -> None:
         signiert = False
     if signiert:
         raise DrehenNichtMoeglich(tr("Die PDF ist digital signiert; Ausrichten würde die Signatur ungültig machen."))
+    _keine_erechnung(anlage_pymupdf(doc))
 
 
 def _seiten_aendern(path: Path, aendern) -> None:

@@ -153,6 +153,10 @@ msgstr "Grayscale"
 msgid "Schwarzweiß"
 msgstr "Black and white"
 
+#: src/core/erechnung.py
+msgid "Die PDF ist eine E-Rechnung (ZUGFeRD/Factur-X) und bleibt unverändert: Die Rechnungsdaten stecken als XML in der Datei und gingen beim Bearbeiten, Drehen, Zusammenfügen oder Trennen verloren. E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind."
+msgstr "The PDF is an e-invoice (ZUGFeRD/Factur-X) and stays unchanged: the invoice data is embedded in the file as XML and would be lost when editing, rotating, merging or splitting. E-invoices must be kept exactly as they were received."
+
 #: src/core/file_manager.py
 msgid "Ordner existiert nicht: {folder}"
 msgstr "Folder does not exist: {folder}"
@@ -5788,12 +5792,20 @@ msgid "\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet).
 msgstr "\n\nNo confident suggestion – please decide yourself (yellow border)."
 
 #: src/gui/pdf_thumbnail.py
+msgid "\n\nE-Rechnung ({name}): Die Datei bleibt unverändert, sie wird nur umbenannt und verschoben. Die Angaben stehen nur im Suchindex. Seiten bearbeiten, Drehen, Zusammenfügen und Trennen sind gesperrt."
+msgstr "\n\nE-invoice ({name}): the file stays unchanged, it is only renamed and moved. The details are kept in the search index only. Editing pages, rotating, merging and splitting are blocked."
+
+#: src/gui/pdf_thumbnail.py
 msgid "\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)"
 msgstr "\n\nPassword-protected – right-click: remove password protection (copy without protection)"
 
 #: src/gui/pdf_thumbnail.py
 msgid "Laden..."
 msgstr "Loading..."
+
+#: src/gui/pdf_thumbnail.py
+msgid "E-Rechnung"
+msgstr "E-invoice"
 
 #: src/gui/pdf_thumbnail.py
 msgid "Fehler\nbeim Laden"
@@ -10816,6 +10828,10 @@ msgstr "digitally signed"
 #: src/search/textebene.py
 msgid "PDF/A (die Konformität bliebe nicht erhalten)"
 msgstr "PDF/A (conformance would be lost)"
+
+#: src/search/textebene.py
+msgid "E-Rechnung (bleibt unverändert)"
+msgstr "E-invoice (stays unchanged)"
 
 #: src/search/textebene.py
 msgid "schreibgeschützt"

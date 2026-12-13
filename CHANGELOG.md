@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
+  XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
+  Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,
+  Notiz und die übrigen Angaben stehen dann nur im Suchindex, nicht in der Datei. Seiten
+  bearbeiten, Drehen, Gerade ausrichten, Zusammenfügen, Stapeln, Trennen und „PDF bearbeiten
+  (LibreOffice)“ lehnt das Programm bei E-Rechnungen mit einem Hinweis ab, und die automatische
+  Textebene lässt sie aus. So bleibt die Rechnung so erhalten, wie sie angekommen ist.
 - **Ordner löschen auch in den Ordnerzeilen links:** Der Rechtsklick auf einen Unterordner
   über den Kacheln hat jetzt „🗑️ Ordner löschen (in den Papierkorb)“, wie bisher nur der
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
