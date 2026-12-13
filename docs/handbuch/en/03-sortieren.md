@@ -29,17 +29,37 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
   gives each file its name and keeps the metadata with the document. With "Move only" the names
   stay as they are and nothing is kept with the document; tax year, amount and category still go
   into the tax report and the search.
+- **Location of the paper originals for all:** The same confirmation has "Set location of the
+  originals for all:" below the list, with a field that suggests the location you used last.
+  With the tick, the location is kept with every PDF, even with "Move only".
 - **Copy instead of move:** right-click a target folder › "PDF: copy here", or drag the PDF onto
   the folder while holding `Ctrl` (macOS: Option key). The original stays in the scan folder.
   This way a PDF can go into several folders.
+
+## Filing confident suggestions at once
+
+After a large batch of scans, the best target folder is clear for many files. The **"File
+confident suggestions (N)"** button in the toolbar files these in one go; N is their number. A
+suggestion counts as confident if it is very certain, clearly ahead of the second best, the
+folder already exists and no new folder (for example for a new year) is suggested. If there is
+no such suggestion, the button is greyed out.
+
+1. Click the button. The "File confident suggestions" window lists each file with its current
+   name, the new name and the target folder.
+2. Remove the tick for files that should stay where they are.
+3. "File" moves and renames all ticked files and keeps the metadata with the document, like
+   "Move and rename" for several files.
+
+A single `Ctrl+Z` brings them all back. Whatever stays behind gets a yellow border: there you
+decide yourself.
 
 ## Metadata kept with the document
 
 Below the file name, the middle column has the fields Date, Tax year, Category, Correspondent,
 Net amount, Gross amount, Currency, VAT rate, IBAN, Unit (the flat or point of consumption the
-document belongs to), Deductible, Tags, Summary and Note. PDFSM **keeps them with the document**: as
-metadata of the file (XMP, an ISO standard). What is on the pages stays unchanged. The data
-survives copying and moving. In addition it goes into the search index.
+document belongs to), Deductible, Original, Tags, Summary and Note. PDFSM **keeps them with the
+document**: as metadata of the file (XMP, an ISO standard). What is on the pages stays
+unchanged. The data survives copying and moving. In addition it goes into the search index.
 
 - With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the
   AI again. Above the fields it says where the values come from, e.g. "Source: AI suggestion
@@ -52,6 +72,9 @@ survives copying and moving. In addition it goes into the search index.
 - The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It is kept with the
   document automatically as soon as you leave the field or the document, and search and chat
   find it.
+- In the **Original** field you note where the paper is kept, e.g. "Binder 7, basement". While
+  you type, the locations used last appear. The "Search" tab can filter by it (see
+  [Search, mails and chat](05-suche-chat.md)).
 - Separate **Tags** with commas. Write levels with a slash: "Tax/Work expenses" is also found
   under "Tax". If a tag already exists with different capitalisation, PDFSM uses the existing
   spelling when saving: "tax/work expenses" becomes "Tax/Work expenses". The suggestions while

@@ -24,9 +24,11 @@ all configured folders, drives and mailboxes.
 
 `Ctrl+Shift+F` opens the **"Search"** tab next to "Sort". Results show the match highlighted and
 with its page; the preview jumps to the matching page. You can filter by type, folder, period and
-the PDFSM metadata (tax year, category, correspondent, tag, amount). The "Sort by:" choice orders
-by relevance, date or the date in the file name. If deadline detection is switched on, there is
-also the filter "Deadline in the next 30 days" (see [Sorting and naming](03-sortieren.md)).
+the PDFSM metadata (tax year, category, correspondent, tag, amount). If at least one document
+has a location in the "Original" field, there is also the filter "Original:", and the result
+line names the location. The "Sort by:" choice orders by relevance, date or the date in the
+file name. If deadline detection is switched on, there is also the filter
+"Deadline in the next 30 days" (see [Sorting and naming](03-sortieren.md)).
 
 Search syntax:
 
@@ -36,6 +38,7 @@ Search syntax:
 | `"exact phrase"` | exactly this phrase |
 | `invoice*` | words starting like this |
 | `electricity OR gas` | either word |
+| `(electricity OR gas) instalment` | instalment and one of the words in brackets |
 | `invoice NOT reminder` | the first without the second |
 | `NEAR(notice period, 10)` | both words, at most 10 words apart |
 | `heating taxyear:2025 category:Utilities` | heating, only tax year 2025 and category Utilities |

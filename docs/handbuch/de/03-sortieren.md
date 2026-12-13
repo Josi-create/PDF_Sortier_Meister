@@ -30,16 +30,36 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
   Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
   nichts notiert; Steuerjahr, Betrag und Kategorie kommen trotzdem in die Steuerauswertung und in
   die Suche.
+- **Standort des Papier-Originals für alle:** In derselben Rückfrage steht unter der Liste
+  „Standort des Originals für alle setzen:“ mit einem Feld, in dem der zuletzt benutzte Ort
+  vorgeschlagen ist. Mit Haken wird der Ort an jeder PDF notiert, auch bei „Nur verschieben“.
 - **Kopieren statt verschieben:** Rechtsklick auf einen Zielordner › „PDF hierhin kopieren“, oder
   die PDF mit gedrückter `Strg`-Taste (macOS: Wahltaste) auf den Ordner ziehen. Das Original
   bleibt im Scan-Ordner. So lässt sich eine PDF in mehrere Ordner legen.
+
+## Sichere Vorschläge auf einmal ablegen
+
+Nach einem großen Scan-Stapel ist bei vielen Dateien der beste Zielordner eindeutig. Der Knopf
+**„Sichere Vorschläge ablegen (N)“** in der Werkzeugleiste legt diese Dateien in einem Rutsch ab;
+N ist ihre Anzahl. Als sicher gilt ein Vorschlag, wenn er sehr sicher ist, deutlich vor dem
+zweitbesten liegt, der Ordner schon besteht und kein neuer Ordner (etwa für ein neues Jahr)
+vorgeschlagen wird. Gibt es keinen solchen Vorschlag, ist der Knopf grau.
+
+1. Auf den Knopf klicken. Das Fenster „Sichere Vorschläge ablegen“ zeigt je Datei den bisherigen
+   Namen, den neuen Namen und den Zielordner.
+2. Bei Dateien, die liegen bleiben sollen, den Haken entfernen.
+3. „Ablegen“ verschiebt und benennt alle angehakten Dateien und notiert die Metadaten am
+   Dokument, wie „Verschieben und umbenennen“ bei mehreren Dateien.
+
+Ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist danach gelb umrandet: Dort
+entscheidest du selbst.
 
 ## Metadaten am Dokument
 
 Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
 Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung oder
-Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Schlagwörter, Zusammenfassung und
-Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
+Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Original, Schlagwörter, Zusammenfassung
+und Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
 auf den Seiten steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
 landen sie im Suchindex.
 
@@ -55,6 +75,9 @@ landen sie im Suchindex.
 - Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie wird von
   selbst am Dokument notiert, sobald du das Feld oder das Dokument verlässt, und wird von der
   Suche und vom Chat gefunden.
+- Im Feld **Original** notierst du, wo das Papier aufbewahrt wird, z. B. „Ordner 7, Keller“.
+  Beim Tippen erscheinen die zuletzt benutzten Orte. Im Reiter „Suche“ lässt sich danach
+  filtern (siehe [Suche, Mails und Chat](05-suche-chat.md)).
 - **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
   „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden. Gibt es ein Schlagwort schon in
   anderer Schreibweise, übernimmt PDFSM beim Speichern die vorhandene: Aus

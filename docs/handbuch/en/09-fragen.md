@@ -27,7 +27,9 @@ not count towards this limit.
 
 On the first call after start, Ollama loads the model into memory. This takes one to two minutes,
 afterwards it is faster. After five minutes without a request Ollama removes the model from
-memory again; the next call then takes that long once more. See [AI providers](06-ki.md).
+memory again; the next call then takes that long once more. Without a suitable graphics card,
+each document takes half a minute to several minutes; a yellow bar at the top says so on the
+first analysis. See [AI providers](06-ki.md).
 
 ## The model is missing or Ollama is not running
 

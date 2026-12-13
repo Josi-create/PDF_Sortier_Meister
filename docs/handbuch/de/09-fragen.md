@@ -26,8 +26,9 @@ der KI zählt nicht zu dieser Grenze.
 
 Beim ersten Aufruf nach dem Start lädt Ollama das Modell in den Speicher. Das dauert ein bis zwei
 Minuten, danach geht es schneller. Nach fünf Minuten ohne Anfrage nimmt Ollama das Modell wieder
-aus dem Speicher; der nächste Aufruf dauert dann noch einmal so lange. Siehe
-[KI-Anbieter](06-ki.md).
+aus dem Speicher; der nächste Aufruf dauert dann noch einmal so lange. Ohne passende
+Grafikkarte braucht jedes Dokument eine halbe bis mehrere Minuten; ein gelbes Band oben sagt das
+beim ersten Analysieren. Siehe [KI-Anbieter](06-ki.md).
 
 ## Das Modell fehlt oder Ollama läuft nicht
 

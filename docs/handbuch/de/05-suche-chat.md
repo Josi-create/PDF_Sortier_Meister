@@ -25,9 +25,11 @@ sofort ein, „Kompletten Lauf starten“ alle eingerichteten Ordner, Laufwerke 
 `Strg+Umschalt+F` öffnet den Reiter **„Suche“** neben „Sortieren“. Die Treffer zeigen die
 Fundstelle hervorgehoben und mit Seite; die Vorschau springt auf die Trefferseite. Filter gibt es
 nach Typ, Ordner, Zeitraum und den PDFSM-Metadaten (Steuerjahr, Kategorie, Korrespondent,
-Schlagwort, Betrag). Die Auswahl „Sortierung:“ ordnet nach Relevanz, Datum oder dem Datum im
-Dateinamen. Ist die Fristen-Erkennung eingeschaltet, gibt es dazu den Filter „Frist in den
-nächsten 30 Tagen“ (siehe [Sortieren und Benennen](03-sortieren.md)).
+Schlagwort, Betrag). Trägt mindestens ein Dokument einen Ort im Feld „Original“, gibt es auch
+den Filter „Original:“, und die Trefferzeile nennt den Ort. Die Auswahl „Sortierung:“ ordnet
+nach Relevanz, Datum oder dem Datum im Dateinamen. Ist die Fristen-Erkennung eingeschaltet,
+gibt es dazu den Filter „Frist in den nächsten 30 Tagen“ (siehe
+[Sortieren und Benennen](03-sortieren.md)).
 
 Suchsyntax:
 
@@ -37,6 +39,7 @@ Suchsyntax:
 | `"genaue Wortfolge"` | genau diese Wortfolge |
 | `Rechnung*` | Wörter, die so beginnen |
 | `Strom ODER Gas` | eines der Wörter |
+| `(Strom ODER Gas) Abschlag` | Abschlag und eines der Wörter in der Klammer |
 | `Rechnung NICHT Mahnung` | das erste ohne das zweite |
 | `NEAR(Kündigung Frist, 10)` | beide Wörter, höchstens 10 Wörter auseinander |
 | `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
