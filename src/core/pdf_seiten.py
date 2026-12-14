@@ -34,7 +34,9 @@ import shutil
 from pathlib import Path
 from typing import Sequence
 
-from src.core.pdf_rotate import DrehenNichtMoeglich, _ersetzen_mit_wiederholung, _signiert, tmp_pfad
+from src.core.erechnung import anlage_pikepdf
+from src.core.pdf_rotate import (DrehenNichtMoeglich, _ersetzen_mit_wiederholung, _keine_erechnung, _signiert,
+                                 tmp_pfad)
 from src.i18n import tr
 from src.utils.logging_config import get_logger
 
@@ -69,6 +71,7 @@ def _oeffnen(path: Path):
         if _signiert(pdf):
             raise DrehenNichtMoeglich(
                 tr("Die PDF ist digital signiert; eine Änderung der Seiten würde die Signatur ungültig machen."))
+        _keine_erechnung(anlage_pikepdf(pdf))  # Issue #601
     except Exception:
         pdf.close()
         raise

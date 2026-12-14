@@ -20,13 +20,23 @@ from src.i18n import tr
 def melden_falls_nicht_lesbar(parent, titel: str, pfade: Iterable[Path]) -> bool:
     """Prueft die PDFs; ist eine nicht lesbar, erklaert ein Hinweisfenster warum.
 
+    Issue #601: E-Rechnungen (ZUGFeRD, Factur-X) bleiben unveraendert; auch sie nennt das
+    Hinweisfenster, und der Aufrufer bricht ab.
+
     Liefert True, wenn etwas nicht lesbar war (dann soll der Aufrufer abbrechen).
     """
+    from src.core.erechnung import ist_erechnung, sperrtext
+
     saetze = []
+    erechnungen = []
     for pfad in pfade:
         fehler = pruefen(pfad)
         if fehler is not None:
             saetze.append(fehler.satz(Path(pfad).name))
+        elif ist_erechnung(pfad):
+            erechnungen.append(Path(pfad).name)
+    if erechnungen:
+        saetze.append("\n".join(erechnungen) + "\n\n" + sperrtext())
     if not saetze:
         return False
     QMessageBox.warning(parent, titel, "\n\n".join(saetze) + "\n\n" + tr("Es wurde nichts verändert."))

@@ -130,8 +130,13 @@ def _entfernen(pfad: Path, feld: str) -> bool:
     """Steuerjahr (Info-Dictionary) oder Kategorie (``dc:subject``) aus der PDF loeschen.
 
     ``write_metadata`` laesst leere Werte stehen, wie sie sind; Strg+Z muss ein
-    vorher fehlendes Feld aber wieder entfernen.
+    vorher fehlendes Feld aber wieder entfernen. E-Rechnungen (Issue #601) bleiben
+    unveraendert: ``setzen`` hat dort nichts in die Datei geschrieben, also gibt es
+    auch nichts zu entfernen.
     """
+    from src.core.erechnung import ist_erechnung
+    if ist_erechnung(pfad):
+        return True
     try:
         import pikepdf
 
