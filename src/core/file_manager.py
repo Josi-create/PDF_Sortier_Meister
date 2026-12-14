@@ -115,19 +115,21 @@ class FileManager:
         return new_name if new_name.lower().endswith('.pdf') else new_name + '.pdf'
 
     def get_office_files(self) -> list[Path]:
-        """Findet .docx/.xlsx und Bilder im Scan-Ordner (Issues #9, #184), nach Name sortiert.
+        """Findet .docx/.xlsx, Bilder und XRechnungen im Scan-Ordner (Issues #9, #184, #606), nach Name sortiert.
 
         Word legt waehrend des Bearbeitens Sperrdateien ``~$name.docx`` an;
         die werden ausgelassen.
         """
         if self._scan_folder is None:
             return []
-        from src.core.office_convert import sortierbare_endungen
+        from src.core.office_convert import XRECHNUNG_ENDUNGEN, ist_xrechnung, sortierbare_endungen
 
         endungen = sortierbare_endungen()
         dateien = [
             f for f in self._scan_folder.iterdir()
             if f.suffix.lower() in endungen and not f.name.startswith("~$") and f.is_file()
+            # .xml nur, wenn es eine XRechnung ist (Issue #606)
+            and (f.suffix.lower() not in XRECHNUNG_ENDUNGEN or ist_xrechnung(f))
         ]
         dateien.sort(key=lambda p: p.name.lower())
         return dateien

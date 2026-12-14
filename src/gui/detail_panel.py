@@ -1392,9 +1392,13 @@ class DetailPanel(QWidget):
         if rechnung is None:
             label.hide()
             return
-        text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
-                  "unverändert; was Sie speichern, steht nur im Suchindex.").format(
-            nummer=f" {rechnung.nummer}" if rechnung.nummer else "")
+        if self._current_pdf is not None and self._current_pdf.suffix.lower() == ".xml":  # reine XRechnung
+            text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt "
+                      "unverändert; die Vorschau zeigt nur eine lesbare Ansicht.")
+        else:
+            text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
+                      "unverändert; was Sie speichern, steht nur im Suchindex.")
+        text = text.format(nummer=f" {rechnung.nummer}" if rechnung.nummer else "")
         if rechnung.warnungen:
             text += "\n" + tr("Achtung:") + " " + " ".join(rechnung.warnungen)
             stil(label, "font-size: 10px; padding: 2px 6px; border-radius: 3px; "

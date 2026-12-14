@@ -413,7 +413,19 @@ def _pruefen(d: Rechnungsdaten, positionen, gruppen, nachlass, zuschlag) -> None
 
 
 def daten_der_datei(pfad: Path | str) -> Optional[Rechnungsdaten]:
-    """Rechnungsdaten der eingebetteten Rechnung von ``pfad``; None ohne E-Rechnung oder bei kaputtem XML."""
+    """Rechnungsdaten der eingebetteten Rechnung von ``pfad``; None ohne E-Rechnung oder bei kaputtem XML.
+
+    Ist ``pfad`` selbst eine reine XRechnung (.xml, zweiter Teil von #606), kommen die Daten aus ihr.
+    """
+    if Path(pfad).suffix.lower() == ".xml":
+        from src.core.xrechnung_ansicht import ist_xrechnung_datei
+
+        if not ist_xrechnung_datei(pfad):
+            return None
+        try:
+            return rechnungsdaten(Path(pfad).read_bytes())
+        except OSError:
+            return None
     if not ist_erechnung(pfad):
         return None
     xml = rechnung_xml(pfad)

@@ -112,7 +112,7 @@ from src.gui.doppelte import DoppelteImOrdner, DoppelteMixin
 from src.core import office_vorschau
 from src.core.bild_convert import ist_bild_datei, pdf_lesbar
 from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
-from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
+from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar, ist_xrechnung
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
 from src.gui import feld_fuer_alle as feld_fuer_alle_gui
@@ -1773,7 +1773,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 continue
             erzeugt.append(erg.pdf)
             index_melden("datei_aufnehmen", str(erg.pdf))
-            if pdf_lesbar(erg.pdf):
+            # Eine XRechnung (Issue #606) ist das Original; ihre Ansicht ersetzt sie nie
+            if pdf_lesbar(erg.pdf) and not ist_xrechnung(quelle):
                 lesbar.append((quelle, erg.pdf))
             hinweise.extend(f"{quelle.name}: {h}" for h in erg.hinweise)
             self.statusbar.showMessage(
