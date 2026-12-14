@@ -44,8 +44,9 @@ Search syntax:
 | `heating taxyear:2025 category:Utilities` | heating, only tax year 2025 and category Utilities |
 
 The German operators `ODER` and `NICHT` work as well. Umlauts do not matter. File names, folders
-and the subjects of mails are searched too. The "?" next to the search field shows this help in
-the program.
+and the subjects of mails are searched too, and for e-invoices also the invoice number,
+recipient, IBAN and line items from the embedded invoice. The "?" next to the search field shows
+this help in the program.
 
 **Fields in the search text:** Instead of opening the filters you can narrow the search while
 typing. Available are `taxyear:`, `category:`, `correspondent:`, `tag:`, `type:` (pdf, mail, office,
@@ -67,6 +68,12 @@ in folder", "Show in Explorer" (on the Mac "Show in Finder") and "Copy path". Ri
 result offers the same. "Show in folder" opens the result's folder on the left in the program
 and selects the file. For mails there is no such button; for files that cannot be sorted (e.g.
 Markdown) it is greyed out.
+
+**Selecting several results:** A `Ctrl`-click adds a result or takes it out again, a
+`Shift`-click selects everything from the result shown to the one you click. The view stays on
+the result shown. A plain click or the arrow keys clear the selection. A right-click inside the
+selection offers "Set field for all (N)…": it sets the tax year, the category, a tag or the
+location of the original for all selected PDFs (see [Sorting and naming](03-sortieren.md)).
 
 **The search field at the top:** The toolbar has the field "Search:"; `Ctrl+F`
 (**View › Document search...**) puts the cursor into it. If you type there, you land in the
@@ -113,7 +120,7 @@ sources are clickable: the preview on the right jumps to the passage.
   from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
   the answer. One click opens the appointment in the computer's calendar app, with a reminder the
   day before, like the "Add to calendar" button next to the metadata (see [Sorting and
-  renaming](03-sortieren.md)). If a letter names several dates, there are several buttons. If the
+  naming](03-sortieren.md)). If a letter names several dates, there are several buttons. If the
   AI calculated the day instead of reading it, the button's tooltip says from what ("Calculated
   from: …"). Right-click the button › "Save as…" stores the appointment as an `.ics` file in a
   place of your choice. No appointment is created without a click. Such buttons only appear with

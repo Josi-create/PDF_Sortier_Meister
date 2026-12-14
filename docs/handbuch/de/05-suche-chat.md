@@ -44,7 +44,9 @@ Suchsyntax:
 | `NEAR(Kündigung Frist, 10)` | beide Wörter, höchstens 10 Wörter auseinander |
 | `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
 
-Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht.
+Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht,
+bei E-Rechnungen außerdem Rechnungsnummer, Empfänger, IBAN und Positionen aus der eingebetteten
+Rechnung.
 Das „?“ neben dem Suchfeld zeigt diese Hilfe im Programm.
 
 **Felder im Suchtext:** Statt die Filter aufzuklappen, lässt sich die Suche gleich beim Tippen
@@ -66,6 +68,13 @@ Ordner anzeigen“, „Im Explorer zeigen“ (auf dem Mac „Im Finder zeigen“
 Dasselbe bietet der Rechtsklick auf einen Treffer. „Im Ordner anzeigen“ öffnet den Ordner des
 Treffers links im Programm und wählt die Datei aus. Bei Mails gibt es den Knopf
 nicht; bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist er grau.
+
+**Mehrere Treffer markieren:** Ein `Strg`-Klick nimmt einen Treffer dazu oder wieder heraus, ein
+`Umschalt`-Klick markiert alle vom gezeigten Treffer bis zum angeklickten. Die Ansicht bleibt
+beim gezeigten Treffer. Ein einfacher Klick oder die Pfeiltasten heben die Markierung auf. Ein
+Rechtsklick in die Markierung bietet „Feld für alle setzen (N)…“: Damit setzt du Steuerjahr,
+Kategorie, ein Schlagwort oder den Standort des Originals für alle markierten PDFs (siehe
+[Sortieren und Benennen](03-sortieren.md)).
 
 **Das Suchfeld oben:** In der Werkzeugleiste steht das Feld „Suche:“; `Strg+F`
 (**Ansicht › Dokumentensuche...**) setzt den Cursor hinein. Wer dort tippt, landet im Reiter

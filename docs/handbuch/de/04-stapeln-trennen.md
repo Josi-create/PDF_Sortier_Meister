@@ -49,6 +49,9 @@ zusammensetzen. Signierte und verschlüsselte PDFs werden nicht verwendet.
   fragt PDFSM jedes Mal, auch wenn „In den Papierkorb verschieben“ gemerkt ist, und diese Frage
   hat kein „Nicht mehr fragen“: Die übrigen Seiten lägen sonst nur noch im Papierkorb. Ist
   „Behalten“ gemerkt, bleibt das Original ohne Frage liegen.
+- E-Rechnungen lassen sich nicht trennen, zusammenfügen oder stapeln, und auch ihre Seiten
+  lassen sich nicht bearbeiten oder drehen: Ein Hinweis nennt den Grund, die Datei bleibt, wie
+  sie ist (siehe [Sortieren und Benennen](03-sortieren.md)).
 
 ## Seiten bearbeiten
 
@@ -106,7 +109,7 @@ entsteht dort eine eigene Datei ohne die Metadaten.
 Gescannte PDFs ohne Text bekommen auf Wunsch den erkannten Text als **unsichtbare Ebene**. Dann
 finden auch der Explorer, Acrobat und andere Programme den Text. Das Scanbild bleibt
 unverändert, und vorher entsteht eine Sicherungskopie. Signierte, verschlüsselte und
-PDF/A-Dateien bleiben unberührt.
+PDF/A-Dateien sowie E-Rechnungen bleiben unberührt.
 
 Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbessern** bei „Textebene
 schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;

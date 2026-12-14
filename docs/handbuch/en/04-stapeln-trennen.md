@@ -48,6 +48,9 @@ and encrypted PDFs are not used.
   every time, even if "Move to the Recycle Bin" is remembered, and this question has no "Do not
   ask again": otherwise the remaining pages would only be left in the Recycle Bin. If "Keep" is
   remembered, the original stays without a question.
+- E-invoices cannot be split, merged or stacked, and their pages cannot be edited or rotated
+  either: a notice gives the reason and the file stays as it is (see
+  [Sorting and naming](03-sortieren.md)).
 
 ## Editing pages
 
@@ -104,7 +107,7 @@ there without the metadata.
 
 Scanned PDFs without text can get the recognised text as an **invisible layer**. Then Explorer,
 Acrobat and other programs find the text too. The scanned image stays unchanged, and a backup
-copy is made first. Signed, encrypted and PDF/A files are left untouched.
+copy is made first. Signed, encrypted and PDF/A files and e-invoices are left untouched.
 
 You set this under **Settings › Search › Improve scanned PDFs** at "Write text layer:". There,
 "Show changed PDFs / undo…" lists all changed PDFs; single changes can be taken back.

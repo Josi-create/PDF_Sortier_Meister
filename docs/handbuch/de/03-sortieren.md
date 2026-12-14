@@ -61,7 +61,8 @@ Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung ode
 Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Original, Schlagwörter, Zusammenfassung
 und Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
 auf den Seiten steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
-landen sie im Suchindex.
+landen sie im Suchindex. Eine Ausnahme sind E-Rechnungen (siehe unten): Dort stehen die
+Angaben nur im Suchindex.
 
 - Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
   generieren“ fragt die KI noch einmal. Über den Feldern steht, woher die Angaben kommen, z. B.
@@ -90,6 +91,57 @@ landen sie im Suchindex.
   Zuordnungen als Liste: Einheit, Zähler / Vertragskonto, Ordner und wie oft dorthin abgelegt
   wurde. Stimmt eine Zeile nicht, entfernt „Löschen“ sie nach einer Rückfrage; der Ordner wird
   für diese Einheit dann nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert.
+
+## Ein Feld für viele Dokumente setzen
+
+Steuerjahr, Kategorie, ein Schlagwort oder den Standort des Originals trägst du bei vielen PDFs
+auf einmal ein, z. B. das Steuerjahr für alle Belege eines Ordners.
+
+1. Mehrere Dateien markieren: bei den Kacheln mit `Strg` oder `Umschalt`, im Reiter „Suche“
+   ebenso (siehe [Suche, Mails und Chat](05-suche-chat.md)).
+2. Rechtsklick auf eine der markierten Dateien › „Feld für alle setzen (N)…“; N ist die Zahl der
+   markierten Dateien.
+3. Im Fenster „Feld für alle setzen“ bei „Feld:“ wählen: „Steuerjahr“, „Kategorie“, „Schlagwort
+   hinzufügen“ oder „Standort des Originals“. Bei „Wert:“ den Wert eintippen oder aus der Liste
+   wählen. Beim Steuerjahr ist das Vorjahr vorbelegt.
+4. „Für N Dokumente setzen“ schreibt den Wert; der Knopf nennt die Zahl der PDFs.
+
+- Steuerjahr, Kategorie und Standort ersetzen, was schon am Dokument steht. Ein Schlagwort kommt
+  dazu, die vorhandenen bleiben; mehrere trennst du mit Komma.
+- Die Angabe wird am Dokument notiert (bei E-Rechnungen nur im Suchindex) und in der Suche
+  sofort gefunden.
+- PDFs, die den Wert schon haben, bleiben unverändert; die Statusleiste nennt ihre Zahl.
+- Word-, Excel- und Bilddateien und Mails in der Auswahl bleiben unverändert: Nur PDFs tragen
+  diese Angaben.
+- Ein `Strg+Z` stellt bei allen den alten Stand wieder her. Dateien, die inzwischen verschoben
+  oder umbenannt wurden, bleiben dabei, wie sie sind; ein Hinweis nennt sie.
+
+## E-Rechnungen
+
+Eine E-Rechnung (ZUGFeRD, Factur-X oder XRechnung im PDF) ist eine PDF, in der die
+Rechnungsdaten zusätzlich als XML-Datei stecken. PDFSM erkennt solche PDFs: Auf der Kachel steht
+unten links „E-Rechnung“.
+
+- **Die Datei bleibt unverändert.** Beim Ablegen wird sie nur umbenannt und verschoben.
+  Kategorie, Steuerjahr, Notiz und die übrigen Angaben stehen dann nur im Suchindex, nicht in
+  der Datei. Gibst du die Datei weiter, gehen diese Angaben nicht mit.
+- **Felder aus der Rechnung:** Korrespondent, Datum, Betrag Netto, Betrag Brutto, Währung,
+  MwSt-Satz und IBAN füllt PDFSM aus der eingebetteten Rechnung, statt sie per Texterkennung
+  oder KI zu schätzen. Was du selbst gespeichert hast, geht vor. Über den Feldern steht dazu
+  eine Zeile, die mit „E-Rechnung“ und der Rechnungsnummer beginnt.
+- **Abgleich der Summen:** Liegen Positionen, Steuer und Summen der Rechnung um einen Cent oder
+  mehr auseinander oder nennt die Rechnung keine Währung, steht in dieser Zeile „Achtung:“ mit
+  der Abweichung. Das ist ein Rechenabgleich, keine förmliche Prüfung der E-Rechnung.
+- **Gesperrt:** Trennen, Zusammenfügen, Stapeln, „Vorder- und Rückseiten zusammensetzen…“,
+  „Seiten bearbeiten…“, Drehen, Gerade ausrichten und „PDF bearbeiten (LibreOffice)…“ lehnt
+  PDFSM bei einer E-Rechnung mit einem Hinweis ab. Auch die automatische Textebene lässt sie
+  aus.
+- **Suche:** Der Reiter „Suche“ findet E-Rechnungen auch über Rechnungsnummer, Empfänger, IBAN
+  und die Positionen.
+
+E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind. Gib deshalb auch immer diese
+Datei weiter, etwa an die Steuerberatung, und keinen Ausdruck: Nur sie enthält die
+Rechnungsdaten.
 
 ## Fristen
 

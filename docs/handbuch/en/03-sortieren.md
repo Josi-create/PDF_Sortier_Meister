@@ -60,6 +60,7 @@ Net amount, Gross amount, Currency, VAT rate, IBAN, Unit (the flat or point of c
 document belongs to), Deductible, Original, Tags, Summary and Note. PDFSM **keeps them with the
 document**: as metadata of the file (XMP, an ISO standard). What is on the pages stays
 unchanged. The data survives copying and moving. In addition it goes into the search index.
+E-invoices are an exception (see below): for them the data is kept in the search index only.
 
 - With AI set up, PDFSM fills in the fields itself; the "Regenerate AI metadata" button asks the
   AI again. Above the fields it says where the values come from, e.g. "Source: AI suggestion
@@ -86,6 +87,55 @@ unchanged. The data survives copying and moving. In addition it goes into the se
   a list: Unit, Meter / contract account, Folder and how often documents were filed there. If a
   row is wrong, "Delete" removes it after a confirmation; the folder is then no longer suggested
   for this unit. Documents and folders stay unchanged.
+
+## Setting one field for many documents
+
+You can enter the tax year, the category, a tag or the location of the original for many PDFs
+at once, e.g. the tax year for all receipts in a folder.
+
+1. Select several files: on the tiles with `Ctrl` or `Shift`, and in the same way in the
+   "Search" tab (see [Search, mails and chat](05-suche-chat.md)).
+2. Right-click one of the selected files › "Set field for all (N)…"; N is the number of selected
+   files.
+3. In the "Set field for all" window, choose at "Field:": "Tax year", "Category", "Add tag" or
+   "Location of the original". At "Value:" type the value or pick it from the list. For the tax
+   year, last year is prefilled.
+4. "Set for N documents" writes the value; the button gives the number of PDFs.
+
+- Tax year, category and location replace what is already kept with the document. A tag is
+  added, the existing ones stay; separate several with commas.
+- The value is kept with the document (for e-invoices in the search index only) and found by
+  the search right away.
+- PDFs that already have the value stay unchanged; the status bar gives their number.
+- Word, Excel and image files and mails in the selection stay unchanged: only PDFs carry these
+  details.
+- A single `Ctrl+Z` restores the previous state for all of them. Files that were moved or
+  renamed in the meantime stay as they are; a notice lists them.
+
+## E-invoices
+
+An e-invoice (ZUGFeRD, Factur-X or XRechnung inside a PDF) is a PDF that also carries the
+invoice data as an embedded XML file. PDFSM recognises such PDFs: the tile shows "E-invoice" at
+the bottom left.
+
+- **The file stays unchanged.** When you file it, it is only renamed and moved. Category, tax
+  year, note and the other details are then kept in the search index only, not in the file. If
+  you pass the file on, these details do not travel with it.
+- **Fields from the invoice:** PDFSM fills Correspondent, Date, Net amount, Gross amount,
+  Currency, VAT rate and IBAN from the embedded invoice instead of estimating them by text
+  recognition or AI. What you saved yourself takes precedence. Above the fields there is a line
+  about this that starts with "E-invoice" and the invoice number.
+- **Checking the totals:** If line items, VAT and totals of the invoice differ by one cent or
+  more, or the invoice states no currency, this line says "Note:" with the difference. This is
+  an arithmetic check, not a formal validation of the e-invoice.
+- **Blocked:** For an e-invoice, PDFSM refuses splitting, merging, stacking, "Combine front and
+  back pages…", "Edit pages…", rotating, straightening and "Edit PDF (LibreOffice)…" with a
+  notice. The automatic text layer skips it as well.
+- **Search:** The "Search" tab also finds e-invoices by invoice number, recipient, IBAN and
+  line items.
+
+E-invoices must be kept exactly as they were received. So always pass on this file, for example
+to your tax adviser, and not a printout: only the file contains the invoice data.
 
 ## Deadlines
 
