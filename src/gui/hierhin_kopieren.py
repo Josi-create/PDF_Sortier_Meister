@@ -22,7 +22,7 @@ from typing import Callable, Optional
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMenu, QMessageBox
 
-from src.core.folder_naming import DEFAULT_TEMPLATE, build_folder_based_name, coerce_date
+from src.core.folder_naming import build_folder_based_name, coerce_date, move_template
 from src.core.office_convert import endung_tauschen, ist_office_datei
 from src.core.schlagwoerter import zusammenfuehren
 from src.i18n import tr
@@ -194,7 +194,8 @@ class HierhinKopierenMixin:
                 basis_name,
                 folder_path,
                 relative_path,
-                template=self.config.get("folder_naming_template", "") or DEFAULT_TEMPLATE,
+                # Issue #599: eine Namensvorlage; ihre Ordner-Bausteine kommen hier dazu
+                template=move_template(self.config.get("filename_pattern", "") or ""),
                 initials=self.config.get("owner_initials", ""),
                 fallback_date=fallback_date,
             )

@@ -28,7 +28,9 @@ def test_default_state_is_standard_with_example_preview(qtbot, monkeypatch, tmp_
     assert dlg.pattern_preview_label.text().startswith("KI entscheidet selbst")
     assert dlg.pattern_warning_label.isHidden()
     assert dlg.folder_naming_keep_radio.isChecked()
-    assert not dlg.folder_naming_template_input.isEnabled()
+    # Issue #599: es gibt nur noch eine Vorlage, kein zweites Feld "Beim Verschieben"
+    assert not hasattr(dlg, "folder_naming_template_input")
+    assert dlg.folder_naming_hint_label.isHidden()
 
 
 def test_preset_fills_pattern_and_preview(qtbot, monkeypatch, tmp_path):
@@ -53,7 +55,8 @@ def test_chip_inserts_placeholder_at_cursor(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
     dlg.pattern_input.setText("{datum}_")
     dlg.pattern_input.setCursorPosition(len("{datum}_"))
-    kontakt_chip = next(b for b in dlg.pattern_chip_buttons if b.text() == "{kontakt}")
+    kontakt_chip = next(b for b in dlg.pattern_chip_buttons if b.property("baustein") == "kontakt")
+    assert kontakt_chip.text() == "Korrespondent"  # Klartext statt {kontakt} (Issue #599)
     kontakt_chip.click()
     assert dlg.pattern_input.text() == "{datum}_{kontakt}"
 
@@ -81,8 +84,7 @@ def test_folder_naming_mode_enables_template_and_preview(qtbot, monkeypatch, tmp
     dlg.owner_initials_input.setText("JW")
     dlg.pattern_input.setText("{datum}_{betreff}")
     dlg.folder_naming_prefix_radio.setChecked(True)
-    assert dlg.folder_naming_template_input.isEnabled()
-    # Default-Vorlage "{initialen} {ordnernummern}-{datum}-{text}"
+    # Muster ohne Ordner-Baustein: Initialen, Ordnernummern und Datum voran
     assert dlg.folder_naming_preview_label.text() == "JW 069-03-05-20240312-Arbeitsuchendmeldung.pdf"
     dlg.folder_naming_keep_radio.setChecked(True)
     assert dlg.folder_naming_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
@@ -102,12 +104,11 @@ def test_save_writes_new_keys(qtbot, monkeypatch, tmp_path):
     dlg.owner_initials_input.setText("jhw")
     dlg.pattern_input.setText("{initialen}_{datum}")
     dlg.folder_naming_prefix_radio.setChecked(True)
-    dlg.folder_naming_template_input.setText("{ordnernummern}-{text}")
     dlg._save_settings()
     assert cfg.get("owner_initials") == "JHW"
     assert cfg.get("filename_pattern") == "{initialen}_{datum}"
     assert cfg.get("folder_naming_enabled") is True
-    assert cfg.get("folder_naming_template") == "{ordnernummern}-{text}"
+    assert "folder_naming_template" not in cfg._config  # Issue #599: zweite Vorlage gibt es nicht mehr
     assert "folder_naming_initials" not in cfg._config
 
 
@@ -177,7 +178,7 @@ def test_separator_buttons_insert_at_cursor(qtbot, monkeypatch, tmp_path):
 
 def test_chip_click_auto_inserts_underscore_between_placeholders(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
-    chip = {b.text(): b for b in dlg.pattern_chip_buttons}
+    chip = {"{" + b.property("baustein") + "}": b for b in dlg.pattern_chip_buttons}
     chip["{datum}"].click()
     assert dlg.pattern_input.text() == "{datum}"          # am Anfang kein Trenner
     chip["{kontakt}"].click()
@@ -191,7 +192,7 @@ def test_chip_click_auto_inserts_underscore_between_placeholders(qtbot, monkeypa
 def test_undo_button_removes_placeholder_with_its_separator(qtbot, monkeypatch, tmp_path):
     """Ein Klick zurueck je Chip-Klick - auch nach Doppelklick auf {jahr}."""
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
-    chip = {b.text(): b for b in dlg.pattern_chip_buttons}
+    chip = {"{" + b.property("baustein") + "}": b for b in dlg.pattern_chip_buttons}
     chip["{datum}"].click()
     chip["{jahr}"].click()
     chip["{jahr}"].click()
@@ -281,3 +282,105 @@ def test_saved_pattern_is_preselected_when_config_matches(qtbot, monkeypatch, tm
     assert dlg.pattern_preset_combo.currentText() == "Mieter"
     assert dlg.pattern_delete_btn.isEnabled()
 
+
+
+# --------------------------------------------------------------------------- #
+# Issue #599: eine Namensvorlage, Ordner-Bausteine, farbige Bausteinzeile
+# --------------------------------------------------------------------------- #
+
+def _chip(dlg, key):
+    return next(b for b in dlg.pattern_chip_buttons if b.property("baustein") == key)
+
+
+def test_ordner_baustein_im_muster_wirkt_in_beiden_vorschauen(qtbot, monkeypatch, tmp_path):
+    dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.owner_initials_input.setText("JW")
+    dlg.pattern_input.setText("{ordnernummern}_{datum}_{betreff}")
+    # vor dem Ablegen ist der Zielordner unbekannt: ohne Ordnernummern
+    assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+    # Ergaenzen ist aus: Name bleibt, und ein Hinweis sagt, warum der Baustein nichts tut
+    assert dlg.folder_naming_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+    assert not dlg.folder_naming_hint_label.isHidden()
+    dlg.folder_naming_prefix_radio.setChecked(True)
+    assert dlg.folder_naming_hint_label.isHidden()
+    assert dlg.folder_naming_preview_label.text() == "069-03-05_2024-03-12_Arbeitsuchendmeldung.pdf"
+    dlg._save_settings()
+    assert cfg.get("filename_pattern") == "{ordnernummern}_{datum}_{betreff}"
+    assert cfg.get("folder_naming_enabled") is True
+
+
+def test_klick_auf_ordner_baustein_schaltet_ergaenzen_ein(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    _chip(dlg, "datum").click()
+    assert dlg.folder_naming_keep_radio.isChecked()
+    _chip(dlg, "ordnernummern").click()
+    assert dlg.pattern_input.text() == "{datum}_{ordnernummern}"
+    assert dlg.folder_naming_prefix_radio.isChecked()
+
+
+def test_muster_mit_freiem_namen_laesst_die_ki_entscheiden(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.owner_initials_input.setText("JW")
+    dlg.pattern_input.setText("{ordnernummern}-{text}")
+    assert dlg.pattern_preview_label.text().startswith("KI entscheidet selbst")
+    dlg.folder_naming_prefix_radio.setChecked(True)
+    assert dlg.folder_naming_preview_label.text() == "069-03-05-2024-03-12_Behoerde_Arbeitsuchendmeldung.pdf"
+
+
+def test_bausteinzeile_zeigt_das_muster_und_folgt_dem_textfeld(qtbot, monkeypatch, tmp_path):
+    from src.gui.namens_bausteine import KEY, TRENNER, WORT
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    assert dlg.pattern_bausteine.chips() == []
+    dlg.pattern_input.setText("Akte {datum}_{kontakt}")
+    chips = dlg.pattern_bausteine.chips()
+    assert [(c.art, c.wert) for c in chips] == [
+        (WORT, "Akte"), (TRENNER, " "), (KEY, "datum"), (TRENNER, "_"), (KEY, "kontakt"),
+    ]
+    assert [c.name_label.text() for c in chips] == ["Akte", "␣", "Datum", "_", "Korrespondent"]
+    assert dlg.pattern_bausteine.muster() == dlg.pattern_input.text()
+
+
+def test_baustein_mit_x_entfernen_aendert_textfeld_und_vorschau(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.pattern_input.setText("{datum}_{kontakt}_{betreff}")
+    kontakt = next(c for c in dlg.pattern_bausteine.chips() if c.wert == "kontakt")
+    kontakt.entfernen_btn.click()
+    assert dlg.pattern_input.text() == "{datum}_{betreff}"
+    assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+    assert dlg.pattern_bausteine.muster() == "{datum}_{betreff}"
+
+
+def test_baustein_mit_der_maus_ziehen_sortiert_um(qtbot, monkeypatch, tmp_path):
+    from PyQt6.QtCore import QPoint, Qt
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.show_tab("Dateinamen")
+    dlg.show()
+    dlg.pattern_input.setText("{datum}_{kontakt}-{betreff}")
+    qtbot.wait(20)
+    zeile = dlg.pattern_bausteine
+    betreff = next(c for c in zeile.chips() if c.wert == "betreff")
+    datum = next(c for c in zeile.chips() if c.wert == "datum")
+    start = QPoint(5, betreff.height() // 2)
+    ziel = betreff.mapFrom(zeile, datum.geometry().center())
+    QTest.mousePress(betreff, Qt.MouseButton.LeftButton, pos=start)
+    QTest.mouseMove(betreff, start + QPoint(-30, 0))
+    QTest.mouseMove(betreff, ziel)
+    QTest.mouseRelease(betreff, Qt.MouseButton.LeftButton, pos=ziel)
+    # die Bausteine tauschen die Plaetze, die Trennzeichen bleiben stehen
+    assert dlg.pattern_input.text() == "{betreff}_{datum}-{kontakt}"
+    assert zeile.muster() == "{betreff}_{datum}-{kontakt}"
+
+
+def test_eigener_text_wird_als_grauer_baustein_eingefuegt(qtbot, monkeypatch, tmp_path):
+    from PyQt6.QtWidgets import QInputDialog
+    from src.gui.namens_bausteine import WORT
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.pattern_input.setText("{datum}")
+    dlg.pattern_input.setCursorPosition(len("{datum}"))
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("Miete", True)))
+    dlg.pattern_text_btn.click()
+    assert dlg.pattern_input.text() == "{datum}_Miete"
+    assert (WORT, "Miete") in [(c.art, c.wert) for c in dlg.pattern_bausteine.chips()]
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("", False)))
+    dlg.pattern_text_btn.click()
+    assert dlg.pattern_input.text() == "{datum}_Miete"

@@ -1,18 +1,21 @@
 """
-Dateinamen aus der Ordnerstruktur aufbauen (Issue #42).
+Dateinamen beim Ablegen um Teile der Ordnerstruktur ergaenzen (Issues #42, #599).
 
-Beim Verschieben einer PDF wird der Dateiname nach einer konfigurierbaren
-Vorlage aus dem Zielordner-Pfad neu aufgebaut, z.B.
+Seit #599 gibt es nur noch EINE Namensvorlage (Einstellungen > Dateinamen,
+``filename_pattern``). Sie darf Ordner-Bausteine enthalten, z.B.
+"{initialen} {ordnernummern}-{datum_kompakt}-{betreff}". Vor dem Ablegen fallen
+die Ordner-Bausteine weg (der Zielordner ist noch nicht bekannt); beim Ablegen
+setzt :func:`build_folder_based_name` sie in den vorhandenen Namen ein, z.B.
 "JK 069-03-05-20260512-Rechnung.pdf" fuer die Struktur
 "JK 069-Umbau/JK 069-03-Firmen/JK 069-03-05-Rohbau".
 
-Unterstuetzte Platzhalter:
+Bausteine beim Ablegen:
     {initialen}      Initialen aus den Einstellungen (z.B. "JK")
     {ordnernummern}  Nummernkette aus dem Zielordner-Namen (z.B. "069-03-05")
     {ordnerpfad}     Ordnernamen des relativen Pfads, mit "-" verbunden
-    {datum}          Dokumentdatum als YYYYMMDD (z.B. "20260512")
-    {datum_iso}      Dokumentdatum als YYYY-MM-DD
-    {text}           Bisheriger Dateiname ohne Datums-Praefix und Endung
+    {datum}          Dokumentdatum als YYYY-MM-DD (wie ueberall, seit #599)
+    {datum_kompakt}  Dokumentdatum als YYYYMMDD (z.B. "20260512")
+    {text}           Bisheriger Dateiname ohne das, was die Vorlage davor selbst setzt
 
 GPL-3.0-or-later - Copyright (c) 2026
 """
@@ -22,7 +25,17 @@ from datetime import date, datetime
 from pathlib import PurePath
 from typing import Any, Optional
 
-DEFAULT_TEMPLATE = "{initialen} {ordnernummern}-{datum}-{text}"
+# Anordnung beim Ablegen, wenn die Namensvorlage keinen Ordner-Baustein enthaelt
+DEFAULT_TEMPLATE = "{initialen} {ordnernummern}-{datum_kompakt}-{text}"
+# Vorgabe der frueheren zweiten Vorlage (bis #599); dort hiess {datum} noch JJJJMMTT
+LEGACY_DEFAULT_TEMPLATE = "{initialen} {ordnernummern}-{datum}-{text}"
+
+_PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
+_FOLDER_KEYS = ("ordnernummern", "ordnerpfad")
+_DATE_KEYS = ("datum", "datum_kompakt", "datum_iso")
+# Bausteine, die die Vorlage vor dem eigentlichen Text selbst setzt
+_HEAD_KEYS = _FOLDER_KEYS + _DATE_KEYS + ("initialen", "jahr")
+_LEADING_YEAR = re.compile(r"^(\d{4})(?=[-_ ]|$)[-_ ]*")
 
 # Windows-verbotene Zeichen in Dateinamen
 _FORBIDDEN_CHARS = re.compile(r'[<>:"/\\|?*]')
@@ -98,6 +111,90 @@ def _collapse_separators(name: str) -> str:
     return name.strip(" -_")
 
 
+def _tokens(pattern: str) -> list[tuple[str, str]]:
+    teile: list[tuple[str, str]] = []
+    for i, part in enumerate(_PLACEHOLDER.split(pattern or "")):
+        if i % 2 == 1:
+            teile.append(("key", part.strip().lower()))
+        elif part:
+            teile.append(("text", part))
+    return teile
+
+
+def has_folder_placeholder(pattern: str) -> bool:
+    return any(art == "key" and wert in _FOLDER_KEYS for art, wert in _tokens(pattern))
+
+
+def move_template(pattern: str) -> str:
+    """Leitet aus der einen Namensvorlage die Anordnung beim Ablegen ab (Issue #599).
+
+    Der Name im Feld "Neuer Dateiname" ist schon nach der Vorlage gebildet, nur
+    ohne die Ordner-Bausteine. Beim Ablegen kommen diese an ihre Stelle:
+
+    - Alles vor dem ersten inhaltlichen Baustein (``{kontakt}``, ``{betreff}``,
+      ``{text}`` ...) bleibt, wie es in der Vorlage steht: Initialen, Datum,
+      Ordner-Bausteine und die Zeichen dazwischen.
+    - Ab dem ersten inhaltlichen Baustein steht der vorhandene Name (``{text}``).
+    - Ordner-Bausteine dahinter werden mit dem Zeichen davor angehaengt.
+
+    Ohne Ordner-Baustein in der Vorlage gilt :data:`DEFAULT_TEMPLATE`
+    (Initialen und Ordnernummer voran), wie vor #599 die Vorgabe.
+    """
+    teile = _tokens(pattern)
+    if not any(art == "key" and wert in _FOLDER_KEYS for art, wert in teile):
+        return DEFAULT_TEMPLATE
+    erster_inhalt = next(
+        (i for i, (art, wert) in enumerate(teile) if art == "key" and wert not in _HEAD_KEYS),
+        None,
+    )
+    if erster_inhalt is None:
+        return "".join("{" + w + "}" if a == "key" else w for a, w in teile)
+    out = ["{" + w + "}" if a == "key" else w for a, w in teile[:erster_inhalt]]
+    out.append("{text}")
+    rest = teile[erster_inhalt + 1:]
+    for i, (art, wert) in enumerate(rest):
+        if art == "key" and wert in _FOLDER_KEYS:
+            if i > 0 and rest[i - 1][0] == "text":
+                out.append(rest[i - 1][1])
+            out.append("{" + wert + "}")
+    # Zeichen ganz am Ende gehoeren nur dann zur Vorlage, wenn davor ein Ordner-Baustein steht
+    if len(rest) >= 2 and rest[-1][0] == "text" and rest[-2] in [("key", k) for k in _FOLDER_KEYS]:
+        out.append(rest[-1][1])
+    return "".join(out)
+
+
+def _strip_head(stem: str, template: str, initials: str) -> tuple[Optional[date], str, str]:
+    """Nimmt vom Namen weg, was die Vorlage vor ``{text}`` selbst wieder setzt.
+
+    Initialen und fuehrendes Datum nur, wenn die Vorlage sie enthaelt - sonst
+    blieben sie beim Ablegen auf der Strecke. Feste Woerter am Anfang der Vorlage
+    ("Akte {ordnernummern} {betreff}") werden ebenfalls nicht verdoppelt. Ein
+    fuehrendes Jahr (``{jahr}``) wird so zurueckgegeben, wie es im Namen steht:
+    Es kann das Steuerjahr sein und weicht dann vom Dokumentdatum ab.
+    """
+    doc_date: Optional[date] = None
+    jahr = ""
+    kopf = template.split("{text}", 1)[0] if "{text}" in template else template
+    for art, wert in _tokens(kopf):
+        if art == "key":
+            if wert == "initialen":
+                stem = strip_leading_initials(stem, initials)
+            elif wert in _DATE_KEYS and doc_date is None:
+                doc_date, stem = split_leading_date(stem)
+            elif wert == "jahr" and not jahr:
+                # "2026-05-12_..." ist ein Datum, kein Jahr: nicht zerreissen
+                treffer = None if _LEADING_DATE.match(stem) else _LEADING_YEAR.match(stem)
+                if treffer:
+                    jahr, stem = treffer.group(1), stem[treffer.end():]
+            continue
+        wort = wert.strip(" -_")
+        if wort and stem.lower().startswith(wort.lower()):
+            rest = stem[len(wort):]
+            if not rest or rest[0] in " -_":
+                stem = rest.lstrip(" -_")
+    return doc_date, stem, jahr
+
+
 def build_folder_based_name(
     current_name: str,
     target_folder: PurePath,
@@ -113,7 +210,7 @@ def build_folder_based_name(
             {text} und - falls vorhanden - das Datum.
         target_folder: Zielordner (der tiefste Ordner liefert {ordnernummern}).
         relative_path: Relativer Pfad des Zielordners (fuer {ordnerpfad}).
-        template: Vorlage mit Platzhaltern.
+        template: Anordnung beim Ablegen, siehe :func:`move_template`.
         initials: Wert fuer {initialen}.
         fallback_date: Datum falls der Dateiname keins enthaelt (z.B. aus dem
             Dokument erkannt). Ohne jedes Datum bleibt {datum} leer.
@@ -122,8 +219,7 @@ def build_folder_based_name(
         Der neue Dateiname mit ".pdf"-Endung.
     """
     stem = current_name[:-4] if current_name.lower().endswith(".pdf") else current_name
-    stem = strip_leading_initials(stem, initials)
-    doc_date, text = split_leading_date(stem)
+    doc_date, text, jahr = _strip_head(stem, template, initials)
     if doc_date is None:
         doc_date = fallback_date
 
@@ -135,8 +231,10 @@ def build_folder_based_name(
         "initialen": initials.strip(),
         "ordnernummern": folder_numbers,
         "ordnerpfad": folder_path_text,
-        "datum": doc_date.strftime("%Y%m%d") if doc_date else "",
-        "datum_iso": doc_date.isoformat() if doc_date else "",
+        "datum": doc_date.isoformat() if doc_date else "",
+        "datum_kompakt": doc_date.strftime("%Y%m%d") if doc_date else "",
+        "datum_iso": doc_date.isoformat() if doc_date else "",  # alter Name, bleibt lesbar
+        "jahr": jahr or (str(doc_date.year) if doc_date else ""),
         "text": text.strip(),
     }
 
@@ -151,3 +249,82 @@ def build_folder_based_name(
     if not name:
         return stem + ".pdf" if stem else current_name
     return name + ".pdf"
+
+
+# --------------------------------------------------------------------------- #
+# Einmaliges Zusammenlegen der frueheren zwei Vorlagen (Issue #599)
+# --------------------------------------------------------------------------- #
+
+NAME_ALTES_MUSTER = "Bisheriges Muster (vor dem Zusammenlegen)"
+NAME_ALTE_VERSCHIEBE_VORLAGE = "Bisherige Vorlage „Beim Verschieben“"
+
+
+def convert_legacy_folder_template(template: str) -> str:
+    """Schreibt die alte Verschiebe-Vorlage auf die gemeinsamen Bausteine um.
+
+    Dort hiess ``{datum}`` JJJJMMTT und ``{datum_iso}`` JJJJ-MM-TT; jetzt ist
+    ``{datum}`` ueberall JJJJ-MM-TT und die kurze Form ``{datum_kompakt}``.
+    """
+    neu = {"datum": "datum_kompakt", "datum_iso": "datum"}
+
+    def _sub(m: re.Match) -> str:
+        key = m.group(1).strip().lower()
+        return "{" + neu.get(key, key) + "}"
+
+    return _PLACEHOLDER.sub(_sub, (template or "").strip())
+
+
+def merge_legacy_templates(
+    filename_pattern: str, folder_template: str, enabled: bool
+) -> tuple[str, list[tuple[str, str]]]:
+    """Legt KI-Muster und Verschiebe-Vorlage zu einer Namensvorlage zusammen.
+
+    Returns:
+        ``(neue Namensvorlage, zusaetzlich zu merkende Muster als (Name, Muster))``.
+        Nichts geht verloren: Was nicht mehr die aktive Vorlage ist, wird als
+        gespeichertes Muster aufgehoben und laesst sich in den Einstellungen
+        wieder auswaehlen.
+
+    - Verschiebe-Vorlage leer oder die alte Vorgabe: nichts zu tun, die neue
+      Vorgabe beim Ablegen (:data:`DEFAULT_TEMPLATE`) ergibt dieselben Namen.
+    - Eigene Verschiebe-Vorlage: ``{text}`` darin wird durch den inhaltlichen
+      Teil des KI-Musters ersetzt (ohne dessen Initialen/Datum am Anfang, die
+      die Verschiebe-Vorlage selbst setzt). War das Ergaenzen eingeschaltet,
+      wird das die Namensvorlage; sonst bleibt das KI-Muster, und die
+      zusammengelegte Vorlage wird nur aufgehoben.
+    """
+    pattern = (filename_pattern or "").strip()
+    template = (folder_template or "").strip()
+    if not template or template == LEGACY_DEFAULT_TEMPLATE:
+        return pattern, []
+
+    umgeschrieben = convert_legacy_folder_template(template)
+    # Was die alte Verschiebe-Vorlage vom Namen abschnitt, bevor sie ihn als {text}
+    # einsetzte: fuehrende Initialen, dann ein fuehrendes Datum. Genau das faellt
+    # auch aus dem KI-Muster heraus; alles andere (auch {jahr}) bleibt.
+    teile = _tokens(pattern)
+    start = 0
+    for erlaubt in (("initialen",), ("datum", "datum_kompakt")):
+        i = start
+        if i < len(teile) and teile[i][0] == "text" and not any(c.isalnum() for c in teile[i][1]):
+            i += 1
+        if i < len(teile) and teile[i][0] == "key" and teile[i][1] in erlaubt:
+            start = i + 1
+    if start < len(teile) and teile[start][0] == "text" and not any(c.isalnum() for c in teile[start][1]):
+        start += 1
+    erster_inhalt = start if any(art == "key" for art, _w in teile[start:]) else None
+    hat_text = any(t == ("key", "text") for t in _tokens(umgeschrieben))
+    if not hat_text:
+        # Vorlage ohne {text}: laesst sich nicht mit dem KI-Muster verbinden, ohne
+        # die KI-Namen zu aendern - nur aufheben
+        return pattern, [(NAME_ALTE_VERSCHIEBE_VORLAGE, umgeschrieben)]
+    if erster_inhalt is None:
+        zusammen = umgeschrieben  # kein KI-Muster: {text} bleibt (KI entscheidet frei)
+    else:
+        inhalt = "".join("{" + w + "}" if a == "key" else w for a, w in teile[erster_inhalt:])
+        zusammen = umgeschrieben.replace("{text}", inhalt)
+
+    if not enabled:
+        return pattern, [(NAME_ALTE_VERSCHIEBE_VORLAGE, zusammen)]
+    merken = [(NAME_ALTES_MUSTER, pattern)] if pattern and pattern != zusammen else []
+    return zusammen, merken

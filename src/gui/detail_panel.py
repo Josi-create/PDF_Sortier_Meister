@@ -424,7 +424,8 @@ class DetailPanel(QWidget):
         self.folder_naming_checkbox.setStyleSheet("font-size: 10px;")
         self.folder_naming_checkbox.setToolTip(
             tr("Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\n"
-            "aufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\n"
+            "aufnehmen (Ordner-Bausteine im Muster unter Einstellungen > Dateinamen;\n"
+            "ohne solche Bausteine: Initialen und Ordnernummern voran).\n"
             "Wirkt sofort, auch für den nächsten Verschiebe-Vorgang.")
         )
         self.folder_naming_checkbox.toggled.connect(self._on_folder_naming_toggled)
@@ -2096,12 +2097,15 @@ class DetailPanel(QWidget):
     # -- Rangfolge der Vorschlaege (Issue #106) --------------------------- #
 
     def _config_pattern(self) -> str:
-        """Dateinamen-Muster aus Einstellungen > Dateinamen (migriert)."""
-        from src.core.filename_placeholders import migrate_legacy_pattern
+        """Dateinamen-Muster aus Einstellungen > Dateinamen (migriert).
+
+        Ohne die Ordner-Bausteine: die kommen erst beim Ablegen dazu (Issue #599).
+        """
+        from src.core.filename_placeholders import ai_pattern, migrate_legacy_pattern
 
         try:
             from src.utils.config import get_config
-            return migrate_legacy_pattern(get_config().get("filename_pattern", "") or "")
+            return ai_pattern(migrate_legacy_pattern(get_config().get("filename_pattern", "") or ""))
         except Exception:
             return ""
 
