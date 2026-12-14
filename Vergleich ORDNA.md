@@ -1,8 +1,8 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 13. Dezember 2026 (PDFSM v0.35.0 und `main` d106089; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 14. Dezember 2026 (PDFSM v0.35.0 und `main` 2a6be6b; ORDNA 0.53.2 vom 05.12.2026)**
 
-Am 13.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 drei Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593 und #596; die Tabelle nennt sie mit „auf `main`“.
+Am 14.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596 und seit dem 14.12.2026 auch #602 (ein Feld für alle) und #601 mit dem ersten Teil von #606 (E-Rechnungen); die Tabelle nennt sie mit „auf `main`“. Im Zusammenspiel von #602 und #601 gibt es einen bekannten Fehler (#613), der vor dem Release behoben sein sollte.
 
 Quellen: Produktseite und Änderungsverlauf von ORDNA (zuentec.de/ordna.html, zuentec.de/changelog.html,
 am 12.12.2026 gelesen), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
@@ -43,11 +43,11 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
-| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ❌ (#602, freigegeben, in Arbeit) | ✅ |
+| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen noch fehlerhaft (#613) | ✅ |
 | Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
 | Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
-| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ❌ nicht gesondert behandelt (#601 und #606, freigegeben, in Arbeit) | ✅ seit 0.45.1 |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ◐ auf `main` (#601, #606 erster Teil): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien noch nicht (#606, zweiter Teil, in Arbeit) | ✅ seit 0.45.1 |
 | Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
 | Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
 | Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
@@ -60,7 +60,8 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 ## 3. Was PDFSM übernehmen kann
 
 Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
-#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge).
+#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge),
+#601 und #606 (E-Rechnungen, erster Teil auf `main`), #602 (ein Feld für alle, auf `main`).
 
 Neu vorgeschlagen am 12.12.2026 (Abschnitt 4).
 
@@ -78,8 +79,9 @@ Bewusst **nicht** übernommen:
 
 - **#601** E-Rechnungen (ZUGFeRD, Factur-X, XRechnung) erkennen und beim Ablegen nicht verändern. Erster
   Schritt ist eine Prüfung, ob PDFSM die eingebettete Rechnung heute beschädigt (nicht geprüft).
+  Seit 14.12.2026 auf `main`, zusammen mit dem ersten Teil von #606 (Angaben aus der Rechnung lesen).
 - **#602** Ein Feld für viele Dokumente auf einmal setzen (Steuerjahr, Kategorie, Schlagwort) aus der Suche
-  oder der Mehrfachauswahl.
+  oder der Mehrfachauswahl. Seit 14.12.2026 auf `main`; Fehler bei E-Rechnungen: #613.
 
 ## 5. Beobachten
 
