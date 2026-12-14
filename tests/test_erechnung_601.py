@@ -87,6 +87,18 @@ def test_write_metadata_laesst_erechnung_unveraendert(rechnung):
     assert _summe(rechnung) == vorher
 
 
+@pytest.mark.parametrize("feld", ["steuerjahr", "kategorie", "schlagwort", "standort"])
+def test_feld_fuer_alle_laesst_erechnung_unveraendert(rechnung, feld):
+    """#602 trifft #601: Setzen und Strg+Z (auch das Entfernen eines vorher leeren Felds) fassen die Datei nicht an."""
+    from src.core import feld_fuer_alle as kern
+
+    vorher = _summe(rechnung)
+    assert kern.setzen(rechnung, feld, "2026").status == "gesetzt"
+    assert _summe(rechnung) == vorher
+    assert kern.zuruecksetzen(rechnung, feld, None).status == "gesetzt"
+    assert _summe(rechnung) == vorher
+
+
 def test_write_metadata_schreibt_weiter_in_normale_pdf(tmp_path):
     pfad = _einfache_pdf(tmp_path / "brief.pdf")
     vorher = _summe(pfad)
