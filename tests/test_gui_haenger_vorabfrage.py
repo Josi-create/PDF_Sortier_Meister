@@ -225,4 +225,4 @@ def test_statusleiste_fasst_bei_ereignissen_keine_dateien_an(main_window, tmp_pa
     assert zugriffe == []
     assert win._precache_progress() == (3, 1, 6)
     text = win.cache_status_label.text()
-    assert "3/6" in text and "1/6" in text
+    assert "3/6" in text and "Dokument 2 von 6" in text  # Issue #596: Zaehler je Dokument

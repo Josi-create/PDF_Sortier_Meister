@@ -72,7 +72,7 @@ def stapel(main_window, fresh_singletons, monkeypatch):
                         lambda p, n, k, m: geschrieben.append((p, dict(m))))
     fragen: list[tuple] = []
 
-    def frage(parent, titel, text, zeilen, ja_text, nur_text):
+    def frage(parent, titel, text, zeilen, ja_text, nur_text, standort=None):
         fragen.append((titel, text, list(zeilen), ja_text, nur_text))
         return stapel_rueckfrage.UMBENENNEN
 

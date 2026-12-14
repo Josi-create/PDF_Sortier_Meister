@@ -78,6 +78,7 @@ from src.core.backup_reminder import is_question_due, macrium_last_backup, parse
 from src.core.file_manager import FileManager, FolderManager, PapierkorbNichtVerfuegbar
 from src.core.folder_naming import coerce_date
 from src.gui.hierhin_kopieren import HierhinKopierenMixin
+from src.gui.sichere_ablage import SichereAblageMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
 from src.gui.ordner_verschieben_gui import KEINE_VORSCHLAEGE_TEXT, STANDARD_PLATZHALTER, OrdnerVerschiebenMixin
 from src.gui.zuletzt_verschoben import ZuletztVerschobenMixin
@@ -114,6 +115,7 @@ from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
 from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
+from src.gui import feld_fuer_alle as feld_fuer_alle_gui
 from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
@@ -216,7 +218,7 @@ class _UpdateCheckThread(QThread):
 
 
 class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin, StapelAblageMixin,
-                 KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
+                 SichereAblageMixin, KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
                  ZuletztVerschobenMixin, QMainWindow):
     """Hauptfenster der Anwendung."""
 
@@ -327,6 +329,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # PDF-Cache Signale verbinden
         self.pdf_cache.pdf_analyzed.connect(self._on_pdf_analyzed)
         self.pdf_cache.llm_suggestions_ready.connect(self._on_llm_suggestions_ready)
+        # Issue #591: Zahl im Knopf "Sichere Vorschläge ablegen (N)" nachfuehren
+        self.pdf_cache.pdf_analyzed.connect(self._sicher_zaehlen_spaeter)
+        self.pdf_cache.llm_suggestions_ready.connect(self._sicher_zaehlen_spaeter)
         # Aktivitaetsanzeige (Issue #68): solange die KI arbeitet, tickt die
         # Statusleiste sekuendlich mit laufender Uhr und Schaetzung.
         from src.core.llm_activity import get_llm_activity
@@ -387,6 +392,15 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Filterleiste (initial ausgeblendet, Phase 18)
         self.filter_bar = self._create_filter_bar()
         main_layout.addWidget(self.filter_bar)
+
+        # Issue #596: Hinweis, wenn die lokale KI ohne Grafikkarte rechnet
+        from src.gui.hinweis_ohne_grafikkarte import HinweisOhneGrafikkarte
+        self.hinweis_ohne_grafikkarte = HinweisOhneGrafikkarte(central_widget)
+        self.hinweis_ohne_grafikkarte.anbieter_waehlen.connect(
+            lambda: self._open_settings_dialog(tab=tr("KI-Assistent (LLM)")))
+        self.hinweis_ohne_grafikkarte.ausgeblendet.connect(self._hinweis_ohne_grafikkarte_aus)
+        self._hinweis_ohne_grafikkarte_geprueft = False
+        main_layout.addWidget(self.hinweis_ohne_grafikkarte)
 
         # Center-Bereich: QTabWidget mit Tabs "Sortieren" (bis #385 "Vorschau") + "Suche"
         self.center_tabs = QTabWidget()
@@ -511,6 +525,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
         self.search_view.suche_fertig.connect(self._on_search_view_result)
         self.search_view.chat_requested.connect(self._on_suche_zum_chat)  # Issue #351
+        self.search_view.feld_fuer_alle_requested.connect(  # Issue #602
+            lambda pfade: feld_fuer_alle_gui.ausfuehren(self, pfade))
         self.center_tabs.addTab(self.search_view, tr("Suche"))
         self.center_tabs.setTabToolTip(
             1, tr("Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails")
@@ -1574,6 +1590,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._schedule_pre_caching(pdf_files)
         # Inhaltsgleiche Dateien kennzeichnen (Issue #245); gerechnet wird im Hintergrund
         self._doppelte_im_ordner.neu_geladen()
+        self._sicher_zaehlen_spaeter()  # Issue #591
 
     def _erzeuge_ordnerzeile(self, folder: Path, pdf_count, is_parent: bool = False) -> FolderTileWidget:
         """Ordnerzeile mit allen Signalen (``load_pdfs`` und Ordner-Beobachtung, Issue #319)."""
@@ -1607,6 +1624,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.move_requested.connect(self.on_pdf_move)
         widget.copy_requested.connect(self.on_pdf_copy)
         widget.batch_rename_requested.connect(self.on_batch_rename)
+        widget.feld_fuer_alle_requested.connect(  # Issue #602
+            lambda: feld_fuer_alle_gui.ausfuehren(self, list(self.selected_pdfs)))
         widget.split_requested.connect(self.on_pdf_split)
         widget.seiten_requested.connect(self.on_pdf_seiten)  # Issue #280
         widget.extern_requested.connect(self.on_pdf_extern)  # Issue #335
@@ -1794,10 +1813,29 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Startet das Pre-Caching für alle PDFs im Hintergrund."""
         analysis_n, llm_n = self.pdf_cache.pre_cache(pdf_files)
         self._update_cache_status()
+        self._hinweis_ohne_grafikkarte_pruefen(analysis_n + llm_n)
         if analysis_n:
             self.statusbar.showMessage(tr("Analysiere {analysis_n} PDFs im Hintergrund...").format(analysis_n=analysis_n), 2000)
         elif llm_n:
             self.statusbar.showMessage(tr("Hole KI-Vorschläge für {llm_n} PDFs im Hintergrund...").format(llm_n=llm_n), 2000)
+
+    def _hinweis_ohne_grafikkarte_pruefen(self, anzahl: int) -> None:
+        """Beim ersten Analysieren der Sitzung: Hinweis, wenn Ollama auf dem Prozessor rechnet (Issue #596)."""
+        from src.gui.hinweis_ohne_grafikkarte import KONFIG_AUS, rechnet_lokal_ohne_grafikkarte
+        if anzahl <= 0 or self._hinweis_ohne_grafikkarte_geprueft:
+            return
+        if self.config.get(KONFIG_AUS, False):
+            return
+        if not (self.hybrid_classifier.is_llm_available()
+                and self.config.get("llm_precache_enabled", True)):
+            return
+        self._hinweis_ohne_grafikkarte_geprueft = True
+        if rechnet_lokal_ohne_grafikkarte(self.hybrid_classifier):
+            self.hinweis_ohne_grafikkarte.zeigen(anzahl)
+
+    def _hinweis_ohne_grafikkarte_aus(self) -> None:
+        from src.gui.hinweis_ohne_grafikkarte import KONFIG_AUS
+        self.config.set(KONFIG_AUS, True)
 
     def _precache_progress(self) -> tuple[int, int, int]:
         """Liefert (analysiert, mit KI-Vorschlägen, gesamt) für die geladenen PDFs."""
@@ -1836,7 +1874,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 parts.append(tr("KI kommt nicht weiter ({llm_done}/{total}): {problem}").format(
                     llm_done=llm_done, total=total, problem=hinweis.problem))
             elif llm_active and llm_done < total:
-                parts.append(tr("KI verschlagwortet Ihre PDFs… {llm_done}/{total} abgeschlossen").format(llm_done=llm_done, total=total))
+                # Issue #596: Zaehler „Dokument 3 von 12“ (das gerade bearbeitete)
+                parts.append(tr("KI verschlagwortet Ihre PDFs… Dokument {nummer} von {total}").format(
+                    nummer=llm_done + 1, total=total))
         # Laufender KI-Aufruf (Pre-Cache, Metadaten, Chat): Uhr + Schaetzung (Issue #68)
         jobs = activity.jobs()
         if jobs:
@@ -2366,6 +2406,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # PDF-Zähler aktualisieren
         self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(self.pdf_widgets)))
+        self._sicher_zaehlen_spaeter()  # Issue #591
 
         # Falls es die ausgewählte PDF war, Auswahl zurücksetzen
         if self.selected_pdf == pdf_path:
@@ -2977,6 +3018,16 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         toolbar.addAction(add_folder_action)
 
         toolbar.addSeparator()
+
+        # Issue #591: alle sicheren Vorschlaege auf einmal ablegen (Zahl folgt nach der Analyse)
+        self.sicher_action = QAction(tr("Sichere Vorschläge ablegen ({anzahl})").format(anzahl=0), self)
+        self.sicher_action.setToolTip(tr(
+            "Legt alle Dateien, deren bester Zielordner-Vorschlag eindeutig ist, auf einmal ab – "
+            "vorher kommt eine Übersicht, in der sich jede Datei abwählen lässt. "
+            "Ein Schritt „Rückgängig“ holt alle zurück."))
+        self.sicher_action.triggered.connect(self.sichere_vorschlaege_ablegen)
+        self.sicher_action.setEnabled(False)
+        toolbar.addAction(self.sicher_action)
 
         # Rückgängig-Button
         self.undo_toolbar_action = QAction(tr("↩ Rückgängig"), self)
@@ -4201,6 +4252,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     metadata.frist = str(dialog_metadata["frist"] or "").strip()
                 if "frist_text" in dialog_metadata:
                     metadata.frist_text = str(dialog_metadata["frist_text"] or "").strip()
+                # Issue #593: Standort des Papier-Originals ebenso
+                if "standort" in dialog_metadata:
+                    metadata.standort = " ".join(str(dialog_metadata["standort"] or "").split())
 
             # Eine Kategorie, keine abgeschriebene KI-Auswahlliste - auch fuer den Suchindex
             metadata.subject = clean_category(metadata.subject) or None
@@ -4264,10 +4318,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 "notiz": metadata.notiz,
                 "frist": metadata.frist,
                 "frist_text": metadata.frist_text,
+                "standort": metadata.standort,  # Issue #593
             }
             # Geleerte Schlagwoerter (Issue #231), eine entfernte Notiz (Issue #298) und eine
             # entfernte Frist (Issue #393) muessen auch im Index verschwinden
-            geleert = {k for k in ("frist", "frist_text") if getattr(metadata, k) == ""}
+            geleert = {k for k in ("frist", "frist_text", "standort") if getattr(metadata, k) == ""}
             if metadata.schlagwoerter is not None and not metadata.keywords:
                 geleert.add("schlagwoerter")
             if metadata.notiz is not None and not metadata.notiz:
@@ -5396,6 +5451,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._undo_ordner(entry)
         elif entry_type == "ordner_geloescht":  # leerer Ordner im Papierkorb
             self._undo_ordner_geloescht(entry)
+        elif entry_type == feld_fuer_alle_gui.UNDO_TYP:  # Issue #602
+            feld_fuer_alle_gui.rueckgaengig(self, entry)
         else:
             self._undo_move(entry)
 
@@ -5523,6 +5580,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if len(moves) == 1:
             source, dest = moves[0]
             msg = tr("Datei zurückverschieben?\n\n{name}\nvon: {parent}\nnach: {parent2}").format(name=dest.name, parent=dest.parent, parent2=source.parent)
+        elif len({dest.parent for _source, dest in moves}) > 1:  # Issue #591: aus mehreren Zielordnern
+            msg = tr("{anzahl} Dateien aus {ordner} Ordnern zurückverschieben?\n\nNach: {parent2}").format(
+                anzahl=len(moves), ordner=len({dest.parent for _source, dest in moves}), parent2=moves[0][0].parent)
         else:
             msg = tr("{anzahl} Dateien zurückverschieben?\n\nVon: {parent}\nNach: {parent2}").format(anzahl=len(moves), parent=moves[0][1].parent, parent2=moves[0][0].parent)
 
@@ -7314,6 +7374,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.hybrid_classifier._init_llm_provider()
         self._llm_connection = None  # anderer Provider/Server: neu pruefen
         self._llm_request_error = None
+        # Issue #596: Anbieter vielleicht gewechselt - der Hinweis passt dann nicht mehr
+        self.hinweis_ohne_grafikkarte.hide()
         # Eigenes Chat-Modell (Issue #166/#167): Cache verwerfen, Chat informieren.
         # provider_geaendert() entsteht parallel in der ChatView - getattr-defensiv.
         self._chat_llm_provider = None

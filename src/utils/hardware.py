@@ -297,6 +297,33 @@ def _gb(mb: int) -> str:
     return f"{mb / 1024:.0f} GB"
 
 
+def hat_passende_grafikkarte(gpus: list[GpuInfo], apple: Optional[bool] = None) -> bool:
+    """True, wenn ein lokales Ollama-Modell auf einer Grafikkarte rechnen kann (Issue #596).
+
+    Passend ist wie in :func:`recommend` eine dedizierte Karte ab ``MIN_VRAM_MB``,
+    ausser Intel (von Ollama unter Windows nicht genutzt), oder Apple Silicon.
+    """
+    if is_apple_silicon() if apple is None else apple:
+        return True
+    return any(
+        g.dedicated and g.vendor != "intel" and g.vram_mb >= MIN_VRAM_MB for g in gpus
+    )
+
+
+# Erwartete Dauer je Dokument auf dem Prozessor (Issue #596): Messreihe #465
+# rund 20 s mit gemma4:e2b-it-qat auf 8 Kernen; groessere Modelle oder
+# schwaechere Prozessoren brauchen mehrere Minuten.
+CPU_SEKUNDEN_JE_DOKUMENT = (20, 120)
+
+
+def dauer_ohne_grafikkarte(anzahl: int) -> tuple[int, int]:
+    """Grobe Dauer in Minuten (von, bis) fuer *anzahl* Dokumente ohne Grafikkarte."""
+    anzahl = max(1, anzahl)
+    von = max(1, -(-anzahl * CPU_SEKUNDEN_JE_DOKUMENT[0] // 60))
+    bis = max(von, -(-anzahl * CPU_SEKUNDEN_JE_DOKUMENT[1] // 60))
+    return von, bis
+
+
 def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
     """
     Leitet aus der Hardware eine Ollama-Empfehlung ab.

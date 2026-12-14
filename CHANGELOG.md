@@ -8,13 +8,56 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **E-Rechnungen lesen statt raten:** Bei einer E-Rechnung (ZUGFeRD, Factur-X) füllt das
+  Programm Absender, Rechnungsdatum, Netto, Brutto, Währung, MwSt-Satz und IBAN direkt aus der
+  eingebetteten Rechnung, statt sie per Texterkennung oder KI zu schätzen (#606, erster Teil).
+  Das Detail-Panel nennt die Rechnungsnummer und warnt, wenn Positionen, Steuer und Summen um
+  einen Cent oder mehr auseinanderliegen. Die Suche findet E-Rechnungen auch über
+  Rechnungsnummer, Empfänger, IBAN und Positionen. Die Ansicht reiner XRechnung-XML-Dateien
+  kommt später.
+- **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
+  XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
+  Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,
+  Notiz und die übrigen Angaben stehen dann nur im Suchindex, nicht in der Datei. Seiten
+  bearbeiten, Drehen, Gerade ausrichten, Zusammenfügen, Stapeln, Trennen und „PDF bearbeiten
+  (LibreOffice)“ lehnt das Programm bei E-Rechnungen mit einem Hinweis ab, und die automatische
+  Textebene lässt sie aus. So bleibt die Rechnung so erhalten, wie sie angekommen ist.
 - **Ordner löschen auch in den Ordnerzeilen links:** Der Rechtsklick auf einen Unterordner
   über den Kacheln hat jetzt „🗑️ Ordner löschen (in den Papierkorb)“, wie bisher nur der
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
   Papierkorb; gemerkte Zielordner erst aus der Zielliste nehmen. `Strg+Z` holt den Ordner
   zurück, jetzt auch nach dem Löschen im Baum.
+- **Ganzen Scan-Stapel mit einem Klick einsortieren:** Der neue Knopf „Sichere Vorschläge
+  ablegen (N)“ in der Werkzeugleiste zählt die Dateien, deren bester Zielordner-Vorschlag
+  eindeutig ist (so sicher wie beim Regenbogen-Rahmen, deutlich vor dem zweitbesten, kein neuer
+  Ordner nötig). Ein Klick zeigt erst eine Übersicht mit Datei, neuem Namen und Zielordner; jede
+  Zeile lässt sich abwählen. „Ablegen“ verschiebt und benennt alle angehakten Dateien wie beim
+  Verschieben mehrerer Dateien, ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist
+  gelb umrandet: dort entscheidet man wie bisher selbst (#591).
+- **Wo liegt das Papier-Original?** Neues Feld „Original“ im Detail-Panel, z. B. „Ordner 7, Keller“
+  (#593). Es wird am Dokument notiert wie die übrigen Angaben; beim Tippen erscheinen die zuletzt
+  benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
+  Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
+  setzen; vorgeschlagen ist der zuletzt benutzte.
+- **Ein Feld für viele Dokumente auf einmal setzen:** Mehrere Dateien markieren (in der Kachelansicht
+  wie bisher mit `Strg`/`Umschalt`, im Reiter „Suche“ jetzt ebenso), Rechtsklick, „Feld für alle
+  setzen …“. Zur Wahl stehen Steuerjahr, Kategorie, „Schlagwort hinzufügen“ (vorhandene Schlagwörter
+  bleiben) und der Standort des Originals. Der Knopf nennt die Zahl der Dokumente; die Angabe wird am
+  Dokument notiert und in der Suche sofort gefunden. Ein `Strg+Z` stellt bei allen den alten Stand
+  wieder her. Word-, Excel- und Bilddateien in der Auswahl bleiben unverändert (#602).
+- **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
+  gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
+  Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
+  „Ollama Cloud oder anderen Anbieter wählen“. „Ausblenden“ blendet es dauerhaft aus (#596).
+  Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
 
 ### Behoben
+- **Suche mit Klammer und ODER neben weiteren Wörtern:** `(ENSTROGA ODER immergrün) kWh` suchte
+  bisher alle drei Wörter mit UND, weil die Suchmaschine neben einer Klammer kein stilles UND kennt
+  und die Suche dann ohne Hinweis auf „alle Wörter einzeln“ zurückfiel. Jetzt wird dort UND
+  ergänzt, die Klammer bleibt ein ODER (Oberfläche, Such-Dienst, MCP und Chat). Fällt die Suche
+  wegen einer wirklich fehlerhaften Abfrage doch zurück, sagt die Trefferliste für MCP und Dienst das
+  dazu (#607).
 - **Falscher Korrespondent durch die Bank im Rechnungsfuß**: Stand in einer Rechnung die Bankverbindung
   des Absenders („Commerzbank AG · BLZ … · IBAN …“) und war diese Bank schon als Korrespondent bekannt,
   ersetzte sie den richtigen KI-Vorschlag (z. B. „Commerzbank“ statt „1&1 Telecom GmbH“) und brachte

@@ -120,10 +120,12 @@ def status_text(idx) -> str:
 def ergebnisse(erg: dict, abfrage: str, idx=None) -> str:
     """Trefferliste als Text. Mit ``idx`` ist erkennbar, ob die Abfrage in der Notiz trifft (Issue #398)."""
     t = erg["treffer"]
+    hinweis = ("\n" + tr("Hinweis: Die Operatoren der Abfrage (ODER, NICHT, Klammern) waren ungültig; "
+                          "gesucht wurde nach allen Wörtern zugleich.")) if erg.get("ersatz") else ""
     if not t:
-        return tr("Keine Treffer für: {abfrage}  (FTS-Abfrage: {abfrage2})").format(abfrage=abfrage, abfrage2=erg['abfrage'])
+        return tr("Keine Treffer für: {abfrage}  (FTS-Abfrage: {abfrage2})").format(abfrage=abfrage, abfrage2=erg['abfrage']) + hinweis
     kopf = tr("{gesamt}{0} Dokumente für „{abfrage}“ – {anzahl} angezeigt ({dauer_ms} ms)").format('+' if erg['mehr'] else '', gesamt=erg['gesamt'], abfrage=abfrage, anzahl=len(t), dauer_ms=erg['dauer_ms'])
-    zeilen = [kopf, ""]
+    zeilen = [kopf + hinweis, ""]
     in_notiz = idx.notiz_fundstellen(erg["abfrage"], [d["id"] for d in t if d.get("notiz")]) if idx else {}
     for d in t:
         status = "" if d["textstatus"] in ("text", "ocr") else f" [{d['textstatus']}]"

@@ -114,7 +114,8 @@ class Suchindex:
     # ------------------------------------------------------------------ Lesen
 
     FILTER = ("typ", "ordner", "von", "bis", "steuerjahr", "kategorie", "korrespondent", "betrag_von", "betrag_bis",
-              "pdf_id", "steuerjahr_von", "steuerjahr_bis", "schlagwort", "frist_tage")
+              "pdf_id", "steuerjahr_von", "steuerjahr_bis", "schlagwort", "frist_tage",
+              "standort")
 
     def suche(self, abfrage: str, **argumente) -> dict:
         """Volltextsuche; Argumente wie ``db.suche`` (typ, ordner, von, bis, sortierung, anzahl, start,
