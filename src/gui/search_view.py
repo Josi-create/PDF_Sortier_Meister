@@ -70,7 +70,7 @@ STATUS_MARKEN = {
     "cloud": tr("nur in der Cloud"), "zu_gross": tr("zu groß"), "verschluesselt": tr("verschlüsselt"), "leer": tr("ohne Text"),
     "ausstehend": tr("noch nicht gelesen"),
 }
-METADATEN_FILTER = ("steuerjahr", "kategorie", "korrespondent", "schlagwort")
+METADATEN_FILTER = ("steuerjahr", "kategorie", "korrespondent", "schlagwort", "standort")
 TYP_NAMEN = {"pdf": "PDF", "office": tr("Office"), "md": tr("Markdown"), "mail": tr("Mails")}
 TABELLEN_FORMATE = ("xlsx", "xlsm", "xls")
 
@@ -239,6 +239,8 @@ def metadaten_zeile(d: dict) -> str:
     frist = fristen.anzeige(d.get("frist"), d.get("frist_text") or "")
     if frist:  # Issue #393
         teile.append(tr("Frist {frist}").format(frist=frist))
+    if d.get("standort"):  # Issue #593: wo das Papier-Original liegt
+        teile.append(tr("Original: {standort}").format(standort=d["standort"]))
     return " · ".join(str(x) for x in teile if x)
 
 
@@ -409,11 +411,13 @@ class TrefferKarte(QFrame):
     """Ein Treffer in der Liste: Kopf (Typ, Titel, Marken), Metazeile, Pfad, Fundstellen.
 
     Signale: ``angeklickt(karte)``, ``doppelklick(karte)``,
+    ``mehrfach_geklickt(karte, bereich)`` (Strg-Klick, mit Umschalt ``bereich`` = True; Issue #602),
     ``seite_angeklickt(karte, seite)`` (Link „S. 3“ / „Blatt 2“ einer Fundstelle),
     ``kontextmenue(karte, globale_position)``.
     """
 
     angeklickt = pyqtSignal(object)
+    mehrfach_geklickt = pyqtSignal(object, bool)
     doppelklick = pyqtSignal(object)
     seite_angeklickt = pyqtSignal(object, int)
     kontextmenue = pyqtSignal(object, QPoint)
@@ -521,7 +525,11 @@ class TrefferKarte(QFrame):
 
     def mousePressEvent(self, event):  # noqa: N802 (Qt-API)
         if event.button() == Qt.MouseButton.LeftButton:
-            self.angeklickt.emit(self)
+            tasten = event.modifiers()
+            if tasten & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier):
+                self.mehrfach_geklickt.emit(self, bool(tasten & Qt.KeyboardModifier.ShiftModifier))
+            else:
+                self.angeklickt.emit(self)
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802 (Qt-API)
@@ -544,6 +552,7 @@ class SearchView(QWidget):
         status_aktualisiert(dict): Indexstand ist da
         vorschau_fertig(int): Textvorschau fuer dieses Dokument steht
         chat_requested(str, bool): in den Chat wechseln mit diesem Text; True = gleich fragen (#351)
+        feld_fuer_alle_requested(list): „Feld für alle setzen …“ fuer die markierten Dateien (#602)
     """
 
     open_pdf_requested = pyqtSignal(Path)
@@ -554,6 +563,7 @@ class SearchView(QWidget):
     status_aktualisiert = pyqtSignal(object)
     vorschau_fertig = pyqtSignal(int)
     chat_requested = pyqtSignal(str, bool)  # Issue #351: (Text, sofort fragen)
+    feld_fuer_alle_requested = pyqtSignal(list)  # Issue #602: Pfade der markierten Treffer
 
     def __init__(self, config, parent=None) -> None:
         """``config``: die :class:`~src.utils.config.Config` (liefert ``get_search_config()``)."""
@@ -572,6 +582,7 @@ class SearchView(QWidget):
         self._threads: list[QThread] = []
         self._karten: list[TrefferKarte] = []
         self._aktuelle: TrefferKarte | None = None
+        self._markiert: list[TrefferKarte] = []  # Issue #602: weitere markierte Karten (Strg/Umschalt)
         self._letzte_id: int | None = None
         self._ergebnis: dict | None = None
         self._start = 0
@@ -808,7 +819,21 @@ class SearchView(QWidget):
                "ohne Suchbegriff steht die nächste Frist oben.").format(tage=fristen.FILTER_TAGE))
         self.frist_check.toggled.connect(lambda _an: self._filter_geaendert())
         self.frist_check.setVisible(fristen.aktiv(self.config))
-        lay.addWidget(self.frist_check)
+        filter4 = QHBoxLayout()
+        filter4.addWidget(self.frist_check)
+        # Issue #593: Standort des Papier-Originals; erst sichtbar, wenn ein Dokument einen traegt
+        self.standort_label = QLabel(tr("Original:"))
+        combo = QComboBox()
+        combo.addItem(tr("Alle"), "")
+        combo.setMinimumWidth(90)
+        combo.setToolTip(tr("Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"))
+        combo.currentIndexChanged.connect(lambda _i: self._filter_geaendert())
+        self.meta_combos["standort"] = combo
+        filter4.addWidget(self.standort_label)
+        filter4.addWidget(combo, 1)
+        filter4.addStretch(1)
+        lay.addLayout(filter4)
+        self._standort_zeigen()
 
         self.count_label = QLabel("")
         stil(self.count_label, "color: $grau_66;")
@@ -1099,7 +1124,7 @@ class SearchView(QWidget):
 
     def suchen(self, text: str, typ: str | None = None, steuerjahr: str = "", kategorie: str = "",
                korrespondent: str = "", von: str = "", bis: str = "", betrag_von: float = 0.0,
-               betrag_bis: float = 0.0, schlagwort: str = "") -> None:
+               betrag_bis: float = 0.0, schlagwort: str = "", standort: str = "") -> None:
         """Suche von aussen (Werkzeugleiste, Strg+F): Suchbegriff und Filter setzen, sofort suchen."""
         for w in (self.search_edit, self.sort_combo, self.ordner_edit, self.zeitraum_edit,
                   self.betrag_von_spin, self.betrag_bis_spin, *self.meta_combos.values()):
@@ -1110,7 +1135,7 @@ class SearchView(QWidget):
             if typ is not None and typ in self.typ_buttons:
                 self.typ_buttons[typ].setChecked(True)
             for feld, wert in (("steuerjahr", steuerjahr), ("kategorie", kategorie), ("korrespondent", korrespondent),
-                               ("schlagwort", schlagwort)):
+                               ("schlagwort", schlagwort), ("standort", standort)):
                 self._combo_waehlen(self.meta_combos[feld], wert)
             self.zeitraum_edit.setGrenzen(von, bis)
             self.betrag_von_spin.setValue(float(betrag_von or 0))
@@ -1200,6 +1225,7 @@ class SearchView(QWidget):
         finally:
             for w in felder:
                 w.blockSignals(False)
+        self._standort_zeigen()
 
     def gespeicherte_suchen(self) -> list[dict]:
         """Die gespeicherten Suchen aus den Einstellungen, nach Namen sortiert."""
@@ -1308,6 +1334,14 @@ class SearchView(QWidget):
                 self._combo_waehlen(combo, aktuell)
             finally:
                 combo.blockSignals(False)
+        self._standort_zeigen()
+
+    def _standort_zeigen(self) -> None:
+        """Filter "Original:" (Issue #593) nur, wenn es Standorte gibt oder einer gewaehlt ist."""
+        combo = self.meta_combos["standort"]
+        sichtbar = combo.count() > 1
+        self.standort_label.setVisible(sichtbar)
+        combo.setVisible(sichtbar)
 
     def _suche_starten(self, start: int = 0) -> None:
         """Abfrage mit den aktuellen Filtern starten; ``start`` > 0 haengt weitere Treffer an."""
@@ -1380,6 +1414,7 @@ class SearchView(QWidget):
             k.setParent(None)
             k.deleteLater()
         self._karten = []
+        self._markiert = []
         self._aktuelle = None
         self._ergebnis = None
         self._start = 0
@@ -1391,6 +1426,7 @@ class SearchView(QWidget):
     def _karte_anlegen(self, d: dict) -> None:
         karte = TrefferKarte(d, self.treffer_container)
         karte.angeklickt.connect(self._karte_angeklickt)
+        karte.mehrfach_geklickt.connect(self._karte_mehrfach)
         karte.doppelklick.connect(self._karte_doppelklick)
         karte.seite_angeklickt.connect(self._seite_angeklickt)
         karte.kontextmenue.connect(self._kontextmenue_zeigen)
@@ -1406,13 +1442,69 @@ class SearchView(QWidget):
     # ------------------------------------------------------------------ Auswahl und Vorschau
 
     def _karte_angeklickt(self, karte: TrefferKarte) -> None:
+        self._markierung_aufheben()
         self._auswaehlen(karte)
+
+    # Mehrfachauswahl (Issue #602): Strg-Klick nimmt eine Karte dazu oder heraus, Umschalt-Klick
+    # markiert alle von der gezeigten bis zur angeklickten. Die Vorschau bleibt beim gezeigten Treffer.
+
+    def _karte_mehrfach(self, karte: TrefferKarte, bereich: bool) -> None:
+        if self._aktuelle is None or self._aktuelle not in self._karten:
+            self._auswaehlen(karte)
+            return
+        if bereich:
+            a, b = sorted((self._karten.index(self._aktuelle), self._karten.index(karte)))
+            neu = [k for k in self._karten[a:b + 1] if k is not self._aktuelle]
+            for k in self._markiert:
+                if k not in neu and not sip.isdeleted(k):
+                    k.set_ausgewaehlt(False)
+            self._markiert = neu
+            for k in neu:
+                k.set_ausgewaehlt(True)
+        elif karte is self._aktuelle:
+            return
+        elif karte in self._markiert:
+            self._markiert.remove(karte)
+            karte.set_ausgewaehlt(False)
+        else:
+            self._markiert.append(karte)
+            karte.set_ausgewaehlt(True)
+
+    def _markierung_aufheben(self) -> None:
+        for k in self._markiert:
+            if not sip.isdeleted(k):
+                k.set_ausgewaehlt(False)
+        self._markiert = []
+
+    def markierte_karten(self) -> list[TrefferKarte]:
+        """Gezeigter Treffer und alle mit Strg/Umschalt markierten, in Listenreihenfolge."""
+        if self._aktuelle is None:
+            return []
+        dabei = {id(self._aktuelle), *(id(k) for k in self._markiert)}
+        return [k for k in self._karten if id(k) in dabei]
+
+    def metadaten_aktualisieren(self, pfad, felder: dict) -> None:
+        """Neue Metadaten einer Datei in ihre Trefferkarte uebernehmen (nach „Feld für alle setzen“)."""
+        ziel = os.path.normcase(os.path.normpath(str(pfad)))
+        for k in self._karten:
+            datei = k.dok.get("datei") or ""
+            if not datei or os.path.normcase(os.path.normpath(datei)) != ziel:
+                continue
+            k.dok.update(felder)
+            text = escape(metadaten_zeile(k.dok))
+            if k.metadaten_label is not None:
+                k.metadaten_label.setText(text)
+                k.metadaten_label.setVisible(bool(text))
+            elif text:
+                k.metadaten_label = k._label(text, "color: $gruen_text_suche; font-size: 11px;")
+                k.layout().insertWidget(k.layout().indexOf(k.meta_label) + 1, k.metadaten_label)
 
     def _karte_doppelklick(self, karte: TrefferKarte) -> None:
         self._auswaehlen(karte)
         self._oeffnen(karte.dok)
 
     def _seite_angeklickt(self, karte: TrefferKarte, seite: int) -> None:
+        self._markierung_aufheben()
         self._auswaehlen(karte, seite)
 
     def _auswahl_bewegen(self, schritt: int) -> None:
@@ -1423,6 +1515,7 @@ class SearchView(QWidget):
         else:
             i = max(0, min(len(self._karten) - 1, self._karten.index(self._aktuelle) + schritt))
         karte = self._karten[i]
+        self._markierung_aufheben()
         self._auswaehlen(karte)
         karte.setFocus()
 
@@ -1555,10 +1648,28 @@ class SearchView(QWidget):
             menue.addAction(tr("Als .eml speichern…"), lambda: self._eml_speichern(d))
         if Suchindex.hat_pdf_anhaenge(d):
             menue.addAction(tr("PDF-Anhänge in den Scan-Ordner legen"), lambda: self._anhaenge_in_scan_ordner(d))
+        # Issue #602: ein Feld fuer alle markierten Treffer setzen
+        markiert = self.markierte_karten()
+        if len(markiert) > 1 and any(k.dok is d for k in markiert):
+            pfade = [Path(k.dok["datei"]) for k in markiert if k.dok.get("typ") != "mail" and k.dok.get("datei")]
+            menue.addSeparator()
+            aktion = menue.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=len(markiert)),
+                                     lambda: self.feld_fuer_alle_requested.emit(pfade))
+            aktion.setEnabled(any(p.suffix.lower() == ".pdf" for p in pfade))
         return menue
 
     def _kontextmenue_zeigen(self, karte: TrefferKarte, pos: QPoint) -> None:
-        self._auswaehlen(karte)
+        if karte in self._markiert:
+            # Rechtsklick in die Mehrfachauswahl: Markierung bleibt, die Karte wird gezeigt
+            self._markiert.remove(karte)
+            if self._aktuelle is not None and not sip.isdeleted(self._aktuelle):
+                self._markiert.append(self._aktuelle)
+            self._auswaehlen(karte)
+            for k in self._markiert:
+                k.set_ausgewaehlt(True)
+        elif karte is not self._aktuelle:
+            self._markierung_aufheben()
+            self._auswaehlen(karte)
         self._aktionen_menue(karte.dok).exec(pos)
 
     def _oeffnen(self, d: dict) -> None:
