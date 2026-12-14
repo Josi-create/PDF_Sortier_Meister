@@ -153,6 +153,43 @@ msgstr "Grayscale"
 msgid "Schwarzweiß"
 msgstr "Black and white"
 
+#: src/core/erechnung.py
+msgid "Die PDF ist eine E-Rechnung (ZUGFeRD/Factur-X) und bleibt unverändert: Die Rechnungsdaten stecken als XML in der Datei und gingen beim Bearbeiten, Drehen, Zusammenfügen oder Trennen verloren. E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind."
+msgstr "The PDF is an e-invoice (ZUGFeRD/Factur-X) and stays unchanged: the invoice data is embedded in the file as XML and would be lost when editing, rotating, merging or splitting. E-invoices must be kept exactly as they were received."
+
+#: src/core/erechnung.py
+#: src/gui/pdf_thumbnail.py
+msgid "E-Rechnung"
+msgstr "E-invoice"
+
+#: src/core/erechnung.py
+msgid "Die Rechnung nennt keine Währung (BT-5)."
+msgstr "The invoice states no currency (BT-5)."
+
+#: src/core/erechnung.py
+msgid "Die Positionen ergeben {summe}, die Rechnung nennt als Summe der Positionen {wert} (BT-106)."
+msgstr "The line items add up to {summe}, the invoice states {wert} as the sum of line items (BT-106)."
+
+#: src/core/erechnung.py
+msgid "Summe der Positionen mit Nachlässen und Zuschlägen ergibt {summe}, die Rechnung nennt netto {wert} (BT-109)."
+msgstr "The sum of line items with allowances and charges comes to {summe}, the invoice states {wert} net (BT-109)."
+
+#: src/core/erechnung.py
+msgid "Die Steuerbeträge je Steuersatz ergeben {summe}, die Rechnung nennt als Steuer {wert} (BT-110)."
+msgstr "The VAT amounts per rate add up to {summe}, the invoice states {wert} as VAT (BT-110)."
+
+#: src/core/erechnung.py
+msgid "{satz} % auf {basis} ergeben {erwartet}, die Rechnung nennt {steuer} (Rundungsabweichung)."
+msgstr "{satz} % of {basis} comes to {erwartet}, the invoice states {steuer} (rounding difference)."
+
+#: src/core/erechnung.py
+msgid "Netto {netto} und Steuer {steuer} ergeben {summe}, die Rechnung nennt brutto {brutto} (BT-112)."
+msgstr "Net {netto} plus VAT {steuer} comes to {summe}, the invoice states {brutto} gross (BT-112)."
+
+#: src/core/erechnung.py
+msgid "Die eingebettete Rechnung ließ sich nicht lesen."
+msgstr "The embedded invoice could not be read."
+
 #: src/core/file_manager.py
 msgid "Ordner existiert nicht: {folder}"
 msgstr "Folder does not exist: {folder}"
@@ -1011,6 +1048,7 @@ msgstr "Reset"
 #: src/gui/duplex_zusammensetzen.py
 #: src/gui/entsperren.py
 #: src/gui/entzerren_dialog.py
+#: src/gui/feld_fuer_alle.py
 #: src/gui/ki_trennen_dialog.py
 #: src/gui/korrespondenten_view.py
 #: src/gui/main_window.py
@@ -1192,6 +1230,10 @@ msgid "KI denkt…"
 msgstr "AI is thinking…"
 
 #: src/gui/detail_panel.py
+msgid "Metadaten (E-Rechnung: nur im Suchindex, Datei bleibt unverändert)"
+msgstr "Metadata (e-invoice: search index only, file stays unchanged)"
+
+#: src/gui/detail_panel.py
 #: src/search/ausgabe.py
 msgid "ja"
 msgstr "yes"
@@ -1262,12 +1304,14 @@ msgid "Datum"
 msgstr "Date"
 
 #: src/gui/detail_panel.py
+#: src/gui/feld_fuer_alle.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerjahr"
 msgstr "Tax year"
 
 #: src/gui/detail_panel.py
+#: src/gui/feld_fuer_alle.py
 #: src/gui/korrespondenten_view.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
@@ -1524,6 +1568,14 @@ msgstr "Creating preview …"
 #: src/gui/detail_panel.py
 msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
+
+#: src/gui/detail_panel.py
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
+msgstr "E-invoice{nummer}: the details come from the embedded invoice. The file stays unchanged; what you save is kept in the search index only."
+
+#: src/gui/detail_panel.py
+msgid "Achtung:"
+msgstr "Note:"
 
 #: src/gui/detail_panel.py
 msgid "Datum des Dokuments - Quelle für {datum} im Dateinamen\nund Vorlage für das Steuerjahr.\nFrei eintippen: 3.5.24, 03.05.2024, 3. Mai 2024 oder 2024-05-03;\ngespeichert wird JJJJ-MM-TT. Oder das Datum in der Vorschau\nmarkieren und per Rechtsklick „Als Datum übernehmen“."
@@ -2291,6 +2343,104 @@ msgstr "Move left"
 msgid "Nach rechts"
 msgstr "Move right"
 
+#: src/gui/feld_fuer_alle.py
+msgid "Schlagwort hinzufügen"
+msgstr "Add tag"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Standort des Originals"
+msgstr "Location of the original"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Ein Steuerjahr, das schon im Dokument steht, wird ersetzt."
+msgstr "A tax year already stored in the document is replaced."
+
+#: src/gui/feld_fuer_alle.py
+msgid "Eine Kategorie, die schon im Dokument steht, wird ersetzt."
+msgstr "A category already stored in the document is replaced."
+
+#: src/gui/feld_fuer_alle.py
+msgid "Vorhandene Schlagwörter bleiben, das neue kommt dazu. Mehrere mit Komma trennen."
+msgstr "Existing tags stay, the new one is added. Separate several with commas."
+
+#: src/gui/feld_fuer_alle.py
+msgid "Wo das Papier-Original liegt, z. B. „Ordner 7, Keller“. Ein vorhandener Standort wird ersetzt."
+msgstr "Where the paper original is kept, e.g. “Binder 7, basement”. An existing location is replaced."
+
+#: src/gui/feld_fuer_alle.py
+msgid "Feld für alle setzen"
+msgstr "Set field for all"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Gilt für {anzahl} markierte PDFs."
+msgstr "Applies to {anzahl} selected PDFs."
+
+#: src/gui/feld_fuer_alle.py
+msgid "{anzahl} andere markierte Dateien (Word, Excel, Bilder, Mails) bleiben unverändert: Nur PDFs tragen diese Angaben."
+msgstr "{anzahl} other selected files (Word, Excel, images, mails) stay unchanged: only PDFs carry these details."
+
+#: src/gui/feld_fuer_alle.py
+msgid "Feld:"
+msgstr "Field:"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Wert:"
+msgstr "Value:"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Für {anzahl} Dokumente setzen"
+msgstr "Set for {anzahl} documents"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Schlagwort „{wert}“ zu {anzahl} Dokumenten hinzugefügt"
+msgstr "Tag “{wert}” added to {anzahl} documents"
+
+#: src/gui/feld_fuer_alle.py
+msgid "{feld} „{wert}“ für {anzahl} Dokumente gesetzt"
+msgstr "{feld} “{wert}” set for {anzahl} documents"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Unter den markierten Dateien ist keine PDF."
+msgstr "None of the selected files is a PDF."
+
+#: src/gui/feld_fuer_alle.py
+msgid "{text} (Ctrl+Z macht es rückgängig)"
+msgstr "{text} (Ctrl+Z undoes it)"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Nichts geändert."
+msgstr "Nothing changed."
+
+#: src/gui/feld_fuer_alle.py
+msgid "{anzahl} hatten den Wert schon."
+msgstr "{anzahl} already had this value."
+
+#: src/gui/feld_fuer_alle.py
+msgid "In diese Dateien konnte nichts geschrieben werden (geöffnet, schreibgeschützt oder beschädigt):\n\n{namen}"
+msgstr "Nothing could be written to these files (open, read-only or damaged):\n\n{namen}"
+
+#: src/gui/feld_fuer_alle.py
+#: src/gui/hierhin_kopieren.py
+#: src/gui/main_window.py
+#: src/gui/ordner_verschieben_gui.py
+#: src/gui/original_wegraeumen.py
+#: src/gui/seiten_bearbeiten.py
+msgid "Rückgängig: {description}"
+msgstr "Undone: {description}"
+
+#: src/gui/feld_fuer_alle.py
+#: src/gui/main_window.py
+#: src/gui/ordner_verschieben_gui.py
+#: src/gui/seiten_bearbeiten.py
+#: src/gui/stapel_ablage.py
+#: src/gui/textebene_dialog.py
+msgid "Rückgängig machen"
+msgstr "Undo"
+
+#: src/gui/feld_fuer_alle.py
+msgid "Diese Dateien wurden nicht zurückgesetzt (verschoben, umbenannt oder gesperrt):\n\n{namen}"
+msgstr "These files were not reset (moved, renamed or locked):\n\n{namen}"
+
 #: src/gui/folder_tile.py
 #: src/gui/main_window.py
 msgid "Zurück"
@@ -2667,14 +2817,6 @@ msgstr "'{name}' already exists in the original location."
 #: src/gui/main_window.py
 msgid "Rückgängig fehlgeschlagen"
 msgstr "Undo failed"
-
-#: src/gui/hierhin_kopieren.py
-#: src/gui/main_window.py
-#: src/gui/ordner_verschieben_gui.py
-#: src/gui/original_wegraeumen.py
-#: src/gui/seiten_bearbeiten.py
-msgid "Rückgängig: {description}"
-msgstr "Undone: {description}"
 
 #: src/gui/hierhin_kopieren.py
 msgid "Name des neuen Ordners in „{name}“:"
@@ -4161,14 +4303,6 @@ msgstr "{anzahl} PDFs placed in front of {name}"
 #: src/gui/seiten_bearbeiten.py
 msgid "{desc} (Ctrl+Z macht es rückgängig)"
 msgstr "{desc} (Ctrl+Z undoes it)"
-
-#: src/gui/main_window.py
-#: src/gui/ordner_verschieben_gui.py
-#: src/gui/seiten_bearbeiten.py
-#: src/gui/stapel_ablage.py
-#: src/gui/textebene_dialog.py
-msgid "Rückgängig machen"
-msgstr "Undo"
 
 #: src/gui/main_window.py
 msgid "Stapeln rückgängig machen?\n\n{description}"
@@ -5788,6 +5922,10 @@ msgid "\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet).
 msgstr "\n\nNo confident suggestion – please decide yourself (yellow border)."
 
 #: src/gui/pdf_thumbnail.py
+msgid "\n\nE-Rechnung ({name}): Die Datei bleibt unverändert, sie wird nur umbenannt und verschoben. Die Angaben stehen nur im Suchindex. Seiten bearbeiten, Drehen, Zusammenfügen und Trennen sind gesperrt."
+msgstr "\n\nE-invoice ({name}): the file stays unchanged, it is only renamed and moved. The details are kept in the search index only. Editing pages, rotating, merging and splitting are blocked."
+
+#: src/gui/pdf_thumbnail.py
 msgid "\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)"
 msgstr "\n\nPassword-protected – right-click: remove password protection (copy without protection)"
 
@@ -5830,6 +5968,15 @@ msgstr "Asks for the password and saves a copy without protection next to the or
 #: src/gui/pdf_thumbnail.py
 msgid "Ausgewählte ({selection_count}) auto-umbenennen (LLM)"
 msgstr "Auto-rename selected ({selection_count}) (LLM)"
+
+#: src/gui/pdf_thumbnail.py
+#: src/gui/search_view.py
+msgid "Feld für alle setzen ({anzahl})…"
+msgstr "Set field for all ({anzahl})…"
+
+#: src/gui/pdf_thumbnail.py
+msgid "Steuerjahr, Kategorie, Schlagwort oder Standort des Originals in alle markierten PDFs schreiben"
+msgstr "Write tax year, category, tag or location of the original to all selected PDFs"
 
 #: src/gui/pdf_thumbnail.py
 msgid "Kopie erstellen"
@@ -10816,6 +10963,10 @@ msgstr "digitally signed"
 #: src/search/textebene.py
 msgid "PDF/A (die Konformität bliebe nicht erhalten)"
 msgstr "PDF/A (conformance would be lost)"
+
+#: src/search/textebene.py
+msgid "E-Rechnung (bleibt unverändert)"
+msgstr "E-invoice (stays unchanged)"
 
 #: src/search/textebene.py
 msgid "schreibgeschützt"

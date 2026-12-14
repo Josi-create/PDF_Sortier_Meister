@@ -115,6 +115,7 @@ from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
 from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
+from src.gui import feld_fuer_alle as feld_fuer_alle_gui
 from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
@@ -524,6 +525,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
         self.search_view.suche_fertig.connect(self._on_search_view_result)
         self.search_view.chat_requested.connect(self._on_suche_zum_chat)  # Issue #351
+        self.search_view.feld_fuer_alle_requested.connect(  # Issue #602
+            lambda pfade: feld_fuer_alle_gui.ausfuehren(self, pfade))
         self.center_tabs.addTab(self.search_view, tr("Suche"))
         self.center_tabs.setTabToolTip(
             1, tr("Volltextsuche in PDFs (auch gescannten), Office-Dateien, Markdown und Mails")
@@ -1621,6 +1624,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.move_requested.connect(self.on_pdf_move)
         widget.copy_requested.connect(self.on_pdf_copy)
         widget.batch_rename_requested.connect(self.on_batch_rename)
+        widget.feld_fuer_alle_requested.connect(  # Issue #602
+            lambda: feld_fuer_alle_gui.ausfuehren(self, list(self.selected_pdfs)))
         widget.split_requested.connect(self.on_pdf_split)
         widget.seiten_requested.connect(self.on_pdf_seiten)  # Issue #280
         widget.extern_requested.connect(self.on_pdf_extern)  # Issue #335
@@ -5452,6 +5457,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._undo_ordner(entry)
         elif entry_type == "ordner_geloescht":  # leerer Ordner im Papierkorb
             self._undo_ordner_geloescht(entry)
+        elif entry_type == feld_fuer_alle_gui.UNDO_TYP:  # Issue #602
+            feld_fuer_alle_gui.rueckgaengig(self, entry)
         else:
             self._undo_move(entry)
 

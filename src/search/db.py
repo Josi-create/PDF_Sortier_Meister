@@ -643,6 +643,8 @@ def metadaten_setzen(con, dok_id: int, felder: dict, pdf_id: str | None = None, 
         # und ebenso eine geleerte Frist samt ihrem Text (Issue #393)
         # und ein geleerter Standort des Originals (Issue #593)
         werte = {k: None for k in ("notiz", "frist", "frist_text", "standort") if (felder or {}).get(k) == ""}
+    # Issue #602: ausdruecklich zu leerende Spalten (Strg+Z nach "Feld fuer alle setzen")
+    werte.update({k: None for k in (felder or {}).get("_leeren") or () if k in METADATEN_FELDER})
     if pdf_id:
         werte["pdf_id"] = str(pdf_id)
     if not werte:

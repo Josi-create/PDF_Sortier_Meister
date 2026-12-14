@@ -8,6 +8,20 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **E-Rechnungen lesen statt raten:** Bei einer E-Rechnung (ZUGFeRD, Factur-X) füllt das
+  Programm Absender, Rechnungsdatum, Netto, Brutto, Währung, MwSt-Satz und IBAN direkt aus der
+  eingebetteten Rechnung, statt sie per Texterkennung oder KI zu schätzen (#606, erster Teil).
+  Das Detail-Panel nennt die Rechnungsnummer und warnt, wenn Positionen, Steuer und Summen um
+  einen Cent oder mehr auseinanderliegen. Die Suche findet E-Rechnungen auch über
+  Rechnungsnummer, Empfänger, IBAN und Positionen. Die Ansicht reiner XRechnung-XML-Dateien
+  kommt später.
+- **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
+  XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
+  Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,
+  Notiz und die übrigen Angaben stehen dann nur im Suchindex, nicht in der Datei. Seiten
+  bearbeiten, Drehen, Gerade ausrichten, Zusammenfügen, Stapeln, Trennen und „PDF bearbeiten
+  (LibreOffice)“ lehnt das Programm bei E-Rechnungen mit einem Hinweis ab, und die automatische
+  Textebene lässt sie aus. So bleibt die Rechnung so erhalten, wie sie angekommen ist.
 - **Ordner löschen auch in den Ordnerzeilen links:** Der Rechtsklick auf einen Unterordner
   über den Kacheln hat jetzt „🗑️ Ordner löschen (in den Papierkorb)“, wie bisher nur der
   Zielordner-Baum rechts (#93). Es gilt dasselbe: nur ganz leere Ordner, mit Rückfrage, in den
@@ -25,6 +39,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
   Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
   setzen; vorgeschlagen ist der zuletzt benutzte.
+- **Ein Feld für viele Dokumente auf einmal setzen:** Mehrere Dateien markieren (in der Kachelansicht
+  wie bisher mit `Strg`/`Umschalt`, im Reiter „Suche“ jetzt ebenso), Rechtsklick, „Feld für alle
+  setzen …“. Zur Wahl stehen Steuerjahr, Kategorie, „Schlagwort hinzufügen“ (vorhandene Schlagwörter
+  bleiben) und der Standort des Originals. Der Knopf nennt die Zahl der Dokumente; die Angabe wird am
+  Dokument notiert und in der Suche sofort gefunden. Ein `Strg+Z` stellt bei allen den alten Stand
+  wieder her. Word-, Excel- und Bilddateien in der Auswahl bleiben unverändert (#602).
 - **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
   gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
   Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf

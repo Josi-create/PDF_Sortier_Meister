@@ -39,6 +39,7 @@ class ThumbnailLoaderThread(QThread):
     thumbnail_loaded = pyqtSignal(QPixmap)
     error_occurred = pyqtSignal(str, str)  # (Art aus pdf_lesbarkeit oder "", Text der Bibliothek), Issue #414
     passwort_noetig = pyqtSignal()  # die PDF laesst sich nur mit Passwort oeffnen (Issue #244)
+    erechnung_erkannt = pyqtSignal(str)  # Name der eingebetteten Rechnung, "" = keine E-Rechnung (Issue #601)
 
     def __init__(self, pdf_path: Path, width: int = 140, height: int = 160):
         super().__init__()
@@ -52,6 +53,8 @@ class ThumbnailLoaderThread(QThread):
             from src.core.pdf_analyzer import get_thumbnail
             pixmap = get_thumbnail(self.pdf_path, self.width, self.height)
             self.thumbnail_loaded.emit(pixmap)
+            from src.core.erechnung import anlage_name
+            self.erechnung_erkannt.emit(anlage_name(self.pdf_path) or "")
         except Exception as e:
             # Kein Bild: liegt es am Passwortschutz, zeigt die Kachel ein Schloss (Issue #244),
             # sonst nennt sie den Grund (Issue #414)
@@ -178,6 +181,7 @@ class PDFThumbnailWidget(QFrame):
     move_requested = pyqtSignal(Path)  # Verschieben angefordert
     copy_requested = pyqtSignal(Path)  # Kopie erstellen angefordert
     batch_rename_requested = pyqtSignal()  # Batch-Umbenennung für ausgewählte PDFs
+    feld_fuer_alle_requested = pyqtSignal()  # "Feld für alle setzen …" fuer die Auswahl (Issue #602)
     split_requested = pyqtSignal(Path)  # PDF trennen angefordert
     seiten_requested = pyqtSignal(Path)  # "Seiten bearbeiten…" (Issue #280)
     extern_requested = pyqtSignal(Path)  # "PDF bearbeiten (LibreOffice)…" (Issue #335)
@@ -202,6 +206,9 @@ class PDFThumbnailWidget(QFrame):
     AI_TOOLTIP_SUFFIX = tr("\n\nKI-Vorschlag vorhanden (grün hinterlegt).")
     OCR_TOOLTIP_SUFFIX = tr("\n\nText schlecht erkannt – Rechtsklick für andere Erkennung")
     SELBST_TOOLTIP_SUFFIX = tr("\n\nKein sicherer Vorschlag – bitte selbst entscheiden (gelb umrandet).")
+    ERECHNUNG_TOOLTIP_SUFFIX = tr(
+        "\n\nE-Rechnung ({name}): Die Datei bleibt unverändert, sie wird nur umbenannt und verschoben. "
+        "Die Angaben stehen nur im Suchindex. Seiten bearbeiten, Drehen, Zusammenfügen und Trennen sind gesperrt.")
     SCHLOSS_TOOLTIP_SUFFIX = tr("\n\nPasswortgeschützt – Rechtsklick: Passwortschutz entfernen (Kopie ohne Schutz)")
     ANDERSWO_HOECHSTENS = 3  # so viele Orte nennt der Tooltip (Issue #429), der Rest als Zahl
 
@@ -219,6 +226,7 @@ class PDFThumbnailWidget(QFrame):
         self._selbst_entscheiden = False  # Issue #591: nach "Sichere Vorschläge ablegen" liegen geblieben
         self._ocr_schlecht = False  # Issue #47: OCR-Text schlecht erkannt (Warndreieck)
         self._geschuetzt = False  # Issue #244: laesst sich nur mit Passwort oeffnen (Schloss)
+        self._erechnung = ""  # Issue #601: Name der eingebetteten Rechnung ("" = keine E-Rechnung)
         self._anderswo: list[Path] = []  # Issue #429: Dateien gleichen Inhalts in anderen Ordnern
         self._analyzing = False  # Issue #108: Erst-Analyse (OCR) laeuft gerade
         self._lesefehler_tooltip = ""  # Issue #414: warum es kein Bild gibt (leer: es gibt eins)
@@ -293,6 +301,15 @@ class PDFThumbnailWidget(QFrame):
         self._kopie_text = ""
         self._kopie_kurz = ""
 
+        # Hinweis "E-Rechnung" (Issue #601) unten links auf dem Bild, ueber dem Kopie-Streifen
+        self.erechnung_label = QLabel(tr("E-Rechnung"), self.thumbnail_label)
+        stil(self.erechnung_label,
+            "background-color: $blau_flaeche; color: $blau_text; border: 1px solid $blau_text; "
+            "border-radius: 2px; padding: 0 2px;"
+        )
+        self.erechnung_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.erechnung_label.hide()
+
         self._apply_view()
 
     @property
@@ -320,6 +337,7 @@ class PDFThumbnailWidget(QFrame):
         seite = max(16, int(min(v.thumb_w, v.thumb_h) * 0.5))
         self._schloss_symbol.setGeometry((v.thumb_w - seite) // 2, (v.thumb_h - seite) // 2, seite, seite)
         self._kopie_label_anpassen()
+        self._erechnung_label_anpassen()
         self.name_label.setMaximumHeight(v.name_max_height)
         self._apply_name_style()
         if self._original_pixmap is not None:
@@ -338,6 +356,7 @@ class PDFThumbnailWidget(QFrame):
         self._kopie_kurz = kurz
         self.kopie_label.setToolTip(tooltip)
         self._kopie_label_anpassen()
+        self._erechnung_label_anpassen()
 
     def _kopie_label_anpassen(self):
         """Setzt Groesse, Schrift und (gekuerzten) Text des Kopie-Hinweises."""
@@ -357,6 +376,37 @@ class PDFThumbnailWidget(QFrame):
             text = self._kopie_kurz
         self.kopie_label.setText(fm.elidedText(text, Qt.TextElideMode.ElideRight, breite))
         self.kopie_label.show()
+
+    def _erechnung_label_anpassen(self):
+        """Schrift und Lage des Hinweises "E-Rechnung" (Issue #601) zur Kachelgroesse."""
+        if not self._erechnung:
+            self.erechnung_label.hide()
+            return
+        v = self._view
+        font = self.erechnung_label.font()
+        font.setPixelSize(max(8, v.font_px - 1))
+        self.erechnung_label.setFont(font)
+        self.erechnung_label.adjustSize()
+        unten = v.thumb_h - 2
+        if self._kopie_text:
+            unten -= max(12, v.font_px + 4)
+        self.erechnung_label.move(2, max(0, unten - self.erechnung_label.height()))
+        self.erechnung_label.show()
+        self.erechnung_label.raise_()
+
+    @property
+    def erechnung(self) -> str:
+        """Name der eingebetteten Rechnung, wenn die PDF eine E-Rechnung ist (Issue #601), sonst ""."""
+        return self._erechnung
+
+    @erechnung.setter
+    def erechnung(self, name: str):
+        name = name or ""
+        if name == self._erechnung:
+            return
+        self._erechnung = name
+        self._erechnung_label_anpassen()
+        self._update_tooltip()
 
     def _apply_name_style(self):
         """Schrift ueber QFont (nicht Stylesheet), damit QFontMetrics fuer den
@@ -389,8 +439,12 @@ class PDFThumbnailWidget(QFrame):
         self._loader_thread = ThumbnailLoaderThread(self.pdf_path)
         self._loader_thread.thumbnail_loaded.connect(self._on_thumbnail_loaded)
         self._loader_thread.passwort_noetig.connect(self._on_passwort_noetig)
+        self._loader_thread.erechnung_erkannt.connect(self._on_erechnung_erkannt)
         self._loader_thread.error_occurred.connect(self._on_thumbnail_error)
         schlange.einreihen(self._loader_thread, self._im_sichtbaren_bereich)
+
+    def _on_erechnung_erkannt(self, name: str):
+        self.erechnung = name
 
     def _im_sichtbaren_bereich(self) -> bool:
         """Ist die Kachel gerade zu sehen (nicht aus dem Bild gerollt)?"""
@@ -607,6 +661,7 @@ class PDFThumbnailWidget(QFrame):
             + (self.AI_TOOLTIP_SUFFIX if self._has_ai_suggestion else "")
             + (self.OCR_TOOLTIP_SUFFIX if self._ocr_schlecht else "")
             + (self.SCHLOSS_TOOLTIP_SUFFIX if self._geschuetzt else "")
+            + (self.ERECHNUNG_TOOLTIP_SUFFIX.format(name=self._erechnung) if self._erechnung else "")
             + (self.SELBST_TOOLTIP_SUFFIX if self._selbst_entscheiden else "")
             + self._anderswo_tooltip()
             + self._lesefehler_tooltip
@@ -809,6 +864,14 @@ class PDFThumbnailWidget(QFrame):
         if selection_count > 1:
             batch_rename_action = menu.addAction(tr("Ausgewählte ({selection_count}) auto-umbenennen (LLM)").format(selection_count=selection_count))
             batch_rename_action.triggered.connect(lambda: self.batch_rename_requested.emit())
+        # Issue #602: Steuerjahr, Kategorie, Schlagwort oder Standort fuer alle markierten PDFs
+        if selection_count > 1 and self.selected:
+            anzahl_pdf = self._get_pdf_selection_count()
+            feld_action = menu.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=selection_count))
+            feld_action.setToolTip(tr("Steuerjahr, Kategorie, Schlagwort oder Standort des Originals "
+                                      "in alle markierten PDFs schreiben"))
+            feld_action.setEnabled(anzahl_pdf > 0)
+            feld_action.triggered.connect(lambda: self.feld_fuer_alle_requested.emit())
 
         # Verschieben
         move_action = menu.addAction(tr("Verschieben nach..."))

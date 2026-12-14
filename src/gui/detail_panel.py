@@ -72,6 +72,11 @@ from src.gui.pdf_preview_widget import PdfPreviewWidget
 from src.gui.rename_dialog import RenameSuggestion
 
 
+def _erechnung_titel() -> str:
+    """Titel der Metadaten-Gruppe bei einer E-Rechnung (Issue #601)."""
+    return tr("Metadaten (E-Rechnung: nur im Suchindex, Datei bleibt unverändert)")
+
+
 class _PdfMetadataReader(QThread):
     """Liest XMP-Metadaten einer PDF im Hintergrund.
 
@@ -80,7 +85,7 @@ class _PdfMetadataReader(QThread):
     nicht blockieren (Issue #28).
     """
 
-    finished_meta = pyqtSignal(object, object)  # (pdf_path, PDFMetadata | None)
+    finished_meta = pyqtSignal(object, object, object)  # (pdf_path, PDFMetadata | None, Rechnungsdaten | None)
 
     def __init__(self, pdf_path: Path, parent=None):
         super().__init__(parent)
@@ -88,11 +93,11 @@ class _PdfMetadataReader(QThread):
 
     def run(self):
         try:
-            from src.core.pdf_metadata import read_metadata
-            meta = read_metadata(self._pdf_path)
+            from src.core.erechnung import metadaten_lesen
+            meta, rechnung = metadaten_lesen(self._pdf_path)  # Issue #606: E-Rechnung ergaenzt die Felder
         except Exception:
-            meta = None
-        self.finished_meta.emit(self._pdf_path, meta)
+            meta, rechnung = None, None
+        self.finished_meta.emit(self._pdf_path, meta, rechnung)
 
 
 class _LLMMetadataWorker(QThread):
@@ -495,6 +500,14 @@ class DetailPanel(QWidget):
         self.metadata_status_label.hide()
         metadata_layout.addWidget(self.metadata_status_label)
 
+        # Issue #601/#606: E-Rechnung - Herkunft der Angaben und Warnungen zu den Summen
+        self.erechnung_label = QLabel("")
+        self.erechnung_label.setWordWrap(True)
+        self.erechnung_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.erechnung_label.hide()
+        self._erechnung_daten = None
+        metadata_layout.addWidget(self.erechnung_label)
+
         self._metadata_inputs = {}
         # Grundstil je Feld - fuer die gruene Hervorhebung "neu gegenueber PDF"
         self._field_base_styles: dict[str, str] = {}
@@ -836,6 +849,7 @@ class DetailPanel(QWidget):
 
         # Metadaten vorbefüllen
         self._metadata = {}
+        self._erechnung_anzeigen(None)  # Issue #601: zeigt der Hintergrund-Leser wieder, wenn noetig
 
         # 1. Gespeicherte XMP-Metadaten werden im Hintergrund gelesen und danach
         #    nachgetragen (siehe _on_pdf_metadata_read). Bis dahin: Basis aus Analyse.
@@ -918,7 +932,9 @@ class DetailPanel(QWidget):
         timer.step("vorschlaege")
 
         # GroupBox-Titel
-        if self._has_learned_overrides:
+        if self._erechnung_daten is not None:  # Issue #601: Leser war schon fertig
+            self.metadata_group.setTitle(_erechnung_titel())
+        elif self._has_learned_overrides:
             self.metadata_group.setTitle(tr("Metadaten (gelernt + am Dokument notiert)"))
         else:
             self.metadata_group.setTitle(tr("Metadaten (werden am Dokument notiert)"))
@@ -1062,6 +1078,7 @@ class DetailPanel(QWidget):
         self.warning_label.hide()
         self.ocr_zeitgrenze_label.hide()
         self.metadata_status_label.hide()
+        self._erechnung_anzeigen(None)  # Issue #601
         for widget in self._metadata_inputs.values():
             if isinstance(widget, QPlainTextEdit):
                 widget.clear()
@@ -1342,10 +1359,11 @@ class DetailPanel(QWidget):
         self._metadata_reader = reader
         reader.start()
 
-    def _on_pdf_metadata_read(self, pdf_path: Path, pdf_meta):
+    def _on_pdf_metadata_read(self, pdf_path: Path, pdf_meta, rechnung=None):
         """Traegt gelesene PDF-Metadaten nach - nur, wenn die PDF noch ausgewaehlt ist."""
         if self._current_pdf != pdf_path:
             return
+        self._erechnung_anzeigen(rechnung)  # Issue #601/#606, auch wenn der Nutzer schon editiert
         if self._metadata_source == "user":
             return  # Nutzer hat inzwischen editiert - nicht ueberschreiben
         self._apply_pdf_metadata(pdf_meta)
@@ -1354,15 +1372,57 @@ class DetailPanel(QWidget):
             self._populate_suggestions()  # Muster-Vorschlaege mit den PDF-Werten
             if not self.has_user_edits():
                 self._apply_top_suggestion()
+        if rechnung is not None:
+            self.metadata_group.setTitle(_erechnung_titel())
 
     def load_metadata_from_pdf(self, pdf_path: Path):
         """Liest XMP-Metadaten synchron aus der PDF und befüllt die Felder (Tests/Sonderfaelle)."""
         try:
-            from src.core.pdf_metadata import read_metadata
-            pdf_meta = read_metadata(pdf_path)
+            from src.core.erechnung import metadaten_lesen
+            pdf_meta, rechnung = metadaten_lesen(pdf_path)
         except Exception:
-            pdf_meta = None
+            pdf_meta, rechnung = None, None
+        self._erechnung_anzeigen(rechnung)
         self._apply_pdf_metadata(pdf_meta)
+
+    def _erechnung_anzeigen(self, rechnung) -> None:
+        """Issue #601/#606: Hinweis "E-Rechnung" mit Rechnungsnummer und Warnungen zu den Summen; None blendet aus."""
+        self._erechnung_daten = rechnung
+        label = self.erechnung_label
+        if rechnung is None:
+            label.hide()
+            return
+        text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
+                  "unverändert; was Sie speichern, steht nur im Suchindex.").format(
+            nummer=f" {rechnung.nummer}" if rechnung.nummer else "")
+        if rechnung.warnungen:
+            text += "\n" + tr("Achtung:") + " " + " ".join(rechnung.warnungen)
+            stil(label, "font-size: 10px; padding: 2px 6px; border-radius: 3px; "
+                        "background-color: $hinweis_flaeche; color: $orange_text_kraeftig;")
+        else:
+            stil(label, "font-size: 10px; padding: 2px 6px; border-radius: 3px; "
+                        "background-color: $blau_flaeche; color: $blau_text;")
+        label.setText(text)
+        label.show()
+
+    def feld_leeren(self, key: str) -> None:
+        """Issue #602: Ein Feld, das Strg+Z nach "Feld für alle setzen" aus der Datei entfernt hat,
+        auch im Panel leeren (``load_metadata_from_pdf`` setzt nur vorhandene Werte)."""
+        self._metadata.pop(key, None)
+        self._saved_metadata_snapshot.pop(key, None)
+        self._pdf_field_keys.discard(key)
+        widget = self._metadata_inputs.get(key)
+        if widget is None:
+            return
+        vorher = self._loading_metadata
+        self._loading_metadata = True
+        try:
+            if isinstance(widget, QPlainTextEdit):
+                widget.setPlainText("")
+            else:
+                widget.setText("")
+        finally:
+            self._loading_metadata = vorher
 
     def _apply_pdf_metadata(self, pdf_meta):
         """Uebertraegt PDFMetadata in die Felder und setzt Quelle auf 'pdf'."""

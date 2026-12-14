@@ -90,6 +90,7 @@ GRUENDE = {
     "signiert": tr("digital signiert"),
     "verschluesselt": tr("verschlüsselt"),
     "pdfa": tr("PDF/A (die Konformität bliebe nicht erhalten)"),
+    "erechnung": tr("E-Rechnung (bleibt unverändert)"),  # Issue #601
     "schreibgeschuetzt": tr("schreibgeschützt"),
     "leer": tr("keine erkannte Schrift"),
     "rueckgaengig": tr("Textebene wurde rückgängig gemacht"),
@@ -100,7 +101,7 @@ GRUENDE = {
     "fehlt": tr("Datei nicht gefunden"),
 }
 # Gruende, bei denen kein Lauf es erneut versucht; die uebrigen sind voruebergehend
-DAUERHAFT = ("signiert", "verschluesselt", "pdfa", "schreibgeschuetzt", "leer", "rueckgaengig", "fehler")
+DAUERHAFT = ("signiert", "verschluesselt", "pdfa", "erechnung", "schreibgeschuetzt", "leer", "rueckgaengig", "fehler")
 
 _DAUERHAFT_SQL = ", ".join(f"'{g}'" for g in DAUERHAFT)
 # Antwort von ``rueckgaengig``, wenn die Datei seither geaendert wurde (die Oberflaeche bietet dann ``erzwingen`` an)
@@ -161,7 +162,7 @@ def ebene_hat_text(text_pdf: bytes | None) -> bool:
 
 
 def dokument_grund(doc) -> str | None:
-    """Gruende im Dokument selbst, es nicht anzufassen: verschluesselt, signiert, PDF/A."""
+    """Gruende im Dokument selbst, es nicht anzufassen: verschluesselt, signiert, E-Rechnung, PDF/A."""
     try:
         if doc.needs_pass or (doc.metadata or {}).get("encryption"):
             return "verschluesselt"
@@ -172,6 +173,9 @@ def dokument_grund(doc) -> str | None:
             return "signiert"
     except Exception:
         pass
+    from src.core.erechnung import anlage_pymupdf
+    if anlage_pymupdf(doc):
+        return "erechnung"  # Issue #601: auch ohne PDF/A-Kennung unveraendert lassen
     try:
         xmp = doc.get_xml_metadata() or ""
     except Exception:

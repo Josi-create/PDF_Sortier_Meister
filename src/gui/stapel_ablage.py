@@ -79,11 +79,11 @@ class Namensrechner(DetailPanel):
             detected_date=detected_date,
         )
         try:
-            from src.core.pdf_metadata import read_metadata
-            meta = read_metadata(pdf_path)
+            from src.core.erechnung import metadaten_lesen
+            meta, rechnung = metadaten_lesen(pdf_path)  # Issue #606: E-Rechnung ergaenzt die Felder
         except Exception:  # noqa: BLE001 - wie der Hintergrund-Leser: ohne Metadaten weiter
-            meta = None
-        self._on_pdf_metadata_read(pdf_path, meta)
+            meta, rechnung = None, None
+        self._on_pdf_metadata_read(pdf_path, meta, rechnung)
         return self.get_new_name(), self.get_metadata()
 
 
