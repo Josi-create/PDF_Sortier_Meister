@@ -25,6 +25,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   benutzten Orte. Im Reiter „Suche“ gibt es dazu den Filter „Original:“, und die Trefferzeile nennt den
   Ort. Beim Verschieben mehrerer Dateien auf einmal lässt sich der Standort mit einem Haken für alle
   setzen; vorgeschlagen ist der zuletzt benutzte.
+- **Ein Feld für viele Dokumente auf einmal setzen:** Mehrere Dateien markieren (in der Kachelansicht
+  wie bisher mit `Strg`/`Umschalt`, im Reiter „Suche“ jetzt ebenso), Rechtsklick, „Feld für alle
+  setzen …“. Zur Wahl stehen Steuerjahr, Kategorie, „Schlagwort hinzufügen“ (vorhandene Schlagwörter
+  bleiben) und der Standort des Originals. Der Knopf nennt die Zahl der Dokumente; die Angabe wird am
+  Dokument notiert und in der Suche sofort gefunden. Ein `Strg+Z` stellt bei allen den alten Stand
+  wieder her. Word-, Excel- und Bilddateien in der Auswahl bleiben unverändert (#602).
 - **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
   gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
   Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf

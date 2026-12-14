@@ -411,11 +411,13 @@ class TrefferKarte(QFrame):
     """Ein Treffer in der Liste: Kopf (Typ, Titel, Marken), Metazeile, Pfad, Fundstellen.
 
     Signale: ``angeklickt(karte)``, ``doppelklick(karte)``,
+    ``mehrfach_geklickt(karte, bereich)`` (Strg-Klick, mit Umschalt ``bereich`` = True; Issue #602),
     ``seite_angeklickt(karte, seite)`` (Link „S. 3“ / „Blatt 2“ einer Fundstelle),
     ``kontextmenue(karte, globale_position)``.
     """
 
     angeklickt = pyqtSignal(object)
+    mehrfach_geklickt = pyqtSignal(object, bool)
     doppelklick = pyqtSignal(object)
     seite_angeklickt = pyqtSignal(object, int)
     kontextmenue = pyqtSignal(object, QPoint)
@@ -523,7 +525,11 @@ class TrefferKarte(QFrame):
 
     def mousePressEvent(self, event):  # noqa: N802 (Qt-API)
         if event.button() == Qt.MouseButton.LeftButton:
-            self.angeklickt.emit(self)
+            tasten = event.modifiers()
+            if tasten & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier):
+                self.mehrfach_geklickt.emit(self, bool(tasten & Qt.KeyboardModifier.ShiftModifier))
+            else:
+                self.angeklickt.emit(self)
         super().mousePressEvent(event)
 
     def mouseDoubleClickEvent(self, event):  # noqa: N802 (Qt-API)
@@ -546,6 +552,7 @@ class SearchView(QWidget):
         status_aktualisiert(dict): Indexstand ist da
         vorschau_fertig(int): Textvorschau fuer dieses Dokument steht
         chat_requested(str, bool): in den Chat wechseln mit diesem Text; True = gleich fragen (#351)
+        feld_fuer_alle_requested(list): „Feld für alle setzen …“ fuer die markierten Dateien (#602)
     """
 
     open_pdf_requested = pyqtSignal(Path)
@@ -556,6 +563,7 @@ class SearchView(QWidget):
     status_aktualisiert = pyqtSignal(object)
     vorschau_fertig = pyqtSignal(int)
     chat_requested = pyqtSignal(str, bool)  # Issue #351: (Text, sofort fragen)
+    feld_fuer_alle_requested = pyqtSignal(list)  # Issue #602: Pfade der markierten Treffer
 
     def __init__(self, config, parent=None) -> None:
         """``config``: die :class:`~src.utils.config.Config` (liefert ``get_search_config()``)."""
@@ -574,6 +582,7 @@ class SearchView(QWidget):
         self._threads: list[QThread] = []
         self._karten: list[TrefferKarte] = []
         self._aktuelle: TrefferKarte | None = None
+        self._markiert: list[TrefferKarte] = []  # Issue #602: weitere markierte Karten (Strg/Umschalt)
         self._letzte_id: int | None = None
         self._ergebnis: dict | None = None
         self._start = 0
@@ -1405,6 +1414,7 @@ class SearchView(QWidget):
             k.setParent(None)
             k.deleteLater()
         self._karten = []
+        self._markiert = []
         self._aktuelle = None
         self._ergebnis = None
         self._start = 0
@@ -1416,6 +1426,7 @@ class SearchView(QWidget):
     def _karte_anlegen(self, d: dict) -> None:
         karte = TrefferKarte(d, self.treffer_container)
         karte.angeklickt.connect(self._karte_angeklickt)
+        karte.mehrfach_geklickt.connect(self._karte_mehrfach)
         karte.doppelklick.connect(self._karte_doppelklick)
         karte.seite_angeklickt.connect(self._seite_angeklickt)
         karte.kontextmenue.connect(self._kontextmenue_zeigen)
@@ -1431,13 +1442,69 @@ class SearchView(QWidget):
     # ------------------------------------------------------------------ Auswahl und Vorschau
 
     def _karte_angeklickt(self, karte: TrefferKarte) -> None:
+        self._markierung_aufheben()
         self._auswaehlen(karte)
+
+    # Mehrfachauswahl (Issue #602): Strg-Klick nimmt eine Karte dazu oder heraus, Umschalt-Klick
+    # markiert alle von der gezeigten bis zur angeklickten. Die Vorschau bleibt beim gezeigten Treffer.
+
+    def _karte_mehrfach(self, karte: TrefferKarte, bereich: bool) -> None:
+        if self._aktuelle is None or self._aktuelle not in self._karten:
+            self._auswaehlen(karte)
+            return
+        if bereich:
+            a, b = sorted((self._karten.index(self._aktuelle), self._karten.index(karte)))
+            neu = [k for k in self._karten[a:b + 1] if k is not self._aktuelle]
+            for k in self._markiert:
+                if k not in neu and not sip.isdeleted(k):
+                    k.set_ausgewaehlt(False)
+            self._markiert = neu
+            for k in neu:
+                k.set_ausgewaehlt(True)
+        elif karte is self._aktuelle:
+            return
+        elif karte in self._markiert:
+            self._markiert.remove(karte)
+            karte.set_ausgewaehlt(False)
+        else:
+            self._markiert.append(karte)
+            karte.set_ausgewaehlt(True)
+
+    def _markierung_aufheben(self) -> None:
+        for k in self._markiert:
+            if not sip.isdeleted(k):
+                k.set_ausgewaehlt(False)
+        self._markiert = []
+
+    def markierte_karten(self) -> list[TrefferKarte]:
+        """Gezeigter Treffer und alle mit Strg/Umschalt markierten, in Listenreihenfolge."""
+        if self._aktuelle is None:
+            return []
+        dabei = {id(self._aktuelle), *(id(k) for k in self._markiert)}
+        return [k for k in self._karten if id(k) in dabei]
+
+    def metadaten_aktualisieren(self, pfad, felder: dict) -> None:
+        """Neue Metadaten einer Datei in ihre Trefferkarte uebernehmen (nach „Feld für alle setzen“)."""
+        ziel = os.path.normcase(os.path.normpath(str(pfad)))
+        for k in self._karten:
+            datei = k.dok.get("datei") or ""
+            if not datei or os.path.normcase(os.path.normpath(datei)) != ziel:
+                continue
+            k.dok.update(felder)
+            text = escape(metadaten_zeile(k.dok))
+            if k.metadaten_label is not None:
+                k.metadaten_label.setText(text)
+                k.metadaten_label.setVisible(bool(text))
+            elif text:
+                k.metadaten_label = k._label(text, "color: $gruen_text_suche; font-size: 11px;")
+                k.layout().insertWidget(k.layout().indexOf(k.meta_label) + 1, k.metadaten_label)
 
     def _karte_doppelklick(self, karte: TrefferKarte) -> None:
         self._auswaehlen(karte)
         self._oeffnen(karte.dok)
 
     def _seite_angeklickt(self, karte: TrefferKarte, seite: int) -> None:
+        self._markierung_aufheben()
         self._auswaehlen(karte, seite)
 
     def _auswahl_bewegen(self, schritt: int) -> None:
@@ -1448,6 +1515,7 @@ class SearchView(QWidget):
         else:
             i = max(0, min(len(self._karten) - 1, self._karten.index(self._aktuelle) + schritt))
         karte = self._karten[i]
+        self._markierung_aufheben()
         self._auswaehlen(karte)
         karte.setFocus()
 
@@ -1580,10 +1648,28 @@ class SearchView(QWidget):
             menue.addAction(tr("Als .eml speichern…"), lambda: self._eml_speichern(d))
         if Suchindex.hat_pdf_anhaenge(d):
             menue.addAction(tr("PDF-Anhänge in den Scan-Ordner legen"), lambda: self._anhaenge_in_scan_ordner(d))
+        # Issue #602: ein Feld fuer alle markierten Treffer setzen
+        markiert = self.markierte_karten()
+        if len(markiert) > 1 and any(k.dok is d for k in markiert):
+            pfade = [Path(k.dok["datei"]) for k in markiert if k.dok.get("typ") != "mail" and k.dok.get("datei")]
+            menue.addSeparator()
+            aktion = menue.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=len(markiert)),
+                                     lambda: self.feld_fuer_alle_requested.emit(pfade))
+            aktion.setEnabled(any(p.suffix.lower() == ".pdf" for p in pfade))
         return menue
 
     def _kontextmenue_zeigen(self, karte: TrefferKarte, pos: QPoint) -> None:
-        self._auswaehlen(karte)
+        if karte in self._markiert:
+            # Rechtsklick in die Mehrfachauswahl: Markierung bleibt, die Karte wird gezeigt
+            self._markiert.remove(karte)
+            if self._aktuelle is not None and not sip.isdeleted(self._aktuelle):
+                self._markiert.append(self._aktuelle)
+            self._auswaehlen(karte)
+            for k in self._markiert:
+                k.set_ausgewaehlt(True)
+        elif karte is not self._aktuelle:
+            self._markierung_aufheben()
+            self._auswaehlen(karte)
         self._aktionen_menue(karte.dok).exec(pos)
 
     def _oeffnen(self, d: dict) -> None:

@@ -524,7 +524,7 @@ class Database:
         """
         felder = {k: v for k, v in (felder or {}).items()
                   if k in ("korrespondent", "kategorie", "steuerjahr", "betrag", "buchungsdatum", "zusammenfassung",
-                           "schlagwoerter", "notiz", "frist", "frist_text", "standort")}
+                           "schlagwoerter", "notiz", "frist", "frist_text", "standort", "_leeren")}
         if not felder:
             return False
         try:
