@@ -107,6 +107,8 @@ def write_metadata(pdf_path: Path, metadata: PDFMetadata) -> bool:
     E-Rechnungen (ZUGFeRD, Factur-X; Issue #601) bleiben unveraendert: Sie muessen so
     aufbewahrt werden, wie sie angekommen sind. Fuer sie wird nichts geschrieben und
     True geliefert; die Angaben stehen dann nur im Suchindex.
+    ``metadata.keywords`` traegt auch
+    dann den Gesamtwert, gebildet aus dem Stand im Suchindex (Issue #613).
 
     Returns:
         True bei Erfolg, False bei Fehler oder wenn die Datei keine PDF ist
@@ -115,9 +117,12 @@ def write_metadata(pdf_path: Path, metadata: PDFMetadata) -> bool:
         return False  # Word/Excel/Bilder tragen keine XMP-Metadaten
     if not metadata.has_any_data():
         return True  # Nichts zu schreiben
-    from src.core.erechnung import ist_erechnung
+    from src.core.erechnung import ist_erechnung, keywords_stand
     if ist_erechnung(pdf_path):
         print(f"{Path(pdf_path).name} ist eine E-Rechnung: Angaben nur im Suchindex, Datei bleibt unveraendert")
+        if metadata.keywords or metadata.schlagwoerter is not None:
+            # Issue #613: der Gesamtwert fuer den Suchindex, wie nach einem Schreiben
+            metadata.keywords = _keywords_gesamt(keywords_stand(pdf_path), metadata) or None
         return True
 
     try:
