@@ -90,6 +90,19 @@ def ist_pdf(pfad) -> bool:
     return Path(pfad).suffix.lower() == ".pdf"
 
 
+def nur_im_suchindex(pfad) -> bool:
+    """True fuer Dateien, die unveraendert bleiben und deren Angaben nur im Suchindex stehen.
+
+    Das sind E-Rechnungen als PDF (ZUGFeRD, Factur-X; Issue #601) und reine
+    XRechnungen als XML-Datei (Issue #617): ``write_metadata`` schreibt dort
+    nichts und liefert True, der Aufrufer meldet die Angaben dem Suchindex.
+    """
+    from src.core.erechnung import ist_erechnung
+    from src.core.office_convert import ist_xrechnung
+
+    return ist_erechnung(pfad) if ist_pdf(pfad) else ist_xrechnung(pfad)
+
+
 def write_metadata(pdf_path: Path, metadata: PDFMetadata) -> bool:
     """
     Schreibt XMP-Metadaten in eine PDF-Datei.
@@ -109,16 +122,17 @@ def write_metadata(pdf_path: Path, metadata: PDFMetadata) -> bool:
     True geliefert; die Angaben stehen dann nur im Suchindex.
     ``metadata.keywords`` traegt auch
     dann den Gesamtwert, gebildet aus dem Stand im Suchindex (Issue #613).
+    Dasselbe gilt fuer eine reine XRechnung als XML-Datei (Issue #617).
 
     Returns:
         True bei Erfolg, False bei Fehler oder wenn die Datei keine PDF ist
     """
-    if not ist_pdf(pdf_path):
+    if not ist_pdf(pdf_path) and not nur_im_suchindex(pdf_path):
         return False  # Word/Excel/Bilder tragen keine XMP-Metadaten
     if not metadata.has_any_data():
         return True  # Nichts zu schreiben
-    from src.core.erechnung import ist_erechnung, keywords_stand
-    if ist_erechnung(pdf_path):
+    from src.core.erechnung import keywords_stand
+    if nur_im_suchindex(pdf_path):
         print(f"{Path(pdf_path).name} ist eine E-Rechnung: Angaben nur im Suchindex, Datei bleibt unveraendert")
         if metadata.keywords or metadata.schlagwoerter is not None:
             # Issue #613: der Gesamtwert fuer den Suchindex, wie nach einem Schreiben

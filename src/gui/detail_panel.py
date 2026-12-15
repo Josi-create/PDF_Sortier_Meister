@@ -1395,7 +1395,8 @@ class DetailPanel(QWidget):
             return
         if self._current_pdf is not None and self._current_pdf.suffix.lower() == ".xml":  # reine XRechnung
             text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt "
-                      "unverändert; die Vorschau zeigt nur eine lesbare Ansicht.")
+                      "unverändert; die Vorschau zeigt nur eine lesbare Ansicht. Was Sie speichern, steht nur im "
+                      "Suchindex.")
         else:
             text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
                       "unverändert; was Sie speichern, steht nur im Suchindex.")

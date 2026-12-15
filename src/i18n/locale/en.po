@@ -1679,8 +1679,8 @@ msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
 
 #: src/gui/detail_panel.py
-msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht."
-msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view."
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht. Was Sie speichern, steht nur im Suchindex."
+msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view. What you save is kept in the search index only."
 
 #: src/gui/detail_panel.py
 msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
@@ -4206,6 +4206,10 @@ msgid "Anklicken blendet den Hinweis aus."
 msgstr "Click to hide this notice."
 
 #: src/gui/main_window.py
+msgid "Notiz nicht gespeichert: Das geht nur bei PDFs und XRechnungen - die Datei erst in PDF umwandeln"
+msgstr "Note not saved: this only works for PDFs and XRechnung files - convert the file to PDF first"
+
+#: src/gui/main_window.py
 msgid "Notiz konnte nicht gespeichert werden"
 msgstr "The note could not be saved"
 
@@ -4267,8 +4271,8 @@ msgid "Keine PDF ausgewählt zum Umbenennen"
 msgstr "No PDF selected for renaming"
 
 #: src/gui/main_window.py
-msgid "Word-/Excel-/Bilddateien werden beim Verschieben umbenannt (Namensfeld rechts)"
-msgstr "Word/Excel/image files are renamed when they are moved (name field on the right)"
+msgid "Word-, Excel-, Bild- und XML-Dateien werden beim Verschieben umbenannt (Namensfeld in der Mitte)"
+msgstr "Word, Excel, image and XML files are renamed when they are moved (name field in the middle)"
 
 #: src/gui/main_window.py
 msgid "Verwende gecachte KI-Vorschläge..."
