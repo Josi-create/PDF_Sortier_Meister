@@ -83,6 +83,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
+  auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
+  fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im
+  Hintergrund, das Fenster bleibt bedienbar, und „Abbrechen“ wirkt sofort statt erst nach der
+  laufenden Antwort. Dateien, die inzwischen verschoben oder gelöscht wurden, werden übersprungen.
+  Antwortet der KI-Anbieter zweimal hintereinander mit einem Fehler, hört der Lauf auf und nennt den
+  Grund. Im Protokoll steht je Datei, wie lange die einzelnen Schritte gedauert haben.
 - **Notiz geht nicht mehr still verloren:** Eine Notiz zu einer XRechnung (XML-Datei) wird jetzt
   gespeichert, ebenso alles, was „Metadaten speichern“, „Umbenennen + Metadaten speichern“,
   „Metadaten übernehmen“ im Chat und das Ablegen festhalten (#617). Die XML-Datei bleibt dabei
