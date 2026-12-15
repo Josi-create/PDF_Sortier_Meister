@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import QMenu, QMessageBox
 from src.core.folder_naming import build_folder_based_name, coerce_date, move_template
 from src.core.office_convert import endung_tauschen, ist_office_datei
 from src.core.schlagwoerter import zusammenfuehren
+from src.gui import ordner_angaben as ordner_angaben_gui
 from src.i18n import tr
 
 NICHTS_AUSGEWAEHLT_TIP = tr("In der PDF-Ansicht ist keine Datei ausgewählt")
@@ -339,6 +340,7 @@ class HierhinKopierenMixin:
         zeile.target_toggle_requested.connect(self.on_target_toggle_requested)
         zeile.ziel_pruefer = lambda p: Path(p) in self.config.get_target_folders()
         zeile.delete_requested.connect(self.folder_tree._delete_folder)  # wie im Baum, meldet folder_trashed
+        zeile.ordner_angaben_requested.connect(lambda ordner: ordner_angaben_gui.starten(self, ordner))  # Issue #611
 
     def on_ordner_in_papierkorb(self, ordner: Path, im_papierkorb: str = "") -> None:
         """Ein leerer Ordner liegt jetzt im Papierkorb (Baum oder Ordnerzeile): Zeile weg, Strg+Z merken."""

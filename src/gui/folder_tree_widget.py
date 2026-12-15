@@ -118,6 +118,7 @@ class FolderTreeWidget(QWidget):
     ordner_dropped = pyqtSignal(Path, Path)  # Ordnerzeile gezogen: (Ordner, Zielordner), Issue #196
     ordner_copy_dropped = pyqtSignal(Path, Path)  # dasselbe mit Strg: kopieren, Issue #196
     doppelte_suchen_requested = pyqtSignal(Path)  # Kontextmenue "Doppelte Dateien suchen" (Issue #299)
+    ordner_angaben_requested = pyqtSignal(Path)  # "Angaben aus Ordnernamen übernehmen…" (Issue #611)
     # Plus am Suchfeld bzw. Zeile "Als Zielordner hinzufügen" (Issue #258):
     # Path = diesen Ordner aufnehmen, None = Ordner im Dialog auswaehlen
     zielordner_hinzufuegen = pyqtSignal(object)
@@ -767,6 +768,10 @@ class FolderTreeWidget(QWidget):
         # Issue #299: gleiche Dateien in diesem Ordner und den Unterordnern aufraeumen
         doppelte_action = menu.addAction(tr("🧹 Doppelte Dateien suchen …"))
         doppelte_action.triggered.connect(lambda: self.doppelte_suchen_requested.emit(folder_path))
+
+        # Issue #611: Steuerjahr und Kategorie bzw. Korrespondent aus den Ordnernamen
+        angaben_action = menu.addAction(tr("🏷️ Angaben aus Ordnernamen übernehmen…"))
+        angaben_action.triggered.connect(lambda: self.ordner_angaben_requested.emit(folder_path))
 
         # Im Dateimanager öffnen
         open_action = menu.addAction(tr("📂 Im {0} öffnen").format(file_manager_name()))

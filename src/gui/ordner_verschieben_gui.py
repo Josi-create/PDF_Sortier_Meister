@@ -439,8 +439,12 @@ class OrdnerVerschiebenMixin:
                  else tr("Ordner „{name}“ wird verschoben …")).format(name=quelle.name)
         self._ordner_job_starten(titel, arbeit, lambda erg: self._ordner_fertig(erg, rel))
 
-    def _ordner_job_starten(self, titel: str, arbeit: Callable, fertig: Callable) -> None:
-        """Startet den Job mit Fortschrittsdialog (erscheint erst nach einer halben Sekunde)."""
+    def _ordner_job_starten(self, titel: str, arbeit: Callable, fertig: Callable,
+                            fehler_titel: Optional[str] = None, sofort: bool = False) -> None:
+        """Startet den Job mit Fortschrittsdialog (erscheint erst nach einer halben Sekunde).
+
+        ``sofort`` zeigt ihn gleich: Er sperrt das Hauptfenster, waehrend der Job Dateien schreibt.
+        """
         self._ordner_laeuft = True
         dlg = QProgressDialog(titel, tr("Abbrechen"), 0, 0, self)
         dlg.setWindowTitle(tr("PDF Sortier Meister"))
@@ -474,12 +478,14 @@ class OrdnerVerschiebenMixin:
             if sip.isdeleted(self):
                 return
             beenden()
-            QMessageBox.warning(self, tr("Ordner verschieben"), meldung)
+            QMessageBox.warning(self, fehler_titel or tr("Ordner verschieben"), meldung)
 
         job.fortschritt.connect(fortschritt)
         job.fertig.connect(ok)
         job.fehler.connect(fehler)
         dlg.canceled.connect(job.abbrechen)
+        if sofort:
+            dlg.show()
         job.start()
 
     def _ordner_fertig(self, erg, rel: str) -> None:

@@ -867,7 +867,7 @@ class PDFThumbnailWidget(QFrame):
         # Issue #602: Steuerjahr, Kategorie, Schlagwort oder Standort fuer alle markierten PDFs
         if selection_count > 1 and self.selected:
             anzahl_pdf = self._get_pdf_selection_count()
-            feld_action = menu.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=selection_count))
+            feld_action = menu.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=anzahl_pdf))
             feld_action.setToolTip(tr("Steuerjahr, Kategorie, Schlagwort oder Standort des Originals "
                                       "in alle markierten PDFs schreiben"))
             feld_action.setEnabled(anzahl_pdf > 0)
