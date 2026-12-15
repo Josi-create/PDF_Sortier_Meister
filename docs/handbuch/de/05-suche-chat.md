@@ -12,6 +12,7 @@ Durchsucht werden:
 - PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
   einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
+- XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt hast. Sie zählen zum Typ „Office“.
 - **Mails:** Thunderbird, auf dem Mac auch Apple Mail, dazu gespeicherte `.eml`- und
   `.msg`-Dateien (z. B. aus Outlook).
 
@@ -45,8 +46,8 @@ Suchsyntax:
 | `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
 
 Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht,
-bei E-Rechnungen außerdem Rechnungsnummer, Empfänger, IBAN und Positionen aus der eingebetteten
-Rechnung.
+bei E-Rechnungen außerdem Rechnungsnummer, Empfänger, IBAN und Positionen aus den
+Rechnungsdaten.
 Das „?“ neben dem Suchfeld zeigt diese Hilfe im Programm.
 
 **Felder im Suchtext:** Statt die Filter aufzuklappen, lässt sich die Suche gleich beim Tippen

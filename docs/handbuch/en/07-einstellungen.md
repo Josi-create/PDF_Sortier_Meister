@@ -42,11 +42,14 @@ Here you set the pattern the AI follows when it suggests file names.
 - **Preview:** immediately shows an example name built from the pattern. "With current PDF"
   works it out for the PDF that is selected right now.
 - **"Save pattern…"** adds your own pattern to the templates under a name.
-- **When moving to a folder:** if you want, PDFSM adds parts of the target folder to the name on
-  moving. The blocks "Folder numbers" and "Folder path" in the same pattern do that; there is no
-  second template any more. If the pattern has neither, your initials, the number of the target
-  folder and the date are put in front. The switch "Folder structure in name" next to the name
-  suggestions in the middle column does the same.
+- **When moving to a folder:** with "Add folder building blocks", PDFSM adds parts of the target
+  folder to the name on moving. The blocks "Folder numbers" and "Folder path" in the same
+  pattern do that; clicking one of these two buttons switches the adding on. The name suggestion
+  before moving does not contain them yet. If the pattern has neither, your initials, the number
+  of the target folder and the date are put in front. The switch "Folder structure in name" next
+  to the name suggestions in the middle column does the same.
+- **Block "Free name":** the AI decides as it does without a pattern, and the folder blocks are
+  still added, e.g. with `{ordnernummern}-{text}`.
 
 ## General
 

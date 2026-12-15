@@ -140,5 +140,7 @@ turns them into a PDF; it is created next to the file.
   PDF/A (long-term archive)".
 - Afterwards PDFSM asks whether the original should go to the Recycle Bin. The answer can be
   remembered as with splitting.
+- **XRechnung as an XML file:** Here the entry is called "Save view as PDF". The XML file stays
+  as the original, without a question (see [Sorting and naming](03-sortieren.md)).
 
 Next: [Search, mails and chat](05-suche-chat.md)

@@ -24,7 +24,11 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 ## Verschieben
 
 - **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
-  Metadaten am Dokument.
+  Metadaten am Dokument. Vorher fragt PDFSM nach und zeigt den alten und den neuen Namen.
+- **Ordnernummern im Namen:** Ist „Ordnerstruktur im Namen“ bei den Namensvorschlägen
+  eingeschaltet, kommen beim Verschieben Teile des Zielordners in den Dateinamen. Welche das
+  sind und wo sie stehen, legt das Dateinamen-Muster fest (siehe
+  [Einstellungen](07-einstellungen.md)).
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
   „Verschieben und umbenennen“ bekommt jede Datei ihren Namen und die Metadaten werden am
   Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
@@ -111,8 +115,8 @@ auf einmal ein, z. B. das Steuerjahr für alle Belege eines Ordners.
 - Die Angabe wird am Dokument notiert (bei E-Rechnungen nur im Suchindex) und in der Suche
   sofort gefunden.
 - PDFs, die den Wert schon haben, bleiben unverändert; die Statusleiste nennt ihre Zahl.
-- Word-, Excel- und Bilddateien und Mails in der Auswahl bleiben unverändert: Nur PDFs tragen
-  diese Angaben.
+- Word-, Excel- und Bilddateien, XRechnungen als XML-Datei und Mails in der Auswahl bleiben
+  unverändert: Nur PDFs tragen diese Angaben.
 - Ein `Strg+Z` stellt bei allen den alten Stand wieder her. Dateien, die inzwischen verschoben
   oder umbenannt wurden, bleiben dabei, wie sie sind; ein Hinweis nennt sie.
 
@@ -142,6 +146,28 @@ unten links „E-Rechnung“.
 E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind. Gib deshalb auch immer diese
 Datei weiter, etwa an die Steuerberatung, und keinen Ausdruck: Nur sie enthält die
 Rechnungsdaten.
+
+### XRechnung als XML-Datei
+
+Manche E-Rechnungen kommen ganz ohne PDF, nur als XML-Datei. Liegt eine solche XRechnung im
+Scan-Ordner, bekommt sie eine Kachel mit dem Zeichen „XML“. PDFSM erkennt beide Schreibweisen,
+UBL und CII. Andere XML-Dateien erscheinen nicht.
+
+- **Lesen:** Ein Klick auf die Kachel zeigt in der Vorschau eine lesbare Ansicht mit Absender,
+  Empfänger, Positionen, Summen und Zahlungsdaten. Sie zeigt, was in der Datei steht, und
+  bestätigt nicht, dass die Rechnung gültig ist.
+- **Felder:** Korrespondent, Datum, Beträge und IBAN kommen aus der XML-Datei, mit demselben
+  Abgleich der Summen wie oben.
+- **Ablegen:** Wie bei einer PDF, mit einem Klick auf den Zielordner. Die Datei wird dabei nur
+  umbenannt und verschoben, ihr Inhalt bleibt unverändert. Ohne Verschieben geht das Umbenennen
+  nicht, und „Metadaten speichern“ gibt es nur für PDFs.
+- **Ansicht als PDF:** Rechtsklick auf die Kachel › „Ansicht als PDF speichern“ legt eine PDF
+  daneben, deren Name auf „(Ansicht)“ endet. Sie ist nur zum Lesen da. Das Original ist die
+  XML-Datei; PDFSM bietet deshalb nicht an, sie danach wegzuräumen.
+- **Suche:** Nach dem Ablegen findet der Reiter „Suche“ die Datei über Rechnungsnummer,
+  Absender und Positionen.
+
+Bewahre die XML-Datei auf und gib sie weiter, nicht die Ansicht.
 
 ## Fristen
 

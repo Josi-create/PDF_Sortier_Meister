@@ -46,11 +46,14 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
   ihn für die gerade ausgewählte PDF aus.
 - **„Muster speichern…“** nimmt ein eigenes Muster unter einem Namen in die Vorlagen auf.
-- **Beim Verschieben in einen Ordner:** Auf Wunsch ergänzt PDFSM den Namen beim Verschieben um
-  Teile des Zielordners. Dafür gibt es die Bausteine „Ordnernummern“ und „Ordnerpfad“ im selben
-  Muster; eine zweite Vorlage gibt es nicht mehr. Steht keiner davon im Muster, kommen deine
-  Initialen, die Nummer des Zielordners und das Datum nach vorn. Dasselbe schaltet
-  „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
+- **Beim Verschieben in einen Ordner:** Mit „Ordner-Bausteine ergänzen“ nimmt PDFSM beim
+  Verschieben Teile des Zielordners in den Namen auf. Dafür gibt es die Bausteine
+  „Ordnernummern“ und „Ordnerpfad“ im selben Muster; ein Klick auf einen der beiden Knöpfe
+  schaltet das Ergänzen ein. Im Namensvorschlag vor dem Verschieben fehlen sie noch. Steht
+  keiner davon im Muster, kommen deine Initialen, die Nummer des Zielordners und das Datum nach
+  vorn. Dasselbe schaltet „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
+- **Baustein „Freier Name“:** Die KI entscheidet wie ohne Muster, die Ordner-Bausteine kommen
+  trotzdem dazu, z. B. mit `{ordnernummern}-{text}`.
 
 ## Allgemein
 

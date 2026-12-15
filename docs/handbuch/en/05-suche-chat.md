@@ -12,6 +12,7 @@ Searched are:
 - PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
   recognised only once, even if the file is later moved or renamed.
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
+- XRechnung XML files, once you have filed them with PDFSM. They count as type "Office".
 - **Mails:** Thunderbird, on the Mac also Apple Mail, plus saved `.eml` and `.msg` files (e.g.
   from Outlook).
 
@@ -45,7 +46,7 @@ Search syntax:
 
 The German operators `ODER` and `NICHT` work as well. Umlauts do not matter. File names, folders
 and the subjects of mails are searched too, and for e-invoices also the invoice number,
-recipient, IBAN and line items from the embedded invoice. The "?" next to the search field shows
+recipient, IBAN and line items from the invoice data. The "?" next to the search field shows
 this help in the program.
 
 **Fields in the search text:** Instead of opening the filters you can narrow the search while

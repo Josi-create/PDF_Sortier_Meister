@@ -143,5 +143,7 @@ Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
   PDF/A umwandeln (Langzeitarchiv)“.
 - Danach fragt PDFSM, ob das Original in den Papierkorb soll. Die Antwort lässt sich merken wie
   beim Trennen.
+- **XRechnung als XML-Datei:** Hier heißt der Eintrag „Ansicht als PDF speichern“. Die XML-Datei
+  bleibt als Original liegen, ohne Frage (siehe [Sortieren und Benennen](03-sortieren.md)).
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)

@@ -24,7 +24,10 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 ## Moving
 
 - **One click** on a target folder moves the PDF, renames it and keeps the metadata with the
-  document.
+  document. PDFSM asks first and shows the old and the new name.
+- **Folder numbers in the name:** If "Folder structure in name" next to the name suggestions is
+  switched on, parts of the target folder are added to the file name on moving. The file name
+  pattern sets which parts and where (see [Settings](07-einstellungen.md)).
 - If **several files** are selected, a confirmation shows the new names first. "Move and rename"
   gives each file its name and keeps the metadata with the document. With "Move only" the names
   stay as they are and nothing is kept with the document; tax year, amount and category still go
@@ -107,8 +110,8 @@ at once, e.g. the tax year for all receipts in a folder.
 - The value is kept with the document (for e-invoices in the search index only) and found by
   the search right away.
 - PDFs that already have the value stay unchanged; the status bar gives their number.
-- Word, Excel and image files and mails in the selection stay unchanged: only PDFs carry these
-  details.
+- Word, Excel and image files, XRechnung XML files and mails in the selection stay unchanged:
+  only PDFs carry these details.
 - A single `Ctrl+Z` restores the previous state for all of them. Files that were moved or
   renamed in the meantime stay as they are; a notice lists them.
 
@@ -136,6 +139,28 @@ the bottom left.
 
 E-invoices must be kept exactly as they were received. So always pass on this file, for example
 to your tax adviser, and not a printout: only the file contains the invoice data.
+
+### XRechnung as an XML file
+
+Some e-invoices come without any PDF, only as an XML file. If such an XRechnung is in the scan
+folder, it gets a tile marked "XML". PDFSM recognises both syntaxes, UBL and CII. Other XML
+files do not appear.
+
+- **Reading:** Clicking the tile shows a readable view in the preview, with sender, recipient,
+  line items, totals and payment details. It shows what the file says and does not confirm that
+  the invoice is valid.
+- **Fields:** Correspondent, date, amounts and IBAN come from the XML file, with the same check
+  of the totals as above.
+- **Filing:** As with a PDF, by clicking the target folder. The file is only renamed and moved,
+  its content stays unchanged. It cannot be renamed without moving it, and "Save metadata" is
+  for PDFs only.
+- **View as PDF:** Right-click the tile › "Save view as PDF" puts a PDF next to it whose name
+  ends in "(view)". It is for reading only. The XML file is the original, so PDFSM does not
+  offer to clear it away afterwards.
+- **Search:** After filing, the "Search" tab finds the file by invoice number, sender and line
+  items.
+
+Keep the XML file and pass that on, not the view.
 
 ## Deadlines
 
