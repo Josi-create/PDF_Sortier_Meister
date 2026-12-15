@@ -129,7 +129,10 @@ Texterkennung (OCR, Tesseract) ist auch hier **enthalten**. Einstellungen und Le
   Modell (je nach Grafikspeicher gemma4:e2b, gemma4:12b oder gpt-oss:20b) — oder, ohne dedizierte Grafikkarte, Ollama Cloud.
   Er erkennt eine vorhandene Ollama-Installation, zeigt die installierten Modelle und lädt das
   empfohlene Modell per Klick herunter (kein Terminal nötig)
-- Der lokale Klassifikator hat immer Vorrang; die KI wird nur bei niedriger Konfidenz hinzugezogen
+- Was das Programm aus deinen Ablagen gelernt hat, nutzt es weiter; die KI kommt dazu. Ist eine KI
+  eingerichtet, fragt das Programm sie im Hintergrund zu jeder PDF im geöffneten Ordner, damit die
+  Vorschläge beim Anklicken schon da sind. Abschalten: *Einstellungen → Erweitert →
+  PDF-Analyse-Cache*, „LLM-Vorschläge im Hintergrund vorladen (Pre-Caching)“
 
 ### Dokumentensuche über den ganzen PC
 - **Volltextsuche** über PDFs (auch gescannte: die Texterkennung liest im Hintergrund alle Seiten),
