@@ -48,6 +48,12 @@ if ! "$PYTHON" -c "import flask, waitress, mcp" 2>/dev/null; then
     "$PYTHON" -m pip install flask waitress "mcp>=2.0.0"
 fi
 
+# SaxonC-HE fuer die Ansicht reiner XRechnung-XML-Dateien (Issue #606, steht in requirements.txt).
+if ! "$PYTHON" -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('saxonche') is None)" 2>/dev/null; then
+    echo "saxonche nicht gefunden. Installiere..."
+    "$PYTHON" -m pip install "saxonche>=13.1"
+fi
+
 echo "Loesche alte Build-Dateien..."
 rm -rf build dist
 

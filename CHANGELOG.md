@@ -8,13 +8,25 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **XRechnungen lesbar machen:** Eine reine XRechnung ist eine XML-Datei, die man ohne Hilfsmittel
+  nicht lesen kann. Liegt eine solche Datei im Scan-Ordner, bekommt sie jetzt eine eigene Kachel
+  („XML“), und ein Klick zeigt rechts eine lesbare Ansicht mit Absender, Empfänger, Positionen,
+  Summen und Zahlungsdaten (#606, zweiter Teil). Beide in Deutschland zulässigen Schreibweisen
+  werden erkannt, UBL und CII; andere XML-Dateien bleiben wie bisher unbeachtet. Die Ansicht
+  entsteht mit der offiziellen KoSIT-Visualisierung; übernommen werden daraus nur Texte, keine
+  Verweise oder Skripte. Die Felder rechts (Absender, Datum, Beträge, IBAN) füllt das Programm
+  direkt aus der Rechnung und warnt bei Cent-Abweichungen. Die XML-Datei ist das Original: Sie
+  wird beim Ablegen nur umbenannt und verschoben, nie verändert, und ist danach über
+  Rechnungsnummer, Absender und Positionen in der Suche zu finden. Der Rechtsklick „Ansicht als
+  PDF speichern“ legt die Ansicht als `Name (Ansicht).pdf` daneben; das Programm bietet danach
+  nicht an, die XML-Datei wegzuräumen. An den Steuerberater geht immer die XML-Datei, nicht die
+  Ansicht. Das Installationspaket wird dadurch größer, weil der Baustein SaxonC-HE mitkommt.
 - **E-Rechnungen lesen statt raten:** Bei einer E-Rechnung (ZUGFeRD, Factur-X) füllt das
   Programm Absender, Rechnungsdatum, Netto, Brutto, Währung, MwSt-Satz und IBAN direkt aus der
   eingebetteten Rechnung, statt sie per Texterkennung oder KI zu schätzen (#606, erster Teil).
   Das Detail-Panel nennt die Rechnungsnummer und warnt, wenn Positionen, Steuer und Summen um
   einen Cent oder mehr auseinanderliegen. Die Suche findet E-Rechnungen auch über
-  Rechnungsnummer, Empfänger, IBAN und Positionen. Die Ansicht reiner XRechnung-XML-Dateien
-  kommt später.
+  Rechnungsnummer, Empfänger, IBAN und Positionen.
 - **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
   XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
   Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,

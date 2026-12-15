@@ -33,6 +33,14 @@ if errorlevel 1 (
     pip install flask waitress "mcp>=2.0.0"
 )
 
+REM SaxonC-HE fuer die Ansicht reiner XRechnung-XML-Dateien (Issue #606, steht in requirements.txt).
+REM Nur nachsehen, nicht laden.
+python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('saxonche') is None)" 2>NUL
+if errorlevel 1 (
+    echo saxonche nicht gefunden. Installiere...
+    pip install "saxonche>=13.1"
+)
+
 REM Alte Build-Artefakte loeschen
 echo Loesche alte Build-Dateien...
 if exist "build" rmdir /s /q "build"

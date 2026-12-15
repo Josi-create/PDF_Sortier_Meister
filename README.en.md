@@ -155,3 +155,5 @@ texts or another language. Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTUR
 
 **GPL-3.0-or-later** — see [LICENSE](LICENSE). Two core libraries are copyleft (PyQt6: GPLv3,
 PyMuPDF: AGPLv3), so the program passes on the same freedom.
+The readable view of XRechnung XML files uses SaxonC-HE (`saxonche`, MPL-2.0) and the KoSIT XRechnung
+visualization (XSLT files shipped under `src/core/kosit_visualisierung`, Apache-2.0).

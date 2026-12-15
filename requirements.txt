@@ -18,6 +18,11 @@ pillow-heif>=0.18.0
 pikepdf>=8.0.0; sys_platform != "darwin" or platform_machine != "x86_64"
 pikepdf>=8.0.0,<10.14; sys_platform == "darwin" and platform_machine == "x86_64"
 
+# Lesbare Ansicht reiner XRechnung-XML-Dateien (Issue #606): SaxonC-HE (MPL-2.0) fuehrt die
+# KoSIT-Visualisierung aus (XSLT 2.0/3.0, liegt unter src/core/kosit_visualisierung). Rund 100 MB
+# installiert; fehlt das Paket, laeuft das Programm weiter und meldet nur, dass die Ansicht fehlt.
+saxonche>=13.1
+
 # Word/Excel -> PDF ueber die installierte Office-Software (COM, nur Windows; Issue #9).
 # Ohne Office bleibt LibreOffice als Rueckfall.
 pywin32>=306; sys_platform == "win32"

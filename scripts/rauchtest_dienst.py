@@ -20,7 +20,8 @@ MCP-Handshake mit den Werkzeugen ``suche``, ``dokument_lesen``,
 ``index_status``; dass ein schief gescannter neuer Scan gerade ausgerichtet
 wird (Issue #165, braucht numpy im Arbeitsprozess); die Browser-Oberflaeche;
 ``zeitplan --status`` (nur lesend); unter Windows der Lauf ueber
-``pdfsm-dienstw.exe`` ohne Konsole.
+``pdfsm-dienstw.exe`` ohne Konsole; die Ansicht einer XRechnung als PDF
+(Issue #606: SaxonC und die KoSIT-Dateien muessen im Paket liegen).
 """
 
 from __future__ import annotations
@@ -44,6 +45,27 @@ sys.path.insert(0, str(WURZEL))
 WOERTER = "Rauchtest Kontoauszug Zinsertrag"
 BILD_WORT = "Quittung"
 MCP_WERKZEUGE = {"suche", "dokument_lesen", "index_status", "ordner_vorschlag", "korrespondent_info"}
+
+
+# Kleine erfundene XRechnung (UBL) fuer den Schritt ``xrechnung``
+XRECHNUNG = """<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+  xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+  xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>RT-606</cbc:ID><cbc:IssueDate>2026-12-14</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode><cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party><cac:PartyLegalEntity>
+    <cbc:RegistrationName>Rauchtest GmbH</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party><cac:PartyLegalEntity>
+    <cbc:RegistrationName>Max Mustermann</cbc:RegistrationName></cac:PartyLegalEntity></cac:Party>
+  </cac:AccountingCustomerParty>
+  <cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="EUR">11.90</cbc:PayableAmount></cac:LegalMonetaryTotal>
+  <cac:InvoiceLine><cbc:ID>1</cbc:ID>
+    <cbc:LineExtensionAmount currencyID="EUR">10.00</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>Rauchmelder</cbc:Name></cac:Item></cac:InvoiceLine>
+</Invoice>
+"""
 
 
 class Fehlschlag(Exception):  # noqa: N818 - deutscher Name wie Abbruch, ZeitplanFehler
@@ -286,9 +308,22 @@ class Rauchtest:
         self.aufruf("--config", str(self.cfg), "textebene", "schaetzen", programm=self.dienstw)
         return "pdfsm-dienstw.exe: Indexlauf und Schätzung ohne Konsole"
 
+    def xrechnung(self) -> str:
+        """Issue #606: Ansicht einer XRechnung mit SaxonC und den mitgelieferten KoSIT-Dateien."""
+        import pymupdf
+
+        xml, pdf = self.tmp / "Rauchtest-Rechnung.xml", self.tmp / "Rauchtest-Ansicht.pdf"
+        xml.write_text(XRECHNUNG, encoding="utf-8")
+        self.aufruf("xrechnung", str(xml), "--ziel", str(pdf))
+        with pymupdf.open(str(pdf)) as doc:
+            text = "".join(seite.get_text() for seite in doc)
+        if "RT-606" not in text or "Rauchtest GmbH" not in text:
+            raise Fehlschlag(f"Ansicht der XRechnung ohne die Angaben der Rechnung:\n{text[:500]}")
+        return "Ansicht einer XRechnung (SaxonC, KoSIT-Visualisierung)"
+
     def ausfuehren(self) -> int:
         schritte = [self.programme_da, self.openssl, self.qt_uebersetzung, self.version_pruefen, self.status_leer, self.indexlauf, self.suchen,
-                    self.ausrichten, self.mcp, self.web, self.zeitplan, self.fensterlos]
+                    self.ausrichten, self.mcp, self.web, self.zeitplan, self.fensterlos, self.xrechnung]
         try:
             for schritt in schritte:
                 print(f"OK  {schritt()}", flush=True)

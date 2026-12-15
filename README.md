@@ -368,6 +368,8 @@ das Modell bei Bedarf selbst mit „dokument_lesen“ nach.
 | pikepdf | MPL-2.0 |
 | scikit-learn, SQLAlchemy, numpy, python-dateutil, watchdog | BSD / permissiv |
 | pytesseract | Apache-2.0 |
+| saxonche (SaxonC-HE, Saxonica) | MPL-2.0 |
+| KoSIT XRechnung-Visualisierung (XSLT-Dateien, mitgeliefert unter `src/core/kosit_visualisierung`) | Apache-2.0 |
 | extract-msg | GPL v3 |
 | olefile, xlrd, Flask | BSD |
 | mcp | MIT |

@@ -158,6 +158,7 @@ msgid "Die PDF ist eine E-Rechnung (ZUGFeRD/Factur-X) und bleibt unverändert: D
 msgstr "The PDF is an e-invoice (ZUGFeRD/Factur-X) and stays unchanged: the invoice data is embedded in the file as XML and would be lost when editing, rotating, merging or splitting. E-invoices must be kept exactly as they were received."
 
 #: src/core/erechnung.py
+#: src/core/xrechnung_ansicht.py
 #: src/gui/pdf_thumbnail.py
 msgid "E-Rechnung"
 msgstr "E-invoice"
@@ -451,6 +452,10 @@ msgstr "The text file is empty."
 #: src/core/office_convert.py
 msgid "Textdateien werden als normales PDF erstellt (kein PDF/A)."
 msgstr "Text files are created as a regular PDF (no PDF/A)."
+
+#: src/core/office_convert.py
+msgid "Die Ansicht einer XRechnung wird als normales PDF erstellt (kein PDF/A)."
+msgstr "The view of an XRechnung is created as a normal PDF (not PDF/A)."
 
 #: src/core/office_convert.py
 msgid "Datei nicht gefunden: {quelle}"
@@ -865,6 +870,62 @@ msgstr "PRO supporter since {datum}"
 #: src/core/support.py
 msgid "Unterstützer seit {datum}"
 msgstr "Supporter since {datum}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "{name} (Ansicht).pdf"
+msgstr "{name} (view).pdf"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Für die lesbare Ansicht einer XRechnung fehlt der Baustein \"saxonche\" (SaxonC-HE). Die Rechnung lässt sich trotzdem umbenennen und ablegen; die XML-Datei bleibt unverändert.\nWer das Programm aus dem Quelltext startet: python -m pip install -r requirements.txt"
+msgstr "The \"saxonche\" component (SaxonC-HE) needed for the readable view of an XRechnung is missing. You can still rename and file the invoice; the XML file stays unchanged.\nIf you run the program from source: python -m pip install -r requirements.txt"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XML-Datei lässt sich nicht lesen: {name}"
+msgstr "The XML file cannot be read: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XML-Datei ist keine XRechnung (weder UBL noch CII): {name}"
+msgstr "The XML file is not an XRechnung (neither UBL nor CII): {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die Ansicht der XRechnung ließ sich nicht erzeugen: {name}"
+msgstr "The view of the XRechnung could not be created: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XRechnung enthält keine lesbaren Angaben: {name}"
+msgstr "The XRechnung contains no readable data: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Ansicht der E-Rechnung {name}"
+msgstr "View of the e-invoice {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Diese Ansicht hat PDF Sortier Meister mit der KoSIT-Visualisierung aus der XML-Datei erzeugt (XRechnung, Schreibweise {art}). Sie dient nur zum Lesen. Maßgeblich ist allein die XML-Datei: Sie muss unverändert aufbewahrt und so auch an den Steuerberater weitergegeben werden."
+msgstr "PDF Sortmeister created this view from the XML file with the KoSIT visualization (XRechnung, syntax {art}). It is for reading only. Only the XML file is legally relevant: it must be kept unchanged and passed on to your tax advisor as it is."
+
+#: src/core/xrechnung_ansicht.py
+msgid "Rechnungsdatum"
+msgstr "Invoice date"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Verkäufer"
+msgstr "Seller"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Käufer"
+msgstr "Buyer"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Netto"
+msgstr "Net"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Umsatzsteuer"
+msgstr "VAT"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Brutto"
+msgstr "Gross"
 
 #: src/gui/bild_aktionen.py
 msgid "'{name}' wurde in {anzahl} Dateien getrennt.\n\nOriginal in den Papierkorb verschieben?"
@@ -1568,6 +1629,10 @@ msgstr "Creating preview …"
 #: src/gui/detail_panel.py
 msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
+
+#: src/gui/detail_panel.py
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht."
+msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view."
 
 #: src/gui/detail_panel.py
 msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
@@ -5267,6 +5332,10 @@ msgid "Textdatei. Anklicken wählt sie aus (Strg/Umschalt für Mehrfachauswahl).
 msgstr "Text file. Clicking selects it (Ctrl/Shift for multiple selection).\nDragging moves it to a target folder.\nDouble-click opens it in the default program.\nRight-click: convert to PDF (the original file is kept)."
 
 #: src/gui/office_thumbnail.py
+msgid "E-Rechnung (XRechnung, XML-Datei). Anklicken zeigt eine lesbare Ansicht und wählt sie aus.\nZiehen verschiebt sie per Drag & Drop in einen Zielordner.\nDie XML-Datei ist das Original und bleibt unverändert.\nRechtsklick: Ansicht als PDF speichern (zum Lesen; die XML-Datei bleibt erhalten)."
+msgstr "E-invoice (XRechnung, XML file). Click to see a readable view and select it.\nDrag it onto a target folder to move it.\nThe XML file is the original and stays unchanged.\nRight-click: Save view as PDF (for reading; the XML file is kept)."
+
+#: src/gui/office_thumbnail.py
 msgid "Bild"
 msgstr "Image"
 
@@ -5277,6 +5346,10 @@ msgstr "OpenDocument text"
 #: src/gui/office_thumbnail.py
 msgid "Textdatei"
 msgstr "Text file"
+
+#: src/gui/office_thumbnail.py
+msgid "E-Rechnung (XRechnung)"
+msgstr "E-invoice (XRechnung)"
 
 #: src/gui/office_thumbnail.py
 msgid "Word-Dokument"
@@ -5387,6 +5460,14 @@ msgstr "Convert to PDF/A ({anzahl} files)"
 #: src/gui/office_thumbnail.py
 msgid "Wie oben, als archivfähiges PDF/A"
 msgstr "As above, as archivable PDF/A"
+
+#: src/gui/office_thumbnail.py
+msgid "Ansicht als PDF speichern"
+msgstr "Save view as PDF"
+
+#: src/gui/office_thumbnail.py
+msgid "Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."
+msgstr "Creates a PDF for reading next to the invoice. The XML file is and remains the original."
 
 #: src/gui/office_thumbnail.py
 msgid "Erzeugt ein PDF neben der Datei; das Original bleibt erhalten"
@@ -10532,6 +10613,18 @@ msgid "nur die Textebene schreiben (Stufe aus den Einstellungen)"
 msgstr "only write the text layer (level from the settings)"
 
 #: src/search/dienst.py
+msgid "lesbare Ansicht einer XRechnung (XML-Datei) als PDF schreiben"
+msgstr "write a readable view of an XRechnung (XML file) as PDF"
+
+#: src/search/dienst.py
+msgid "die XRechnung (.xml, UBL oder CII); sie bleibt unverändert"
+msgstr "the XRechnung (.xml, UBL or CII); it stays unchanged"
+
+#: src/search/dienst.py
+msgid "PDF-Datei; ohne Angabe „Name (Ansicht).pdf“ neben der Rechnung"
+msgstr "PDF file; default: “Name (view).pdf” next to the invoice"
+
+#: src/search/dienst.py
 msgid "Hintergrundindexierung und Web-Oberfläche bei Anmeldung (Aufgabenplanung bzw. LaunchAgent)"
 msgstr "background indexing and web interface at sign-in (Task Scheduler or LaunchAgent)"
 
@@ -10546,6 +10639,10 @@ msgstr "remove everything (e.g. when uninstalling)"
 #: src/search/dienst.py
 msgid "eingerichtete Einträge anzeigen"
 msgstr "show the entries that are set up"
+
+#: src/search/dienst.py
+msgid "Die Datei ist keine XRechnung (.xml mit UBL oder CII): {datei}"
+msgstr "The file is not an XRechnung (.xml with UBL or CII): {datei}"
 
 #: src/search/dienst.py
 msgid "Stufe in den Einstellungen: {textebene}"

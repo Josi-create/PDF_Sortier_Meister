@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QLabel, QMenu
 from src.core import office_vorschau
 from src.core.bild_convert import erste_seite_png, ist_bild_datei
 from src.core.bild_drehen import ist_drehbares_bild
-from src.core.office_convert import TEXT_ENDUNGEN, WORD_ENDUNGEN, ist_office_datei
+from src.core.office_convert import TEXT_ENDUNGEN, WORD_ENDUNGEN, XRECHNUNG_ENDUNGEN, ist_office_datei
 from src.gui.farben import stil
 from src.gui.pdf_thumbnail import PDFThumbnailWidget
 from src.gui.pfad_aktionen import (
@@ -34,6 +34,7 @@ WORD_FARBE = "#2b579a"
 EXCEL_FARBE = "#217346"
 BILD_FARBE = "#7a5195"
 TEXT_FARBE = "#5f6368"  # .txt (Issue #227)
+XRECHNUNG_FARBE = "#00695c"  # .xml, reine XRechnung (Issue #606)
 
 
 def _typfarbe(pfad: Path) -> str:
@@ -41,6 +42,8 @@ def _typfarbe(pfad: Path) -> str:
         return BILD_FARBE
     if pfad.suffix.lower() in TEXT_ENDUNGEN:
         return TEXT_FARBE
+    if pfad.suffix.lower() in XRECHNUNG_ENDUNGEN:
+        return XRECHNUNG_FARBE
     return WORD_FARBE if pfad.suffix.lower() in WORD_ENDUNGEN else EXCEL_FARBE
 
 
@@ -186,10 +189,19 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
         "Rechtsklick: In PDF umwandeln (die Originaldatei bleibt erhalten).")
     )
 
+    _XRECHNUNG_TOOLTIP = (
+        tr("E-Rechnung (XRechnung, XML-Datei). Anklicken zeigt eine lesbare Ansicht und wählt sie aus.\n"
+        "Ziehen verschiebt sie per Drag & Drop in einen Zielordner.\n"
+        "Die XML-Datei ist das Original und bleibt unverändert.\n"
+        "Rechtsklick: Ansicht als PDF speichern (zum Lesen; die XML-Datei bleibt erhalten).")
+    )
+
     @property
     def _BASE_TOOLTIP(self) -> str:  # noqa: N802 - ersetzt das Klassenattribut der PDF-Kachel
         if ist_bild_datei(self.pdf_path):
             return self._BILD_TOOLTIP
+        if self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
+            return self._XRECHNUNG_TOOLTIP
         return self._TEXT_TOOLTIP if self.pdf_path.suffix.lower() in TEXT_ENDUNGEN else self._OFFICE_TOOLTIP
 
     # Farben nach Dateityp (nach der Erkennung statt Gruen): (Hintergrund, Rahmen, Hover-Hintergrund, Hover-Rahmen)
@@ -215,6 +227,7 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
             tr("Bild") if self._ist_bild
             else (tr("OpenDocument-Text") if pfad.suffix.lower() == ".odt"
                   else tr("Textdatei") if pfad.suffix.lower() in TEXT_ENDUNGEN
+                  else tr("E-Rechnung (XRechnung)") if pfad.suffix.lower() in XRECHNUNG_ENDUNGEN
                   else tr("Word-Dokument") if pfad.suffix.lower() in WORD_ENDUNGEN else tr("Excel-Tabelle"))
         )
         self.typ_label.adjustSize()
@@ -315,8 +328,8 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
             menu.addAction(self._loeschen_text()).triggered.connect(lambda: self.delete_requested.emit(self.pdf_path))
             return menu
         dateien = self._markierte_office()
-        # Textdateien (.txt, Issue #227) wandelt PDFSM selbst um - ohne PDF/A
-        nur_text = all(p.suffix.lower() in TEXT_ENDUNGEN for p in (dateien or [self.pdf_path]))
+        # Textdateien (.txt, Issue #227) wandelt PDFSM selbst um - ohne PDF/A; ebenso XRechnungen (Issue #606)
+        nur_text = all(p.suffix.lower() in TEXT_ENDUNGEN + XRECHNUNG_ENDUNGEN for p in (dateien or [self.pdf_path]))
         if len(dateien) > 1:
             # Mehrfachauswahl: alle markierten Dateien, je ein PDF (Live-Test 08.11.2026)
             convert = menu.addAction(tr("In PDF umwandeln ({anzahl} Dateien)").format(anzahl=len(dateien)))
@@ -326,6 +339,10 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
                 convert_a = menu.addAction(tr("In PDF/A umwandeln ({anzahl} Dateien)").format(anzahl=len(dateien)))
                 convert_a.setToolTip(tr("Wie oben, als archivfähiges PDF/A"))
                 convert_a.triggered.connect(lambda: self.mehrere_umwandeln_requested.emit(dateien, True))
+        elif self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
+            convert = menu.addAction(tr("Ansicht als PDF speichern"))
+            convert.setToolTip(tr("Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."))
+            convert.triggered.connect(lambda: self.convert_requested.emit(self.pdf_path, False))
         else:
             convert = menu.addAction(tr("In PDF umwandeln"))
             convert.setToolTip(tr("Erzeugt ein PDF neben der Datei; das Original bleibt erhalten"))
