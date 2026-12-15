@@ -1,11 +1,11 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 14. Dezember 2026 (PDFSM v0.35.0 und `main` 2a6be6b; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 15. Dezember 2026 (PDFSM v0.35.0 und `main` 42af3a9; ORDNA 0.53.2 vom 05.12.2026)**
 
-Am 14.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596 und seit dem 14.12.2026 auch #602 (ein Feld für alle) und #601 mit dem ersten Teil von #606 (E-Rechnungen); die Tabelle nennt sie mit „auf `main`“. Im Zusammenspiel von #602 und #601 gibt es einen bekannten Fehler (#613), der vor dem Release behoben sein sollte.
+Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommt #599: eine Namensvorlage statt zwei, mit farbigen Bausteinen.
 
 Quellen: Produktseite und Änderungsverlauf von ORDNA (zuentec.de/ordna.html, zuentec.de/changelog.html,
-am 12.12.2026 gelesen), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
+am 12.12.2026 gelesen, am 15.12.2026 auf Neues geprüft), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
 von ORDNA 0.53.2 am 11.12.2026 auf einem frischen Windows 11 ohne Grafikkarte, mit sechs erfundenen
 Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rechner, keine Messreihe.
 
@@ -39,15 +39,15 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
 | Eigene Ordnerstruktur lernen | ✅ | ❌ feste Dokumentarten |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
-| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
+| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
 | Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
-| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen noch fehlerhaft (#613) | ✅ |
+| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
 | Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
 | Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
-| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ◐ auf `main` (#601, #606 erster Teil): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien noch nicht (#606, zweiter Teil, in Arbeit) | ✅ seit 0.45.1 |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ auf `main` (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ✅ seit 0.45.1; die Produktseite nennt keine lesbare Ansicht |
 | Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
 | Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
 | Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
@@ -61,7 +61,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 
 Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
 #594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge),
-#601 und #606 (E-Rechnungen, erster Teil auf `main`), #602 (ein Feld für alle, auf `main`).
+#601 und #606 (E-Rechnungen, auf `main`), #602 (ein Feld für alle, auf `main`).
 
 Neu vorgeschlagen am 12.12.2026 (Abschnitt 4).
 
@@ -79,9 +79,10 @@ Bewusst **nicht** übernommen:
 
 - **#601** E-Rechnungen (ZUGFeRD, Factur-X, XRechnung) erkennen und beim Ablegen nicht verändern. Erster
   Schritt ist eine Prüfung, ob PDFSM die eingebettete Rechnung heute beschädigt (nicht geprüft).
-  Seit 14.12.2026 auf `main`, zusammen mit dem ersten Teil von #606 (Angaben aus der Rechnung lesen).
+  Seit 14.12.2026 auf `main`, zusammen mit dem ersten Teil von #606 (Angaben aus der Rechnung lesen);
+  seit 15.12.2026 auch der zweite Teil (lesbare Ansicht für XRechnung-XML).
 - **#602** Ein Feld für viele Dokumente auf einmal setzen (Steuerjahr, Kategorie, Schlagwort) aus der Suche
-  oder der Mehrfachauswahl. Seit 14.12.2026 auf `main`; Fehler bei E-Rechnungen: #613.
+  oder der Mehrfachauswahl. Seit 14.12.2026 auf `main`; der Fehler bei E-Rechnungen (#613) ist behoben.
 
 ## 5. Beobachten
 
