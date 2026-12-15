@@ -1,0 +1,93 @@
+# PDF Sortier Meister vs. ORDNA
+
+**Stand: 15. Dezember 2026 (PDFSM v0.35.0 und `main` bb9b3e5; ORDNA 0.53.2 vom 05.12.2026)**
+
+Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommen #599 (eine Namensvorlage statt zwei, mit farbigen Bausteinen), #611 (Angaben aus Ordnernamen übernehmen) und #617 (Notiz und Angaben zu XRechnung-XML-Dateien im Suchindex).
+
+Quellen: Produktseite und Änderungsverlauf von ORDNA (zuentec.de/ordna.html, zuentec.de/changelog.html,
+zu Rechnungen auch zuentec.de/rechnungen-digital-archivieren.html (gelesen am 15.12.2026),
+am 12.12.2026 gelesen, am 15.12.2026 auf Neues geprüft), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
+von ORDNA 0.53.2 am 11.12.2026 auf einem frischen Windows 11 ohne Grafikkarte, mit sechs erfundenen
+Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rechner, keine Messreihe.
+
+> **Einordnung:** ORDNA und PDF Sortier Meister zielen auf dieselben Leute: Einzelnutzer mit Ordnern voller
+> Scans, die keinen Server wollen. Beide legen normale PDFs in normalen Windows-Ordnern ab, beide rechnen
+> lokal. Der Unterschied liegt in der Haltung: **ORDNA entscheidet selbst** und legt eine Kopie in **14 feste
+> Dokumentarten-Ordner**; man berichtigt hinterher. **PDFSM schlägt vor, der Mensch bestätigt** mit einem Klick,
+> und zwar in **seiner eigenen, schon vorhandenen Ordnerstruktur**, aus der das Programm lernt. Wer seine Ordner
+> schon selbst sortiert hat, ist bei PDFSM richtig; wer bei null anfängt und nichts entscheiden will, bei ORDNA.
+
+## 1. Steckbrief
+
+| | **PDF Sortier Meister** | **ORDNA** |
+|---|---|---|
+| Plattform | Windows, macOS (Linux in Arbeit, #421) | nur Windows |
+| Lizenz, Preis | GPL-3.0, kostenlos, Quelltext öffentlich | kostenlos als öffentliche Beta; laut Änderungsverlauf wird „die erste verkaufte Version“ 1.0.0 heißen. Quelltext nicht öffentlich |
+| KI | wahlweise ohne KI (lernender Klassifikator), Ollama lokal, Ollama Cloud, LM Studio, Cloud-Anbieter | immer lokal über Ollama mit llama3.1 (4,6 GB); ohne Grafikkarte eine bis mehrere Minuten je Dokument |
+| Ablage | die eigenen Ordner, Dateien werden verschoben und umbenannt | Kopie in einem eigenen Archivordner mit 14 Dokumentarten-Ordnern (umbenennbar), Original bleibt liegen |
+| Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
+| Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
+| Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.2 (05.12.2026) |
+
+## 2. Funktionen im Vergleich
+
+Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sich auf PDFSM.
+
+| Funktion | PDFSM v0.35.0 | ORDNA 0.53.2 |
+|---|---|---|
+| Vorschau und Bestätigung vor dem Ablegen | ✅ Kachel mit Vorschau, grüner Zielordner-Vorschlag | ❌ legt ab, Berichtigen danach, ohne Vorschau im Dialog |
+| Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
+| Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
+| Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
+| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
+| Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
+| Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
+| Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
+| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
+| Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
+| Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
+| PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ auf `main` (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ◐ PDFs mit eingebetteter Rechnung bleiben seit 0.45.1 unverändert; eine reine XRechnung als XML-Datei verarbeitet ORDNA laut eigener Seite nicht |
+| Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
+| Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
+| Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
+| Eingangsfilter („nicht archivieren“) | ❌ bewusst: der Mensch entscheidet je Kachel | ✅ Regeln, nichts wird gelöscht |
+| Steuer- und Rechnungsübersicht | ✅ Steuerauswertung brutto/netto, CSV | ◐ Excel-Mappe je Dokumentart; ohne Excel nicht zu öffnen |
+| Datensicherung | ◐ Programmdaten (Verlauf, Lernmodell, Einstellungen) als ZIP (#98) und Backup-Erinnerung (#14); die Dokumente liegen ohnehin in den eigenen (Cloud-)Ordnern | ✅ geplante Sicherung des Archivs auf ein anderes Laufwerk (0.53.0) |
+| Hinweis „KI ohne Grafikkarte langsam“ | ✅ auf `main` (#596): gelbes Band beim ersten Analysieren mit Wechsel zu einem anderen Anbieter | ✅ |
+| Seiten bearbeiten, PDFs zusammenfügen, Rückgängig | ✅ | ❌ |
+
+## 3. Was PDFSM übernehmen kann
+
+Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
+#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge),
+#601 und #606 (E-Rechnungen, auf `main`), #602 (ein Feld für alle, auf `main`).
+
+Neu vorgeschlagen am 12.12.2026 (Abschnitt 4).
+
+Bewusst **nicht** übernommen:
+- **Feste Dokumentarten-Ordner und Ablegen ohne Rückfrage.** Widerspricht dem Kern von PDFSM (eigene Ordner,
+  der Mensch bestätigt). #591 holt den Zeitgewinn, ohne die Kontrolle abzugeben.
+- **Eingangsfilter-Regeln.** Regeln sind seit v0.26.0 bewusst entfernt (#125); wer ein Dokument nicht
+  ablegen will, lässt die Kachel liegen oder löscht sie in den Papierkorb.
+- **Excel-Mappe.** Die Steuerauswertung mit CSV deckt das ab und braucht kein Office.
+- **Archivkopie neben dem Original.** PDFSM verschiebt bewusst; zwei Fassungen derselben Datei sind genau das,
+  was die Liste der Doppelten aufräumt.
+- **Französisch und Spanisch.** Eine Frage für Marketing und den CEO, keine Produktlücke.
+
+## 4. Neue Vorschläge aus diesem Vergleich
+
+- **#601** E-Rechnungen (ZUGFeRD, Factur-X, XRechnung) erkennen und beim Ablegen nicht verändern. Erster
+  Schritt ist eine Prüfung, ob PDFSM die eingebettete Rechnung heute beschädigt (nicht geprüft).
+  Seit 14.12.2026 auf `main`, zusammen mit dem ersten Teil von #606 (Angaben aus der Rechnung lesen);
+  seit 15.12.2026 auch der zweite Teil (lesbare Ansicht für XRechnung-XML).
+- **#602** Ein Feld für viele Dokumente auf einmal setzen (Steuerjahr, Kategorie, Schlagwort) aus der Suche
+  oder der Mehrfachauswahl. Seit 14.12.2026 auf `main`; der Fehler bei E-Rechnungen (#613) ist behoben.
+
+## 5. Beobachten
+
+ORDNA erscheint in kurzen Abständen (0.41 bis 0.53 in neun Wochen, seit 0.53.0 vom 04.11. nur noch
+Fehlerbehebungen). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
+Übergang zu 1.0.0, weil ORDNA dann kostenpflichtig wird; dann steht „kostenlos und quelloffen“ als
+Unterschied für PDFSM.
