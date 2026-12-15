@@ -1652,10 +1652,11 @@ class SearchView(QWidget):
         markiert = self.markierte_karten()
         if len(markiert) > 1 and any(k.dok is d for k in markiert):
             pfade = [Path(k.dok["datei"]) for k in markiert if k.dok.get("typ") != "mail" and k.dok.get("datei")]
+            anzahl_pdf = sum(p.suffix.lower() == ".pdf" for p in pfade)  # wie im Fenster: nur PDFs
             menue.addSeparator()
-            aktion = menue.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=len(markiert)),
+            aktion = menue.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=anzahl_pdf),
                                      lambda: self.feld_fuer_alle_requested.emit(pfade))
-            aktion.setEnabled(any(p.suffix.lower() == ".pdf" for p in pfade))
+            aktion.setEnabled(anzahl_pdf > 0)
         return menue
 
     def _kontextmenue_zeigen(self, karte: TrefferKarte, pos: QPoint) -> None:
