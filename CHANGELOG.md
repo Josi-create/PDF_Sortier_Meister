@@ -8,6 +8,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Angaben aus Ordnernamen übernehmen:** Wer seine Ablage schon von Hand sortiert hat, etwa
+  `Steuer 2025/Handwerker_Meyer/scan001.pdf`, bekommt diese Ordnung jetzt als Angaben an die
+  Dokumente (#611). Rechtsklick auf einen Ordner, „Angaben aus Ordnernamen übernehmen…“: Eine
+  Übersicht zeigt je Ordner das erkannte Steuerjahr, dazu Korrespondent (wenn der Name schon
+  bekannt ist) oder Kategorie und die Zahl der PDFs. Jede Zeile lässt sich ändern oder abwählen.
+  „Übernehmen“ füllt nur leere Felder, Vorhandenes bleibt stehen; bei E-Rechnungen kommen die
+  Angaben nur in den Suchindex. Es läuft im Hintergrund mit Fortschritt und „Abbrechen“, und ein
+  `Strg+Z` nimmt alles zurück.
 - **XRechnungen lesbar machen:** Eine reine XRechnung ist eine XML-Datei, die man ohne Hilfsmittel
   nicht lesen kann. Liegt eine solche Datei im Scan-Ordner, bekommt sie jetzt eine eigene Kachel
   („XML“), und ein Klick zeigt rechts eine lesbare Ansicht mit Absender, Empfänger, Positionen,

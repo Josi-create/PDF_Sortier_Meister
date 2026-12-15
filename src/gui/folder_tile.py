@@ -78,6 +78,7 @@ class FolderTileWidget(QFrame):
     ordner_ziel_gewaehlt = pyqtSignal(Path, Path, bool)  # (Ordner, Ziel, kopieren), Issue #196
     ordner_ziel_waehlen = pyqtSignal(Path, bool)  # Menue "Anderen Ordner wählen …" (Issue #196)
     delete_requested = pyqtSignal(Path)  # Menue "Ordner löschen (in den Papierkorb)", nur leere Ordner
+    ordner_angaben_requested = pyqtSignal(Path)  # Menue "Angaben aus Ordnernamen übernehmen…" (Issue #611)
     zurueck_requested = pyqtSignal()  # Knopf "Zurück" in der ".."-Zeile (Issue #342)
 
     ROW_HEIGHT = 26  # feste Zeilenhoehe in Pixeln
@@ -335,6 +336,10 @@ class FolderTileWidget(QFrame):
             drin = bool(self.ziel_pruefer and self.ziel_pruefer(self.folder_path))
             menu.addAction(tr("Aus Zielliste entfernen") if drin else tr("⭐ Als Zielordner merken")).triggered.connect(
                 lambda: self.target_toggle_requested.emit(self.folder_path)
+            )
+            # Issue #611: Steuerjahr und Kategorie bzw. Korrespondent aus den Ordnernamen
+            menu.addAction(tr("🏷️ Angaben aus Ordnernamen übernehmen…")).triggered.connect(
+                lambda: self.ordner_angaben_requested.emit(self.folder_path)
             )
             # wie im Zielordner-Baum (#93): nur leere Ordner, in den Papierkorb, mit Rueckfrage
             loeschen = menu.addAction(tr("🗑️ Ordner löschen (in den Papierkorb)"))

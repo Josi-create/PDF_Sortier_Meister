@@ -9,6 +9,11 @@ Korrespondent gehoeren nicht dazu: Sie sind je Dokument verschieden.
 :func:`zuruecksetzen` stellt ihn fuer Strg+Z wieder her (auch "kein Wert").
 Beide liefern ausserdem die Felder fuer den Suchindex. Ohne Qt.
 
+:func:`leere_fuellen` und :func:`gefuellte_leeren` sind die vorsichtige Variante fuer
+"Angaben aus Ordnernamen übernehmen" (Issue #611): mehrere Felder in einem Schreibvorgang,
+nur dort, wo noch nichts steht - weder in der Datei noch im Suchindex. Nur dort gibt es
+auch den Korrespondenten.
+
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
@@ -29,9 +34,16 @@ KATEGORIE = "kategorie"
 SCHLAGWORT = "schlagwort"
 STANDORT = "standort"
 FELDER = (STEUERJAHR, KATEGORIE, SCHLAGWORT, STANDORT)
+KORRESPONDENT = "korrespondent"  # nicht in FELDER: je Dokument verschieden, nur aus Ordnernamen (Issue #611)
 
 # Spalte im Suchindex je Feld
-INDEX_FELD = {STEUERJAHR: "steuerjahr", KATEGORIE: "kategorie", SCHLAGWORT: "schlagwoerter", STANDORT: "standort"}
+INDEX_FELD = {STEUERJAHR: "steuerjahr", KATEGORIE: "kategorie", SCHLAGWORT: "schlagwoerter", STANDORT: "standort",
+              KORRESPONDENT: "korrespondent"}
+# Attribut von PDFMetadata je Feld
+_ATTRIBUT = {STEUERJAHR: "steuerjahr", KATEGORIE: "subject", SCHLAGWORT: "schlagwoerter", STANDORT: "standort",
+             KORRESPONDENT: "korrespondent"}
+# Schluessel im Info-Dictionary der PDF; die Kategorie steht in dc:subject
+_INFO_SCHLUESSEL = {STEUERJAHR: "/Steuerjahr", KORRESPONDENT: "/Korrespondent"}
 
 _JAHR_RE = re.compile(r"(19|20)\d{2}")
 
@@ -55,16 +67,30 @@ def wert_saeubern(feld: str, wert) -> str:
         return schlagwort_regeln.als_text(schlagwort_regeln.aus_eingabe(text))
     if feld == STANDORT:
         return standort_original.saeubern(text)
+    if feld == KORRESPONDENT:
+        return text
     raise ValueError(f"Unbekanntes Feld: {feld}")
 
 
 def _wert_in(meta: Optional[PDFMetadata], feld: str) -> Optional[str]:
     if meta is None:
         return None
-    wert = {STEUERJAHR: meta.steuerjahr, KATEGORIE: meta.subject,
-            SCHLAGWORT: meta.schlagwoerter, STANDORT: meta.standort}[feld]
+    wert = getattr(meta, _ATTRIBUT[feld])
     wert = str(wert).strip() if wert is not None else ""
     return wert or None
+
+
+def _stand(pfad: Path) -> Optional[PDFMetadata]:
+    """Angaben, wie sie fuer ``pfad`` gelten; None, wenn die Datei nicht lesbar ist."""
+    meta = read_metadata(pfad)
+    if meta is None:
+        return None  # beschaedigt, Passwort, gesperrt
+    from src.core import erechnung
+    if erechnung.ist_erechnung(pfad):
+        # Issue #613: Die Angaben einer E-Rechnung stehen nur im Suchindex. Der Wert von
+        # vorher (fuer "hatte den Wert schon" und Strg+Z) kommt deshalb von dort.
+        meta = erechnung.metadaten_lesen(pfad, index_eintrag=lambda p: erechnung._index_eintrag(p))[0] or meta
+    return meta
 
 
 def setzen(pfad: Path, feld: str, wert: str) -> Ergebnis:
@@ -72,14 +98,9 @@ def setzen(pfad: Path, feld: str, wert: str) -> Ergebnis:
     pfad = Path(pfad)
     if not ist_pdf(pfad) or not wert:
         return Ergebnis("fehler")
-    meta = read_metadata(pfad)
+    meta = _stand(pfad)
     if meta is None:
-        return Ergebnis("fehler")  # nicht lesbar (beschaedigt, Passwort, gesperrt)
-    from src.core import erechnung
-    if erechnung.ist_erechnung(pfad):
-        # Issue #613: Die Angaben einer E-Rechnung stehen nur im Suchindex. Der Wert von
-        # vorher (fuer "hatte den Wert schon" und Strg+Z) kommt deshalb von dort.
-        meta = erechnung.metadaten_lesen(pfad, index_eintrag=lambda p: erechnung._index_eintrag(p))[0] or meta
+        return Ergebnis("fehler")
     alt = _wert_in(meta, feld)
     if feld == SCHLAGWORT:
         vorhanden = schlagwort_regeln.aus_eingabe(alt or "")
@@ -110,12 +131,57 @@ def zuruecksetzen(pfad: Path, feld: str, alt: Optional[str]) -> Ergebnis:
     elif alt:
         daten = PDFMetadata(steuerjahr=alt) if feld == STEUERJAHR else PDFMetadata(subject=alt)
     else:
-        if not _entfernen(pfad, feld):
+        if not _entfernen(pfad, (feld,)):
             return Ergebnis("fehler", alt)
         return Ergebnis("gesetzt", alt, index_felder(feld, ""))
     if not write_metadata(pfad, daten):
         return Ergebnis("fehler", alt)
     return Ergebnis("gesetzt", alt, _index_felder(feld, daten, alt or ""))
+
+
+def leere_fuellen(pfad: Path, werte: dict[str, str]) -> Ergebnis:
+    """``werte`` (Feld -> gesaeuberter Wert) eintragen, aber nur in leere Felder (Issue #611).
+
+    Leer heisst: weder die Datei noch der Suchindex kennt einen Wert. Nach "Nur verschieben"
+    stehen Steuerjahr und Kategorie naemlich nur im Index. ``index_felder`` nennt die wirklich
+    gefuellten Felder; die Datei wird hoechstens einmal geschrieben.
+    """
+    pfad = Path(pfad)
+    if not ist_pdf(pfad):
+        return Ergebnis("fehler")
+    meta = _stand(pfad)
+    if meta is None:
+        return Ergebnis("fehler")
+    from src.core import erechnung
+    eintrag = erechnung._index_eintrag(pfad) or {}
+    if eintrag.get("metadaten_quelle") != "pdfsm":
+        eintrag = {}  # aus der Datei gelesen: die Datei selbst gilt
+    neu = {feld: wert for feld, wert in werte.items()
+           if wert and _wert_in(meta, feld) is None and not eintrag.get(INDEX_FELD[feld])}
+    if not neu:
+        return Ergebnis("unveraendert")
+    if not write_metadata(pfad, PDFMetadata(**{_ATTRIBUT[feld]: wert for feld, wert in neu.items()})):
+        return Ergebnis("fehler")
+    return Ergebnis("gesetzt", index_felder={INDEX_FELD[feld]: wert for feld, wert in neu.items()})
+
+
+def gefuellte_leeren(pfad: Path, werte: dict[str, str]) -> Ergebnis:
+    """Strg+Z zu :func:`leere_fuellen`: die gefuellten Felder wieder leeren.
+
+    Hat der Nutzer ein Feld inzwischen geaendert, bleibt sein Wert stehen.
+    """
+    pfad = Path(pfad)
+    if not ist_pdf(pfad) or not pfad.is_file():
+        return Ergebnis("fehler")
+    meta = _stand(pfad)
+    if meta is None:
+        return Ergebnis("fehler")
+    weg = [feld for feld, wert in werte.items() if _wert_in(meta, feld) == wert]
+    if not weg:
+        return Ergebnis("unveraendert")
+    if not _entfernen(pfad, weg):
+        return Ergebnis("fehler")
+    return Ergebnis("gesetzt", index_felder={"_leeren": tuple(INDEX_FELD[feld] for feld in weg)})
 
 
 def _index_felder(feld: str, daten: PDFMetadata, wert: str) -> dict:
@@ -131,8 +197,8 @@ def index_felder(feld: str, wert: str) -> dict:
     return {spalte: wert} if wert else {"_leeren": (spalte,)}
 
 
-def _entfernen(pfad: Path, feld: str) -> bool:
-    """Steuerjahr (Info-Dictionary) oder Kategorie (``dc:subject``) aus der PDF loeschen.
+def _entfernen(pfad: Path, felder) -> bool:
+    """Steuerjahr, Korrespondent (Info-Dictionary) oder Kategorie (``dc:subject``) aus der PDF loeschen.
 
     ``write_metadata`` laesst leere Werte stehen, wie sie sind; Strg+Z muss ein
     vorher fehlendes Feld aber wieder entfernen. E-Rechnungen (Issue #601) bleiben
@@ -146,10 +212,11 @@ def _entfernen(pfad: Path, feld: str) -> bool:
         import pikepdf
 
         with pikepdf.open(pfad, allow_overwriting_input=True) as pdf:
-            if feld == STEUERJAHR:
-                if pdf.docinfo is not None and "/Steuerjahr" in pdf.docinfo:
-                    del pdf.docinfo["/Steuerjahr"]
-            else:
+            for feld in felder:
+                schluessel = _INFO_SCHLUESSEL.get(feld)
+                if schluessel and pdf.docinfo is not None and schluessel in pdf.docinfo:
+                    del pdf.docinfo[schluessel]
+            if KATEGORIE in felder:
                 with pdf.open_metadata() as meta:
                     if "dc:subject" in meta:
                         del meta["dc:subject"]

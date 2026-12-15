@@ -116,6 +116,7 @@ from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sorti
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
 from src.gui import feld_fuer_alle as feld_fuer_alle_gui
+from src.gui import ordner_angaben as ordner_angaben_gui
 from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
@@ -1245,6 +1246,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_tree.ordner_dropped.connect(self.on_tree_ordner_dropped)  # Issue #196
         self.folder_tree.ordner_copy_dropped.connect(self.on_tree_ordner_copy_dropped)
         self.folder_tree.doppelte_suchen_requested.connect(self.doppelte_aufraeumen)  # Issue #299
+        self.folder_tree.ordner_angaben_requested.connect(  # Issue #611
+            lambda ordner: ordner_angaben_gui.starten(self, ordner))
         self.folder_tree.favorit_pruefer = self.favoriten_leiste.ist_favorit
         self.folder_tree.favorit_umschalten.connect(self.favoriten_leiste.umschalten)
         self.folder_tree.zielordner_hinzufuegen.connect(self._on_zielordner_hinzufuegen)  # Issue #258
@@ -5460,6 +5463,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._undo_ordner_geloescht(entry)
         elif entry_type == feld_fuer_alle_gui.UNDO_TYP:  # Issue #602
             feld_fuer_alle_gui.rueckgaengig(self, entry)
+        elif entry_type == ordner_angaben_gui.UNDO_TYP:  # Issue #611
+            ordner_angaben_gui.rueckgaengig(self, entry)
         else:
             self._undo_move(entry)
 
