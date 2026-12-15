@@ -52,6 +52,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
 
 ### Behoben
+- **„Feld für alle setzen“ bei E-Rechnungen:** „Schlagwort hinzufügen“ kommt jetzt auch bei
+  E-Rechnungen an und behält die vorhandenen Schlagwörter, und `Strg+Z` holt den Wert von vorher
+  zurück, statt das Feld zu leeren (#613). Auch Schlagwörter, die man im Detail-Panel an einer
+  E-Rechnung speichert, bleiben in der Suche erhalten. Die Datei der E-Rechnung bleibt wie
+  bisher unverändert.
 - **Suche mit Klammer und ODER neben weiteren Wörtern:** `(ENSTROGA ODER immergrün) kWh` suchte
   bisher alle drei Wörter mit UND, weil die Suchmaschine neben einer Klammer kein stilles UND kennt
   und die Suche dann ohne Hinweis auf „alle Wörter einzeln“ zurückfiel. Jetzt wird dort UND

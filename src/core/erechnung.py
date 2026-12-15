@@ -452,6 +452,21 @@ def _index_eintrag(pfad: Path) -> Optional[dict]:
         return None
 
 
+def keywords_stand(pfad: Path | str) -> Optional[str]:
+    """Stichwoerter und Schlagwoerter einer E-Rechnung, wie sie gelten (Issue #613).
+
+    Die Datei bleibt unveraendert, also steht der Stand im Suchindex; ohne
+    Eintrag dort gilt ``pdf:Keywords`` der Datei.
+    """
+    from src.core.pdf_metadata import read_metadata
+
+    eintrag = _index_eintrag(Path(pfad))
+    if eintrag is not None:
+        return eintrag.get("schlagwoerter") or None
+    meta = read_metadata(Path(pfad))
+    return meta.keywords if meta else None
+
+
 def metadaten_lesen(pfad: Path | str, index_eintrag=_index_eintrag):
     """Wie ``pdf_metadata.read_metadata``; bei einer E-Rechnung ergaenzt um ihre Angaben.
 
