@@ -4000,6 +4000,11 @@ msgid "Zeigt die Kurzanleitung zum 3-Spalten-Workflow erneut an"
 msgstr "Shows the quick guide to the 3-column workflow again"
 
 #: src/gui/main_window.py
+#: src/gui/was_ist_neu.py
+msgid "Was ist neu"
+msgstr "What’s new"
+
+#: src/gui/main_window.py
 msgid "Nach Updates suchen..."
 msgstr "Check for updates..."
 
@@ -9846,6 +9851,30 @@ msgstr "Medium"
 #: src/gui/vorschlag_liste.py
 msgid "Ziehen ändert die Höhe der Vorschläge.\nDoppelklick: genau so hoch, dass alle Vorschläge Platz haben."
 msgstr "Drag to change the height of the suggestions.\nDouble-click: just high enough for all suggestions to fit."
+
+#: src/gui/was_ist_neu.py
+msgid "Diese Version behebt nur Fehler."
+msgstr "This version only fixes bugs."
+
+#: src/gui/was_ist_neu.py
+msgid "Die Liste der Änderungen wurde nicht gefunden."
+msgstr "The list of changes was not found."
+
+#: src/gui/was_ist_neu.py
+msgid "Hinweis schließen"
+msgstr "Close notice"
+
+#: src/gui/was_ist_neu.py
+msgid "Neu in v{version}"
+msgstr "New in v{version}"
+
+#: src/gui/was_ist_neu.py
+msgid "Zeigt, was seit der zuvor benutzten Version dazugekommen ist"
+msgstr "Shows what has been added since the version you used before"
+
+#: src/gui/was_ist_neu.py
+msgid "Öffnet die Release-Seite im Browser"
+msgstr "Opens the release page in the browser"
 
 #: src/gui/zeitraum_feld.py
 msgid "Zeitraum frei eintippen, leer = keine Grenze.\nBeispiele: 2024 · 12/2024 · Jan 2024 · Q2 2024 · 3.5.2024\nBereiche: 2004-2006 · 12/2023-3/2024 · 2004 bis 2006\nOffen: ab 2020 · 2020- · bis 12/2023"

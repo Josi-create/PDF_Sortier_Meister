@@ -68,6 +68,7 @@ _QT_GELADEN = time.monotonic() - _START
 
 from src.gui.main_window import MainWindow
 from src.gui.setup_wizard import SetupWizard
+from src.core.was_ist_neu import versionswechsel_merken
 from src.utils.config import get_config
 from src.utils.logging_config import setup_logging, get_logger
 from src.utils.single_instance import (
@@ -298,9 +299,15 @@ def main():
     # Konfiguration laden
     config = get_config()
 
+    # Erster Start nach einem Update? (Issue #585) Hier, weil danach der Assistent oder ein
+    # uebergebener Ordner den Scan-Ordner setzt, an dem eine Erstinstallation erkannt wird.
+    aktualisiert = versionswechsel_merken(config, __version__)
+
     # Hauptfenster erstellen
     window = MainWindow()
     _startzeit(logger, "Hauptfenster gebaut")
+    if aktualisiert:
+        window.neu_hinweis_zeigen(__version__)
 
     # Haenger sichtbar machen (Issue #407): steht die Oberflaeche laenger als 10 s still,
     # kommt der Aufrufstapel ins Protokoll. Erst ab hier, damit der Programmstart nicht zaehlt.

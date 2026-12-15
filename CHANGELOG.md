@@ -65,6 +65,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleiben) und der Standort des Originals. Der Knopf nennt die Zahl der Dokumente; die Angabe wird am
   Dokument notiert und in der Suche sofort gefunden. Ein `Strg+Z` stellt bei allen den alten Stand
   wieder her. Word-, Excel- und Bilddateien in der Auswahl bleiben unverändert (#602).
+- **„Was ist neu“ nach einem Update:** Beim ersten Start einer neuen Version steht unten in der
+  Statusleiste einmal „Neu in v…“ (#585). Ein Klick zeigt, was seit der zuvor benutzten Version
+  dazugekommen ist oder sich geändert hat, auch über übersprungene Versionen hinweg und ohne
+  Internet; das Kreuz daneben blendet den Hinweis aus. Von selbst öffnet sich kein Fenster. Die
+  Liste bleibt unter „Hilfe › Was ist neu“ erreichbar. In der englischen Oberfläche öffnen Hinweis
+  und Menüpunkt die Release-Seite im Browser.
 - **Hinweis, wenn die lokale KI ohne Grafikkarte rechnet:** Ist Ollama auf diesem Rechner
   gewählt und keine passende Grafikkarte da, erscheint beim ersten Analysieren oben ein gelbes
   Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
