@@ -52,9 +52,41 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-import numpy as np
-from scipy import ndimage
 from src.i18n import tr
+
+
+class _BeiBedarf:
+    """Laedt ein Modul erst beim ersten Gebrauch (Issue #546).
+
+    Dieses Modul wird schon beim Programmstart importiert (Einstellungen,
+    Bildaktionen), gebraucht werden NumPy und SciPy aber erst beim Entzerren
+    eines Fotos. Beide bringen zusammen rund 55 MB Programmbibliotheken mit, die
+    Windows Defender beim ersten Start auf frischem Windows einzeln prueft.
+    Nach dem ersten Zugriff steht jedes Attribut direkt am Objekt. Die Imports
+    stehen woertlich in den Ladefunktionen, damit PyInstaller sie findet.
+    """
+
+    def __init__(self, laden):
+        self._laden = laden
+
+    def __getattr__(self, name):
+        wert = getattr(self._laden(), name)
+        setattr(self, name, wert)
+        return wert
+
+
+def _numpy_laden():
+    import numpy
+    return numpy
+
+
+def _ndimage_laden():
+    from scipy import ndimage as _ndimage
+    return _ndimage
+
+
+np = _BeiBedarf(_numpy_laden)
+ndimage = _BeiBedarf(_ndimage_laden)
 
 # --- Erkennung -----------------------------------------------------------------
 ERKENNUNG_PX = 800          # laengste Seite beim Suchen des Blatts

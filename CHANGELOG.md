@@ -8,6 +8,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Angaben aus Ordnernamen übernehmen:** Wer seine Ablage schon von Hand sortiert hat, etwa
+  `Steuer 2025/Handwerker_Meyer/scan001.pdf`, bekommt diese Ordnung jetzt als Angaben an die
+  Dokumente (#611). Rechtsklick auf einen Ordner, „Angaben aus Ordnernamen übernehmen…“: Eine
+  Übersicht zeigt je Ordner das erkannte Steuerjahr, dazu Korrespondent (wenn der Name schon
+  bekannt ist) oder Kategorie und die Zahl der PDFs. Jede Zeile lässt sich ändern oder abwählen.
+  „Übernehmen“ füllt nur leere Felder, Vorhandenes bleibt stehen; bei E-Rechnungen kommen die
+  Angaben nur in den Suchindex. Es läuft im Hintergrund mit Fortschritt und „Abbrechen“, und ein
+  `Strg+Z` nimmt alles zurück.
 - **XRechnungen lesbar machen:** Eine reine XRechnung ist eine XML-Datei, die man ohne Hilfsmittel
   nicht lesen kann. Liegt eine solche Datei im Scan-Ordner, bekommt sie jetzt eine eigene Kachel
   („XML“), und ein Klick zeigt rechts eine lesbare Ansicht mit Absender, Empfänger, Positionen,
@@ -75,6 +83,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Notiz geht nicht mehr still verloren:** Eine Notiz zu einer XRechnung (XML-Datei) wird jetzt
+  gespeichert, ebenso alles, was „Metadaten speichern“, „Umbenennen + Metadaten speichern“,
+  „Metadaten übernehmen“ im Chat und das Ablegen festhalten (#617). Die XML-Datei bleibt dabei
+  unverändert, die Angaben stehen im Suchindex. Bei Word-, Excel- und Bilddateien sagt das
+  Programm jetzt, dass die Notiz nicht gespeichert wurde, statt sie kommentarlos zu verwerfen.
+  Beim Ablegen einer E-Rechnung kommen Notiz, Frist und Standort jetzt zuverlässig im Suchindex an.
 - **„Feld für alle setzen“ bei E-Rechnungen:** „Schlagwort hinzufügen“ kommt jetzt auch bei
   E-Rechnungen an und behält die vorhandenen Schlagwörter, und `Strg+Z` holt den Wert von vorher
   zurück, statt das Feld zu leeren (#613). Auch Schlagwörter, die man im Detail-Panel an einer
@@ -93,6 +107,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   jetzt nicht mehr. Nennt die KI einen anderen Absender, der selbst im Dokument steht, bleibt ihr
   Vorschlag; ein bekannter Korrespondent ersetzt ihn nur noch, wenn er dieselbe Gegenpartei in der
   eigenen Schreibweise ist oder der Name der KI im Dokument nicht vorkommt.
+- **Schnellerer erster Start auf frischem Windows** (#546): Das Programm lädt beim Start die
+  Rechenbibliotheken für das Entzerren von Fotos (NumPy, SciPy) nicht mehr mit, sondern erst beim
+  ersten Entzerren. Beim Start werden damit etwa halb so viele Programmbibliotheken geöffnet, die
+  Windows Defender beim allerersten Start einzeln prüft. Außerdem steht „gestartet“ nur noch einmal
+  im Protokoll (der zweite Eintrag war kein zweiter Start), und das Protokoll nennt zusätzlich, wann
+  Qt geladen war.
 
 ## [0.35.0] - 2026-12-08
 

@@ -301,6 +301,7 @@ msgstr "Document type"
 
 #: src/core/filename_placeholders.py
 #: src/gui/detail_panel.py
+#: src/gui/ordner_angaben.py
 #: src/gui/rename_dialog.py
 msgid "Korrespondent"
 msgstr "Correspondent"
@@ -1177,6 +1178,7 @@ msgstr "Reset"
 #: src/gui/ki_trennen_dialog.py
 #: src/gui/korrespondenten_view.py
 #: src/gui/main_window.py
+#: src/gui/ordner_angaben.py
 #: src/gui/ordner_verschieben_gui.py
 #: src/gui/rename_dialog.py
 #: src/gui/search_migration_dialog.py
@@ -1424,6 +1426,7 @@ msgstr "Metadata (kept with the document)"
 
 #: src/gui/detail_panel.py
 #: src/gui/feld_fuer_alle.py
+#: src/gui/ordner_angaben.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerjahr"
@@ -1432,6 +1435,7 @@ msgstr "Tax year"
 #: src/gui/detail_panel.py
 #: src/gui/feld_fuer_alle.py
 #: src/gui/korrespondenten_view.py
+#: src/gui/ordner_angaben.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
 msgid "Kategorie"
@@ -1679,8 +1683,8 @@ msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
 
 #: src/gui/detail_panel.py
-msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht."
-msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view."
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht. Was Sie speichern, steht nur im Suchindex."
+msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view. What you save is kept in the search index only."
 
 #: src/gui/detail_panel.py
 msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
@@ -1924,6 +1928,7 @@ msgstr "File"
 
 #: src/gui/doppelte_aufraeumen.py
 #: src/gui/einheiten_dialog.py
+#: src/gui/ordner_angaben.py
 #: src/search/static/index.html
 msgid "Ordner"
 msgstr "Folder"
@@ -2518,10 +2523,12 @@ msgid "Unter den markierten Dateien ist keine PDF."
 msgstr "None of the selected files is a PDF."
 
 #: src/gui/feld_fuer_alle.py
+#: src/gui/ordner_angaben.py
 msgid "{text} (Ctrl+Z macht es rückgängig)"
 msgstr "{text} (Ctrl+Z undoes it)"
 
 #: src/gui/feld_fuer_alle.py
+#: src/gui/ordner_angaben.py
 msgid "Nichts geändert."
 msgstr "Nothing changed."
 
@@ -2536,6 +2543,7 @@ msgstr "Nothing could be written to these files (open, read-only or damaged):\n\
 #: src/gui/feld_fuer_alle.py
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
+#: src/gui/ordner_angaben.py
 #: src/gui/ordner_verschieben_gui.py
 #: src/gui/original_wegraeumen.py
 #: src/gui/seiten_bearbeiten.py
@@ -2544,6 +2552,7 @@ msgstr "Undone: {description}"
 
 #: src/gui/feld_fuer_alle.py
 #: src/gui/main_window.py
+#: src/gui/ordner_angaben.py
 #: src/gui/ordner_verschieben_gui.py
 #: src/gui/seiten_bearbeiten.py
 #: src/gui/stapel_ablage.py
@@ -2552,6 +2561,7 @@ msgid "Rückgängig machen"
 msgstr "Undo"
 
 #: src/gui/feld_fuer_alle.py
+#: src/gui/ordner_angaben.py
 msgid "Diese Dateien wurden nicht zurückgesetzt (verschoben, umbenannt oder gesperrt):\n\n{namen}"
 msgstr "These files were not reset (moved, renamed or locked):\n\n{namen}"
 
@@ -2600,6 +2610,11 @@ msgstr "Remove from target list"
 #: src/gui/folder_tile.py
 msgid "⭐ Als Zielordner merken"
 msgstr "⭐ Remember as target folder"
+
+#: src/gui/folder_tile.py
+#: src/gui/folder_tree_widget.py
+msgid "🏷️ Angaben aus Ordnernamen übernehmen…"
+msgstr "🏷️ Apply details from folder names…"
 
 #: src/gui/folder_tile.py
 #: src/gui/folder_tree_widget.py
@@ -3324,6 +3339,7 @@ msgid "KI-Assistent (LLM)"
 msgstr "AI assistant (LLM)"
 
 #: src/gui/main_window.py
+#: src/gui/ordner_angaben.py
 msgid "PDFs"
 msgstr "PDFs"
 
@@ -4206,6 +4222,10 @@ msgid "Anklicken blendet den Hinweis aus."
 msgstr "Click to hide this notice."
 
 #: src/gui/main_window.py
+msgid "Notiz nicht gespeichert: Das geht nur bei PDFs und XRechnungen - die Datei erst in PDF umwandeln"
+msgstr "Note not saved: this only works for PDFs and XRechnung files - convert the file to PDF first"
+
+#: src/gui/main_window.py
 msgid "Notiz konnte nicht gespeichert werden"
 msgstr "The note could not be saved"
 
@@ -4267,8 +4287,8 @@ msgid "Keine PDF ausgewählt zum Umbenennen"
 msgstr "No PDF selected for renaming"
 
 #: src/gui/main_window.py
-msgid "Word-/Excel-/Bilddateien werden beim Verschieben umbenannt (Namensfeld rechts)"
-msgstr "Word/Excel/image files are renamed when they are moved (name field on the right)"
+msgid "Word-, Excel-, Bild- und XML-Dateien werden beim Verschieben umbenannt (Namensfeld in der Mitte)"
+msgstr "Word, Excel, image and XML files are renamed when they are moved (name field in the middle)"
 
 #: src/gui/main_window.py
 msgid "Verwende gecachte KI-Vorschläge..."
@@ -5551,6 +5571,87 @@ msgstr "Creates a PDF next to the file; the original is kept"
 msgid "In PDF/A umwandeln (Langzeitarchiv)"
 msgstr "Convert to PDF/A (long-term archive)"
 
+#: src/gui/ordner_angaben.py
+msgid "Angaben aus Ordnernamen übernehmen"
+msgstr "Apply details from folder names"
+
+#: src/gui/ordner_angaben.py
+msgid "Diese Angaben stecken in den Ordnernamen. Sie werden an den PDFs im jeweiligen Ordner notiert, aber nur dort, wo noch nichts steht: Vorhandene Angaben bleiben. Bei E-Rechnungen stehen sie nur im Suchindex, die Datei bleibt unverändert. Steuerjahr, Art und Name lassen sich in der Liste ändern."
+msgstr "These details come from the folder names. They are noted on the PDFs in each folder, but only where nothing has been entered yet: existing details stay. For e-invoices they are stored only in the search index, the file stays unchanged. Tax year, type and name can be edited in the list."
+
+#: src/gui/ordner_angaben.py
+msgid "Alle auswählen"
+msgstr "Select all"
+
+#: src/gui/ordner_angaben.py
+msgid "Art"
+msgstr "Type"
+
+#: src/gui/ordner_angaben.py
+msgid "Kategorie / Korrespondent"
+msgstr "Category / correspondent"
+
+#: src/gui/ordner_angaben.py
+msgid "Übernehmen (1 PDF)"
+msgstr "Apply (1 PDF)"
+
+#: src/gui/ordner_angaben.py
+msgid "Übernehmen ({anzahl} PDFs)"
+msgstr "Apply ({anzahl} PDFs)"
+
+#: src/gui/ordner_angaben.py
+msgid "„{ordner}“: Das Steuerjahr braucht vier Ziffern (z. B. 2025), die Kategorie genau einen Namen."
+msgstr "“{ordner}”: The tax year needs four digits (e.g. 2025), the category exactly one name."
+
+#: src/gui/ordner_angaben.py
+msgid "Das sind {anzahl} PDFs: Das Schreiben dauert eine Weile und lässt sich abbrechen. Dateien, die nur in der Cloud liegen, werden dafür heruntergeladen."
+msgstr "That is {anzahl} PDFs: writing takes a while and can be cancelled. Files that are only in the cloud will be downloaded for this."
+
+#: src/gui/ordner_angaben.py
+#: src/gui/ordner_verschieben_gui.py
+msgid "Es läuft schon ein Ordner-Vorgang"
+msgstr "A folder operation is already running"
+
+#: src/gui/ordner_angaben.py
+msgid "Der Ordner ist nicht erreichbar."
+msgstr "The folder cannot be reached."
+
+#: src/gui/ordner_angaben.py
+msgid "Ordner „{name}“ wird durchgesehen …"
+msgstr "Looking through folder “{name}” …"
+
+#: src/gui/ordner_angaben.py
+msgid "In diesem Ordner und seinen Unterordnern ist keine PDF."
+msgstr "There is no PDF in this folder or its subfolders."
+
+#: src/gui/ordner_angaben.py
+msgid "Angaben werden übernommen …"
+msgstr "Applying details …"
+
+#: src/gui/ordner_angaben.py
+msgid "Angaben aus Ordnernamen an 1 Dokument notiert"
+msgstr "Details from folder names noted on 1 document"
+
+#: src/gui/ordner_angaben.py
+msgid "Angaben aus Ordnernamen an {anzahl} Dokumenten notiert"
+msgstr "Details from folder names noted on {anzahl} documents"
+
+#: src/gui/ordner_angaben.py
+msgid "{anzahl} hatten schon Angaben und bleiben, wie sie sind."
+msgstr "{anzahl} already had details and stay as they are."
+
+#: src/gui/ordner_angaben.py
+msgid "Abgebrochen: {anzahl} Dateien nicht bearbeitet."
+msgstr "Cancelled: {anzahl} files not processed."
+
+#: src/gui/ordner_angaben.py
+msgid "Bei {anzahl} Dateien ließ sich nichts notieren (geöffnet, schreibgeschützt oder beschädigt). Sie sind unverändert:\n\n{namen}"
+msgstr "Nothing could be noted on {anzahl} files (open, read-only or damaged). They are unchanged:\n\n{namen}"
+
+#: src/gui/ordner_angaben.py
+msgid "Angaben werden zurückgenommen …"
+msgstr "Undoing the details …"
+
 #: src/gui/ordner_beobachtung.py
 msgid "Neuer Ordner im Scan-Ordner: {name}"
 msgstr "New folder in the scan folder: {name}"
@@ -5708,10 +5809,6 @@ msgstr "Choose target folder to copy to"
 #: src/gui/ordner_verschieben_gui.py
 msgid "Zielordner zum Verschieben wählen"
 msgstr "Choose target folder to move to"
-
-#: src/gui/ordner_verschieben_gui.py
-msgid "Es läuft schon ein Ordner-Vorgang"
-msgstr "A folder operation is already running"
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "Ordner verschieben nicht möglich"

@@ -139,6 +139,8 @@ def test_kontextmenue_der_kachel_bietet_feld_fuer_alle_nur_bei_mehrfachauswahl(q
     assert not any(t.startswith("Feld für alle setzen") for t in texte())
     win.selected_pdfs = [a, b]
     assert "Feld für alle setzen (2)…" in texte()
+    win.selected_pdfs = [a, b, tmp_path / "foto.jpg"]  # gezaehlt werden wie im Fenster nur die PDFs
+    assert "Feld für alle setzen (2)…" in texte()
     ausgeloest = []
     kachel.feld_fuer_alle_requested.connect(lambda: ausgeloest.append(True))
     next(x for x in kachel._build_context_menu().actions() if x.text() == "Feld für alle setzen (2)…").trigger()
@@ -278,6 +280,9 @@ def test_suche_kontextmenue_meldet_die_markierten_pfade(qtbot, view):
     aktion = next(a for a in view._aktionen_menue(k[1].dok).actions() if a.text() == "Feld für alle setzen (2)…")
     aktion.trigger()
     assert [p.name for p in gemeldet[0]] == [k[0].dok["name"], k[1].dok["name"]]
+    # Mails und Word-Dateien in der Auswahl zaehlen wie im Fenster nicht mit
+    k[0].dok["typ"] = "mail"
+    assert "Feld für alle setzen (1)…" in [a.text() for a in view._aktionen_menue(k[1].dok).actions()]
 
 
 def test_suche_trefferkarte_zeigt_den_neuen_wert(qtbot, view):

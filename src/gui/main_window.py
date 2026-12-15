@@ -116,6 +116,7 @@ from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sorti
 from src.gui import original_wegraeumen
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
 from src.gui import feld_fuer_alle as feld_fuer_alle_gui
+from src.gui import ordner_angaben as ordner_angaben_gui
 from src.gui import pdf_extern as pdf_extern_gui
 from src.gui.nicht_lesbar import melden_falls_nicht_lesbar
 from src.gui.bild_aktionen import BildAktionenMixin
@@ -811,7 +812,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not ist_datei(pfad):
             self.statusbar.showMessage(tr("„{name}“ gibt es nicht mehr unter {parent}").format(name=pfad.name, parent=pfad.parent), 5000)
             return
-        if ist_office_datei(pfad) or pfad.suffix.lower() != ".pdf":
+        if not ist_xrechnung(pfad) and (ist_office_datei(pfad) or pfad.suffix.lower() != ".pdf"):
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
             return
         metadata = {ziel: str(felder[feld]) for feld, ziel in self._CHAT_METADATEN.items() if felder.get(feld)}
@@ -1245,6 +1246,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_tree.ordner_dropped.connect(self.on_tree_ordner_dropped)  # Issue #196
         self.folder_tree.ordner_copy_dropped.connect(self.on_tree_ordner_copy_dropped)
         self.folder_tree.doppelte_suchen_requested.connect(self.doppelte_aufraeumen)  # Issue #299
+        self.folder_tree.ordner_angaben_requested.connect(  # Issue #611
+            lambda ordner: ordner_angaben_gui.starten(self, ordner))
         self.folder_tree.favorit_pruefer = self.favoriten_leiste.ist_favorit
         self.folder_tree.favorit_umschalten.connect(self.favoriten_leiste.umschalten)
         self.folder_tree.zielordner_hinzufuegen.connect(self._on_zielordner_hinzufuegen)  # Issue #258
@@ -4022,7 +4025,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
             # Metadaten in PDF schreiben (pikepdf schreibt die Datei komplett neu
             # -> auf OneDrive/Netzlaufwerken langsam, daher im Hintergrund)
-            if metadata:
+            # E-Rechnung (PDF) und XRechnung (XML) bleiben unveraendert, ihre Angaben stehen nur im
+            # Suchindex (Issue #601/#617): erst nach dem Umzug des Indexeintrags melden (weiter unten)
+            from src.core.pdf_metadata import nur_im_suchindex
+            nur_index = bool(metadata) and nur_im_suchindex(new_path)
+            if metadata and not nur_index:
                 if not office_ext:  # in .docx/.xlsx schreiben wir keine PDF-Metadaten
                     self._write_pdf_metadata_async(new_path, new_path.name,
                                                    self.selected_pdf_keywords, metadata)
@@ -4067,6 +4074,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 zusammenfassung=metadata.get("description", "") if metadata else "",
                 target_folder=relative_path,
             )
+            if nur_index:
+                # schreibt nichts in die Datei, meldet aber alle Angaben (auch Notiz, Frist, Standort)
+                self._write_pdf_metadata(new_path, new_path.name, self.selected_pdf_keywords, metadata)
             timer.step("index")
 
             # Status
@@ -4203,8 +4213,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             from src.core.metadata_choices import clean_category
             from src.core.pdf_metadata import PDFMetadata, ist_pdf, write_metadata
 
-            if not ist_pdf(pdf_path):
-                return  # Word/Excel/Bilder: keine XMP-Metadaten
+            if not ist_pdf(pdf_path) and not ist_xrechnung(pdf_path):
+                return  # Word/Excel/Bilder: keine XMP-Metadaten (XRechnung-XML: Suchindex, Issue #617)
 
             metadata = PDFMetadata()
 
@@ -4345,6 +4355,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         return {**(metadata or {}), "schlagwoerter": (metadata or {}).get("schlagwoerter", ""),
                 "notiz": (metadata or {}).get("notiz", "")}
 
+    @staticmethod
+    def _NUR_PDF_NOTIZ() -> str:
+        return tr("Notiz nicht gespeichert: Das geht nur bei PDFs und XRechnungen - die Datei erst in PDF umwandeln")
+
     def _on_notiz_speichern(self, pdf_path: Path, notiz: str):
         """Issue #382: Nur die Notiz in PDF und Suchindex schreiben ("" entfernt sie).
 
@@ -4355,8 +4369,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         from src.core.pdf_metadata import PDFMetadata, ist_pdf, write_metadata
 
         pdf_path = Path(pdf_path)
-        if not existiert(pdf_path) or not ist_pdf(pdf_path):
-            return  # schon verschoben/geloescht (dann schreibt das Verschieben sie) oder keine PDF
+        if not existiert(pdf_path):
+            return  # schon verschoben/geloescht (dann schreibt das Verschieben sie)
+        if not ist_pdf(pdf_path) and not ist_xrechnung(pdf_path):
+            # Issue #617: nicht still verlieren - Word, Excel und Bilder tragen keine Notiz
+            if (notiz or "").strip():
+                self.statusbar.showMessage(self._NUR_PDF_NOTIZ(), 8000)
+            return
         self._wait_for_metadata_writes([pdf_path])
         if not write_metadata(pdf_path, PDFMetadata(notiz=notiz)):
             self.statusbar.showMessage(tr("Notiz konnte nicht gespeichert werden"), 4000)
@@ -4418,7 +4437,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not pdf_path or not existiert(pdf_path):
             self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
-        if ist_office_datei(pdf_path):
+        if ist_office_datei(pdf_path) and not ist_xrechnung(pdf_path):  # XRechnung: Suchindex (Issue #617)
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
             return
 
@@ -4456,7 +4475,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not pdf_path or not existiert(pdf_path):
             self.statusbar.showMessage(tr("Keine PDF ausgewählt"), 2000)
             return
-        if ist_office_datei(pdf_path):
+        if ist_office_datei(pdf_path) and not ist_xrechnung(pdf_path):  # XRechnung: Suchindex (Issue #617)
             self.statusbar.showMessage(tr("Metadaten lassen sich nur in PDFs speichern - erst in PDF umwandeln"), 4000)
             return
 
@@ -4466,6 +4485,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not new_name:
             self.statusbar.showMessage(tr("Kein Dateiname eingegeben"), 2000)
             return
+        if ist_xrechnung(pdf_path):
+            new_name = endung_tauschen(new_name, pdf_path.suffix.lower())  # Issue #617: .xml bleibt
 
         name_changed = new_name != pdf_path.name
 
@@ -4531,7 +4552,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Wird aufgerufen wenn eine PDF umbenannt werden soll."""
         if ist_office_datei(pdf_path):
             self.statusbar.showMessage(
-                tr("Word-/Excel-/Bilddateien werden beim Verschieben umbenannt (Namensfeld rechts)"), 4000)
+                tr("Word-, Excel-, Bild- und XML-Dateien werden beim Verschieben umbenannt "
+                   "(Namensfeld in der Mitte)"), 4000)
             return
         from src.core.pdf_cache import get_pdf_cache
 
@@ -5460,6 +5482,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._undo_ordner_geloescht(entry)
         elif entry_type == feld_fuer_alle_gui.UNDO_TYP:  # Issue #602
             feld_fuer_alle_gui.rueckgaengig(self, entry)
+        elif entry_type == ordner_angaben_gui.UNDO_TYP:  # Issue #611
+            ordner_angaben_gui.rueckgaengig(self, entry)
         else:
             self._undo_move(entry)
 

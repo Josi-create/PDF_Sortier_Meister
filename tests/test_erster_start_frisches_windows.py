@@ -237,3 +237,59 @@ def test_laden_nach_dem_assistenten_loescht_die_vormerkung(qtbot):
     MainWindow._start_laden(fenster)
     assert fenster._laden_wartet is False
     fenster.initial_load.assert_called_once()
+
+
+# --------------------------------------------------------------------- #
+# #546 (Ursache): weniger Programmbibliotheken beim Start, ein „gestartet“
+# --------------------------------------------------------------------- #
+
+_START_IMPORTE = """
+import sys
+import src.core.entzerren as entzerren
+import src.gui.main_window, src.gui.setup_wizard
+geladen = sorted(m for m in sys.modules if m.split(".")[0] in ("numpy", "scipy"))
+assert not geladen, geladen[:10]
+# Beim ersten Gebrauch kommen NumPy und SciPy nach
+maske = entzerren._quadrat(3)
+beschriftet, n = entzerren.ndimage.label(maske)
+assert n == 1 and "numpy" in sys.modules and "scipy.ndimage" in sys.modules
+print("ok")
+"""
+
+
+def test_start_laedt_weder_numpy_noch_scipy(tmp_path):
+    """Defender prüft beim ersten Start jede geladene DLL; NumPy und SciPy (rund 55 MB)
+    braucht erst das Entzerren eines Fotos, nicht das Hauptfenster."""
+    import os
+    import subprocess
+    from pathlib import Path
+
+    umgebung = dict(os.environ, PDFSM_DATA_DIR=str(tmp_path), QT_QPA_PLATFORM="offscreen")
+    r = subprocess.run(
+        [sys.executable, "-c", _START_IMPORTE],
+        cwd=str(Path(__file__).resolve().parents[1]),
+        env=umgebung, capture_output=True, text=True, timeout=180,
+    )
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert r.stdout.strip().endswith("ok")
+
+
+def test_gestartet_steht_nur_einmal_im_protokoll(monkeypatch, tmp_path):
+    """Ein Modul ruft beim Import schon get_logger(), main() richtet das Protokoll
+    danach neu ein: das darf kein zweites „gestartet“ ergeben."""
+    from src.utils import logging_config as lc
+
+    haupt = logging.getLogger("pdf_sortier_meister")
+    monkeypatch.setattr(haupt, "handlers", list(haupt.handlers))
+    monkeypatch.setattr(haupt, "level", haupt.level)
+    monkeypatch.setattr(lc, "_logger", lc._logger)
+    monkeypatch.setattr(lc, "_start_gemeldet", False)
+    monkeypatch.setattr(lc, "get_log_directory", lambda: tmp_path)
+
+    lc.setup_logging(console_output=False)
+    lc.setup_logging(console_output=False)
+    for h in haupt.handlers:
+        h.close()
+
+    text = (tmp_path / "pdf_sortier_meister.log").read_text(encoding="utf-8")
+    assert text.count("PDF Sortier Meister gestartet") == 1
