@@ -62,6 +62,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
   „Ollama Cloud oder anderen Anbieter wählen“. „Ausblenden“ blendet es dauerhaft aus (#596).
   Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
+- **Eine Namensvorlage statt zwei, mit farbigen Bausteinen:** Unter „Einstellungen › Dateinamen“
+  gibt es nur noch ein Muster (#599). Die zweite Vorlage „Beim Verschieben“ ist weg; was sie
+  konnte, sind jetzt die Bausteine „Ordnernummern“ und „Ordnerpfad“ im selben Muster. Sie kommen
+  beim Ablegen dazu, wenn „Ordner-Bausteine ergänzen“ bzw. „Ordnerstruktur im Namen“ an ist; ohne
+  solche Bausteine stehen wie bisher Initialen, Ordnernummer und Datum vorn. `{datum}` ergibt
+  jetzt überall `2024-03-12`, die kurze Form `20240312` heißt `{datum_kompakt}`. Eine eigene
+  Vorlage „Beim Verschieben“ wird beim ersten Start einmalig ins Muster übernommen; das bisherige
+  Muster bleibt als gespeichertes Muster in der Liste, abgelegte Dateien heißen wie vorher. Neu
+  ist die Zeile „Bausteine“: jeder Teil des Musters als farbiger Baustein mit Klartext („Datum“,
+  „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
+  bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
 - **„Feld für alle setzen“ bei E-Rechnungen:** „Schlagwort hinzufügen“ kommt jetzt auch bei

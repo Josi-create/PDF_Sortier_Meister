@@ -173,6 +173,20 @@ FARBEN: dict[str, tuple[str, str]] = {
     "lila_text": ("#6a1b9a", "#ce93d8"),
     "knopf_lila": ("#7b1fa2", "#7b1fa2"),
     "knopf_lila_hover": ("#6a1b9a", "#9c27b0"),
+    # --- Bausteine der Namensvorlage (Issue #599): Flaeche unter weisser Schrift,
+    # in beiden Farbschemata gleich (tests/test_namens_bausteine_599_gui.py prueft den Kontrast)
+    "baustein_datum": ("#1a5fb4", "#1a5fb4"),
+    "baustein_kontakt": ("#7b3fb5", "#7b3fb5"),
+    "baustein_kategorie": ("#0e7490", "#0e7490"),
+    "baustein_betreff": ("#b45309", "#b45309"),
+    "baustein_betrag": ("#1a7f37", "#1a7f37"),
+    "baustein_aktenzeichen": ("#7a4a2a", "#7a4a2a"),
+    "baustein_initialen": ("#b0306a", "#b0306a"),
+    "baustein_projekt": ("#4a4fb8", "#4a4fb8"),
+    "baustein_einheit": ("#5d6b1f", "#5d6b1f"),
+    "baustein_ordner": ("#475569", "#56657a"),
+    "baustein_frei": ("#6b7280", "#6b7280"),
+    "baustein_eigen": ("#9a3412", "#9a3412"),
 }
 
 # Grundfarben der Bedienelemente (QPalette). Hell: die bisherige Palette aus main.py.

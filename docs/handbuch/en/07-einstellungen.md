@@ -31,15 +31,20 @@ Here you set the pattern the AI follows when it suggests file names.
 - **Template:** ready-made patterns to choose from, e.g. "Invoices & receipts" or "Case files &
   projects". If the pattern is empty ("Default – AI decides on its own"), the AI decides itself
   how to build the name.
-- **Pattern:** placeholders in curly braces with any separators in between, e.g.
-  `{datum}_{kontakt}_{betreff}`. Clicking one of the placeholder buttons below inserts it at the
-  cursor. "All placeholders" explains each one.
+- **Building blocks:** the pattern as a row of coloured blocks. Drag a block to another position
+  with the mouse, × removes it. The separators in between stay where they are when you reorder.
+- **Pattern:** the same as text, placeholders in curly braces with any separators in between,
+  e.g. `{datum}_{kontakt}_{betreff}`. Clicking one of the coloured buttons below inserts the
+  block at the cursor, "+ Custom text" a fixed word. "All placeholders" explains each one.
+  `{datum}` gives `2024-03-12` everywhere, the short form `20240312` is `{datum_kompakt}`.
 - **Preview:** immediately shows an example name built from the pattern. "With current PDF"
   works it out for the PDF that is selected right now.
 - **"Save pattern…"** adds your own pattern to the templates under a name.
-- **When moving to a folder:** if you want, PDFSM extends the name on moving according to a
-  second template, e.g. with your initials and the number of the target folder. The switch
-  "Folder structure in name" next to the name suggestions in the middle column does the same.
+- **When moving to a folder:** if you want, PDFSM adds parts of the target folder to the name on
+  moving. The blocks "Folder numbers" and "Folder path" in the same pattern do that; there is no
+  second template any more. If the pattern has neither, your initials, the number of the target
+  folder and the date are put in front. The switch "Folder structure in name" next to the name
+  suggestions in the middle column does the same.
 
 ## General
 

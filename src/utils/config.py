@@ -128,7 +128,6 @@ class Config:
         "recent_categories": [],
         # Dateiname aus Ordnerstruktur beim Verschieben (Issue #42), Opt-in.
         "folder_naming_enabled": False,
-        "folder_naming_template": "{initialen} {ordnernummern}-{datum}-{text}",
         # LLM-Konfiguration
         "llm": {
             # Gueltige Werte: "none", "claude", "openai", "poe",
@@ -254,8 +253,54 @@ class Config:
                 logger.info(f"Konfiguration: filename_pattern '{pattern}' -> '{migrated}'")
                 changed = True
 
+        if self._merge_name_templates():
+            changed = True
+
         if changed:
             self.save()
+
+    def _merge_name_templates(self) -> bool:
+        """Issue #599: die zwei Namensvorlagen einmalig zu einer zusammenlegen.
+
+        Bis 0.35 gab es neben ``filename_pattern`` eine zweite Vorlage
+        ``folder_naming_template`` ("Beim Verschieben"), in der ``{datum}``
+        JJJJMMTT bedeutete. Der alte Schluessel wird hier aufgeloest und
+        entfernt - ein zweiter Lauf findet ihn nicht mehr und aendert nichts.
+        Was dabei nicht mehr aktive Vorlage ist, bleibt als gespeichertes
+        Muster erhalten.
+        """
+        if "folder_naming_template" not in self._config:
+            return False
+        from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
+        from src.core.folder_naming import merge_legacy_templates
+
+        template = self._config.pop("folder_naming_template") or ""
+        pattern = self._config.get("filename_pattern", "") or ""
+        try:
+            neu, merken = merge_legacy_templates(
+                pattern, str(template), bool(self._config.get("folder_naming_enabled", False))
+            )
+        except Exception as e:  # noqa: BLE001 - lieber nichts aendern als die Config verlieren
+            logger.error(f"Konfiguration: Namensvorlagen nicht zusammengelegt: {e}")
+            self._config["folder_naming_template"] = template
+            return False
+        if neu != pattern.strip():
+            self._config["filename_pattern"] = neu
+            logger.info(f"Konfiguration: Namensvorlage '{pattern}' + '{template}' -> '{neu}'")
+        if merken:
+            gespeichert = self._config.get(CUSTOM_PATTERNS_KEY)
+            gespeichert = list(gespeichert) if isinstance(gespeichert, list) else []
+            for name, muster in merken:
+                if any(isinstance(g, dict) and g.get("pattern") == muster for g in gespeichert):
+                    continue
+                namen = {str(g.get("name") or "").lower() for g in gespeichert if isinstance(g, dict)}
+                frei, nr = name, 2
+                while frei.lower() in namen:
+                    frei, nr = f"{name} {nr}", nr + 1
+                gespeichert.append({"name": frei, "pattern": muster})
+                logger.info(f"Konfiguration: fruehere Vorlage als Muster '{frei}' aufgehoben")
+            self._config[CUSTOM_PATTERNS_KEY] = gespeichert
+        return True
 
     def save(self) -> None:
         """Speichert die Konfiguration in die Datei."""
