@@ -1,10 +1,11 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 15. Dezember 2026 (PDFSM v0.35.0 und `main` 42af3a9; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 15. Dezember 2026 (PDFSM v0.35.0 und `main` bb9b3e5; ORDNA 0.53.2 vom 05.12.2026)**
 
-Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommt #599: eine Namensvorlage statt zwei, mit farbigen Bausteinen.
+Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommen #599 (eine Namensvorlage statt zwei, mit farbigen Bausteinen), #611 (Angaben aus Ordnernamen übernehmen) und #617 (Notiz und Angaben zu XRechnung-XML-Dateien im Suchindex).
 
 Quellen: Produktseite und Änderungsverlauf von ORDNA (zuentec.de/ordna.html, zuentec.de/changelog.html,
+zu Rechnungen auch zuentec.de/rechnungen-digital-archivieren.html (gelesen am 15.12.2026),
 am 12.12.2026 gelesen, am 15.12.2026 auf Neues geprüft), die Vorstellungs-Threads des Entwicklers in Windows-Foren und ein eigener Praxistest
 von ORDNA 0.53.2 am 11.12.2026 auf einem frischen Windows 11 ohne Grafikkarte, mit sechs erfundenen
 Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rechner, keine Messreihe.
@@ -37,7 +38,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 |---|---|---|
 | Vorschau und Bestätigung vor dem Ablegen | ✅ Kachel mit Vorschau, grüner Zielordner-Vorschlag | ❌ legt ab, Berichtigen danach, ohne Vorschau im Dialog |
 | Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
-| Eigene Ordnerstruktur lernen | ✅ | ❌ feste Dokumentarten |
+| Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
 | Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
 | Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
@@ -47,7 +48,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
 | Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
-| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ auf `main` (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ✅ seit 0.45.1; die Produktseite nennt keine lesbare Ansicht |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ auf `main` (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ◐ PDFs mit eingebetteter Rechnung bleiben seit 0.45.1 unverändert; eine reine XRechnung als XML-Datei verarbeitet ORDNA laut eigener Seite nicht |
 | Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
 | Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
 | Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
