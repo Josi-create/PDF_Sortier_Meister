@@ -492,8 +492,8 @@ class ProviderPage(QWizardPage):
             self.hardware_label.setText(
                 tr(
                     "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama "
-                    "Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte "
-                    "werden dabei an ollama.com übertragen)."
+                    "Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte und "
+                    "weitere Angaben werden dabei an ollama.com übertragen)."
                 ).format(reason=rec.reason)
             )
             stil(self.hardware_label, "color: $braun_text;")
@@ -739,8 +739,9 @@ class ApiKeyPage(QWizardPage):
             "ollama_cloud": (
                 tr(
                     "Ollama Cloud führt die Ollama-Modelle auf Servern von ollama.com aus "
-                    "-\nideal für PCs ohne Grafikkarte. Dokumentinhalte werden dabei "
-                    "übertragen.\n1. Öffnen Sie den Link unten und melden Sie sich bei "
+                    "-\nideal für PCs ohne Grafikkarte. Dokumentinhalte und weitere Angaben "
+                    "werden\ndabei übertragen; welche, steht in den Einstellungen unter "
+                    "„Datenschutz“.\n1. Öffnen Sie den Link unten und melden Sie sich bei "
                     "ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n"
                     "3. Fügen Sie ihn unten ein. Standardmodell: "
                     "{OLLAMA_CLOUD_DEFAULT_MODEL}\n   (änderbar unter Extras -> "

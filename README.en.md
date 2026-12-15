@@ -121,9 +121,22 @@ This is a desktop program. Without a configured cloud provider, **nothing** leav
 |---|---|
 | No AI provider (default) | nothing |
 | **Ollama**, LM Studio (local) | nothing — the model runs on your PC |
-| Cloud provider | a **text excerpt** of the PDF (500–5000 characters, default 1500) — only after explicit consent in the settings; the PDF file itself is never uploaded |
+| Cloud provider | contents of your documents and further details (list below the table) — only after explicit consent in the settings; the PDF file itself is never uploaded |
 | Document search, browser interface | nothing — index and interface stay on the computer (`localhost`) |
 | AI assistant via MCP | whatever the assistant requests through the tools goes to its provider |
+
+What a cloud provider receives depends on what you use:
+
+- **Suggestions for name, folder and metadata:** a **text excerpt** of the PDF (500–5000 characters,
+  default 1500), file and folder names, including those of similar documents, names of correspondents,
+  your tags, known flats with their meter or contract number, and your name, name variants, company
+  and email addresses from "Personal data". By default the program preloads the suggestions for all
+  PDFs in the open folder by itself (can be turned off).
+- **Chat:** your questions, the last messages of the conversation, search results with name, location
+  and details such as sender or amount, and the text of the documents the chat reads to answer —
+  including much longer texts than above, and also from Office files and emails in the search index.
+- **AI-assisted splitting:** text excerpts of the pages.
+- **Decipher handwriting with AI:** images of the pages (at most ten), only after asking you.
 
 All data (configuration, learning history, search index, logs) is stored in
 `%APPDATA%\PDF_Sortier_Meister\` (macOS: `~/Library/Application Support/PDF_Sortier_Meister`).

@@ -232,10 +232,23 @@ Das ist ein Desktop-Programm. Ohne konfigurierten Cloud-Anbieter verlässt **nic
 |---|---|
 | Kein KI-Anbieter (Standard) | nichts |
 | **Ollama** (lokal) | nichts — das Modell läuft auf deinem PC |
-| Cloud-Anbieter (Ollama Cloud, OpenRouter, Claude, OpenAI, Poe) | ein **Textauszug** der PDF (einstellbar 500–5000 Zeichen, Standard 1500) — *nur* nach ausdrücklicher Einwilligung in den Einstellungen; die PDF-Datei selbst wird nie hochgeladen |
+| Cloud-Anbieter (Ollama Cloud, OpenRouter, Claude, OpenAI, Poe) | Inhalte deiner Dokumente und weitere Angaben (Liste unter der Tabelle) — *nur* nach ausdrücklicher Einwilligung in den Einstellungen; die PDF-Datei selbst wird nie hochgeladen |
 | Dokumentensuche, Browser-Oberfläche | nichts — Index und Oberfläche bleiben auf dem Rechner (`localhost`) |
 | KI-Assistent per MCP (z. B. Claude) | was der Assistent über die Werkzeuge abfragt (Treffer, gelesener Text, Ordnervorschläge mit Dateinamen ähnlicher Dokumente, Angaben zu Korrespondenten), geht an dessen Anbieter — so, wie du es selbst einrichtest |
 | SQL-Abfragen per MCP (nur wenn „SQL-Abfragen auf der Suchdatenbank erlauben“ an ist) | zusätzlich die Ergebnisse der Abfragen, die der Assistent stellt — bis zu 200 Zeilen aus der Suchdatenbank (Pfade, Metadaten, Text) |
+
+Was ein Cloud-Anbieter bekommt, hängt davon ab, was du nutzt:
+
+- **Vorschläge für Name, Ordner und Metadaten:** ein **Textauszug** der PDF (einstellbar 500–5000
+  Zeichen, Standard 1500), Datei- und Ordnernamen, auch von ähnlichen Dokumenten, Namen von
+  Korrespondenten, deine Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name,
+  Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ab Werk lädt das Programm die
+  Vorschläge für alle PDFs im geöffneten Ordner von selbst vor (abschaltbar).
+- **Chat:** deine Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, Ablageort und
+  Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der Chat dazu liest — auch
+  deutlich längere Texte als oben und auch aus Office-Dateien und Mails im Suchindex.
+- **KI-unterstütztes Trennen:** Textauszüge der Seiten.
+- **Handschrift mit KI entziffern:** Bilder der Seiten (höchstens zehn), nur nach Rückfrage.
 
 Alle Daten (Konfiguration, Lernhistorie, Suchindex, Logs) liegen unter `%APPDATA%\PDF_Sortier_Meister\`.
 Es gibt keine Telemetrie und keinen Auto-Update-Mechanismus.

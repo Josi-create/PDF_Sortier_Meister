@@ -135,6 +135,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Windows Defender beim allerersten Start einzeln prüft. Außerdem steht „gestartet“ nur noch einmal
   im Protokoll (der zweite Eintrag war kein zweiter Start), und das Protokoll nennt zusätzlich, wann
   Qt geladen war.
+- **Einwilligung für Cloud-KI nennt jetzt alles, was gesendet wird:** Das Häkchen in den Einstellungen
+  sprach nur von „Textauszügen“. Tatsächlich gehen je nach Funktion auch Datei- und Ordnernamen,
+  Namen von Korrespondenten, Name, Firma und E-Mail-Adressen aus „Persönliche Daten“ und im Chat
+  längere Texte an den gewählten Anbieter. Das steht jetzt als Liste direkt unter dem Häkchen und in
+  der README (#623). Auch das „Text-Limit“, der Einrichtungs-Assistent und die Rückfrage bei
+  „Korrespondenten aufräumen“ sind genauer. Was gesendet wird, hat sich nicht geändert; eine schon
+  erteilte Einwilligung bleibt gültig, und ohne Häkchen geht weiterhin nichts an einen Cloud-Anbieter.
 
 ## [0.35.0] - 2026-12-08
 
