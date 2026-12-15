@@ -136,6 +136,9 @@ if (ROOT_DIR / "LICENSE").exists():
 datas.append((str(SRC_DIR / "i18n" / "locale"), "src/i18n/locale"))
 # Handbuch (Issue #365): src/gui/handbuch.py sucht es unter docs/handbuch neben src
 datas.append((str(ROOT_DIR / "docs" / "handbuch"), "docs/handbuch"))
+# KoSIT-Visualisierung der XRechnung (Issue #606, Apache-2.0 samt LICENSE):
+# src/core/xrechnung_ansicht.py liest die XSLT-Dateien neben dem Modul
+datas.append((str(SRC_DIR / "core" / "kosit_visualisierung"), "src/core/kosit_visualisierung"))
 # Vorschaubild des Musikvideos im Über-Fenster (Issue #386): main_window.py liest es neben dem Modul
 datas.append((str(SRC_DIR / "gui" / "bilder"), "src/gui/bilder"))
 # Gebuendelte Tesseract-Laufzeit (vorher scripts/prepare_tesseract.py bzw.
@@ -167,6 +170,17 @@ hiddenimports = [
     # HEIC-Handyfotos (Issue #205); der Hook von pyinstaller-hooks-contrib holt die Bibliotheken
     "pillow_heif",
 ]
+
+# SaxonC-HE fuer die Ansicht reiner XRechnung-XML-Dateien (Issue #606). Steht in
+# requirements.txt; fehlt es beim Bauen trotzdem, entsteht ein Build ohne diese
+# Ansicht (das Programm meldet das dann beim Anklicken einer XRechnung).
+# Nur nachsehen, nicht laden: SaxonC haengt an dem Thread, der es benutzt.
+import importlib.util
+SAXON_DA = importlib.util.find_spec("saxonche") is not None
+if SAXON_DA:
+    hiddenimports.append("saxonche")
+else:
+    print("HINWEIS: saxonche fehlt - Build ohne Ansicht fuer XRechnung-XML (pip install saxonche).")
 
 # Optionale LLM-Pakete nur einbinden, falls installiert
 for _mod in ("anthropic", "openai"):
@@ -222,6 +236,9 @@ dienst_hiddenimports = [
     "numpy",
     # Browser-Oberflaeche (optionales Extra suche-web), nur wenn installiert
 ]
+if SAXON_DA:
+    # pdfsm-dienst xrechnung (Ansicht einer XRechnung als PDF, auch fuer den Rauchtest des Builds)
+    dienst_hiddenimports.append("saxonche")
 for _mod in ("flask", "waitress"):
     try:
         __import__(_mod)
@@ -273,6 +290,13 @@ if IS_WIN:
     a_dienst.binaries[:], _geaendert_dienst = binaries_umbiegen(a_dienst.binaries, _ssl_ordner)
     for _name, _alt in sorted(set(_geaendert + _geaendert_dienst)):
         print(f"HINWEIS: {_name} aus {_ssl_ordner} statt {_alt}.")
+
+# SaxonC (Issue #606) bringt eine rund 100 MB grosse Bibliothek mit eigener
+# Laufzeit mit. UPX laesst sie unberuehrt: gepackt startet sie langsamer oder gar nicht.
+SAXON_BIBLIOTHEKEN = sorted({
+    Path(_eintrag[0]).name for _eintrag in [*a.binaries, *a_dienst.binaries]
+    if "saxon" in Path(_eintrag[0]).name.lower()
+})
 
 # ---------------------------------------------------------------------------
 # Nativer Splash: wird vom Bootloader angezeigt, bevor Python startet.
@@ -394,7 +418,7 @@ if splash is not None:
         *dienst_toc,            # pdfsm-dienst(w) teilen sich _internal mit der Oberflaeche
         strip=False,
         upx=True,
-        upx_exclude=[],
+        upx_exclude=SAXON_BIBLIOTHEKEN,
         name="PDF_Sortier_Meister",
     )
 else:
@@ -413,7 +437,7 @@ else:
         *dienst_toc,
         strip=False,
         upx=IS_WIN,
-        upx_exclude=[],
+        upx_exclude=SAXON_BIBLIOTHEKEN,
         name="PDF_Sortier_Meister",
     )
 

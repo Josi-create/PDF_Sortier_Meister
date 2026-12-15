@@ -158,6 +158,7 @@ msgid "Die PDF ist eine E-Rechnung (ZUGFeRD/Factur-X) und bleibt unverändert: D
 msgstr "The PDF is an e-invoice (ZUGFeRD/Factur-X) and stays unchanged: the invoice data is embedded in the file as XML and would be lost when editing, rotating, merging or splitting. E-invoices must be kept exactly as they were received."
 
 #: src/core/erechnung.py
+#: src/core/xrechnung_ansicht.py
 #: src/gui/pdf_thumbnail.py
 msgid "E-Rechnung"
 msgstr "E-invoice"
@@ -278,6 +279,70 @@ msgstr "Office initials first (JK 2024-03-12-Subject)"
 #: src/core/filename_placeholders.py
 msgid "Eigenes Muster"
 msgstr "Custom pattern"
+
+#: src/core/filename_placeholders.py
+#: src/gui/detail_panel.py
+#: src/gui/korrespondenten_view.py
+#: src/gui/rename_dialog.py
+msgid "Datum"
+msgstr "Date"
+
+#: src/core/filename_placeholders.py
+msgid "Datum kompakt"
+msgstr "Date, compact"
+
+#: src/core/filename_placeholders.py
+msgid "Jahr"
+msgstr "Year"
+
+#: src/core/filename_placeholders.py
+msgid "Dokumentart"
+msgstr "Document type"
+
+#: src/core/filename_placeholders.py
+#: src/gui/detail_panel.py
+#: src/gui/rename_dialog.py
+msgid "Korrespondent"
+msgstr "Correspondent"
+
+#: src/core/filename_placeholders.py
+msgid "Betreff"
+msgstr "Subject"
+
+#: src/core/filename_placeholders.py
+msgid "Initialen"
+msgstr "Initials"
+
+#: src/core/filename_placeholders.py
+msgid "Projekt"
+msgstr "Project"
+
+#: src/core/filename_placeholders.py
+msgid "Aktenzeichen"
+msgstr "Reference number"
+
+#: src/core/filename_placeholders.py
+#: src/gui/detail_panel.py
+#: src/gui/einheiten_dialog.py
+msgid "Einheit"
+msgstr "Unit"
+
+#: src/core/filename_placeholders.py
+#: src/gui/rename_dialog.py
+msgid "Betrag"
+msgstr "Amount"
+
+#: src/core/filename_placeholders.py
+msgid "Ordnernummern"
+msgstr "Folder numbers"
+
+#: src/core/filename_placeholders.py
+msgid "Ordnerpfad"
+msgstr "Folder path"
+
+#: src/core/filename_placeholders.py
+msgid "Freier Name"
+msgstr "Free name"
 
 #: src/core/fristen.py
 #: src/gui/detail_panel.py
@@ -451,6 +516,10 @@ msgstr "The text file is empty."
 #: src/core/office_convert.py
 msgid "Textdateien werden als normales PDF erstellt (kein PDF/A)."
 msgstr "Text files are created as a regular PDF (no PDF/A)."
+
+#: src/core/office_convert.py
+msgid "Die Ansicht einer XRechnung wird als normales PDF erstellt (kein PDF/A)."
+msgstr "The view of an XRechnung is created as a normal PDF (not PDF/A)."
 
 #: src/core/office_convert.py
 msgid "Datei nicht gefunden: {quelle}"
@@ -866,6 +935,62 @@ msgstr "PRO supporter since {datum}"
 msgid "Unterstützer seit {datum}"
 msgstr "Supporter since {datum}"
 
+#: src/core/xrechnung_ansicht.py
+msgid "{name} (Ansicht).pdf"
+msgstr "{name} (view).pdf"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Für die lesbare Ansicht einer XRechnung fehlt der Baustein \"saxonche\" (SaxonC-HE). Die Rechnung lässt sich trotzdem umbenennen und ablegen; die XML-Datei bleibt unverändert.\nWer das Programm aus dem Quelltext startet: python -m pip install -r requirements.txt"
+msgstr "The \"saxonche\" component (SaxonC-HE) needed for the readable view of an XRechnung is missing. You can still rename and file the invoice; the XML file stays unchanged.\nIf you run the program from source: python -m pip install -r requirements.txt"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XML-Datei lässt sich nicht lesen: {name}"
+msgstr "The XML file cannot be read: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XML-Datei ist keine XRechnung (weder UBL noch CII): {name}"
+msgstr "The XML file is not an XRechnung (neither UBL nor CII): {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die Ansicht der XRechnung ließ sich nicht erzeugen: {name}"
+msgstr "The view of the XRechnung could not be created: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Die XRechnung enthält keine lesbaren Angaben: {name}"
+msgstr "The XRechnung contains no readable data: {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Ansicht der E-Rechnung {name}"
+msgstr "View of the e-invoice {name}"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Diese Ansicht hat PDF Sortier Meister mit der KoSIT-Visualisierung aus der XML-Datei erzeugt (XRechnung, Schreibweise {art}). Sie dient nur zum Lesen. Maßgeblich ist allein die XML-Datei: Sie muss unverändert aufbewahrt und so auch an den Steuerberater weitergegeben werden."
+msgstr "PDF Sortmeister created this view from the XML file with the KoSIT visualization (XRechnung, syntax {art}). It is for reading only. Only the XML file is legally relevant: it must be kept unchanged and passed on to your tax advisor as it is."
+
+#: src/core/xrechnung_ansicht.py
+msgid "Rechnungsdatum"
+msgstr "Invoice date"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Verkäufer"
+msgstr "Seller"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Käufer"
+msgstr "Buyer"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Netto"
+msgstr "Net"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Umsatzsteuer"
+msgstr "VAT"
+
+#: src/core/xrechnung_ansicht.py
+msgid "Brutto"
+msgstr "Gross"
+
 #: src/gui/bild_aktionen.py
 msgid "'{name}' wurde in {anzahl} Dateien getrennt.\n\nOriginal in den Papierkorb verschieben?"
 msgstr "'{name}' was split into {anzahl} files.\n\nMove the original to the Recycle Bin?"
@@ -1268,8 +1393,8 @@ msgid "Ordnerstruktur im Namen"
 msgstr "Folder structure in name"
 
 #: src/gui/detail_panel.py
-msgid "Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\naufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\nWirkt sofort, auch für den nächsten Verschiebe-Vorgang."
-msgstr "When moving, include the numbers/names of the target folder in the file name\n(template under Settings > File names > When moving).\nTakes effect immediately, also for the next move."
+msgid "Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\naufnehmen (Ordner-Bausteine im Muster unter Einstellungen > Dateinamen;\nohne solche Bausteine: Initialen und Ordnernummern voran).\nWirkt sofort, auch für den nächsten Verschiebe-Vorgang."
+msgstr "When moving, include the numbers/names of the target folder in the file name\n(folder building blocks in the pattern under Settings > File names;\nwithout such blocks: initials and folder numbers in front).\nTakes effect immediately, also for the next move."
 
 #: src/gui/detail_panel.py
 msgid "Muster bearbeiten…"
@@ -1298,12 +1423,6 @@ msgid "Metadaten (werden am Dokument notiert)"
 msgstr "Metadata (kept with the document)"
 
 #: src/gui/detail_panel.py
-#: src/gui/korrespondenten_view.py
-#: src/gui/rename_dialog.py
-msgid "Datum"
-msgstr "Date"
-
-#: src/gui/detail_panel.py
 #: src/gui/feld_fuer_alle.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
@@ -1317,11 +1436,6 @@ msgstr "Tax year"
 #: src/gui/steuerauswertung_dialog.py
 msgid "Kategorie"
 msgstr "Category"
-
-#: src/gui/detail_panel.py
-#: src/gui/rename_dialog.py
-msgid "Korrespondent"
-msgstr "Correspondent"
 
 #: src/gui/detail_panel.py
 msgid "Betrag Netto"
@@ -1340,11 +1454,6 @@ msgstr "Currency"
 #: src/gui/rename_dialog.py
 msgid "MwSt-Satz"
 msgstr "VAT rate"
-
-#: src/gui/detail_panel.py
-#: src/gui/einheiten_dialog.py
-msgid "Einheit"
-msgstr "Unit"
 
 #: src/gui/detail_panel.py
 msgid "Absetzbar"
@@ -1568,6 +1677,10 @@ msgstr "Creating preview …"
 #: src/gui/detail_panel.py
 msgid "Metadaten (am Dokument notiert, dort gelesen)"
 msgstr "Metadata (kept with the document, read back)"
+
+#: src/gui/detail_panel.py
+msgid "E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt unverändert; die Vorschau zeigt nur eine lesbare Ansicht."
+msgstr "E-invoice{nummer}: The details come from the XML file. It is the original and stays unchanged; the preview only shows a readable view."
 
 #: src/gui/detail_panel.py
 msgid "E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt unverändert; was Sie speichern, steht nur im Suchindex."
@@ -2327,6 +2440,7 @@ msgid "Anzeigename (leer = Ordnername):"
 msgstr "Display name (empty = folder name):"
 
 #: src/gui/favoriten_leiste.py
+#: src/gui/namens_bausteine.py
 #: src/gui/settings_dialog.py
 msgid "Entfernen"
 msgstr "Remove"
@@ -5110,6 +5224,31 @@ msgstr "OK"
 msgid "Musikvideo „Sort It, Meister“ bei YouTube ansehen"
 msgstr "Watch the music video “Sort It, Meister” on YouTube"
 
+#: src/gui/namens_bausteine.py
+msgid "{platzhalter}\nEigener Platzhalter – die KI füllt ihn nach der Bezeichnung."
+msgstr "{platzhalter}\nCustom placeholder – the AI fills it according to its name."
+
+#: src/gui/namens_bausteine.py
+msgid "{platzhalter} – {label}\nBeispiel: {example}"
+msgstr "{platzhalter} – {label}\nExample: {example}"
+
+#: src/gui/namens_bausteine.py
+msgid "Baustein entfernen"
+msgstr "Remove building block"
+
+#: src/gui/namens_bausteine.py
+msgid "Trennzeichen"
+msgstr "Separator"
+
+#: src/gui/namens_bausteine.py
+#: src/gui/settings_dialog.py
+msgid "Eigener Text"
+msgstr "Custom text"
+
+#: src/gui/namens_bausteine.py
+msgid "Noch leer – unten einen Baustein anklicken."
+msgstr "Still empty – click a building block below."
+
 #: src/gui/nicht_lesbar.py
 msgid "Es wurde nichts verändert."
 msgstr "Nothing was changed."
@@ -5267,6 +5406,10 @@ msgid "Textdatei. Anklicken wählt sie aus (Strg/Umschalt für Mehrfachauswahl).
 msgstr "Text file. Clicking selects it (Ctrl/Shift for multiple selection).\nDragging moves it to a target folder.\nDouble-click opens it in the default program.\nRight-click: convert to PDF (the original file is kept)."
 
 #: src/gui/office_thumbnail.py
+msgid "E-Rechnung (XRechnung, XML-Datei). Anklicken zeigt eine lesbare Ansicht und wählt sie aus.\nZiehen verschiebt sie per Drag & Drop in einen Zielordner.\nDie XML-Datei ist das Original und bleibt unverändert.\nRechtsklick: Ansicht als PDF speichern (zum Lesen; die XML-Datei bleibt erhalten)."
+msgstr "E-invoice (XRechnung, XML file). Click to see a readable view and select it.\nDrag it onto a target folder to move it.\nThe XML file is the original and stays unchanged.\nRight-click: Save view as PDF (for reading; the XML file is kept)."
+
+#: src/gui/office_thumbnail.py
 msgid "Bild"
 msgstr "Image"
 
@@ -5277,6 +5420,10 @@ msgstr "OpenDocument text"
 #: src/gui/office_thumbnail.py
 msgid "Textdatei"
 msgstr "Text file"
+
+#: src/gui/office_thumbnail.py
+msgid "E-Rechnung (XRechnung)"
+msgstr "E-invoice (XRechnung)"
 
 #: src/gui/office_thumbnail.py
 msgid "Word-Dokument"
@@ -5387,6 +5534,14 @@ msgstr "Convert to PDF/A ({anzahl} files)"
 #: src/gui/office_thumbnail.py
 msgid "Wie oben, als archivfähiges PDF/A"
 msgstr "As above, as archivable PDF/A"
+
+#: src/gui/office_thumbnail.py
+msgid "Ansicht als PDF speichern"
+msgstr "Save view as PDF"
+
+#: src/gui/office_thumbnail.py
+msgid "Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."
+msgstr "Creates a PDF for reading next to the invoice. The XML file is and remains the original."
 
 #: src/gui/office_thumbnail.py
 msgid "Erzeugt ein PDF neben der Datei; das Original bleibt erhalten"
@@ -6120,10 +6275,6 @@ msgstr "New file name"
 #: src/gui/rename_dialog.py
 msgid "Die .pdf Endung wird automatisch hinzugefügt"
 msgstr "The .pdf extension is added automatically"
-
-#: src/gui/rename_dialog.py
-msgid "Betrag"
-msgstr "Amount"
 
 #: src/gui/rename_dialog.py
 msgid "LLM erneut aufrufen um Metadaten zu extrahieren"
@@ -7195,6 +7346,14 @@ msgid "Vorlage:"
 msgstr "Template:"
 
 #: src/gui/settings_dialog.py
+msgid "Das Muster als Bausteine: mit der Maus an eine andere Stelle ziehen,\nmit × entfernen. Neue Bausteine fügen die farbigen Knöpfe unten ein."
+msgstr "The pattern as building blocks: drag one to another position with the mouse,\nremove it with ×. The coloured buttons below add new blocks."
+
+#: src/gui/settings_dialog.py
+msgid "Bausteine:"
+msgstr "Building blocks:"
+
+#: src/gui/settings_dialog.py
 msgid "leer = KI entscheidet selbst"
 msgstr "empty = the AI decides"
 
@@ -7205,10 +7364,6 @@ msgstr "Placeholders in curly braces, with any separators in between.\nClicking 
 #: src/gui/settings_dialog.py
 msgid "Muster:"
 msgstr "Pattern:"
-
-#: src/gui/settings_dialog.py
-msgid "{label}\nBeispiel: {example}"
-msgstr "{label}\nExample: {example}"
 
 #: src/gui/settings_dialog.py
 msgid "Alle Platzhalter"
@@ -7229,6 +7384,14 @@ msgstr "Insert an underscore"
 #: src/gui/settings_dialog.py
 msgid "Bindestrich einfügen"
 msgstr "Insert a hyphen"
+
+#: src/gui/settings_dialog.py
+msgid "+ Eigener Text"
+msgstr "+ Custom text"
+
+#: src/gui/settings_dialog.py
+msgid "Ein festes Wort einfügen, das in jedem Namen steht (z. B. „Akte“)."
+msgstr "Insert a fixed word that appears in every name (e.g. “File”)."
 
 #: src/gui/settings_dialog.py
 msgid "⌫ Zurücknehmen"
@@ -7263,20 +7426,20 @@ msgid "Die Datei bekommt genau den Namen aus dem Feld „Neuer Dateiname“\n(KI
 msgstr "The file gets exactly the name from the “New file name” field\n(AI suggestion or your change)."
 
 #: src/gui/settings_dialog.py
-msgid "Nach Vorlage ergänzen (z. B. Initialen und Ordnernummer voranstellen)"
-msgstr "Extend according to template (e.g. put initials and folder number first)"
+msgid "Ordner-Bausteine ergänzen (z. B. Initialen und Ordnernummer voranstellen)"
+msgstr "Add folder building blocks (e.g. put initials and folder number in front)"
 
 #: src/gui/settings_dialog.py
-msgid "Der Name aus dem Feld „Neuer Dateiname“ wird nach der Vorlage unten\nergänzt ({text} steht für diesen Namen). Gleiche Einstellung wie\nder Schalter „Ordnerstruktur im Namen“ über den Vorschlägen."
-msgstr "The name from the “New file name” field is extended according to the template below\n({text} stands for this name). Same setting as\nthe “Folder structure in name” switch above the suggestions."
-
-#: src/gui/settings_dialog.py
-msgid "Platzhalter: {initialen}, {ordnernummern} (Nummernkette aus dem Zielordner-Namen, z.B. 069-03-05), {ordnerpfad} (Ordnernamen mit - verbunden), {datum} (JJJJMMTT), {datum_iso} (JJJJ-MM-TT), {text} (Name aus dem Feld „Neuer Dateiname“ ohne Datum)"
-msgstr "Placeholders: {initialen}, {ordnernummern} (chain of numbers from the target folder name, e.g. 069-03-05), {ordnerpfad} (folder names joined with -), {datum} (YYYYMMDD), {datum_iso} (YYYY-MM-DD), {text} (name from the “New file name” field without the date)"
+msgid "Beim Ablegen kommen die Ordner-Bausteine des Musters oben dazu\n(Ordnernummern, Ordnerpfad). Enthält das Muster keinen davon, werden\nInitialen, Ordnernummern und Datum vorangestellt. Gleiche Einstellung\nwie der Schalter „Ordnerstruktur im Namen“ über den Vorschlägen."
+msgstr "When filing, the folder building blocks of the pattern above are added\n(folder numbers, folder path). If the pattern contains none of them,\ninitials, folder numbers and date are put in front. Same setting\nas the switch “Folder structure in name” above the suggestions."
 
 #: src/gui/settings_dialog.py
 msgid "Ergebnis:"
 msgstr "Result:"
+
+#: src/gui/settings_dialog.py
+msgid "Das Muster enthält Ordner-Bausteine. Sie wirken nur mit „Ordner-Bausteine ergänzen“."
+msgstr "The pattern contains folder building blocks. They only take effect with “Add folder building blocks”."
 
 #: src/gui/settings_dialog.py
 msgid "Beispiel für den Zielordner „{PREVIEW_FOLDER}“. Ihre Initialen stellen Sie unter „Persönliche Daten“ ein."
@@ -7293,6 +7456,10 @@ msgstr "Name for this pattern:"
 #: src/gui/settings_dialog.py
 msgid "„{name}“ ist eine eingebaute Vorlage - bitte einen anderen Namen wählen."
 msgstr "“{name}” is a built-in template - please choose a different name."
+
+#: src/gui/settings_dialog.py
+msgid "Text, der in jedem Dateinamen stehen soll:"
+msgstr "Text that should appear in every file name:"
 
 #: src/gui/settings_dialog.py
 msgid "{derived} (aus dem Namen)"
@@ -10532,6 +10699,18 @@ msgid "nur die Textebene schreiben (Stufe aus den Einstellungen)"
 msgstr "only write the text layer (level from the settings)"
 
 #: src/search/dienst.py
+msgid "lesbare Ansicht einer XRechnung (XML-Datei) als PDF schreiben"
+msgstr "write a readable view of an XRechnung (XML file) as PDF"
+
+#: src/search/dienst.py
+msgid "die XRechnung (.xml, UBL oder CII); sie bleibt unverändert"
+msgstr "the XRechnung (.xml, UBL or CII); it stays unchanged"
+
+#: src/search/dienst.py
+msgid "PDF-Datei; ohne Angabe „Name (Ansicht).pdf“ neben der Rechnung"
+msgstr "PDF file; default: “Name (view).pdf” next to the invoice"
+
+#: src/search/dienst.py
 msgid "Hintergrundindexierung und Web-Oberfläche bei Anmeldung (Aufgabenplanung bzw. LaunchAgent)"
 msgstr "background indexing and web interface at sign-in (Task Scheduler or LaunchAgent)"
 
@@ -10546,6 +10725,10 @@ msgstr "remove everything (e.g. when uninstalling)"
 #: src/search/dienst.py
 msgid "eingerichtete Einträge anzeigen"
 msgstr "show the entries that are set up"
+
+#: src/search/dienst.py
+msgid "Die Datei ist keine XRechnung (.xml mit UBL oder CII): {datei}"
+msgstr "The file is not an XRechnung (.xml with UBL or CII): {datei}"
 
 #: src/search/dienst.py
 msgid "Stufe in den Einstellungen: {textebene}"

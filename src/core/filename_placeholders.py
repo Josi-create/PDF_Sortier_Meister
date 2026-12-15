@@ -71,8 +71,32 @@ PLACEHOLDERS: list[Placeholder] = [
     ),
 ]
 
-PLACEHOLDER_BY_KEY: dict[str, Placeholder] = {p.key: p for p in PLACEHOLDERS}
-EXAMPLE_VALUES: dict[str, str] = {p.key: p.example for p in PLACEHOLDERS}
+# Bausteine, die erst beim Ablegen in einen Ordner einen Wert bekommen (Issue #599:
+# frueher eine eigene zweite Vorlage "Beim Verschieben"). Die KI bekommt sie nie zu
+# sehen (siehe ai_pattern); vor dem Ablegen fallen sie samt Trennzeichen weg.
+FOLDER_PLACEHOLDERS: list[Placeholder] = [
+    Placeholder(
+        "ordnernummern", "Nummern aus dem Namen des Zielordners (kommt beim Ablegen dazu)",
+        "069-03-05", "",
+    ),
+    Placeholder(
+        "ordnerpfad", "Ordnernamen des Zielordners, mit - verbunden (kommt beim Ablegen dazu)",
+        "Behoerden-Arbeitsamt", "",
+    ),
+]
+# {text}: der Name, wie ihn die KI ohne Muster vorschlaegt oder wie er im Feld
+# "Neuer Dateiname" steht. Ein Muster mit {text} ist fuer die KI "kein Muster".
+TEXT_PLACEHOLDER = Placeholder(
+    "text", "Name, wie ihn die KI frei vorschlägt oder Sie ihn eingeben",
+    "Arbeitsuchendmeldung", "",
+)
+FOLDER_KEYS: frozenset[str] = frozenset(p.key for p in FOLDER_PLACEHOLDERS)
+TEXT_KEY = TEXT_PLACEHOLDER.key
+# Alle Bausteine der einen Namensvorlage, in der Reihenfolge der Knoepfe
+ALL_PLACEHOLDERS: list[Placeholder] = PLACEHOLDERS + FOLDER_PLACEHOLDERS + [TEXT_PLACEHOLDER]
+
+PLACEHOLDER_BY_KEY: dict[str, Placeholder] = {p.key: p for p in ALL_PLACEHOLDERS}
+EXAMPLE_VALUES: dict[str, str] = {p.key: p.example for p in ALL_PLACEHOLDERS}
 
 # Vorlagen fuer die Combo. Muster None = "Eigenes" (Feld frei editierbar).
 PRESET_STANDARD = "Standard – KI entscheidet selbst"
@@ -159,6 +183,90 @@ _LEGACY_TOKENS: list[tuple[str, str]] = [
 ]
 
 
+def placeholder_name(key: str) -> str:
+    """Kurzer Klartext-Name eines Bausteins fuer die farbigen Knoepfe (Issue #599).
+
+    Eigene Platzhalter (``{lieferant}``) heissen wie ihr Schluessel.
+    """
+    namen = {
+        "datum": tr("Datum"),
+        "datum_kompakt": tr("Datum kompakt"),
+        "jahr": tr("Jahr"),
+        "kategorie": tr("Dokumentart"),
+        "kontakt": tr("Korrespondent"),
+        "betreff": tr("Betreff"),
+        "initialen": tr("Initialen"),
+        "projekt": tr("Projekt"),
+        "aktenzeichen": tr("Aktenzeichen"),
+        "einheit": tr("Einheit"),
+        "betrag": tr("Betrag"),
+        "ordnernummern": tr("Ordnernummern"),
+        "ordnerpfad": tr("Ordnerpfad"),
+        "text": tr("Freier Name"),
+    }
+    key = (key or "").strip().lower()
+    return namen.get(key) or key.capitalize()
+
+
+def split_pattern(pattern: str) -> list[tuple[str, str]]:
+    """Zerlegt ein Muster in ``("text", Zeichen)`` und ``("key", Schluessel)``.
+
+    Leere Textstuecke fallen weg; ``join_pattern`` setzt die Liste wieder zusammen.
+    """
+    teile: list[tuple[str, str]] = []
+    for i, part in enumerate(_PLACEHOLDER_RE.split(pattern or "")):
+        if i % 2 == 1:
+            teile.append(("key", part.strip().lower()))
+        elif part:
+            teile.append(("text", part))
+    return teile
+
+
+def join_pattern(teile) -> str:
+    return "".join("{" + wert + "}" if art == "key" else wert for art, wert in teile)
+
+
+def without_keys(pattern: str, keys) -> str:
+    """Nimmt Platzhalter samt einem angrenzenden Trennzeichen aus dem Muster.
+
+    Das Trennzeichen dahinter faellt mit weg, am Ende das davor:
+    ``{initialen} {ordnernummern}-{datum}`` -> ``{initialen} {datum}``,
+    ``{datum}_{betreff}_{ordnerpfad}`` -> ``{datum}_{betreff}``.
+    """
+    teile = split_pattern(pattern)
+    out: list[tuple[str, str]] = []
+    i = 0
+    while i < len(teile):
+        art, wert = teile[i]
+        if art != "key" or wert not in keys:
+            out.append((art, wert))
+            i += 1
+            continue
+        danach = teile[i + 1] if i + 1 < len(teile) else None
+        if danach is not None and danach[0] == "text" and not _has_word_chars(danach[1]):
+            i += 2  # Platzhalter und das Trennzeichen dahinter
+            continue
+        if out and out[-1][0] == "text" and not _has_word_chars(out[-1][1]):
+            out.pop()
+        i += 1
+    return join_pattern(out).strip()
+
+
+def ai_pattern(pattern: str) -> str:
+    """Der Teil der Namensvorlage, den die KI als Muster bekommt (Issue #599).
+
+    Ordner-Bausteine kennt erst das Ablegen, sie fallen heraus. Enthaelt die
+    Vorlage ``{text}`` (freier Name), entscheidet die KI wie ohne Muster: ``""``.
+    """
+    pattern = (pattern or "").strip()
+    keys = find_placeholders(pattern)
+    if TEXT_KEY in keys:
+        return ""
+    if not FOLDER_KEYS.intersection(keys):
+        return pattern
+    return without_keys(pattern, FOLDER_KEYS)
+
+
 def find_placeholders(pattern: str) -> list[str]:
     """Alle ``{...}``-Schluessel im Muster, in Reihenfolge, ohne Duplikate."""
     seen: list[str] = []
@@ -229,6 +337,8 @@ def _with_derived_dates(values: dict[str, str]) -> dict[str, str]:
     if iso:
         merged.setdefault("datum_kompakt", iso.replace("-", ""))
         merged.setdefault("jahr", iso[:4])
+        # alter Name aus der frueheren Verschiebe-Vorlage (bis #599)
+        merged.setdefault("datum_iso", iso)
     return merged
 
 
@@ -349,7 +459,11 @@ def pattern_choices(config_pattern: str, custom_patterns=None) -> list[tuple[str
         if pattern is None:
             continue
         choices.append((name, pattern))
+    # Ordner-Bausteine fallen vor dem Ablegen weg; eine Vorlage mit {text}
+    # (freier Name) ergibt keinen eigenen Vorschlag (Issue #599)
+    config_pattern = ai_pattern(config_pattern)
     for name, pattern in custom_patterns or []:
+        pattern = ai_pattern(pattern)
         if pattern and all(p != pattern for _n, p in choices):
             choices.append((name, pattern))
     if config_pattern and all(p != config_pattern for _n, p in choices):
@@ -358,8 +472,12 @@ def pattern_choices(config_pattern: str, custom_patterns=None) -> list[tuple[str
 
 
 def describe_for_prompt(pattern: str, initials: str = "") -> str:
-    """Erklaert das Muster fuer den KI-Prompt (Platzhalterliste + Beispiel)."""
-    pattern = (pattern or "").strip()
+    """Erklaert das Muster fuer den KI-Prompt (Platzhalterliste + Beispiel).
+
+    Ordner-Bausteine gehen nie an die KI, und eine Vorlage mit ``{text}`` gilt
+    fuer sie als "kein Muster" (Issue #599, siehe :func:`ai_pattern`).
+    """
+    pattern = ai_pattern(pattern)
     if not pattern:
         return ""
     keys = find_placeholders(pattern)
@@ -397,7 +515,7 @@ def legend_html() -> str:
     rows = "".join(
         f"<tr><td><code>{{{p.key}}}</code></td><td>{p.label}</td>"
         f"<td style='color:#666'>{p.example}</td></tr>"
-        for p in PLACEHOLDERS
+        for p in ALL_PLACEHOLDERS
     )
     return (
         "<table cellspacing='0' cellpadding='3'>"

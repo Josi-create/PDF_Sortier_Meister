@@ -413,7 +413,19 @@ def _pruefen(d: Rechnungsdaten, positionen, gruppen, nachlass, zuschlag) -> None
 
 
 def daten_der_datei(pfad: Path | str) -> Optional[Rechnungsdaten]:
-    """Rechnungsdaten der eingebetteten Rechnung von ``pfad``; None ohne E-Rechnung oder bei kaputtem XML."""
+    """Rechnungsdaten der eingebetteten Rechnung von ``pfad``; None ohne E-Rechnung oder bei kaputtem XML.
+
+    Ist ``pfad`` selbst eine reine XRechnung (.xml, zweiter Teil von #606), kommen die Daten aus ihr.
+    """
+    if Path(pfad).suffix.lower() == ".xml":
+        from src.core.xrechnung_ansicht import ist_xrechnung_datei
+
+        if not ist_xrechnung_datei(pfad):
+            return None
+        try:
+            return rechnungsdaten(Path(pfad).read_bytes())
+        except OSError:
+            return None
     if not ist_erechnung(pfad):
         return None
     xml = rechnung_xml(pfad)
@@ -450,6 +462,21 @@ def _index_eintrag(pfad: Path) -> Optional[dict]:
         return get_database().suchindex.dokument_nach_pfad(str(pfad))
     except Exception:  # noqa: BLE001 - ohne Suchindex nur die Rechnung selbst
         return None
+
+
+def keywords_stand(pfad: Path | str) -> Optional[str]:
+    """Stichwoerter und Schlagwoerter einer E-Rechnung, wie sie gelten (Issue #613).
+
+    Die Datei bleibt unveraendert, also steht der Stand im Suchindex; ohne
+    Eintrag dort gilt ``pdf:Keywords`` der Datei.
+    """
+    from src.core.pdf_metadata import read_metadata
+
+    eintrag = _index_eintrag(Path(pfad))
+    if eintrag is not None:
+        return eintrag.get("schlagwoerter") or None
+    meta = read_metadata(Path(pfad))
+    return meta.keywords if meta else None
 
 
 def metadaten_lesen(pfad: Path | str, index_eintrag=_index_eintrag):

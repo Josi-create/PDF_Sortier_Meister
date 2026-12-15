@@ -62,6 +62,14 @@ def office_text(pfad: str, fmt: str) -> dict:
             if not t:
                 erg["status"] = "leer"
             return erg
+        if fmt == "xml":  # reine XRechnung (Issue #606): die wichtigsten Angaben der Rechnung
+            from src.core.xrechnung_ansicht import rechnungstext
+
+            t = _knapp(rechnungstext(pfad))
+            erg["seiten"] = [(1, "text", t)]
+            if not t:
+                erg["status"] = "leer"
+            return erg
         with open(pfad, "rb") as f:
             kopf = f.read(4)
         if fmt in ("doc", "xls"):

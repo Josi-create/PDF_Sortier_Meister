@@ -99,6 +99,77 @@ def test_feld_fuer_alle_laesst_erechnung_unveraendert(rechnung, feld):
     assert _summe(rechnung) == vorher
 
 
+class _Index:
+    """Stellt den Suchindex nach (Issue #613): nimmt ``index_felder`` an wie ``set_document_metadata``."""
+
+    def __init__(self, monkeypatch, **werte):
+        self.eintrag = {"metadaten_quelle": "pdfsm", **werte}
+        monkeypatch.setattr(erechnung, "_index_eintrag", lambda pfad: dict(self.eintrag))
+
+    def melden(self, index_felder: dict) -> None:
+        for spalte in index_felder.get("_leeren") or ():
+            self.eintrag[spalte] = None
+        self.eintrag.update({k: v for k, v in index_felder.items() if k != "_leeren"})
+
+
+@pytest.mark.parametrize("feld, spalte, vorher, neu", [
+    ("steuerjahr", "steuerjahr", "2024", "2026"),
+    ("kategorie", "kategorie", "Handwerker", "Steuer"),
+    ("standort", "standort", "Ordner 3", "Ordner 7, Keller"),
+])
+def test_feld_fuer_alle_erechnung_strg_z_holt_den_wert_aus_dem_index_zurueck(
+        rechnung, monkeypatch, feld, spalte, vorher, neu):
+    """#613: Der Wert von vorher steht bei E-Rechnungen nur im Suchindex."""
+    from src.core import feld_fuer_alle as kern
+
+    index = _Index(monkeypatch, **{spalte: vorher})
+    summe = _summe(rechnung)
+    erg = kern.setzen(rechnung, feld, neu)
+    assert (erg.status, erg.alt, erg.index_felder) == ("gesetzt", vorher, {spalte: neu})
+    index.melden(erg.index_felder)
+    assert kern.setzen(rechnung, feld, neu).status == "unveraendert"
+    zurueck = kern.zuruecksetzen(rechnung, feld, erg.alt)
+    assert (zurueck.status, zurueck.index_felder) == ("gesetzt", {spalte: vorher})
+    assert _summe(rechnung) == summe
+
+
+def test_feld_fuer_alle_erechnung_schlagwort_kommt_dazu_und_geht_wieder(rechnung, monkeypatch):
+    """#613: "Schlagwort hinzufügen" behält die vorhandenen (auch die automatischen Stichwörter)."""
+    from src.core import feld_fuer_alle as kern
+
+    index = _Index(monkeypatch, schlagwoerter="rechnung, Haus")
+    summe = _summe(rechnung)
+    erg = kern.setzen(rechnung, kern.SCHLAGWORT, "Steuer/Handwerker")
+    assert (erg.status, erg.alt) == ("gesetzt", "Haus")
+    assert erg.index_felder == {"schlagwoerter": "rechnung, Haus, Steuer/Handwerker"}
+    index.melden(erg.index_felder)
+    assert kern.setzen(rechnung, kern.SCHLAGWORT, "steuer/handwerker").status == "unveraendert"
+    zurueck = kern.zuruecksetzen(rechnung, kern.SCHLAGWORT, erg.alt)
+    assert zurueck.index_felder == {"schlagwoerter": "rechnung, Haus"}
+    assert _summe(rechnung) == summe
+
+
+def test_feld_fuer_alle_erechnung_ohne_vorwert(rechnung, monkeypatch):
+    """#613: War vorher nichts da, leert Strg+Z die Spalte wieder; ohne Indexeintrag gilt die Datei."""
+    from src.core import feld_fuer_alle as kern
+
+    monkeypatch.setattr(erechnung, "_index_eintrag", lambda pfad: None)
+    erg = kern.setzen(rechnung, kern.SCHLAGWORT, "Haus")
+    assert (erg.alt, erg.index_felder) == (None, {"schlagwoerter": "Haus"})
+    assert kern.zuruecksetzen(rechnung, kern.SCHLAGWORT, None).index_felder == {"_leeren": ("schlagwoerter",)}
+    erg = kern.setzen(rechnung, kern.KATEGORIE, "Steuer")
+    assert (erg.alt, erg.index_felder) == (None, {"kategorie": "Steuer"})
+    assert kern.zuruecksetzen(rechnung, kern.KATEGORIE, None).index_felder == {"_leeren": ("kategorie",)}
+
+
+def test_write_metadata_erechnung_meldet_schlagwoerter_gesamt(rechnung, monkeypatch):
+    """#613: Auch das Detail-Panel bekommt für den Suchindex den Gesamtwert statt nichts."""
+    _Index(monkeypatch, schlagwoerter="rechnung, Haus")
+    daten = PDFMetadata(schlagwoerter="Haus, Garten")
+    assert write_metadata(rechnung, daten) is True
+    assert daten.keywords == "rechnung, Haus, Garten"
+
+
 def test_write_metadata_schreibt_weiter_in_normale_pdf(tmp_path):
     pfad = _einfache_pdf(tmp_path / "brief.pdf")
     vorher = _summe(pfad)

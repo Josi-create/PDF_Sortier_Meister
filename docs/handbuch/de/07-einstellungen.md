@@ -35,15 +35,22 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **Vorlage:** fertige Muster zur Auswahl, z. B. „Rechnungen & Belege“ oder „Akten & Projekte“.
   Bleibt das Muster leer („Standard – KI entscheidet selbst“), entscheidet die KI selbst, wie
   sie den Namen aufbaut.
-- **Muster:** Platzhalter in geschweiften Klammern, dazwischen beliebige Trennzeichen, z. B.
-  `{datum}_{kontakt}_{betreff}`. Ein Klick auf einen der Platzhalter-Knöpfe darunter fügt ihn
-  an der Stelle des Cursors ein. „Alle Platzhalter“ erklärt jeden einzelnen.
+- **Bausteine:** das Muster als Zeile farbiger Bausteine. Einen Baustein ziehst du mit der Maus
+  an eine andere Stelle, × entfernt ihn. Die Trennzeichen dazwischen bleiben beim Umsortieren
+  stehen.
+- **Muster:** dasselbe als Text, Platzhalter in geschweiften Klammern, dazwischen beliebige
+  Trennzeichen, z. B. `{datum}_{kontakt}_{betreff}`. Ein Klick auf einen der farbigen Knöpfe
+  darunter fügt den Baustein an der Stelle des Cursors ein, „+ Eigener Text“ ein festes Wort.
+  „Alle Platzhalter“ erklärt jeden einzelnen. `{datum}` ergibt überall `2024-03-12`, die kurze
+  Form `20240312` heißt `{datum_kompakt}`.
 - **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
   ihn für die gerade ausgewählte PDF aus.
 - **„Muster speichern…“** nimmt ein eigenes Muster unter einem Namen in die Vorlagen auf.
-- **Beim Verschieben in einen Ordner:** Auf Wunsch ergänzt PDFSM den Namen beim Verschieben
-  nach einer zweiten Vorlage, z. B. um deine Initialen und die Nummer des Zielordners. Dasselbe
-  schaltet „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
+- **Beim Verschieben in einen Ordner:** Auf Wunsch ergänzt PDFSM den Namen beim Verschieben um
+  Teile des Zielordners. Dafür gibt es die Bausteine „Ordnernummern“ und „Ordnerpfad“ im selben
+  Muster; eine zweite Vorlage gibt es nicht mehr. Steht keiner davon im Muster, kommen deine
+  Initialen, die Nummer des Zielordners und das Datum nach vorn. Dasselbe schaltet
+  „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
 
 ## Allgemein
 
