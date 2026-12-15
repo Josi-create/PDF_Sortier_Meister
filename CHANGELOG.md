@@ -8,13 +8,25 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **XRechnungen lesbar machen:** Eine reine XRechnung ist eine XML-Datei, die man ohne Hilfsmittel
+  nicht lesen kann. Liegt eine solche Datei im Scan-Ordner, bekommt sie jetzt eine eigene Kachel
+  („XML“), und ein Klick zeigt rechts eine lesbare Ansicht mit Absender, Empfänger, Positionen,
+  Summen und Zahlungsdaten (#606, zweiter Teil). Beide in Deutschland zulässigen Schreibweisen
+  werden erkannt, UBL und CII; andere XML-Dateien bleiben wie bisher unbeachtet. Die Ansicht
+  entsteht mit der offiziellen KoSIT-Visualisierung; übernommen werden daraus nur Texte, keine
+  Verweise oder Skripte. Die Felder rechts (Absender, Datum, Beträge, IBAN) füllt das Programm
+  direkt aus der Rechnung und warnt bei Cent-Abweichungen. Die XML-Datei ist das Original: Sie
+  wird beim Ablegen nur umbenannt und verschoben, nie verändert, und ist danach über
+  Rechnungsnummer, Absender und Positionen in der Suche zu finden. Der Rechtsklick „Ansicht als
+  PDF speichern“ legt die Ansicht als `Name (Ansicht).pdf` daneben; das Programm bietet danach
+  nicht an, die XML-Datei wegzuräumen. An den Steuerberater geht immer die XML-Datei, nicht die
+  Ansicht. Das Installationspaket wird dadurch größer, weil der Baustein SaxonC-HE mitkommt.
 - **E-Rechnungen lesen statt raten:** Bei einer E-Rechnung (ZUGFeRD, Factur-X) füllt das
   Programm Absender, Rechnungsdatum, Netto, Brutto, Währung, MwSt-Satz und IBAN direkt aus der
   eingebetteten Rechnung, statt sie per Texterkennung oder KI zu schätzen (#606, erster Teil).
   Das Detail-Panel nennt die Rechnungsnummer und warnt, wenn Positionen, Steuer und Summen um
   einen Cent oder mehr auseinanderliegen. Die Suche findet E-Rechnungen auch über
-  Rechnungsnummer, Empfänger, IBAN und Positionen. Die Ansicht reiner XRechnung-XML-Dateien
-  kommt später.
+  Rechnungsnummer, Empfänger, IBAN und Positionen.
 - **E-Rechnungen bleiben unverändert:** PDFs mit eingebetteter Rechnung (ZUGFeRD, Factur-X,
   XRechnung im PDF) erkennt das Programm jetzt und zeigt auf der Kachel „E-Rechnung“ (#601).
   Solche Dateien werden beim Ablegen nur umbenannt und verschoben; Kategorie, Steuerjahr,
@@ -50,6 +62,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Band mit der zu erwartenden Dauer (je Dokument eine halbe bis mehrere Minuten) und dem Knopf
   „Ollama Cloud oder anderen Anbieter wählen“. „Ausblenden“ blendet es dauerhaft aus (#596).
   Der Zähler unten rechts heißt jetzt „KI verschlagwortet Ihre PDFs… Dokument 3 von 12“.
+- **Eine Namensvorlage statt zwei, mit farbigen Bausteinen:** Unter „Einstellungen › Dateinamen“
+  gibt es nur noch ein Muster (#599). Die zweite Vorlage „Beim Verschieben“ ist weg; was sie
+  konnte, sind jetzt die Bausteine „Ordnernummern“ und „Ordnerpfad“ im selben Muster. Sie kommen
+  beim Ablegen dazu, wenn „Ordner-Bausteine ergänzen“ bzw. „Ordnerstruktur im Namen“ an ist; ohne
+  solche Bausteine stehen wie bisher Initialen, Ordnernummer und Datum vorn. `{datum}` ergibt
+  jetzt überall `2024-03-12`, die kurze Form `20240312` heißt `{datum_kompakt}`. Eine eigene
+  Vorlage „Beim Verschieben“ wird beim ersten Start einmalig ins Muster übernommen; das bisherige
+  Muster bleibt als gespeichertes Muster in der Liste, abgelegte Dateien heißen wie vorher. Neu
+  ist die Zeile „Bausteine“: jeder Teil des Musters als farbiger Baustein mit Klartext („Datum“,
+  „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
+  bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 - **Linux-Paket (AppImage, neu und wenig erprobt)** (#421): Zu jeder neuen Version gibt es ab
   jetzt auch eine Linux-Datei `PDF_Sortier_Meister-x86_64.AppImage` zum Herunterladen (ausführbar
   machen und starten). Tesseract für die Texterkennung kommt über die Paketverwaltung, z. B.
@@ -57,6 +80,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   unter Linux diese Datei.
 
 ### Behoben
+- **„Feld für alle setzen“ bei E-Rechnungen:** „Schlagwort hinzufügen“ kommt jetzt auch bei
+  E-Rechnungen an und behält die vorhandenen Schlagwörter, und `Strg+Z` holt den Wert von vorher
+  zurück, statt das Feld zu leeren (#613). Auch Schlagwörter, die man im Detail-Panel an einer
+  E-Rechnung speichert, bleiben in der Suche erhalten. Die Datei der E-Rechnung bleibt wie
+  bisher unverändert.
 - **Suche mit Klammer und ODER neben weiteren Wörtern:** `(ENSTROGA ODER immergrün) kWh` suchte
   bisher alle drei Wörter mit UND, weil die Suchmaschine neben einer Klammer kein stilles UND kennt
   und die Suche dann ohne Hinweis auf „alle Wörter einzeln“ zurückfiel. Jetzt wird dort UND

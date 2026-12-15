@@ -75,6 +75,11 @@ def setzen(pfad: Path, feld: str, wert: str) -> Ergebnis:
     meta = read_metadata(pfad)
     if meta is None:
         return Ergebnis("fehler")  # nicht lesbar (beschaedigt, Passwort, gesperrt)
+    from src.core import erechnung
+    if erechnung.ist_erechnung(pfad):
+        # Issue #613: Die Angaben einer E-Rechnung stehen nur im Suchindex. Der Wert von
+        # vorher (fuer "hatte den Wert schon" und Strg+Z) kommt deshalb von dort.
+        meta = erechnung.metadaten_lesen(pfad, index_eintrag=lambda p: erechnung._index_eintrag(p))[0] or meta
     alt = _wert_in(meta, feld)
     if feld == SCHLAGWORT:
         vorhanden = schlagwort_regeln.aus_eingabe(alt or "")

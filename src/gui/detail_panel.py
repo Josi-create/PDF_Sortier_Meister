@@ -424,7 +424,8 @@ class DetailPanel(QWidget):
         self.folder_naming_checkbox.setStyleSheet("font-size: 10px;")
         self.folder_naming_checkbox.setToolTip(
             tr("Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\n"
-            "aufnehmen (Vorlage unter Einstellungen > Dateinamen > Beim Verschieben).\n"
+            "aufnehmen (Ordner-Bausteine im Muster unter Einstellungen > Dateinamen;\n"
+            "ohne solche Bausteine: Initialen und Ordnernummern voran).\n"
             "Wirkt sofort, auch für den nächsten Verschiebe-Vorgang.")
         )
         self.folder_naming_checkbox.toggled.connect(self._on_folder_naming_toggled)
@@ -1392,9 +1393,13 @@ class DetailPanel(QWidget):
         if rechnung is None:
             label.hide()
             return
-        text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
-                  "unverändert; was Sie speichern, steht nur im Suchindex.").format(
-            nummer=f" {rechnung.nummer}" if rechnung.nummer else "")
+        if self._current_pdf is not None and self._current_pdf.suffix.lower() == ".xml":  # reine XRechnung
+            text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der XML-Datei. Sie ist das Original und bleibt "
+                      "unverändert; die Vorschau zeigt nur eine lesbare Ansicht.")
+        else:
+            text = tr("E-Rechnung{nummer}: Die Angaben stammen aus der eingebetteten Rechnung. Die Datei bleibt "
+                      "unverändert; was Sie speichern, steht nur im Suchindex.")
+        text = text.format(nummer=f" {rechnung.nummer}" if rechnung.nummer else "")
         if rechnung.warnungen:
             text += "\n" + tr("Achtung:") + " " + " ".join(rechnung.warnungen)
             stil(label, "font-size: 10px; padding: 2px 6px; border-radius: 3px; "
@@ -2096,12 +2101,15 @@ class DetailPanel(QWidget):
     # -- Rangfolge der Vorschlaege (Issue #106) --------------------------- #
 
     def _config_pattern(self) -> str:
-        """Dateinamen-Muster aus Einstellungen > Dateinamen (migriert)."""
-        from src.core.filename_placeholders import migrate_legacy_pattern
+        """Dateinamen-Muster aus Einstellungen > Dateinamen (migriert).
+
+        Ohne die Ordner-Bausteine: die kommen erst beim Ablegen dazu (Issue #599).
+        """
+        from src.core.filename_placeholders import ai_pattern, migrate_legacy_pattern
 
         try:
             from src.utils.config import get_config
-            return migrate_legacy_pattern(get_config().get("filename_pattern", "") or "")
+            return ai_pattern(migrate_legacy_pattern(get_config().get("filename_pattern", "") or ""))
         except Exception:
             return ""
 

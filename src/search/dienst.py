@@ -120,6 +120,10 @@ def parser() -> argparse.ArgumentParser:
     ts.add_argument("--max-minuten", type=float, default=0)
     ts.add_argument("--hintergrund", action="store_true", help=tr("niedrige Priorität, keine Konsolenausgabe"))
 
+    x = sub.add_parser("xrechnung", help=tr("lesbare Ansicht einer XRechnung (XML-Datei) als PDF schreiben"))
+    x.add_argument("datei", help=tr("die XRechnung (.xml, UBL oder CII); sie bleibt unverändert"))
+    x.add_argument("--ziel", help=tr("PDF-Datei; ohne Angabe „Name (Ansicht).pdf“ neben der Rechnung"))
+
     z = sub.add_parser("zeitplan", help=tr("Hintergrundindexierung und Web-Oberfläche bei Anmeldung "
                                            "(Aufgabenplanung bzw. LaunchAgent)"))
     za = z.add_mutually_exclusive_group(required=True)
@@ -128,6 +132,21 @@ def parser() -> argparse.ArgumentParser:
     za.add_argument("--entfernen", action="store_true", help=tr("alles entfernen (z. B. beim Deinstallieren)"))
     za.add_argument("--status", action="store_true", help=tr("eingerichtete Einträge anzeigen"))
     return p
+
+
+def _xrechnung(a) -> int:
+    """``pdfsm-dienst xrechnung datei.xml``: Ansicht als PDF (Issue #606); braucht keine Konfiguration."""
+    from src.core.office_convert import UmwandlungFehler, ist_xrechnung, umwandeln
+
+    try:
+        if not ist_xrechnung(a.datei):
+            raise UmwandlungFehler(tr("Die Datei ist keine XRechnung (.xml mit UBL oder CII): {datei}")
+                                   .format(datei=a.datei))
+        print(umwandeln(a.datei, a.ziel).pdf)
+    except UmwandlungFehler as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    return 0
 
 
 def _zeitplan(a) -> int:
@@ -238,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
         return _migration(a)
     if a.befehl == "zeitplan":
         return _zeitplan(a)
+    if a.befehl == "xrechnung":
+        return _xrechnung(a)
     konfig = konfig_modul.lade(a.config)
 
     if a.befehl == "index":

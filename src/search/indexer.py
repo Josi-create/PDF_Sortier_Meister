@@ -50,13 +50,15 @@ TYP = {".pdf": ("pdf", "pdf"), ".md": ("md", "md"), ".eml": ("mail", "eml"), ".m
        ".emlx": ("mail", "emlx"),
        ".docx": ("office", "docx"), ".docm": ("office", "docm"), ".xlsx": ("office", "xlsx"),
        ".xlsm": ("office", "xlsm"), ".odt": ("office", "odt"),
-       ".doc": ("office", "doc"), ".xls": ("office", "xls"), ".txt": ("office", "txt")}
-OFFICE = {"docx", "docm", "xlsx", "xlsm", "odt", "doc", "xls", "txt"}
+       ".doc": ("office", "doc"), ".xls": ("office", "xls"), ".txt": ("office", "txt"),
+       ".xml": ("office", "xml")}  # .xml: reine XRechnung (Issue #606)
+OFFICE = {"docx", "docm", "xlsx", "xlsm", "odt", "doc", "xls", "txt", "xml"}
 # Endungen, die der Lauf nicht von sich aus aufnimmt (Issue #227): .txt liegt massenhaft als
 # Protokoll oder Lizenztext herum. In den Index kommt eine solche Datei erst, wenn der Nutzer
 # sie in PDFSM einsortiert (verschiebt, kopiert, Metadaten setzt); danach haelt der Lauf sie
 # aktuell. Wer alle will, traegt die Endung in den Einstellungen ein (``SearchConfig.endungen``).
-NUR_AUF_WUNSCH = {".txt"}
+# Dasselbe gilt fuer .xml (Issue #606): nur die XRechnung, die der Nutzer einsortiert hat.
+NUR_AUF_WUNSCH = {".txt", ".xml"}
 OCR_STUECK = 8            # Seiten je OCR-Auftrag
 MBOX_STAPEL_MAILS = 200
 MBOX_STAPEL_BYTES = 24 * 1024 * 1024

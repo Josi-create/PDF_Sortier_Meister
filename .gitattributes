@@ -4,3 +4,8 @@
 
 # Shell-Skripte brauchen LF, sonst scheitert bash auf macOS/Linux an CRLF.
 *.sh text eol=lf
+
+# KoSIT-Visualisierung (Issue #606): Byte fuer Byte wie von KoSIT veroeffentlicht
+src/core/kosit_visualisierung/*.xsl -text
+src/core/kosit_visualisierung/l10n/*.xml -text
+src/core/kosit_visualisierung/LICENSE -text

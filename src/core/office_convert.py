@@ -78,6 +78,9 @@ WORD_ENDUNGEN = (".docx", ".odt")  # .odt (OpenDocument-Text) wird wie .docx beh
 EXCEL_ENDUNGEN = (".xlsx",)
 TEXT_ENDUNGEN = (".txt",)  # Issue #227: PDFSM wandelt selbst um, ohne Word/LibreOffice
 OFFICE_ENDUNGEN = WORD_ENDUNGEN + EXCEL_ENDUNGEN + TEXT_ENDUNGEN
+# Issue #606: reine XRechnung. Nicht in OFFICE_ENDUNGEN, weil die Endung allein nicht genuegt -
+# nur .xml, die wirklich eine Rechnung (UBL oder CII) ist, wird wie eine Office-Datei behandelt.
+XRECHNUNG_ENDUNGEN = (".xml",)
 
 # Felder, die beim Umwandeln auf "jetzt" springen wuerden
 DATUMSFELDER = ("PRINTDATE", "DATE", "TIME")
@@ -118,18 +121,32 @@ def ist_office_datei(pfad: Path | str) -> bool:
     """Sortierbare Nicht-PDF-Datei: .docx/.odt/.xlsx, .txt (Issue #227) und seit Issue #184 auch Bilder.
 
     Sie erscheinen als eigene Kachel, tragen keine PDF-Metadaten und lassen
-    sich in PDF umwandeln (Bilder: ``bild_convert``).
+    sich in PDF umwandeln (Bilder: ``bild_convert``). Dazu gehoert auch eine
+    reine XRechnung (.xml mit UBL oder CII, Issue #606); andere XML-Dateien nicht.
     """
     from src.core.bild_convert import ist_bild_datei
 
-    return Path(pfad).suffix.lower() in OFFICE_ENDUNGEN or ist_bild_datei(pfad)
+    endung = Path(pfad).suffix.lower()
+    return endung in OFFICE_ENDUNGEN or ist_bild_datei(pfad) or ist_xrechnung(pfad)
+
+
+def ist_xrechnung(pfad: Path | str) -> bool:
+    """Reine XRechnung (Issue #606): .xml, deren Wurzelelement eine UBL- oder CII-Rechnung ist."""
+    if Path(pfad).suffix.lower() not in XRECHNUNG_ENDUNGEN:
+        return False
+    from src.core.xrechnung_ansicht import ist_xrechnung_datei
+
+    return ist_xrechnung_datei(pfad)
 
 
 def sortierbare_endungen() -> tuple[str, ...]:
-    """Endungen aller Nicht-PDF-Dateien, die als Kachel erscheinen (Office und Bilder)."""
+    """Endungen aller Nicht-PDF-Dateien, die als Kachel erscheinen koennen (Office, Bilder, XRechnung).
+
+    Bei ``.xml`` entscheidet erst der Inhalt (``ist_office_datei``).
+    """
     from src.core.bild_convert import bild_endungen
 
-    return OFFICE_ENDUNGEN + bild_endungen()
+    return OFFICE_ENDUNGEN + XRECHNUNG_ENDUNGEN + bild_endungen()
 
 
 def ist_sortierbar(pfad: Path | str) -> bool:
@@ -604,6 +621,10 @@ def umwandler_verfuegbar(endung: str) -> bool:
     """Gibt es fuer diese Dateiendung (.docx/.odt/.xlsx/.txt) irgendeinen Umwandler?"""
     if endung.lower() in TEXT_ENDUNGEN:
         return True  # wandelt PDFSM selbst um
+    if endung.lower() in XRECHNUNG_ENDUNGEN:
+        from src.core.xrechnung_ansicht import saxon_verfuegbar
+
+        return saxon_verfuegbar()
     ist_word = endung.lower() in WORD_ENDUNGEN
     com = word_com_verfuegbar() if ist_word else excel_com_verfuegbar()
     mac = mac_office_verfuegbar("word" if ist_word else "excel")
@@ -1033,21 +1054,48 @@ def _txt_umwandeln(quelle: Path, ziel: Path, pdfa: bool) -> UmwandlungsErgebnis:
     return ergebnis
 
 
+def _xrechnung_umwandeln(quelle: Path, ziel: Path, pdfa: bool) -> UmwandlungsErgebnis:
+    """Lesbare Ansicht einer XRechnung als PDF (Issue #606); die XML-Datei bleibt das Original."""
+    from src.core import xrechnung_ansicht
+
+    ergebnis = UmwandlungsErgebnis(pdf=ziel, werkzeug=xrechnung_ansicht.WERKZEUG)
+    if pdfa:
+        ergebnis.hinweise.append(tr("Die Ansicht einer XRechnung wird als normales PDF erstellt (kein PDF/A)."))
+    arbeit = Path(tempfile.mkdtemp(prefix="pdfsm-office-"))
+    try:
+        pdf_tmp = arbeit / "ergebnis.pdf"
+        xrechnung_ansicht.ansicht_pdf(quelle, pdf_tmp)
+        shutil.move(str(pdf_tmp), str(ziel))
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+    return ergebnis
+
+
 def umwandeln(quelle: Path | str, ziel: Path | str | None = None, pdfa: bool = False) -> UmwandlungsErgebnis:
     """Wandelt eine .docx/.odt/.xlsx/.txt in PDF um; die Quelle bleibt unveraendert.
 
+    Eine XRechnung (.xml, Issue #606) bekommt eine lesbare Ansicht als PDF, ohne
+    Angabe von ``ziel`` unter dem Namen ``Name (Ansicht).pdf``.
+
     Args:
-        quelle: .docx, .odt, .xlsx oder .txt
+        quelle: .docx, .odt, .xlsx, .txt oder .xml (XRechnung)
         ziel: gewuenschter PDF-Pfad; Standard: gleicher Ordner, gleicher Name, ``.pdf``.
             Existiert er schon, wird ``Name (1).pdf`` verwendet (nichts wird ueberschrieben).
         pdfa: PDF/A erzeugen, wenn der Umwandler es kann.
 
     Raises:
-        KeinUmwandlerGefunden: weder Word/Excel noch LibreOffice vorhanden
+        KeinUmwandlerGefunden: weder Word/Excel noch LibreOffice vorhanden; bei .xml fehlt saxonche
         UmwandlungFehler: Umwandlung fehlgeschlagen
     """
     quelle = Path(quelle)
     endung = quelle.suffix.lower()
+    if endung in XRECHNUNG_ENDUNGEN:
+        if not quelle.is_file():
+            raise UmwandlungFehler(tr("Datei nicht gefunden: {quelle}").format(quelle=quelle))
+        from src.core.xrechnung_ansicht import ansicht_name
+
+        return _xrechnung_umwandeln(
+            quelle, _freier_pfad(Path(ziel) if ziel else quelle.with_name(ansicht_name(quelle))), pdfa)
     if endung not in OFFICE_ENDUNGEN:
         raise UmwandlungFehler(tr("Dateityp {0} wird nicht unterstützt.").format(endung or '(keiner)'))
     if not quelle.is_file():

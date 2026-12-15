@@ -58,3 +58,26 @@ def test_history_without_folder_naming_stores_final_name(main_window, fresh_sing
 
     assert (ziel / "2026-05-12_Rechnung_Elektro-Mueller.pdf").exists()
     assert _history_names(main_window) == ["2026-05-12_Rechnung_Elektro-Mueller.pdf"]
+
+
+def test_ordner_baustein_der_einen_namensvorlage_kommt_beim_ablegen_dazu(main_window, fresh_singletons):
+    """Issue #599: keine zweite Vorlage mehr - der Ordner-Baustein steht im Muster selbst."""
+    tmp: Path = fresh_singletons["tmp_path"]
+    scan = _make_scan_folder(tmp, ["scan_003.pdf"])
+    ziel = tmp / "JK 069-03 Rohbau"
+    ziel.mkdir()
+    main_window.config.set("folder_naming_enabled", True, auto_save=False)
+    main_window.config.set("filename_pattern", "{ordnernummern}_{datum}_{kontakt}_{betreff}", auto_save=False)
+
+    main_window._navigate_to_folder(scan)
+    _prime_cache(main_window, [w.pdf_path for w in main_window.pdf_widgets])
+    pdf = main_window.pdf_widgets[0].pdf_path
+    main_window.on_pdf_clicked(pdf)
+    main_window.selected_pdf_keywords = ["rechnung"]
+    main_window.detail_panel.name_input.setText("2026-05-12_Elektro-Beispiel_Rechnung")
+
+    main_window._move_rename_and_learn(pdf, ziel)
+
+    assert [p.name for p in ziel.glob("*.pdf")] == ["069-03_2026-05-12_Elektro-Beispiel_Rechnung.pdf"]
+    # gelernt wird der Name ohne Ordnernummern (sonst erfaende die KI selbst welche)
+    assert _history_names(main_window) == ["2026-05-12_Elektro-Beispiel_Rechnung.pdf"]
