@@ -43,6 +43,7 @@ logger = logging.getLogger(f"pdf_sortier_meister.{__name__}")
 
 from src.core import datum_eingabe
 from src.core import fristen
+from src.core import kontoauszug
 from src.core import schlagwoerter as schlagwort_regeln
 from src.core import standort_original
 from src.core.document_date import bezugsjahr, is_iso_date, parse_user_date
@@ -283,6 +284,8 @@ class DetailPanel(QWidget):
         # Zuletzt gesehenes Einstellungs-Muster: aendert es sich (Dialog
         # gespeichert), wird das neue Muster sofort zum obersten Vorschlag
         self._seen_config_pattern: Optional[str] = None
+        self._seen_kontoauszug: Optional[bool] = None  # Schalter "Kontoauszüge so benennen" (Issue #597)
+        self._text: str = ""
         self._detected_date: Optional[str] = None
         self._metadata: dict = {}
         self._has_learned_overrides: bool = False
@@ -836,6 +839,7 @@ class DetailPanel(QWidget):
         vorschau_behalten = self._chat_quelle is not None and pdf_path == self._current_pdf
         self._current_pdf = pdf_path
         self._suggestions = suggestions or []
+        self._text = extracted_text or ""
         self._detected_date = detected_date
         self._has_learned_overrides = False
         jahr = bezugsjahr(extracted_text or "")
@@ -1057,6 +1061,7 @@ class DetailPanel(QWidget):
         """Leert das Panel (kein PDF ausgewählt)."""
         self.notiz_sichern()  # Issue #382
         self._current_pdf = None
+        self._text = ""
         self._suggestions = []
         self._metadata = {}
         self._metadata_source = None
@@ -1736,7 +1741,8 @@ class DetailPanel(QWidget):
         zuletzt angeklickte Art zuoberst.
         """
         from src.core.suggestion_order import (
-            KIND_DATE, KIND_KEEP, KIND_KI, KIND_LEARNED, kind_from_reason, reason_display, sort_by_kind,
+            KIND_DATE, KIND_KEEP, KIND_KI, KIND_KONTOAUSZUG, KIND_LEARNED, kind_from_reason, reason_display,
+            sort_by_kind,
         )
 
         from src.core.llm_name_adapt import adapt_leading_date, adapt_llm_filename
@@ -1768,6 +1774,10 @@ class DetailPanel(QWidget):
         pattern_pairs = self._pattern_suggestions()
         pairs.extend(pattern_pairs)
         pairs = sort_by_kind(pairs, self._kind_order())
+        auszug_name = kontoauszug.dateiname(self._text, current_meta.get("korrespondent")) if self._current_pdf else ""
+        if auszug_name:  # Issue #597: geht jeder Rangfolge vor, der Schalter ist die Entscheidung dafuer
+            pairs.insert(0, (RenameSuggestion(name=auszug_name, reason=kontoauszug.GRUND, confidence=0.95),
+                             KIND_KONTOAUSZUG))
 
         # Doppelte Namen (z.B. KI folgt exakt dem Muster): hoeher gereihte Zeile gewinnt
         seen: set[str] = set()
@@ -2076,6 +2086,14 @@ class DetailPanel(QWidget):
         self.folder_naming_checkbox.setChecked(enabled)
         self.folder_naming_checkbox.blockSignals(False)
 
+        auszug_aktiv = kontoauszug.aktiv()
+        umgeschaltet = self._seen_kontoauszug is not None and auszug_aktiv != self._seen_kontoauszug
+        self._seen_kontoauszug = auszug_aktiv
+        if umgeschaltet and self._current_pdf is not None:  # Issue #597
+            self._populate_suggestions()
+            if self._name_from_list:
+                self._apply_top_suggestion()
+
         pattern = self._config_pattern()
         if self._seen_config_pattern is None:
             self._seen_config_pattern = pattern  # erster Blick: nur merken
@@ -2138,9 +2156,9 @@ class DetailPanel(QWidget):
 
     def _remember_kind(self, kind: str):
         """Die angeklickte Art wird beim naechsten Dokument zuoberst gereiht."""
-        from src.core.suggestion_order import CONFIG_KEY, KIND_KEEP, KIND_OTHER, promote
+        from src.core.suggestion_order import CONFIG_KEY, KIND_KEEP, KIND_KONTOAUSZUG, KIND_OTHER, promote
 
-        if not kind or kind in (KIND_OTHER, KIND_KEEP):
+        if not kind or kind in (KIND_OTHER, KIND_KEEP, KIND_KONTOAUSZUG):
             return
         try:
             from src.utils.config import get_config
@@ -2173,7 +2191,8 @@ class DetailPanel(QWidget):
                     if head[4] == "-" and head[7] == "-" and head.replace("-", "").isdigit():
                         doc_date = head
                         break
-        return placeholder_values_from_metadata(self.get_metadata(), doc_date, initials)
+        return placeholder_values_from_metadata(
+            self.get_metadata(), doc_date, initials, kontoauszug.erkennen(self._text))
 
     def _pattern_suggestions(self) -> list[tuple[RenameSuggestion, str]]:
         """Ein Vorschlag je Vorlage (und eigenem Einstellungs-Muster), mit Art.
@@ -2574,6 +2593,7 @@ class DetailPanel(QWidget):
                     self._show_llm_error(reason or tr("KI hat keinen Vorschlag geliefert."))
 
             from src.core.pdf_cache import get_pdf_cache, LLMSuggestion as CacheLLMSuggestion
+            from src.core.suggestion_order import KIND_KONTOAUSZUG
             llm_cached = [
                 CacheLLMSuggestion(filename=s.filename, confidence=s.confidence, source=s.source, metadata=s.metadata)
                 for s in suggestions if s.source == "llm"
@@ -2590,6 +2610,8 @@ class DetailPanel(QWidget):
                     s for s in self._suggestions if s.reason != "KI-Vorschlag"
                 ]
                 self._populate_suggestions()
+                if KIND_KONTOAUSZUG in self._displayed_kinds:
+                    self._apply_top_suggestion()  # Issue #597: der Schalter geht dem KI-Namen vor
                 get_pdf_cache().update_llm_suggestions(pdf_path, llm_cached)
         except Exception as e:
             print(f"LLM-Metadaten Fehler: {e}")

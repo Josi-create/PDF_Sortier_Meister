@@ -22,6 +22,7 @@ from typing import Optional
 from PyQt6.QtCore import QObject, Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
+from src.core import kontoauszug
 from src.i18n import tr
 from src.ml.llm_hinweis import anbieter_name, betrifft_nur_dokument, ki_hinweis, modell_von
 from src.utils.netzpfad import existiert
@@ -209,15 +210,20 @@ class UmbenennenLauf(QObject):
                 hinweis = ki_hinweis(anbieter_name(provider), ki_fehler, modell_von(provider))
                 self.grund = f"{hinweis.problem} {hinweis.abhilfe}".strip()
             return
-        vorschlag = None
+        vorschlag, auszug_name = None, ""
         if analyse is not None:
             self._fehler_in_folge = 0
-            vorschlag = next((s for s in self.cache.get_llm_suggestions(pfad)
-                              if s.source == "llm" and s.confidence > MIN_KONFIDENZ and s.filename), None)
+            ki = [s for s in self.cache.get_llm_suggestions(pfad) if s.source == "llm" and s.filename]
+            # Issue #597: Monat und Konto liest das Programm selbst, von der KI kommt nur der Absender;
+            # darum zaehlt hier auch ein unsicherer Vorschlag
+            if ki:
+                auszug_name = kontoauszug.dateiname(
+                    analyse.extracted_text, (ki[0].metadata or {}).get("korrespondent"))
+            vorschlag = next((s for s in ki if auszug_name or s.confidence > MIN_KONFIDENZ), None)
         if vorschlag is None:
             self.uebersprungen += 1
             return
-        neuer_name = vorschlag.filename
+        neuer_name = auszug_name or kontoauszug.nur_endziffern(vorschlag.filename, analyse.extracted_text)
         if gleicher_name(pfad.name, neuer_name):
             self.uebersprungen += 1
             return

@@ -8,6 +8,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
+  Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
+  Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
+  benennen“ (#597). Er ist zunächst aus. Eingeschaltet heißen sicher erkannte Kontoauszüge und
+  Kreditkartenabrechnungen `2026-11_Musterbank_Konto-1234.pdf`, Quartals- und Jahresauszüge
+  `2026-Q4` bzw. `2026`; das gilt auch für schon geholte KI-Vorschläge und beim Umbenennen oder
+  Ablegen mehrerer Dateien. Monat und Konto liest das Programm selbst aus dem Text. Findet es
+  eines davon nicht sicher, bleibt es beim üblichen Namensvorschlag. Ganze IBANs und
+  Kartennummern kürzt das Programm in seinen Vorschlägen immer auf die letzten vier Ziffern.
 - **Angaben aus Ordnernamen übernehmen:** Wer seine Ablage schon von Hand sortiert hat, etwa
   `Steuer 2025/Handwerker_Meyer/scan001.pdf`, bekommt diese Ordnung jetzt als Angaben an die
   Dokumente (#611). Rechtsklick auf einen Ordner, „Angaben aus Ordnernamen übernehmen…“: Eine

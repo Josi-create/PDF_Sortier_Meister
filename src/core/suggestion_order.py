@@ -26,6 +26,9 @@ KIND_OTHER = "other"
 # "Aktuellen Namen behalten": immer letzte Zeile, wird nie nach oben gereiht
 # (sonst bekaeme jedes weitere Dokument stillschweigend seinen alten Namen)
 KIND_KEEP = "keep"
+# Name eines erkannten Kontoauszugs (Issue #597, Schalter in den Einstellungen): steht immer
+# oben und gehoert darum nicht zur gemerkten Rangfolge
+KIND_KONTOAUSZUG = "kontoauszug"
 PATTERN_PREFIX = "pattern:"
 
 T = TypeVar("T")
@@ -73,6 +76,7 @@ def reason_display(reason: str) -> str:
         "Nur Datum": tr("Nur Datum"),
         "Aktuellen Namen behalten": tr("Aktuellen Namen behalten"),
         "Gelernt": tr("Gelernt"),
+        "Kontoauszug": tr("Kontoauszug"),
     }
     if reason in fest:
         return fest[reason]

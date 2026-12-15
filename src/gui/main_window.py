@@ -62,6 +62,7 @@ from src.gui.vorschlag_liste import VorschlagListe, VorschlagTeiler, VorschlagZe
 from src.gui.folder_tree_widget import FolderTreeWidget
 from src.core.sortierung import SORT_OPTIONEN, sortiere_pfade, sortierung_id
 from src.core import einheiten
+from src.core import kontoauszug
 from src.core import scan_programm
 from src.core import schlagwoerter as schlagwort_regeln
 from src.gui.tile_view import TILE_VIEWS, tile_view
@@ -4667,6 +4668,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             except Exception as e:
                 print(f"Fehler bei LLM-Vorschlag: {e}")
 
+        # Issue #597: erkannter Kontoauszug nach oben, wenn der Schalter an ist (auch mit Vorschlag aus dem Cache)
+        ki_metadaten = next((s.metadata for s in suggestions if s.metadata), None)
+        auszug_name = kontoauszug.dateiname(extracted_text, (ki_metadaten or {}).get("korrespondent"))
+        if auszug_name:
+            suggestions.insert(0, RenameSuggestion(
+                name=auszug_name, reason=kontoauszug.GRUND, confidence=0.95, metadata=ki_metadaten))
+
         # Dialog anzeigen
         dialog = RenameDialog(
             pdf_path=pdf_path,
@@ -7224,6 +7232,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         values = placeholder_values_from_metadata(
             self.detail_panel.get_metadata(),
             doc_date.isoformat() if doc_date else None,
+            auszug=kontoauszug.erkennen(self.selected_pdf_text),
         )
         return values or None
 
