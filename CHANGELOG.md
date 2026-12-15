@@ -75,6 +75,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Notiz geht nicht mehr still verloren:** Eine Notiz zu einer XRechnung (XML-Datei) wird jetzt
+  gespeichert, ebenso alles, was „Metadaten speichern“, „Umbenennen + Metadaten speichern“,
+  „Metadaten übernehmen“ im Chat und das Ablegen festhalten (#617). Die XML-Datei bleibt dabei
+  unverändert, die Angaben stehen im Suchindex. Bei Word-, Excel- und Bilddateien sagt das
+  Programm jetzt, dass die Notiz nicht gespeichert wurde, statt sie kommentarlos zu verwerfen.
+  Beim Ablegen einer E-Rechnung kommen Notiz, Frist und Standort jetzt zuverlässig im Suchindex an.
 - **„Feld für alle setzen“ bei E-Rechnungen:** „Schlagwort hinzufügen“ kommt jetzt auch bei
   E-Rechnungen an und behält die vorhandenen Schlagwörter, und `Strg+Z` holt den Wert von vorher
   zurück, statt das Feld zu leeren (#613). Auch Schlagwörter, die man im Detail-Panel an einer
