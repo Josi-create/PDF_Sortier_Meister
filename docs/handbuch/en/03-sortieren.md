@@ -75,7 +75,8 @@ E-invoices are an exception (see below): for them the data is kept in the search
   should stay where it is, use "Save metadata" or "Rename + save metadata".
 - The **Note** is for your own remarks, e.g. "Copy sent to the tax office". It is kept with the
   document automatically as soon as you leave the field or the document, and search and chat
-  find it.
+  find it. A note cannot be saved for Word, Excel and image files; PDFSM says so in the status
+  bar. In that case convert the file to a PDF first.
 - In the **Original** field you note where the paper is kept, e.g. "Binder 7, basement". While
   you type, the locations used last appear. The "Search" tab can filter by it (see
   [Search, mails and chat](05-suche-chat.md)).
@@ -99,7 +100,7 @@ at once, e.g. the tax year for all receipts in a folder.
 1. Select several files: on the tiles with `Ctrl` or `Shift`, and in the same way in the
    "Search" tab (see [Search, mails and chat](05-suche-chat.md)).
 2. Right-click one of the selected files › "Set field for all (N)…"; N is the number of selected
-   files.
+   PDFs. If there is no PDF among them, the entry is greyed out.
 3. In the "Set field for all" window, choose at "Field:": "Tax year", "Category", "Add tag" or
    "Location of the original". At "Value:" type the value or pick it from the list. For the tax
    year, last year is prefilled.
@@ -114,6 +115,35 @@ at once, e.g. the tax year for all receipts in a folder.
   only PDFs carry these details.
 - A single `Ctrl+Z` restores the previous state for all of them. Files that were moved or
   renamed in the meantime stay as they are; a notice lists them.
+
+## Applying details from folder names
+
+If you have already sorted your files by hand, e.g. `Taxes 2025/Plumber_Meyer/scan001.pdf`, PDFSM
+turns the folder names into details of the documents: the tax year plus a category or a
+correspondent.
+
+1. Right-click a folder, in the folder tree on the right or on the row of a subfolder on the left
+   › "🏷️ Apply details from folder names…". PDFSM looks through the folder and its subfolders.
+2. The "Apply details from folder names" window shows one row for each folder with PDFs: the number
+   of PDFs, the tax year, the type ("Category" or "Correspondent") and the name for it. You can
+   change tax year, type and name. Untick the folders you want to leave out.
+3. "Apply (N PDFs)" enters the details; N is the number of PDFs in the ticked folders.
+
+- **Only empty fields** are filled. Whatever is already kept with the document or in the search
+  index stays.
+- **Tax year:** It comes from the name of the folder or of the nearest folder above it that names
+  a year. If there are two years ("2023-2024"), the field stays empty. PDFSM detects years from
+  2000 on by itself; type in older ones.
+- **Category or correspondent:** If the folder name contains a correspondent PDFSM already knows,
+  it suggests that one, otherwise the folder name without the year as the category.
+- **E-invoices** stay unchanged; for them the details are kept in the search index only. PDFSM
+  leaves out files that are not PDFs.
+- With many PDFs, writing takes a while; a window shows the progress. "Cancel" stops it, and what
+  has been entered by then stays. Files that are only online in the cloud are downloaded for this.
+- If a file cannot be written, for example because another program has it open, PDFSM names it at
+  the end. The others are processed all the same.
+- A single `Ctrl+Z` takes back all the details applied. If you have changed one of them in the
+  meantime, your change stays.
 
 ## E-invoices
 
@@ -152,13 +182,16 @@ files do not appear.
 - **Fields:** Correspondent, date, amounts and IBAN come from the XML file, with the same check
   of the totals as above.
 - **Filing:** As with a PDF, by clicking the target folder. The file is only renamed and moved,
-  its content stays unchanged. It cannot be renamed without moving it, and "Save metadata" is
-  for PDFs only.
+  its content stays unchanged.
+- **Note and details:** The note, "Save metadata" and "Rename + save metadata" work as with a PDF.
+  What you save is kept in the search index only, not in the XML file; it goes along when you file
+  the document. Renaming keeps the extension `.xml`. `F2` is for PDFs only. If several files are
+  selected, "Rename + save metadata" leaves out the XML files.
 - **View as PDF:** Right-click the tile › "Save view as PDF" puts a PDF next to it whose name
   ends in "(view)". It is for reading only. The XML file is the original, so PDFSM does not
   offer to clear it away afterwards.
-- **Search:** After filing, the "Search" tab finds the file by invoice number, sender and line
-  items.
+- **Search:** Once you have filed the file or saved details for it, the "Search" tab finds it by
+  invoice number, sender and line items.
 
 Keep the XML file and pass that on, not the view.
 

@@ -12,7 +12,8 @@ Searched are:
 - PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
   recognised only once, even if the file is later moved or renamed.
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
-- XRechnung XML files, once you have filed them with PDFSM. They count as type "Office".
+- XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
+  as type "Office".
 - **Mails:** Thunderbird, on the Mac also Apple Mail, plus saved `.eml` and `.msg` files (e.g.
   from Outlook).
 

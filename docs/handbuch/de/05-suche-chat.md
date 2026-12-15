@@ -12,7 +12,8 @@ Durchsucht werden:
 - PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
   einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
-- XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt hast. Sie zählen zum Typ „Office“.
+- XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
+  Sie zählen zum Typ „Office“.
 - **Mails:** Thunderbird, auf dem Mac auch Apple Mail, dazu gespeicherte `.eml`- und
   `.msg`-Dateien (z. B. aus Outlook).
 
