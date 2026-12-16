@@ -281,6 +281,12 @@ class LLMSuggestionWorker(QThread):
                 self._analysen[pdf_path] = analysis_result
             return self._current_pdf == pdf_path and self._current_analyse is not analysis_result
 
+    def zuruecknehmen(self, pdf_path: Path) -> bool:
+        """Streicht eine noch wartende Anfrage. False, wenn sie schon laeuft oder nicht da ist."""
+        with self._lock:
+            self._analysen.pop(pdf_path, None)
+            return self._queued.pop(pdf_path, None) is not None
+
     def stop(self):
         """Stoppt den Worker."""
         self._running = False
@@ -308,6 +314,7 @@ class LLMSuggestionWorker(QThread):
 
                 try:
                     if not pdf_path.exists():
+                        self.suggestions_skipped.emit(pdf_path)  # sonst bliebe sie "angefragt"
                         continue
 
                     # Hybrid-Classifier lazy laden
@@ -983,6 +990,20 @@ class PDFCache(QObject):
             self._llm_dringend.discard(pdf_path)
         if mit_ki and not cached.llm_fetched:
             self._request_llm_suggestions(pdf_path, cached, dringend=True)
+
+    def anfrage_zuruecknehmen(self, pdf_path: Path) -> None:
+        """Nimmt eine mit :meth:`vorziehen` gestellte KI-Anfrage zurueck, solange sie noch wartet (Issue #579).
+
+        Ist der Vorabruf eingeschaltet, bleibt sie stehen: Er holt den Vorschlag ohnehin.
+        """
+        pdf_path = Path(pdf_path)
+        with self._lock:
+            self._llm_dringend.discard(pdf_path)
+        if self._llm_precache_enabled or self._llm_worker is None:
+            return
+        if self._llm_worker.zuruecknehmen(pdf_path):
+            with self._lock:
+                self._llm_queued.discard(pdf_path)
 
     def ki_offen(self, pdf_path: Path) -> bool:
         """True, solange fuer diese PDF ein KI-Vorschlag angefragt, aber noch nicht da ist."""

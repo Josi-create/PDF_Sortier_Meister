@@ -128,6 +128,8 @@ class Config:
         "recent_categories": [],
         # Dateiname aus Ordnerstruktur beim Verschieben (Issue #42), Opt-in.
         "folder_naming_enabled": False,
+        # Issue #597: erkannte Kontoauszuege als "2026-11_Musterbank_Konto-1234" benennen, Opt-in
+        "kontoauszug_namen": False,
         # LLM-Konfiguration
         "llm": {
             # Gueltige Werte: "none", "claude", "openai", "poe",
@@ -159,6 +161,10 @@ class Config:
         "update_check_enabled": True,
         # Vom Nutzer per "Diese Version ueberspringen" ausgeblendete Version
         "update_skipped_version": "",
+        # „Was ist neu“ (Issue #585, src/core/was_ist_neu.py): zuletzt gestartete Version und
+        # die Version vor dem letzten Update, ab der die Liste der Aenderungen zaehlt
+        "zuletzt_gestartete_version": "",
+        "was_ist_neu_seit": "",
         # PDF oeffnen per Doppelklick (Issues #74/#76):
         # "integrated" (Vorschau-Fenster) | "system" (Standardprogramm) | "custom"
         "pdf_open_mode": "integrated",
