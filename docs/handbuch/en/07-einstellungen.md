@@ -42,6 +42,16 @@ Here you set the pattern the AI follows when it suggests file names.
 - **Preview:** immediately shows an example name built from the pattern. "With current PDF"
   works it out for the PDF that is selected right now.
 - **"Save pattern…"** adds your own pattern to the templates under a name.
+- **Blocks "Month" and "Account":** "Month" (`{monat}`) gives the month of the document,
+  e.g. `2026-11`; for a bank statement, the month it covers. "Account" (`{konto}`) gives only
+  the last four digits of the IBAN, account or card number, e.g. `1234`.
+- **"Name bank statements like this: 2026-11_Musterbank_Konto-1234.pdf":** off by default.
+  When ticked, bank statements and credit card statements that PDFSM recognises with certainty
+  are named after the statement month, the sender and the last four digits of the account or
+  card, regardless of the pattern above. Quarterly and annual statements start with `2026-Q4`
+  or `2026`. This name is then at the top of the suggestions and also applies when you rename
+  or file several files at once. If PDFSM cannot find the month or the account with certainty,
+  the usual name suggestion stays. A full IBAN or card number never appears in a suggested name.
 - **When moving to a folder:** with "Add folder building blocks", PDFSM adds parts of the target
   folder to the name on moving. The blocks "Folder numbers" and "Folder path" in the same
   pattern do that; clicking one of these two buttons switches the adding on. The name suggestion

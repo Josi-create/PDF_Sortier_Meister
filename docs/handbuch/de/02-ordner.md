@@ -103,7 +103,11 @@ gelb auf, wenn er sich ändert.
   siehe [Stapeln, Trennen und
   Seiten](04-stapeln-trennen.md)), dann die Texterkennung („OCR neu durchführen“, „OCR
   wiederholen mit …“, „Handschrift mit KI entziffern (Bilderkennung)“) und ganz unten das
-  Löschen.
+  Löschen. Sind mehrere Dateien markiert, stehen bei der Datei zusätzlich „Ausgewählte (N)
+  auto-umbenennen (LLM)“ und „Feld für alle setzen (N)…“ (siehe [Sortieren und
+  Benennen](03-sortieren.md)). Bei einer PDF mit Passwortschutz steht ganz oben
+  „Passwortschutz entfernen…“: PDFSM fragt das Passwort ab und speichert eine Kopie ohne Schutz
+  neben dem Original.
 - **Rückgängig:** `Strg+Z` nimmt die letzte Aktion zurück, z. B. Verschieben, Umbenennen oder
   Stapeln.
 

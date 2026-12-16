@@ -20,6 +20,13 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
   `{datum}_{kontakt}_{betreff}` (date, contact, subject) under **Settings › File names**; "Edit
   patterns…" next to the unfolded suggestions takes you there. The AI suggests names following
   this pattern. More in the chapter [Settings](07-einstellungen.md).
+- **Let the AI name several PDFs:** select at least two PDFs, right-click one of them ›
+  "Auto-rename selected (N) (LLM)" and confirm. An AI provider must be set up for this. PDFSM
+  takes the suggestions it has already fetched in the background and only asks the AI for the
+  remaining files. The window stays usable meanwhile, and "Cancel" stops the run at once.
+  Files that have been moved or deleted in the meantime are skipped. If the AI provider reports
+  an error twice in a row, the run stops and gives the reason. At the end you see how many files
+  were renamed, skipped, failed or not processed. Word, Excel and image files stay as they are.
 
 ## Moving
 

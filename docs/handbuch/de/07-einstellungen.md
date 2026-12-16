@@ -46,6 +46,16 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
   ihn für die gerade ausgewählte PDF aus.
 - **„Muster speichern…“** nimmt ein eigenes Muster unter einem Namen in die Vorlagen auf.
+- **Bausteine „Monat“ und „Konto“:** „Monat“ (`{monat}`) ergibt den Monat des Dokuments, z. B.
+  `2026-11`, bei einem Kontoauszug den Monat, den er abdeckt. „Konto“ (`{konto}`) ergibt nur die
+  letzten vier Ziffern der IBAN, Konto- oder Kartennummer, z. B. `1234`.
+- **„Kontoauszüge so benennen: 2026-11_Musterbank_Konto-1234.pdf“:** Ab Werk aus. Mit Haken
+  heißen Kontoauszüge und Kreditkartenabrechnungen, die PDFSM sicher als solche erkennt, nach
+  Auszugsmonat, Absender und den letzten vier Ziffern von Konto oder Karte, unabhängig vom
+  Muster oben. Quartals- und Jahresauszüge beginnen mit `2026-Q4` bzw. `2026`. Der Name steht
+  dann ganz oben bei den Vorschlägen und gilt auch, wenn du mehrere Dateien auf einmal
+  umbenennst oder ablegst. Findet PDFSM Monat oder Konto nicht sicher, bleibt es beim üblichen
+  Namensvorschlag. Eine ganze IBAN oder Kartennummer steht nie im vorgeschlagenen Namen.
 - **Beim Verschieben in einen Ordner:** Mit „Ordner-Bausteine ergänzen“ nimmt PDFSM beim
   Verschieben Teile des Zielordners in den Namen auf. Dafür gibt es die Bausteine
   „Ordnernummern“ und „Ordnerpfad“ im selben Muster; ein Klick auf einen der beiden Knöpfe

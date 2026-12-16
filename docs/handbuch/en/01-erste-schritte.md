@@ -16,6 +16,12 @@ ordinary PDFs in ordinary folders (OneDrive included).
 - Text recognition (OCR, Tesseract) is included in both versions.
 - **Update:** Simply install the new version over the old one. Settings and learning data are
   kept. **Help › Check for updates...** tells you whether a newer version exists.
+- **What’s new:** On the first start after an update, the status bar at the bottom shows
+  "New in v…" once, with the new version number. In the English interface, clicking it opens
+  the release page in your browser. The ✕ next to it hides the notice. **Help › What’s new**
+  does the same at any time. In the German interface, notice and menu item instead show a list
+  of what has been added or changed since the version you used before, across skipped
+  versions too and without internet.
 
 ## The setup wizard
 

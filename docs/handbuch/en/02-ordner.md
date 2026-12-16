@@ -101,7 +101,11 @@ changes.
   "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
   "Edit PDF (LibreOffice)…", "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
   ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at
-  the very bottom, deleting.
+  the very bottom, deleting. If several files are selected, the file group also has
+  "Auto-rename selected (N) (LLM)" and "Set field for all (N)…" (see [Sorting and
+  naming](03-sortieren.md)). For a password-protected PDF, "Remove password protection…" is at
+  the very top: PDFSM asks for the password and saves a copy without protection next to the
+  original.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
 
 ## Duplicate files

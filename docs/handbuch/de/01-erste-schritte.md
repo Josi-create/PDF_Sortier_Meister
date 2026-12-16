@@ -16,6 +16,12 @@ ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
 - Die Texterkennung (OCR, Tesseract) ist in beiden Fassungen enthalten.
 - **Update:** Die neue Version einfach über die alte installieren. Einstellungen und Lerndaten
   bleiben erhalten. **Hilfe › Nach Updates suchen...** prüft, ob es eine neuere Version gibt.
+- **Was ist neu:** Beim ersten Start nach einem Update steht unten in der Statusleiste einmal
+  „Neu in v…“ mit der neuen Versionsnummer. Ein Klick darauf zeigt, was seit der zuvor
+  benutzten Version dazugekommen ist oder sich geändert hat, auch über übersprungene Versionen
+  hinweg und ohne Internet. Das ✕ daneben blendet den Hinweis aus. Dieselbe Liste zeigt
+  jederzeit **Hilfe › Was ist neu**. In der englischen Oberfläche öffnen Hinweis und Menüpunkt
+  stattdessen die Release-Seite im Browser.
 
 ## Der Einrichtungs-Assistent
 

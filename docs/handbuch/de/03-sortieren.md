@@ -20,6 +20,15 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
   unter **Einstellungen › Dateinamen** fest; „Muster bearbeiten…“ bei den aufgeklappten
   Vorschlägen führt dorthin. Nach diesem Muster schlägt die KI die Namen vor. Mehr dazu im
   Kapitel [Einstellungen](07-einstellungen.md).
+- **Mehrere PDFs von der KI benennen lassen:** mindestens zwei PDFs markieren, Rechtsklick auf
+  eine davon › „Ausgewählte (N) auto-umbenennen (LLM)“ und die Rückfrage bestätigen. Dafür muss
+  ein KI-Anbieter eingerichtet sein. PDFSM nimmt die Vorschläge, die es schon im Hintergrund
+  geholt hat, und fragt die KI nur noch für die übrigen Dateien. Das Fenster bleibt dabei
+  bedienbar, „Abbrechen“ hält den Lauf sofort an. Dateien, die inzwischen verschoben oder
+  gelöscht wurden, werden übersprungen. Meldet der KI-Anbieter zweimal hintereinander einen
+  Fehler, hört der Lauf auf und nennt den Grund. Am Ende steht, wie viele Dateien umbenannt,
+  übersprungen, fehlgeschlagen oder nicht bearbeitet sind. Word-, Excel- und Bilddateien
+  bleiben, wie sie sind.
 
 ## Verschieben
 
