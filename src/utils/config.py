@@ -161,6 +161,10 @@ class Config:
         "update_check_enabled": True,
         # Vom Nutzer per "Diese Version ueberspringen" ausgeblendete Version
         "update_skipped_version": "",
+        # „Was ist neu“ (Issue #585, src/core/was_ist_neu.py): zuletzt gestartete Version und
+        # die Version vor dem letzten Update, ab der die Liste der Aenderungen zaehlt
+        "zuletzt_gestartete_version": "",
+        "was_ist_neu_seit": "",
         # PDF oeffnen per Doppelklick (Issues #74/#76):
         # "integrated" (Vorschau-Fenster) | "system" (Standardprogramm) | "custom"
         "pdf_open_mode": "integrated",

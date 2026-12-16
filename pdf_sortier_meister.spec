@@ -136,6 +136,8 @@ if (ROOT_DIR / "LICENSE").exists():
 datas.append((str(SRC_DIR / "i18n" / "locale"), "src/i18n/locale"))
 # Handbuch (Issue #365): src/gui/handbuch.py sucht es unter docs/handbuch neben src
 datas.append((str(ROOT_DIR / "docs" / "handbuch"), "docs/handbuch"))
+# Aenderungsliste fuer „Was ist neu“ (Issue #585): src/core/was_ist_neu.py sucht sie neben src
+datas.append((str(ROOT_DIR / "CHANGELOG.md"), "."))
 # KoSIT-Visualisierung der XRechnung (Issue #606, Apache-2.0 samt LICENSE):
 # src/core/xrechnung_ansicht.py liest die XSLT-Dateien neben dem Modul
 datas.append((str(SRC_DIR / "core" / "kosit_visualisierung"), "src/core/kosit_visualisierung"))

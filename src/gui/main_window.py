@@ -83,6 +83,7 @@ from src.gui.sichere_ablage import SichereAblageMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
 from src.gui.stapel_umbenennen import StapelUmbenennenMixin
 from src.gui.ordner_verschieben_gui import KEINE_VORSCHLAEGE_TEXT, STANDARD_PLATZHALTER, OrdnerVerschiebenMixin
+from src.gui.was_ist_neu import WasIstNeuMixin
 from src.gui.zuletzt_verschoben import ZuletztVerschobenMixin
 from src.i18n import tr
 
@@ -222,7 +223,7 @@ class _UpdateCheckThread(QThread):
 
 class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin, StapelAblageMixin,
                  SichereAblageMixin, StapelUmbenennenMixin, KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
-                 ZuletztVerschobenMixin, QMainWindow):
+                 ZuletztVerschobenMixin, WasIstNeuMixin, QMainWindow):
     """Hauptfenster der Anwendung."""
 
     # Signal das gefeuert wird wenn alle Thumbnails geladen sind
@@ -2958,6 +2959,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         first_steps_action.triggered.connect(lambda: self.show_first_steps_hint(force=True))
         help_menu.addAction(first_steps_action)
 
+        # Änderungen seit der zuvor benutzten Version (Issue #585)
+        neu_action = QAction(tr("Was ist neu"), self)
+        neu_action.triggered.connect(self.show_was_ist_neu)
+        help_menu.addAction(neu_action)
+
         update_action = QAction(tr("Nach Updates suchen..."), self)
         update_action.setToolTip(tr("Prüft, ob auf GitHub eine neuere Version veröffentlicht wurde"))
         update_action.triggered.connect(lambda: self.check_for_updates(manual=True))
@@ -3152,6 +3158,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._update_thread: Optional[_UpdateCheckThread] = None
         self._available_update: Optional[UpdateInfo] = None
 
+        self.was_ist_neu_einrichten()  # Issue #585
         self.zuletzt_verschoben_einrichten()  # Issue #253
 
         self.statusbar.showMessage(tr("Bereit"))
