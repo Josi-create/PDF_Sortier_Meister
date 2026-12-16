@@ -8,6 +8,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
+  Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
+  Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
+  benennen“ (#597). Er ist zunächst aus. Eingeschaltet heißen sicher erkannte Kontoauszüge und
+  Kreditkartenabrechnungen `2026-11_Musterbank_Konto-1234.pdf`, Quartals- und Jahresauszüge
+  `2026-Q4` bzw. `2026`; das gilt auch für schon geholte KI-Vorschläge und beim Umbenennen oder
+  Ablegen mehrerer Dateien. Monat und Konto liest das Programm selbst aus dem Text. Findet es
+  eines davon nicht sicher, bleibt es beim üblichen Namensvorschlag. Ganze IBANs und
+  Kartennummern kürzt das Programm in seinen Vorschlägen immer auf die letzten vier Ziffern.
 - **Angaben aus Ordnernamen übernehmen:** Wer seine Ablage schon von Hand sortiert hat, etwa
   `Steuer 2025/Handwerker_Meyer/scan001.pdf`, bekommt diese Ordnung jetzt als Angaben an die
   Dokumente (#611). Rechtsklick auf einen Ordner, „Angaben aus Ordnernamen übernehmen…“: Eine
@@ -89,6 +98,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
+  auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
+  fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im
+  Hintergrund, das Fenster bleibt bedienbar, und „Abbrechen“ wirkt sofort statt erst nach der
+  laufenden Antwort. Dateien, die inzwischen verschoben oder gelöscht wurden, werden übersprungen.
+  Antwortet der KI-Anbieter zweimal hintereinander mit einem Fehler, hört der Lauf auf und nennt den
+  Grund. Im Protokoll steht je Datei, wie lange die einzelnen Schritte gedauert haben.
 - **Notiz geht nicht mehr still verloren:** Eine Notiz zu einer XRechnung (XML-Datei) wird jetzt
   gespeichert, ebenso alles, was „Metadaten speichern“, „Umbenennen + Metadaten speichern“,
   „Metadaten übernehmen“ im Chat und das Ablegen festhalten (#617). Die XML-Datei bleibt dabei

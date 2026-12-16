@@ -128,6 +128,8 @@ class Config:
         "recent_categories": [],
         # Dateiname aus Ordnerstruktur beim Verschieben (Issue #42), Opt-in.
         "folder_naming_enabled": False,
+        # Issue #597: erkannte Kontoauszuege als "2026-11_Musterbank_Konto-1234" benennen, Opt-in
+        "kontoauszug_namen": False,
         # LLM-Konfiguration
         "llm": {
             # Gueltige Werte: "none", "claude", "openai", "poe",

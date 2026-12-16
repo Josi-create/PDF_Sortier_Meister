@@ -62,6 +62,7 @@ from src.gui.vorschlag_liste import VorschlagListe, VorschlagTeiler, VorschlagZe
 from src.gui.folder_tree_widget import FolderTreeWidget
 from src.core.sortierung import SORT_OPTIONEN, sortiere_pfade, sortierung_id
 from src.core import einheiten
+from src.core import kontoauszug
 from src.core import scan_programm
 from src.core import schlagwoerter as schlagwort_regeln
 from src.gui.tile_view import TILE_VIEWS, tile_view
@@ -80,6 +81,7 @@ from src.core.folder_naming import coerce_date
 from src.gui.hierhin_kopieren import HierhinKopierenMixin
 from src.gui.sichere_ablage import SichereAblageMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
+from src.gui.stapel_umbenennen import StapelUmbenennenMixin
 from src.gui.ordner_verschieben_gui import KEINE_VORSCHLAEGE_TEXT, STANDARD_PLATZHALTER, OrdnerVerschiebenMixin
 from src.gui.was_ist_neu import WasIstNeuMixin
 from src.gui.zuletzt_verschoben import ZuletztVerschobenMixin
@@ -220,7 +222,7 @@ class _UpdateCheckThread(QThread):
 
 
 class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin, StapelAblageMixin,
-                 SichereAblageMixin, KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
+                 SichereAblageMixin, StapelUmbenennenMixin, KiTrennenMixin, EntsperrenMixin, DoppelteMixin,
                  ZuletztVerschobenMixin, WasIstNeuMixin, QMainWindow):
     """Hauptfenster der Anwendung."""
 
@@ -3235,6 +3237,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # "OCR neu" bricht vor der naechsten Seite ab (Issue #150)
         if self._ocr_neu_worker is not None:
             self._ocr_neu_worker.requestInterruption()
+        if self._umbenennen_lauf is not None:
+            self._umbenennen_lauf.verwerfen()  # Issue #579
         self._ocr_schwer_lesbar.abbrechen()
         self._ordner_beobachtung.stoppen()
         self._doppelte_im_ordner.stoppen()
@@ -4671,6 +4675,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             except Exception as e:
                 print(f"Fehler bei LLM-Vorschlag: {e}")
 
+        # Issue #597: erkannter Kontoauszug nach oben, wenn der Schalter an ist (auch mit Vorschlag aus dem Cache)
+        ki_metadaten = next((s.metadata for s in suggestions if s.metadata), None)
+        auszug_name = kontoauszug.dateiname(extracted_text, (ki_metadaten or {}).get("korrespondent"))
+        if auszug_name:
+            suggestions.insert(0, RenameSuggestion(
+                name=auszug_name, reason=kontoauszug.GRUND, confidence=0.95, metadata=ki_metadaten))
+
         # Dialog anzeigen
         dialog = RenameDialog(
             pdf_path=pdf_path,
@@ -5683,181 +5694,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Ansichten aktualisieren
         self.load_pdfs()
         self.load_folders()
-
-    def on_batch_rename(self):
-        """
-        Benennt alle ausgewählten PDFs automatisch mit LLM-Vorschlägen um.
-        """
-        if len(self.selected_pdfs) < 2:
-            QMessageBox.information(
-                self, tr("Batch-Umbenennung"),
-                tr("Bitte mindestens 2 PDFs mit Ctrl+Klick auswählen.")
-            )
-            return
-
-        # Prüfen ob LLM verfügbar ist
-        from src.ml.hybrid_classifier import get_hybrid_classifier
-        classifier = get_hybrid_classifier()
-        if not classifier.is_llm_available():
-            QMessageBox.warning(
-                self, tr("LLM nicht verfügbar"),
-                tr("Für die automatische Umbenennung wird ein LLM benötigt.\n"
-                "Bitte konfigurieren Sie einen LLM-Provider unter Extras → Einstellungen.")
-            )
-            return
-
-        # Bestätigung anfordern
-        reply = QMessageBox.question(
-            self,
-            tr("Batch-Umbenennung"),
-            tr(
-                "{anzahl} PDFs automatisch mit LLM umbenennen?\n\n"
-                "Die PDFs werden analysiert und mit dem besten LLM-Vorschlag umbenannt."
-            ).format(anzahl=len(self.selected_pdfs)),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
-            return
-
-        # Fortschritts-Dialog erstellen
-        from PyQt6.QtWidgets import QProgressDialog
-        progress = QProgressDialog(
-            tr("Batch-Umbenennung läuft..."), tr("Abbrechen"), 0, len(self.selected_pdfs), self
-        )
-        progress.setWindowTitle(tr("Automatische Umbenennung"))
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(0)
-        progress.show()
-
-        renamed_count = 0
-        skipped_count = 0
-        error_count = 0
-        pdfs_to_process = [p for p in self.selected_pdfs if p.suffix.lower() == ".pdf"]  # Office-Dateien auslassen
-
-        for i, pdf_path in enumerate(pdfs_to_process):
-            if progress.wasCanceled():
-                break
-
-            progress.setValue(i)
-            progress.setLabelText(tr("Verarbeite: {name}").format(name=pdf_path.name))
-            QApplication.processEvents()
-
-            try:
-                # Prüfen ob PDF noch existiert
-                if not existiert(pdf_path):
-                    skipped_count += 1
-                    continue
-
-                # PDF-Analyse aus Cache oder neu
-                analysis = self.pdf_cache.get(pdf_path)
-                if not analysis:
-                    # Synchron analysieren
-                    from src.core.pdf_analyzer import PDFAnalyzer
-                    with PDFAnalyzer(pdf_path) as analyzer:
-                        extracted_text = analyzer.extract_text()
-                        keywords = analyzer.extract_keywords()
-                        dates = analyzer.extract_dates()
-                else:
-                    extracted_text = analysis.extracted_text
-                    keywords = analysis.keywords
-                    dates = analysis.dates
-
-                # Datum für Dateinamen
-                detected_date = None
-                if dates:
-                    try:
-                        first_date = dates[0]
-                        if hasattr(first_date, 'strftime'):
-                            detected_date = first_date.strftime("%Y-%m-%d")
-                        else:
-                            detected_date = str(first_date)
-                    except Exception:
-                        pass
-
-                # Datei-Änderungsdatum als Fallback
-                from datetime import datetime as dt
-                file_mtime = pdf_path.stat().st_mtime
-                file_date = dt.fromtimestamp(file_mtime).strftime("%Y-%m-%d")
-
-                # LLM-Vorschlag abrufen
-                suggestions = classifier.suggest_filename(
-                    text=extracted_text or "",
-                    current_filename=pdf_path.name,
-                    keywords=keywords,
-                    detected_date=detected_date,
-                    use_llm=True,
-                    file_date=file_date,
-                    source_folder=source_folder_hint(pdf_path),
-                )
-
-                # Besten LLM-Vorschlag finden
-                llm_suggestion = None
-                for s in suggestions:
-                    if s.source == "llm" and s.confidence > 0.5:
-                        llm_suggestion = s
-                        break
-
-                if not llm_suggestion:
-                    skipped_count += 1
-                    continue
-
-                new_name = llm_suggestion.filename
-
-                # Prüfen ob der Name sich tatsächlich ändert
-                if new_name == pdf_path.name:
-                    skipped_count += 1
-                    continue
-
-                # Datei umbenennen
-                new_path = self.file_manager.rename_file(pdf_path, new_name)
-
-                # Cache migrieren
-                self.pdf_cache.migrate_cache_entry(pdf_path, new_path)
-
-                # Metadaten in PDF schreiben (Phase 16)
-                self._write_pdf_metadata(
-                    new_path, new_name, keywords, llm_suggestion.metadata
-                )
-
-                # Korrespondent-Metadaten lernen (für künftige Dokumente)
-                if llm_suggestion.metadata and llm_suggestion.metadata.get("korrespondent"):
-                    self.db.learn_korrespondent_metadata(
-                        llm_suggestion.metadata["korrespondent"], llm_suggestion.metadata
-                    )
-
-                # Widget aktualisieren
-                self._update_pdf_widget_path(pdf_path, new_path)
-
-                # In selected_pdfs aktualisieren
-                if pdf_path in self.selected_pdfs:
-                    self.selected_pdfs.remove(pdf_path)
-                    self.selected_pdfs.append(new_path)
-
-                renamed_count += 1
-
-            except Exception as e:
-                print(f"Batch-Rename Fehler für {pdf_path.name}: {e}")
-                error_count += 1
-
-        progress.setValue(len(pdfs_to_process))
-        progress.close()
-
-        # Ergebnis anzeigen
-        result_msg = tr("Batch-Umbenennung abgeschlossen:\n\n")
-        result_msg += tr("✓ Umbenannt: {renamed_count}\n").format(renamed_count=renamed_count)
-        if skipped_count > 0:
-            result_msg += tr("○ Übersprungen: {skipped_count}\n").format(skipped_count=skipped_count)
-        if error_count > 0:
-            result_msg += tr("✗ Fehler: {error_count}").format(error_count=error_count)
-
-        QMessageBox.information(self, tr("Batch-Umbenennung"), result_msg)
-
-        # Auswahl aufheben
-        self.selected_pdfs = []
-        for widget in self.pdf_widgets:
-            widget.selected = False
 
     # === Ordner-Aktionen ===
 
@@ -7403,6 +7239,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         values = placeholder_values_from_metadata(
             self.detail_panel.get_metadata(),
             doc_date.isoformat() if doc_date else None,
+            auszug=kontoauszug.erkennen(self.selected_pdf_text),
         )
         return values or None
 
