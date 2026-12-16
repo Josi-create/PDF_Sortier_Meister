@@ -135,6 +135,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Windows Defender beim allerersten Start einzeln prüft. Außerdem steht „gestartet“ nur noch einmal
   im Protokoll (der zweite Eintrag war kein zweiter Start), und das Protokoll nennt zusätzlich, wann
   Qt geladen war.
+- **Kein Stocken mehr beim Einrichtungs-Assistenten des ersten Starts** (#628): Kurz nach dem
+  Erscheinen reagierte das Fenster auf frischem Windows teils mehrere Sekunden nicht, weil das
+  Programm im Hintergrund schon die Lernfunktion für Ordnervorschläge samt Rechenbibliotheken lud.
+  Das geschieht jetzt erst, wenn der Assistent geschlossen ist. Wer das Programm noch im
+  Assistenten beendet, wartet beim Schließen auch nicht mehr darauf.
 
 ## [0.35.0] - 2026-12-08
 
