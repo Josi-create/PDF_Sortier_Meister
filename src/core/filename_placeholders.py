@@ -36,6 +36,11 @@ PLACEHOLDERS: list[Placeholder] = [
         "vierstelliges Jahr des Dokuments (bzw. Steuerjahr)",
     ),
     Placeholder(
+        "monat", "Monat des Dokuments, bei Kontoauszügen der Auszugsmonat (JJJJ-MM)", "2024-03",
+        "Monat des Dokuments als YYYY-MM; bei einem Kontoauszug der Monat, den er abdeckt "
+        "(nicht das Ausstellungsdatum), bei einem Quartalsauszug YYYY-Q1 bis YYYY-Q4",
+    ),
+    Placeholder(
         "kategorie", "Dokumentart", "Behoerde",
         "Dokumentart in einem Wort: Rechnung, Vertrag, Bescheid, Versicherung, Bank, Arzt, Steuer ...",
     ),
@@ -68,6 +73,11 @@ PLACEHOLDERS: list[Placeholder] = [
     Placeholder(
         "betrag", "Rechnungsbetrag", "123-45-EUR",
         "Bruttobetrag mit Waehrung, Komma/Punkt durch - ersetzt (123-45-EUR)",
+    ),
+    Placeholder(
+        "konto", "Konto oder Karte, nur die letzten vier Ziffern", "1234",
+        "NUR die letzten vier Ziffern der IBAN, Konto- oder Kartennummer, um die es im Dokument "
+        "geht - nie die ganze Nummer; sonst weglassen",
     ),
 ]
 
@@ -192,6 +202,7 @@ def placeholder_name(key: str) -> str:
         "datum": tr("Datum"),
         "datum_kompakt": tr("Datum kompakt"),
         "jahr": tr("Jahr"),
+        "monat": tr("Monat"),
         "kategorie": tr("Dokumentart"),
         "kontakt": tr("Korrespondent"),
         "betreff": tr("Betreff"),
@@ -200,6 +211,7 @@ def placeholder_name(key: str) -> str:
         "aktenzeichen": tr("Aktenzeichen"),
         "einheit": tr("Einheit"),
         "betrag": tr("Betrag"),
+        "konto": tr("Konto"),
         "ordnernummern": tr("Ordnernummern"),
         "ordnerpfad": tr("Ordnerpfad"),
         "text": tr("Freier Name"),
@@ -319,6 +331,8 @@ def render_example(pattern: str, values: dict[str, str] | None = None) -> str:
                 merged["datum_kompakt"] = iso.replace("-", "")
             if not values.get("jahr"):
                 merged["jahr"] = iso[:4]
+            if not values.get("monat"):
+                merged["monat"] = iso[:7]
 
     def _sub(m: re.Match) -> str:
         key = m.group(1).strip().lower()
@@ -331,12 +345,13 @@ def render_example(pattern: str, values: dict[str, str] | None = None) -> str:
 
 
 def _with_derived_dates(values: dict[str, str]) -> dict[str, str]:
-    """Ergaenzt {datum_kompakt} und {jahr}, wenn nur {datum} (ISO) da ist."""
+    """Ergaenzt {datum_kompakt}, {jahr} und {monat}, wenn nur {datum} (ISO) da ist."""
     merged = {k: v for k, v in values.items() if v}
     iso = str(merged.get("datum") or "")
     if iso:
         merged.setdefault("datum_kompakt", iso.replace("-", ""))
         merged.setdefault("jahr", iso[:4])
+        merged.setdefault("monat", iso[:7])
         # alter Name aus der frueheren Verschiebe-Vorlage (bis #599)
         merged.setdefault("datum_iso", iso)
     return merged
@@ -391,7 +406,8 @@ def render_with_values(
 
     if not filled or filled < min_values:
         return ""
-    return sanitize_filename("".join(out))
+    from src.core.kontoauszug import nur_endziffern
+    return nur_endziffern(sanitize_filename("".join(out)))  # Issue #597: nie eine ganze IBAN im Namen
 
 
 def _has_word_chars(text: str) -> bool:
@@ -402,6 +418,7 @@ def placeholder_values_from_metadata(
     metadata: dict | None,
     doc_date: str | None = None,
     initials: str = "",
+    auszug=None,
 ) -> dict[str, str]:
     """Bildet Dokument-Metadaten (Detail-Panel/KI) auf Platzhalter-Werte ab.
 
@@ -415,7 +432,11 @@ def placeholder_values_from_metadata(
         metadata: Kanonische Metadaten-Schluessel (siehe normalize_llm_metadata)
         doc_date: Dokumentdatum als ``YYYY-MM-DD`` (oder None)
         initials: Initialen des Dokumentbesitzers
+        auszug: Erkannter Kontoauszug (:func:`src.core.kontoauszug.erkennen`) oder None;
+            liefert {monat} und {konto} (Issue #597)
     """
+    from src.core.kontoauszug import endziffern
+
     md = metadata or {}
     values: dict[str, str] = {}
     if doc_date:
@@ -437,6 +458,10 @@ def placeholder_values_from_metadata(
     amount = md.get("betrag_brutto") or md.get("betrag")
     if amount:
         values["betrag"] = f"{amount} {md.get('waehrung') or 'EUR'}"
+    if auszug is not None and auszug.monat:
+        values["monat"] = auszug.monat
+    # Nie die ganze Nummer: in den Namen kommen hoechstens die letzten vier Ziffern
+    values["konto"] = (auszug.konto if auszug is not None else "") or endziffern(md.get("iban"))
     if initials:
         values["initialen"] = initials
     return {k: v for k, v in values.items() if v}

@@ -764,6 +764,16 @@ class SettingsDialog(QDialog):
         preview_row.addWidget(self.pattern_try_button)
         form.addRow(tr("Vorschau:"), preview_widget)
 
+        # Issue #597: ab Werk aus
+        self.kontoauszug_check = QCheckBox(tr("Kontoauszüge so benennen: {beispiel}").format(
+            beispiel="2026-11_Musterbank_Konto-1234.pdf"))
+        self.kontoauszug_check.setToolTip(
+            tr("Erkennt das Programm ein Dokument sicher als Kontoauszug oder Kreditkartenabrechnung,\n"
+               "heißt es nach Auszugsmonat, Korrespondent und den letzten vier Ziffern von Konto oder\n"
+               "Karte – unabhängig vom Muster oben. Die ganze Nummer steht nie im Namen.")
+        )
+        form.addRow("", self.kontoauszug_check)
+
         layout.addLayout(form)
 
         # ---- Beim Verschieben in einen Ordner (Issue #42) ----
@@ -3360,6 +3370,8 @@ class SettingsDialog(QDialog):
             migrate_legacy_pattern(self.config.get("filename_pattern", "") or "")
         )
 
+        self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", False)))
+
         # Beim Verschieben (Issue #42)
         if self.config.get("folder_naming_enabled", False):
             self.folder_naming_prefix_radio.setChecked(True)
@@ -3516,6 +3528,8 @@ class SettingsDialog(QDialog):
 
         # Dateinamen-Muster speichern
         self.config.set("filename_pattern", self.pattern_input.text().strip())
+
+        self.config.set("kontoauszug_namen", self.kontoauszug_check.isChecked())
 
         # Beim Verschieben speichern (Issue #42)
         self.config.set("folder_naming_enabled", self.folder_naming_prefix_radio.isChecked())

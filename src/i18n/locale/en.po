@@ -296,6 +296,10 @@ msgid "Jahr"
 msgstr "Year"
 
 #: src/core/filename_placeholders.py
+msgid "Monat"
+msgstr "Month"
+
+#: src/core/filename_placeholders.py
 msgid "Dokumentart"
 msgstr "Document type"
 
@@ -332,6 +336,10 @@ msgstr "Unit"
 #: src/gui/rename_dialog.py
 msgid "Betrag"
 msgstr "Amount"
+
+#: src/core/filename_placeholders.py
+msgid "Konto"
+msgstr "Account"
 
 #: src/core/filename_placeholders.py
 msgid "Ordnernummern"
@@ -877,6 +885,10 @@ msgid "Gelernt"
 msgstr "Learned"
 
 #: src/core/suggestion_order.py
+msgid "Kontoauszug"
+msgstr "Bank statement"
+
+#: src/core/suggestion_order.py
 msgid "Gelernt: ähnlich zu "
 msgstr "Learned: similar to "
 
@@ -1187,6 +1199,7 @@ msgstr "Reset"
 #: src/gui/setup_wizard.py
 #: src/gui/split_pdf_dialog.py
 #: src/gui/stapel_rueckfrage.py
+#: src/gui/stapel_umbenennen.py
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -4397,6 +4410,7 @@ msgid "PDFs zusammenfügen"
 msgstr "Merge PDFs"
 
 #: src/gui/main_window.py
+#: src/gui/stapel_umbenennen.py
 msgid "Bitte mindestens 2 PDFs mit Ctrl+Klick auswählen."
 msgstr "Please select at least 2 PDFs with Ctrl+click."
 
@@ -4613,50 +4627,6 @@ msgstr "{restored} of {anzahl} files moved back.\n\nErrors:\n{0}"
 #: src/gui/main_window.py
 msgid "Rückgängig: {restored} Dateien zurückverschoben"
 msgstr "Undone: {restored} files moved back"
-
-#: src/gui/main_window.py
-msgid "Batch-Umbenennung"
-msgstr "Batch rename"
-
-#: src/gui/main_window.py
-msgid "LLM nicht verfügbar"
-msgstr "LLM not available"
-
-#: src/gui/main_window.py
-msgid "Für die automatische Umbenennung wird ein LLM benötigt.\nBitte konfigurieren Sie einen LLM-Provider unter Extras → Einstellungen."
-msgstr "Automatic renaming requires an LLM.\nPlease configure an LLM provider under Tools → Settings."
-
-#: src/gui/main_window.py
-msgid "{anzahl} PDFs automatisch mit LLM umbenennen?\n\nDie PDFs werden analysiert und mit dem besten LLM-Vorschlag umbenannt."
-msgstr "Rename {anzahl} PDFs automatically with the LLM?\n\nThe PDFs are analyzed and renamed with the best LLM suggestion."
-
-#: src/gui/main_window.py
-msgid "Batch-Umbenennung läuft..."
-msgstr "Batch rename in progress..."
-
-#: src/gui/main_window.py
-msgid "Automatische Umbenennung"
-msgstr "Automatic renaming"
-
-#: src/gui/main_window.py
-msgid "Verarbeite: {name}"
-msgstr "Processing: {name}"
-
-#: src/gui/main_window.py
-msgid "Batch-Umbenennung abgeschlossen:\n\n"
-msgstr "Batch rename finished:\n\n"
-
-#: src/gui/main_window.py
-msgid "✓ Umbenannt: {renamed_count}\n"
-msgstr "✓ Renamed: {renamed_count}\n"
-
-#: src/gui/main_window.py
-msgid "○ Übersprungen: {skipped_count}\n"
-msgstr "○ Skipped: {skipped_count}\n"
-
-#: src/gui/main_window.py
-msgid "✗ Fehler: {error_count}"
-msgstr "✗ Errors: {error_count}"
 
 #: src/gui/main_window.py
 msgid "Datei nicht gefunden: {pfad}"
@@ -7511,6 +7481,14 @@ msgid "Vorschau:"
 msgstr "Preview:"
 
 #: src/gui/settings_dialog.py
+msgid "Kontoauszüge so benennen: {beispiel}"
+msgstr "Name bank statements like this: {beispiel}"
+
+#: src/gui/settings_dialog.py
+msgid "Erkennt das Programm ein Dokument sicher als Kontoauszug oder Kreditkartenabrechnung,\nheißt es nach Auszugsmonat, Korrespondent und den letzten vier Ziffern von Konto oder\nKarte – unabhängig vom Muster oben. Die ganze Nummer steht nie im Namen."
+msgstr "If the program is sure that a document is a bank statement or credit card statement,\nit is named after the statement month, the correspondent and the last four digits of the\naccount or card, regardless of the pattern above. The full number never appears in the name."
+
+#: src/gui/settings_dialog.py
 msgid "Beim Verschieben in einen Ordner"
 msgstr "When moving to a folder"
 
@@ -9663,6 +9641,62 @@ msgstr "The files keep their names. Detected values such as tax year, amount and
 #: src/gui/stapel_rueckfrage.py
 msgid "Neuer Name"
 msgstr "New name"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Automatische Umbenennung"
+msgstr "Automatic renaming"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Die KI ist nicht mehr verfügbar."
+msgstr "The AI is no longer available."
+
+#: src/gui/stapel_umbenennen.py
+msgid "Verarbeite: {name}"
+msgstr "Processing: {name}"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Batch-Umbenennung abgebrochen:\n\n"
+msgstr "Batch rename cancelled:\n\n"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Batch-Umbenennung abgeschlossen:\n\n"
+msgstr "Batch rename finished:\n\n"
+
+#: src/gui/stapel_umbenennen.py
+msgid "✓ Umbenannt: {renamed_count}\n"
+msgstr "✓ Renamed: {renamed_count}\n"
+
+#: src/gui/stapel_umbenennen.py
+msgid "○ Übersprungen: {skipped_count}\n"
+msgstr "○ Skipped: {skipped_count}\n"
+
+#: src/gui/stapel_umbenennen.py
+msgid "✗ Fehler: {error_count}"
+msgstr "✗ Errors: {error_count}"
+
+#: src/gui/stapel_umbenennen.py
+msgid "– Nicht bearbeitet: {anzahl}"
+msgstr "– Not processed: {anzahl}"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Batch-Umbenennung"
+msgstr "Batch rename"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Die automatische Umbenennung läuft noch."
+msgstr "Automatic renaming is still running."
+
+#: src/gui/stapel_umbenennen.py
+msgid "LLM nicht verfügbar"
+msgstr "LLM not available"
+
+#: src/gui/stapel_umbenennen.py
+msgid "Für die automatische Umbenennung wird ein LLM benötigt.\nBitte konfigurieren Sie einen LLM-Provider unter Extras → Einstellungen."
+msgstr "Automatic renaming requires an LLM.\nPlease configure an LLM provider under Tools → Settings."
+
+#: src/gui/stapel_umbenennen.py
+msgid "{anzahl} PDFs automatisch mit LLM umbenennen?\n\nDie PDFs werden analysiert und mit dem besten LLM-Vorschlag umbenannt."
+msgstr "Rename {anzahl} PDFs automatically with the LLM?\n\nThe PDFs are analyzed and renamed with the best LLM suggestion."
 
 #: src/gui/steuerauswertung_dialog.py
 msgid "Steuerauswertung"
