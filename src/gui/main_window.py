@@ -116,7 +116,7 @@ from src.core import office_vorschau
 from src.core import zip_ansicht
 from src.core.bild_convert import ist_bild_datei, pdf_lesbar
 from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
-from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar, ist_xrechnung
+from src.core.office_convert import MAIL_ENDUNGEN, endung_tauschen, ist_office_datei, ist_sortierbar, ist_xrechnung
 from src.gui import original_wegraeumen
 from src.gui import zip_zeile
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
@@ -1797,7 +1797,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             erzeugt.append(erg.pdf)
             index_melden("datei_aufnehmen", str(erg.pdf))
             # Eine XRechnung (Issue #606) ist das Original; ihre Ansicht ersetzt sie nie
-            if pdf_lesbar(erg.pdf) and not ist_xrechnung(quelle):
+            # ebenso eine Mail (Issue #630): ihre Ansicht enthaelt die Anhaenge nicht
+            if pdf_lesbar(erg.pdf) and not ist_xrechnung(quelle) and quelle.suffix.lower() not in MAIL_ENDUNGEN:
                 lesbar.append((quelle, erg.pdf))
             hinweise.extend(f"{quelle.name}: {h}" for h in erg.hinweise)
             self.statusbar.showMessage(

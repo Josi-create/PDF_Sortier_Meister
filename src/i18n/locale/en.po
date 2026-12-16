@@ -141,6 +141,71 @@ msgstr "Same meter number or contract account as last filed here"
 msgid "Einheit „{name}“: zuletzt hier abgelegt"
 msgstr "Unit “{name}”: last filed here"
 
+#: src/core/eml_ansicht.py
+msgid "Weitergeleitete Nachricht"
+msgstr "Forwarded message"
+
+#: src/core/eml_ansicht.py
+msgid "(ohne Namen)"
+msgstr "(no name)"
+
+#: src/core/eml_ansicht.py
+msgid "Die Mail-Datei lässt sich nicht lesen: {fehler}"
+msgstr "The mail file cannot be read: {fehler}"
+
+#: src/core/eml_ansicht.py
+msgid "Die Mail-Datei ist zu groß für die Vorschau (über {mb} MB)."
+msgstr "The mail file is too large for the preview (over {mb} MB)."
+
+#: src/core/eml_ansicht.py
+msgid "Die Mail-Datei ist leer."
+msgstr "The mail file is empty."
+
+#: src/core/eml_ansicht.py
+msgid "Die Mail-Datei ist beschädigt."
+msgstr "The mail file is damaged."
+
+#: src/core/eml_ansicht.py
+msgid "Von: {wert}"
+msgstr "From: {wert}"
+
+#: src/core/eml_ansicht.py
+msgid "Betreff: {wert}"
+msgstr "Subject: {wert}"
+
+#: src/core/eml_ansicht.py
+msgid "Datum: {wert}"
+msgstr "Date: {wert}"
+
+#: src/core/eml_ansicht.py
+msgid "📎 {anzahl} Anhang"
+msgstr "📎 {anzahl} attachment"
+
+#: src/core/eml_ansicht.py
+msgid "📎 {anzahl} Anhänge"
+msgstr "📎 {anzahl} attachments"
+
+#: src/core/eml_ansicht.py
+msgid "An: {wert}"
+msgstr "To: {wert}"
+
+#: src/core/eml_ansicht.py
+msgid "Kopie: {wert}"
+msgstr "Cc: {wert}"
+
+#: src/core/eml_ansicht.py
+msgid "Anhänge:"
+msgstr "Attachments:"
+
+#: src/core/eml_ansicht.py
+msgid "Hinweis: Die Mail ist sehr verschachtelt; nicht alle Teile werden gezeigt."
+msgstr "Note: The mail is deeply nested; not all parts are shown."
+
+#: src/core/eml_ansicht.py
+#: src/search/static/index.html
+msgid "(kein Text)"
+msgstr "(no text)"
+
 #: src/core/entzerren.py
 msgid "Farbe aufgehellt"
 msgstr "Brightened color"
@@ -525,6 +590,10 @@ msgstr "The text file is empty."
 #: src/core/office_convert.py
 msgid "Textdateien werden als normales PDF erstellt (kein PDF/A)."
 msgstr "Text files are created as a regular PDF (no PDF/A)."
+
+#: src/core/office_convert.py
+msgid "Die Ansicht einer E-Mail wird als normales PDF erstellt (kein PDF/A)."
+msgstr "The view of an e-mail is created as a normal PDF (not PDF/A)."
 
 #: src/core/office_convert.py
 msgid "Die Ansicht einer XRechnung wird als normales PDF erstellt (kein PDF/A)."
@@ -5442,6 +5511,10 @@ msgid "E-Rechnung (XRechnung, XML-Datei). Anklicken zeigt eine lesbare Ansicht u
 msgstr "E-invoice (XRechnung, XML file). Click to see a readable view and select it.\nDrag it onto a target folder to move it.\nThe XML file is the original and stays unchanged.\nRight-click: Save view as PDF (for reading; the XML file is kept)."
 
 #: src/gui/office_thumbnail.py
+msgid "E-Mail (.eml). Anklicken zeigt Absender, Betreff, Text und die Liste der Anhänge.\nZiehen verschiebt sie per Drag & Drop in einen Zielordner.\nDoppelklick öffnet sie im Mailprogramm. Anhänge werden nie von selbst geöffnet.\nRechtsklick: Ansicht als PDF speichern (die Mail-Datei bleibt erhalten)."
+msgstr "E-mail (.eml). Clicking shows sender, subject, text and the list of attachments.\nDragging moves it to a target folder via drag & drop.\nDouble-click opens it in the mail program. Attachments are never opened automatically.\nRight-click: Save view as PDF (the mail file is kept)."
+
+#: src/gui/office_thumbnail.py
 msgid "Bild"
 msgstr "Image"
 
@@ -5458,12 +5531,24 @@ msgid "E-Rechnung (XRechnung)"
 msgstr "E-invoice (XRechnung)"
 
 #: src/gui/office_thumbnail.py
+msgid "E-Mail"
+msgstr "E-mail"
+
+#: src/gui/office_thumbnail.py
 msgid "Word-Dokument"
 msgstr "Word document"
 
 #: src/gui/office_thumbnail.py
 msgid "Excel-Tabelle"
 msgstr "Excel spreadsheet"
+
+#: src/gui/office_thumbnail.py
+msgid "✉ E-Mail"
+msgstr "✉ E-mail"
+
+#: src/gui/office_thumbnail.py
+msgid "Im Mailprogramm öffnen"
+msgstr "Open in mail program"
 
 #: src/gui/office_thumbnail.py
 #: src/gui/pdf_thumbnail.py
@@ -5570,6 +5655,10 @@ msgstr "As above, as archivable PDF/A"
 #: src/gui/office_thumbnail.py
 msgid "Ansicht als PDF speichern"
 msgstr "Save view as PDF"
+
+#: src/gui/office_thumbnail.py
+msgid "Erzeugt neben der Mail ein PDF mit Kopf, Text und Liste der Anhänge. Die Anhänge selbst sind darin nicht enthalten; die Mail-Datei bleibt erhalten."
+msgstr "Creates a PDF next to the mail with header, text and list of attachments. The attachments themselves are not included; the mail file is kept."
 
 #: src/gui/office_thumbnail.py
 msgid "Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."
@@ -11939,10 +12028,6 @@ msgstr "Go to first match"
 #: src/search/static/index.html
 msgid "Seite {0}"
 msgstr "Page {0}"
-
-#: src/search/static/index.html
-msgid "(kein Text)"
-msgstr "(no text)"
 
 #: src/search/static/index.html
 msgid "Kein Text vorhanden."
