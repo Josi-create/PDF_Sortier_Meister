@@ -1004,6 +1004,42 @@ msgstr "VAT"
 msgid "Brutto"
 msgstr "Gross"
 
+#: src/core/zip_ansicht.py
+msgid "Die ZIP-Datei ist beschädigt oder keine ZIP-Datei."
+msgstr "The ZIP file is damaged or not a ZIP file."
+
+#: src/core/zip_ansicht.py
+msgid "Die ZIP-Datei lässt sich nicht lesen: {fehler}"
+msgstr "The ZIP file cannot be read: {fehler}"
+
+#: src/core/zip_ansicht.py
+msgid "Die ZIP-Datei enthält zu viele Einträge ({anzahl}, höchstens {grenze})."
+msgstr "The ZIP file contains too many entries ({anzahl}, at most {grenze})."
+
+#: src/core/zip_ansicht.py
+msgid "Entpacken abgebrochen: {grund} Das sieht nach einer beschädigten oder absichtlich aufgeblähten ZIP-Datei aus."
+msgstr "Extraction stopped: {grund} This looks like a damaged or deliberately inflated ZIP file."
+
+#: src/core/zip_ansicht.py
+msgid "Entpacken abgebrochen."
+msgstr "Extraction cancelled."
+
+#: src/core/zip_ansicht.py
+msgid "Eine Datei wäre größer als {gb} GB."
+msgstr "A file would be larger than {gb} GB."
+
+#: src/core/zip_ansicht.py
+msgid "Zusammen wären es mehr als {gb} GB."
+msgstr "Together it would be more than {gb} GB."
+
+#: src/core/zip_ansicht.py
+msgid "Der Inhalt ist ungewöhnlich stark gepackt."
+msgstr "The content is unusually highly compressed."
+
+#: src/core/zip_ansicht.py
+msgid "Nicht genug Platz auf dem Laufwerk zum Entpacken."
+msgstr "Not enough space on the drive to extract."
+
 #: src/gui/bild_aktionen.py
 msgid "'{name}' wurde in {anzahl} Dateien getrennt.\n\nOriginal in den Papierkorb verschieben?"
 msgstr "'{name}' was split into {anzahl} files.\n\nMove the original to the Recycle Bin?"
@@ -1200,6 +1236,7 @@ msgstr "Reset"
 #: src/gui/split_pdf_dialog.py
 #: src/gui/stapel_rueckfrage.py
 #: src/gui/stapel_umbenennen.py
+#: src/gui/zip_zeile.py
 msgid "Abbrechen"
 msgstr "Cancel"
 
@@ -9917,6 +9954,86 @@ msgstr "Type the period freely, empty = no limit.\nExamples: 2024 · 12/2024 · 
 #: src/gui/zeitraum_feld.py
 msgid "Zeitraum, z. B. 2004-2006"
 msgstr "Period, e.g. 2004-2006"
+
+#: src/gui/zip_zeile.py
+msgid "ZIP · beschädigt"
+msgstr "ZIP · damaged"
+
+#: src/gui/zip_zeile.py
+msgid "ZIP · {anzahl} Datei"
+msgstr "ZIP · {anzahl} file"
+
+#: src/gui/zip_zeile.py
+msgid "ZIP · {anzahl} Dateien"
+msgstr "ZIP · {anzahl} files"
+
+#: src/gui/zip_zeile.py
+msgid "{pfad}\nZIP-Datei. Doppelklick öffnet sie wie einen Ordner: Die PDFs und Bilder darin lassen sich wegsortieren.\nDie ZIP-Datei selbst bleibt unverändert."
+msgstr "{pfad}\nZIP file. Double-click opens it like a folder: the PDFs and images inside can be sorted away.\nThe ZIP file itself stays unchanged."
+
+#: src/gui/zip_zeile.py
+msgid "🗜 Öffnen"
+msgstr "🗜 Open"
+
+#: src/gui/zip_zeile.py
+msgid "Alles entpacken nach „{name}“"
+msgstr "Extract all to “{name}”"
+
+#: src/gui/zip_zeile.py
+msgid "Legt einen neuen Ordner neben die ZIP-Datei; die ZIP-Datei bleibt erhalten."
+msgstr "Creates a new folder next to the ZIP file; the ZIP file is kept."
+
+#: src/gui/zip_zeile.py
+msgid "ZIP-Datei"
+msgstr "ZIP file"
+
+#: src/gui/zip_zeile.py
+msgid "{anzahl} andere Dateien ausgeblendet"
+msgstr "{anzahl} other files hidden"
+
+#: src/gui/zip_zeile.py
+msgid "{anzahl} ZIP im ZIP nicht geöffnet"
+msgstr "{anzahl} ZIP in ZIP not opened"
+
+#: src/gui/zip_zeile.py
+msgid "{anzahl} verschlüsselte Dateien übersprungen"
+msgstr "{anzahl} encrypted files skipped"
+
+#: src/gui/zip_zeile.py
+msgid "{anzahl} Einträge mit unzulässigem Pfad übersprungen"
+msgstr "{anzahl} entries with invalid path skipped"
+
+#: src/gui/zip_zeile.py
+msgid "Entpacken abgebrochen: {name}"
+msgstr "Extraction cancelled: {name}"
+
+#: src/gui/zip_zeile.py
+msgid "„{name}“ lässt sich nicht öffnen.\n\n{grund}"
+msgstr "“{name}” cannot be opened.\n\n{grund}"
+
+#: src/gui/zip_zeile.py
+msgid "Datei existiert nicht mehr: {name}"
+msgstr "File no longer exists: {name}"
+
+#: src/gui/zip_zeile.py
+msgid "„{name}“ wird geöffnet …"
+msgstr "Opening “{name}” …"
+
+#: src/gui/zip_zeile.py
+msgid "„{name}“ ist mit einem Kennwort geschützt. PDF Sortier Meister kann verschlüsselte ZIP-Dateien nicht öffnen; bitte mit dem Dateimanager entpacken."
+msgstr "“{name}” is password protected. PDF SortMeister cannot open encrypted ZIP files; please extract it with the file manager."
+
+#: src/gui/zip_zeile.py
+msgid "ZIP geöffnet: {name}"
+msgstr "ZIP opened: {name}"
+
+#: src/gui/zip_zeile.py
+msgid "„{name}“ wird entpackt …"
+msgstr "Extracting “{name}” …"
+
+#: src/gui/zip_zeile.py
+msgid "Entpackt nach: {name}"
+msgstr "Extracted to: {name}"
 
 #: src/gui/zuletzt_verschoben.py
 msgid "Zuletzt verschoben nach: {name}"

@@ -8,6 +8,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **ZIP-Dateien öffnen:** Liegt im Scan-Ordner eine ZIP-Datei, etwa ein Download „iCloud Fotos.zip“,
+  steht sie jetzt oben bei den Ordnern, mit ZIP-Symbol und der Zahl der Dateien darin (#629).
+  Ein Doppelklick öffnet sie wie einen Ordner: Die PDFs, Bilder und Office-Dateien darin
+  erscheinen als Kacheln, Unterordner im ZIP als Ordner, und alles lässt sich wie gewohnt
+  wegsortieren. Andere Dateitypen bleiben ausgeblendet, die Statusleiste nennt ihre Zahl. Die
+  ZIP-Datei selbst bleibt unverändert; das Programm entpackt nur in einen Arbeitsordner, den es
+  beim Beenden wieder löscht. Rechtsklick „Alles entpacken nach …“ legt stattdessen einen
+  Ordner neben die ZIP-Datei. Gegen manipulierte Archive gibt es feste Grenzen: Pfade, die aus
+  dem Ordner herausführen, werden übersprungen, übergroße oder auffällig stark gepackte Inhalte
+  brechen das Entpacken mit einer Meldung ab. ZIPs im ZIP werden nicht automatisch geöffnet,
+  ZIPs mit Kennwort gemeldet. Umlaute in Namen aus macOS-Archiven kommen richtig an.
 - **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
   Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
   Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
