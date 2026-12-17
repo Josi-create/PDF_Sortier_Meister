@@ -17,6 +17,11 @@ zeigt den Ordner und seine Unterordner, ein Unterordner springt hinein, die
 erste Zeile zeigt den Ordner im Baum oder bietet ihn als neuen Zielordner an
 (``hinzufuegen_gewuenscht(Path)``).
 
+Mit ``ordnerdialog_start`` (Pfadzeile der PDF-Ansicht, Issue #635) steht
+rechts im Feld ein Ordner-Symbol: Es oeffnet den Ordnerdialog des Systems
+und meldet den gewaehlten Ordner wie einen Treffer. Startordner ist, was
+``ordnerdialog_start()`` liefert, sonst der zuletzt im Dialog gewaehlte.
+
 Netzwerkpfade (``\\\\server\\freigabe\\...`` oder ein verbundenes Netzlaufwerk,
 Issue #532) prueft das Feld erst nach ca. 1 s Tipp-Pause und in einem
 Hintergrund-Thread; derweil steht „Prüfe Netzwerkpfad …“ in der Liste. Ein
@@ -32,12 +37,13 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
-from PyQt6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFileDialog, QLineEdit, QListWidget, QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget
 
 from src.core.ordnersuche import (
     PfadEingabe, Treffer, anzeigename, indizes_vorwaermen, pfad_eingabe, suche_im_index,
 )
-from src.gui.farben import stil
+from src.gui.farben import melder, stil
+from src.gui.lupe import ordner_symbol
 from src.i18n import tr
 from src.utils import netzpfad
 
@@ -68,6 +74,7 @@ class OrdnerSuchfeld(QWidget):
         schwebend: bool = False,
         parent=None,
         pfad_eingabe: bool = False,
+        ordnerdialog_start: Optional[Callable[[], str]] = None,
     ):
         super().__init__(parent)
         self._wurzeln = wurzeln
@@ -87,6 +94,18 @@ class OrdnerSuchfeld(QWidget):
         self.eingabe.setClearButtonEnabled(True)
         self.eingabe.installEventFilter(self)
         layout.addWidget(self.eingabe)
+
+        # Ordner-Symbol rechts im Feld: Ordnerdialog des Systems (#635)
+        self._dialog_start = ordnerdialog_start
+        self._letzter_dialog_ordner = ""
+        self.dialog_aktion = None
+        if ordnerdialog_start is not None:
+            self.dialog_aktion = self.eingabe.addAction(
+                ordner_symbol(14), QLineEdit.ActionPosition.TrailingPosition
+            )
+            self.dialog_aktion.setToolTip(tr("Ordner auswählen …"))
+            self.dialog_aktion.triggered.connect(self.ordnerdialog_oeffnen)
+            melder.geaendert.connect(self._ordner_einfaerben)
 
         # Fokus bleibt im Eingabefeld: ein Klick in die Liste nimmt ihn nicht weg
         self.liste = QListWidget(None if schwebend else self)
@@ -316,6 +335,22 @@ class OrdnerSuchfeld(QWidget):
             self.liste.move(self.mapTo(fenster, self.eingabe.rect().bottomLeft()))
             self.liste.raise_()
         self.liste.setVisible(True)
+
+    # -------------------------------------------------------- Ordnerdialog
+    def _ordner_einfaerben(self):
+        """Ordner-Symbol in der Textfarbe des aktiven Schemas (#635)."""
+        if self.dialog_aktion is not None:
+            self.dialog_aktion.setIcon(ordner_symbol(14))
+
+    def ordnerdialog_oeffnen(self):
+        """Ordnerdialog des Systems; der gewaehlte Ordner gilt als Treffer, Abbrechen aendert nichts (#635)."""
+        start = (self._dialog_start() if self._dialog_start else "") or self._letzter_dialog_ordner
+        gewaehlt = QFileDialog.getExistingDirectory(self.window(), tr("Ordner auswählen"), start or "")
+        if not gewaehlt:
+            self.eingabe.setFocus()
+            return
+        self._letzter_dialog_ordner = gewaehlt
+        self._waehlen(Path(gewaehlt))
 
     # ------------------------------------------------------------- Auswahl
     def _on_item_geklickt(self, item: QListWidgetItem):

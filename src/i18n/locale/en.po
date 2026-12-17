@@ -5787,6 +5787,10 @@ msgid "Ordner suchen … (z. B. Zeugn*)"
 msgstr "Search folders … (e.g. Cert*)"
 
 #: src/gui/ordner_suchfeld.py
+msgid "Ordner auswählen …"
+msgstr "Choose folder …"
+
+#: src/gui/ordner_suchfeld.py
 msgid "Prüfe Netzwerkpfad …"
 msgstr "Checking network path …"
 
@@ -5823,6 +5827,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_suchfeld.py
+msgid "Ordner auswählen"
+msgstr "Choose folder"
 
 #: src/gui/ordner_verschieben_gui.py
 msgid "Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen."
