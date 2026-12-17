@@ -73,6 +73,8 @@ class Config:
         "favoriten": [],
         # Wurde die Favoritenliste einmal mit dem Scan-Ordner vorbelegt?
         "favoriten_vorbelegt": False,
+        # Zuletzt als Favorit abgeglichener Scan-Ordner (Issue #636, siehe FavoritenLeiste)
+        "favorit_scan_ordner": "",
         "window_width": 1200,
         "window_height": 800,
         "window_maximized": True,

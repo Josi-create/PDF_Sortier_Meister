@@ -38,6 +38,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
+from src.core.systemordner import ist_system_eintrag
+
 # Windows: Datei liegt nur in der Cloud (OFFLINE, RECALL_ON_OPEN, RECALL_ON_DATA_ACCESS)
 _NUR_ONLINE = 0x1000 | 0x40000 | 0x400000
 
@@ -134,7 +136,7 @@ def unterordner_lesen(ordner: Path | str) -> list[str]:
     namen = []
     with os.scandir(ordner) as eintraege:
         for e in eintraege:
-            if e.name.startswith((".", "$", "~")):
+            if e.name.startswith("~") or ist_system_eintrag(e):
                 continue
             try:
                 if e.is_dir():  # folgt Verknuepfungen (OneDrive-Junction) wie Path.is_dir

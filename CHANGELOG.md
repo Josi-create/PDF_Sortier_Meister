@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
+  von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
+  geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben
+  stehen. Ist der Ordner schon Favorit, kommt er nicht doppelt dazu. Wer den Eintrag entfernt,
+  bekommt ihn erst nach der nächsten Änderung des Scan-Ordners wieder. Wer schon einen
+  Scan-Ordner eingestellt hat, sieht ihn nach dem nächsten Start in der Leiste.
 - **ZIP-Dateien öffnen:** Liegt im Scan-Ordner eine ZIP-Datei, etwa ein Download „iCloud Fotos.zip“,
   steht sie jetzt oben bei den Ordnern, mit ZIP-Symbol und der Zahl der Dateien darin (#629).
   Ein Doppelklick öffnet sie wie einen Ordner: Die PDFs, Bilder und Office-Dateien darin
@@ -146,6 +152,22 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Schlüsselwort ordnet die Dokumentart nur noch als ganzes Wort oder Wortende zu: „Mietvertrag“
   ist ein Vertrag, eine Quittung mit dem Aufdruck „Vertragslieferant“ nicht. Umlaute, die die
   Texterkennung zerlegt liefert, werden im Namen wie alle anderen zu „ae“, „oe“, „ue“.
+- **Kein Ordner aus dem Papierkorb mehr als Vorschlag:** Ist ein ganzes Laufwerk als Zielordner
+  eingetragen, konnte „Ähnliche Ordner“ einen gelöschten Ordner aus dem Papierkorb vorschlagen
+  (#633). Papierkorb- und Systemordner wie `$RECYCLE.BIN`, `System Volume Information`, unter
+  macOS `.Trash` und `.Trashes`, sowie versteckte Ordner erscheinen jetzt nirgends mehr: nicht in
+  den Ordnervorschlägen, nicht im Ordnerbaum, bei den Ordnerkacheln, in der Ordnersuche und bei
+  „Neuer Ordner“. Die Dokumentensuche nimmt Dateien von dort nicht mehr auf und entfernt schon
+  aufgenommene beim nächsten Abgleich; auch alte Einträge der Sortierhistorie führen nicht mehr
+  dorthin.
+- **Mehrere XRechnungen auf einmal umbenennen:** Sind mehrere Dateien markiert, nimmt „Umbenennen +
+  Metadaten speichern“ jetzt auch XRechnungen (XML-Dateien) mit, wie schon bei einer einzelnen
+  (#624). Die Endung `.xml` bleibt, der Inhalt der Datei bleibt unverändert, die Angaben stehen
+  im Suchindex. Sind nur XRechnungen markiert, kommt nicht mehr der falsche Rat „erst in PDF
+  umwandeln“. Word-, Excel- und Bilddateien bleiben wie bisher ausgenommen, die Rückfrage zählt
+  nur noch sie. Beim Verschieben mehrerer Dateien geht „Standort des Originals für alle setzen“
+  jetzt auch an XRechnungen; für Word, Excel und Bilder nennt das Fenster, wie viele Dateien
+  keinen Standort bekommen, statt ihn still auszulassen.
 - **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
   auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
   fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im

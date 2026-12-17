@@ -1,6 +1,10 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 15. Dezember 2026 (PDFSM v0.35.0 und `main` bb9b3e5; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 17. Dezember 2026 (PDFSM v0.35.0 und `main` 79dbac0; ORDNA 0.53.2 vom 05.12.2026)**
+
+Am 17.12.2026 geprüft: ORDNA weiter 0.53.2, ohne Preis und Datum für 1.0.0. Bei PDFSM neu auf `main`: ZIP-Dateien wie einen Ordner öffnen (#629), .eml-Mails im Scan-Ordner als Kachel mit Vorschau (#630), die Einwilligung für Cloud-KI zählt alles auf, was gesendet wird (#623).
+
+Am 16.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM ist #597 (Kontoauszüge nach Monat und Kontoendung) jetzt auf `main`, dazu „Was ist neu“ nach einem Update (#585) und das Umbenennen mehrerer Dateien per KI ohne Anhalten des Fensters (#579).
 
 Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommen #599 (eine Namensvorlage statt zwei, mit farbigen Bausteinen), #611 (Angaben aus Ordnernamen übernehmen) und #617 (Notiz und Angaben zu XRechnung-XML-Dateien im Suchindex).
 
@@ -41,7 +45,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
 | Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
-| Kontoauszüge nach Monat und Kontoendung | ◐ über eigenes Muster (Vorschlag #597) | ✅ |
+| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (zunächst aus), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
 | Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
@@ -61,7 +65,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 ## 3. Was PDFSM übernehmen kann
 
 Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
-#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge),
+#594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge, auf `main`),
 #601 und #606 (E-Rechnungen, auf `main`), #602 (ein Feld für alle, auf `main`).
 
 Neu vorgeschlagen am 12.12.2026 (Abschnitt 4).

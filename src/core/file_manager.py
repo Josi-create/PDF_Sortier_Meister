@@ -27,6 +27,7 @@ from PyQt6.QtCore import QFile
 
 from src.search.meldungen import melden as index_melden
 from src.core.ordner_beobachter import ist_zwischendatei, ordner_lesen
+from src.core.systemordner import ist_system_eintrag, ist_system_ordner
 from src.i18n import tr
 from src.utils.netzpfad import erreichbar, existiert
 
@@ -860,7 +861,7 @@ class FolderManager:
             with os.scandir(parent) as eintraege:
                 folders = [
                     Path(e.path) for e in eintraege
-                    if not e.name.startswith((".", "$", "~")) and e.is_dir()
+                    if not e.name.startswith("~") and e.is_dir() and not ist_system_eintrag(e)
                 ]
         except (PermissionError, OSError):
             return []
@@ -890,7 +891,7 @@ class FolderManager:
                 return
             try:
                 for p in folder.iterdir():
-                    if p.is_dir() and not p.name.startswith('.'):
+                    if p.is_dir() and not ist_system_ordner(p):
                         result.append(p)
                         recurse(p, depth + 1)
             except PermissionError:
@@ -941,7 +942,7 @@ class FolderManager:
                 try:
                     subfolders = sorted([
                         p for p in folder.iterdir()
-                        if p.is_dir() and not p.name.startswith('.')
+                        if p.is_dir() and not ist_system_ordner(p)
                     ])
                     for subfolder in subfolders:
                         node['children'].append(build_tree(subfolder, depth + 1))
