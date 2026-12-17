@@ -25,6 +25,7 @@ from typing import Optional, Sequence
 from src.core.similar_documents import (
     _YEAR_RE, normalize_relative, relative_folder, resolve_relative_folder, vorschlag_jahr,
 )
+from src.core.systemordner import ist_system_eintrag
 from src.i18n import tr
 
 QUELLE_JAHR = "jahr"
@@ -259,7 +260,7 @@ def ordner_relativ(root_folders: Sequence[Path], max_ordner: int = PROMPT_MAX_OR
             try:
                 with os.scandir(folder) as it:
                     namen = sorted(e.name for e in it
-                                   if e.is_dir() and not e.name.startswith((".", "$")))
+                                   if e.is_dir() and not ist_system_eintrag(e))
             except OSError:
                 continue
             for name in namen:

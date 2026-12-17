@@ -119,6 +119,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Kein Ordner aus dem Papierkorb mehr als Vorschlag:** Ist ein ganzes Laufwerk als Zielordner
+  eingetragen, konnte „Ähnliche Ordner“ einen gelöschten Ordner aus dem Papierkorb vorschlagen
+  (#633). Papierkorb- und Systemordner wie `$RECYCLE.BIN`, `System Volume Information`, unter
+  macOS `.Trash` und `.Trashes`, sowie versteckte Ordner erscheinen jetzt nirgends mehr: nicht in
+  den Ordnervorschlägen, nicht im Ordnerbaum, bei den Ordnerkacheln, in der Ordnersuche und bei
+  „Neuer Ordner“. Die Dokumentensuche nimmt Dateien von dort nicht mehr auf und entfernt schon
+  aufgenommene beim nächsten Abgleich; auch alte Einträge der Sortierhistorie führen nicht mehr
+  dorthin.
 - **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
   auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
   fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im

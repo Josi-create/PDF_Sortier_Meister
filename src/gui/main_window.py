@@ -2043,11 +2043,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         in dem die PDF schon liegt, wird nie vorgeschlagen (Verschieben waere wirkungslos).
         """
         from src.core import neuer_ordner
+        from src.core.systemordner import liegt_in_systemordner
         from src.rag.bezug import selber_ordner
         eigener = Path(pdf_path).parent if pdf_path else None
         # selber_ordner: auch ueber eine Junction (Documents -> OneDrive) derselbe Ordner
         rest = [s for s in suggestions
-                if not (eigener and not neuer_ordner.ist_neu(s) and selber_ordner(s.folder_path, eigener))]
+                if not (eigener and not neuer_ordner.ist_neu(s) and selber_ordner(s.folder_path, eigener))
+                # Letzter Filter: nie in Papierkorb oder Systemordner (Issue #633)
+                and not liegt_in_systemordner(s.folder_path)]
         rest.sort(key=lambda s: (not neuer_ordner.ist_neu(s), -float(s.confidence)))
         return rest
 
@@ -6722,7 +6725,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # PDFs sammeln
         if include_subfolders.isChecked():
-            pdf_files = list(folder_path.rglob("*.pdf"))
+            from src.core.systemordner import liegt_in_systemordner
+            pdf_files = [p for p in folder_path.rglob("*.pdf")
+                         if not liegt_in_systemordner(p.parent.relative_to(folder_path))]
         else:
             pdf_files = list(folder_path.glob("*.pdf"))
 
