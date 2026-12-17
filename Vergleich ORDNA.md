@@ -1,6 +1,8 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 16. Dezember 2026 (PDFSM v0.35.0 und `main` 9e57670; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 17. Dezember 2026 (PDFSM v0.35.0 und `main` 79dbac0; ORDNA 0.53.2 vom 05.12.2026)**
+
+Am 17.12.2026 geprüft: ORDNA weiter 0.53.2, ohne Preis und Datum für 1.0.0. Bei PDFSM neu auf `main`: ZIP-Dateien wie einen Ordner öffnen (#629), .eml-Mails im Scan-Ordner als Kachel mit Vorschau (#630), die Einwilligung für Cloud-KI zählt alles auf, was gesendet wird (#623).
 
 Am 16.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM ist #597 (Kontoauszüge nach Monat und Kontoendung) jetzt auf `main`, dazu „Was ist neu“ nach einem Update (#585) und das Umbenennen mehrerer Dateien per KI ohne Anhalten des Fensters (#579).
 
