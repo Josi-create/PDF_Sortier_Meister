@@ -91,7 +91,8 @@ gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ## Mails und ihre Anhänge
 
-Auch Mails stehen in der Trefferliste des Reiters „Suche“.
+Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`-Datei im
+Scan-Ordner liegt, zeigt PDFSM dort als Kachel (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 - **„Mail öffnen“** öffnet die Mail im Mailprogramm. **„Als .eml speichern…“** legt sie als
   Datei ab, z. B. zu den Belegen.

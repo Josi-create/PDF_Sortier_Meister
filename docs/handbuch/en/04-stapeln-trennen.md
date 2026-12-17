@@ -60,7 +60,8 @@ delete, rotate and reorder single pages:
 1. Click a page, or several with `Ctrl` or `Shift`.
 2. "Delete" (or `Del`) marks the pages for deletion; a second click takes that back.
    "90° counterclockwise" and "90° clockwise" rotate them.
-3. Change the order by dragging or with "Move forward" and "Move back".
+3. Change the order by dragging, with "Move forward" and "Move back" or with `Ctrl+←` and
+   `Ctrl+→`.
 4. "Mark blank pages" looks for almost white pages, e.g. blank reverse sides, and marks them for
    deletion. Have a look at them before you save.
 5. Only "Save" changes the file.
@@ -142,5 +143,7 @@ turns them into a PDF; it is created next to the file.
   remembered as with splitting.
 - **XRechnung as an XML file:** Here the entry is called "Save view as PDF". The XML file stays
   as the original, without a question (see [Sorting and naming](03-sortieren.md)).
+- **Mails (`.eml`):** Here, too, the entry is called "Save view as PDF", and the mail file stays
+  where it is without a question (see [Scan folder and target folders](02-ordner.md)).
 
 Next: [Search, mails and chat](05-suche-chat.md)

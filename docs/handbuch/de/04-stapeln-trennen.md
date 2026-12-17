@@ -61,7 +61,8 @@ Bilder. Damit löschst, drehst und sortierst du einzelne Seiten:
 1. Eine Seite anklicken, mit `Strg` oder `Umschalt` mehrere.
 2. „Löschen“ (oder `Entf`) merkt die Seiten zum Löschen vor; ein zweiter Klick nimmt das zurück.
    „90° nach links“ und „90° nach rechts“ drehen sie.
-3. Die Reihenfolge änderst du durch Ziehen oder mit „Nach vorn“ und „Nach hinten“.
+3. Die Reihenfolge änderst du durch Ziehen, mit „Nach vorn“ und „Nach hinten“ oder mit `Strg+←` und
+   `Strg+→`.
 4. „Leere Seiten markieren“ sucht fast weiße Seiten, z. B. leere Rückseiten, und merkt sie zum
    Löschen vor. Sieh sie dir an, bevor du speicherst.
 5. Erst „Speichern“ ändert die Datei.
@@ -145,5 +146,7 @@ Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
   beim Trennen.
 - **XRechnung als XML-Datei:** Hier heißt der Eintrag „Ansicht als PDF speichern“. Die XML-Datei
   bleibt als Original liegen, ohne Frage (siehe [Sortieren und Benennen](03-sortieren.md)).
+- **Mails (`.eml`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
+  bleibt ohne Frage liegen (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)

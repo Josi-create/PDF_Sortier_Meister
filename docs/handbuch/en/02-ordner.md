@@ -23,6 +23,47 @@ like a file manager.
 - **Start from Explorer (Windows):** right-click a folder or a PDF › "Open PDF Sortmeister
   here".
 
+## Opening ZIP files
+
+If there is a ZIP file in the scan folder, e.g. a downloaded photo archive, it appears among the
+subfolders as a row of its own with the 🗜 symbol and the number of files inside, e.g. "ZIP · 12
+files". PDFSM never changes the ZIP file itself.
+
+- **Open:** A double-click or right-click › "🗜 Open" opens the ZIP file like a folder. PDFs,
+  images and Office files inside appear as tiles, subfolders in the ZIP as folder rows. You sort
+  them away as usual. The row ".. parent folder" takes you back to the folder of the ZIP file.
+- **What is left out:** Other file types stay hidden; the status bar gives their number. PDFSM
+  does not open a ZIP file inside the ZIP file by itself. If the ZIP file is protected with a
+  password, PDFSM tells you so; then extract it with the file manager.
+- **Where the files are:** PDFSM only extracts into a working folder, which it deletes again when
+  you quit. Whatever you sort away is then in the target folder and still contained in the ZIP
+  file as well. If you quit the program while a ZIP file is open, the next start begins in the
+  folder of the ZIP file.
+- **Extract everything:** Right-click the row › "Extract all to …" creates a folder with the
+  ZIP file's name next to it (with "(1)" appended if that already exists), extracts everything
+  into it and opens it.
+- **Protection:** PDFSM skips entries whose path would lead out of the folder. Very large or
+  suspiciously highly compressed contents stop the extraction with a message. If extracting takes
+  longer, a window shows the progress; you can cancel it there.
+
+## Mails in the scan folder
+
+If you drag a mail from Thunderbird or another mail program into the scan folder as an `.eml`
+file, e.g. as a reminder, it gets a tile of its own with the label "✉ E-mail". The tile image
+shows sender, subject, date and the beginning of the text.
+
+- **Read:** A click shows the whole mail in the preview, with the list of attachments (name, type,
+  size). A double-click or right-click › "Open in mail program" opens it in your mail program.
+- **Sort:** The mail can be renamed, filed and deleted like other files. The subject, sender and
+  date of the mail feed into the suggestions for folder and name.
+- **View as PDF:** Right-click › "Save view as PDF" creates a PDF with the same name next to it,
+  with the header, the text and the list of attachments. The attachments themselves are not
+  included. The mail file stays the original; PDFSM therefore does not offer to clear it away
+  afterwards.
+- **Safety:** PDFSM reads mails as text only. HTML mails are converted to text, images from the
+  internet are not loaded and attachments are never opened. The `.eml` file itself is never
+  changed.
+
 ## Scan now
 
 The **"Scan now"** button in the toolbar starts your scanning program. You set it under

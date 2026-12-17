@@ -23,6 +23,48 @@ einen Dateimanager.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
   „PDF Sortier Meister von hier öffnen“.
 
+## ZIP-Dateien öffnen
+
+Liegt im Scan-Ordner eine ZIP-Datei, etwa ein heruntergeladenes Fotoarchiv, steht sie bei den
+Unterordnern als eigene Zeile mit dem Zeichen 🗜 und der Zahl der Dateien darin, z. B. „ZIP · 12
+Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
+
+- **Öffnen:** Ein Doppelklick oder Rechtsklick › „🗜 Öffnen“ öffnet die ZIP-Datei wie einen
+  Ordner. PDFs, Bilder und Office-Dateien darin erscheinen als Kacheln, Unterordner im ZIP als
+  Ordnerzeilen. Du sortierst sie weg wie gewohnt. Die Zeile „.. übergeordneter Ordner“ führt
+  zurück zum Ordner der ZIP-Datei.
+- **Was fehlt:** Andere Dateitypen bleiben ausgeblendet; die Statusleiste nennt ihre Zahl. Eine
+  ZIP-Datei in der ZIP-Datei öffnet PDFSM nicht von selbst. Ist die ZIP-Datei mit einem Kennwort
+  geschützt, sagt PDFSM das; entpacke sie dann mit dem Dateimanager.
+- **Wo die Dateien liegen:** PDFSM entpackt nur in einen Arbeitsordner, den es beim Beenden
+  wieder löscht. Was du wegsortierst, liegt danach im Zielordner und ist in der ZIP-Datei
+  trotzdem weiter enthalten. Beendest du das Programm, während eine ZIP-Datei offen ist, beginnt
+  der nächste Start im Ordner der ZIP-Datei.
+- **Alles entpacken:** Rechtsklick auf die Zeile › „Alles entpacken nach …“ legt neben der
+  ZIP-Datei einen Ordner mit ihrem Namen an (gibt es den schon, mit „(1)“ dahinter), entpackt
+  alles hinein und öffnet ihn.
+- **Schutz:** Einträge, deren Pfad aus dem Ordner herausführen würde, überspringt PDFSM. Sehr
+  große oder auffällig stark gepackte Inhalte brechen das Entpacken mit einer Meldung ab. Dauert
+  das Entpacken länger, zeigt ein Fenster den Fortschritt; dort lässt es sich abbrechen.
+
+## Mails im Scan-Ordner
+
+Ziehst du eine Mail aus Thunderbird oder einem anderen Mailprogramm als `.eml`-Datei in den
+Scan-Ordner, etwa als Erinnerung, bekommt sie eine eigene Kachel mit dem Zeichen „✉ E-Mail“. Das
+Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
+
+- **Lesen:** Ein Klick zeigt in der Vorschau die ganze Mail mit der Liste der Anhänge (Name, Typ,
+  Größe). Ein Doppelklick oder Rechtsklick › „Im Mailprogramm öffnen“ öffnet sie im
+  Mailprogramm.
+- **Sortieren:** Die Mail lässt sich umbenennen, ablegen und löschen wie andere Dateien. Betreff,
+  Absender und Datum der Mail fließen in die Vorschläge für Ordner und Namen ein.
+- **Ansicht als PDF:** Rechtsklick › „Ansicht als PDF speichern“ legt daneben eine PDF mit
+  demselben Namen an, mit Kopf, Text und der Liste der Anhänge. Die Anhänge selbst sind nicht
+  darin. Die Mail-Datei bleibt das Original; PDFSM bietet nicht an, sie danach wegzuräumen.
+- **Sicherheit:** PDFSM liest Mails nur als Text. HTML-Mails werden in Text umgewandelt, Bilder
+  aus dem Netz nicht geladen und Anhänge nie geöffnet. Die `.eml`-Datei selbst wird nie
+  verändert.
+
 ## Jetzt scannen
 
 Der Knopf **„Jetzt scannen“** in der Werkzeugleiste startet dein Scanprogramm. Es wird unter
