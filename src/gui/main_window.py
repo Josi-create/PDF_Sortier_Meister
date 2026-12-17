@@ -1072,6 +1072,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Favoriten-Leiste ueber der Pfadzeile (Issue #114)
         self._favoriten_vorbelegen()
         self.favoriten_leiste = FavoritenLeiste(self.config)
+        self._scan_favorit_abgleichen()  # Issue #636, auch fuer Bestandsnutzer
         self.favoriten_leiste.ordner_geoeffnet.connect(self._on_favorit_geoeffnet)
         self.verbinde_hierhin_kopieren(self.favoriten_leiste)  # Issue #179
         # Favoriten und Pfadzeile eng beieinander, ohne den Panel-Abstand
@@ -5967,6 +5968,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         else:
             self.config.save()
 
+    def _scan_favorit_abgleichen(self) -> None:
+        """Festgelegten Scan-Ordner als Favoriten zeigen (Issue #636, ``FavoritenLeiste``)."""
+        from src.gui import scan_eingang
+        self.favoriten_leiste.scan_ordner_abgleichen(self.config.get(scan_eingang.KONFIG_ORDNER, ""))
+
     def _on_favorit_geoeffnet(self, folder_path: Path):
         """Klick auf einen Favoriten: Ordner ueber die zentrale Navigation oeffnen."""
         if Path(self.config.get_scan_folder()) == folder_path:
@@ -6322,6 +6328,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #339: vor dem Start in den Scan-Ordner wechseln (mit Rueckfrage), damit die
         # Frage nicht hinter dem Fenster des Scanprogramms liegt
         scan_ordner = self._scan_eingang.vor_dem_scannen() if existiert(pfad) else None
+        self._scan_favorit_abgleichen()  # dort evtl. erstmals festgelegt (Issue #636)
         try:
             schon_offen = scan_programm.starten(pfad)
         except scan_programm.ScanprogrammFehler as e:
@@ -7254,6 +7261,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if zeigen:
             dialog.zeige_einstellung(*zeigen)
         dialog.exec()
+        self._scan_favorit_abgleichen()  # Scan-Ordner evtl. geaendert (Issue #636)
 
     def zeige_einstellung(self, reiter: str, gruppe: str = "", feld: str = "") -> None:
         """Öffnet die Einstellungen an einer Stelle und markiert sie rot (Issue #336)."""

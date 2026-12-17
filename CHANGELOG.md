@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
+  von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
+  geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben
+  stehen. Ist der Ordner schon Favorit, kommt er nicht doppelt dazu. Wer den Eintrag entfernt,
+  bekommt ihn erst nach der nächsten Änderung des Scan-Ordners wieder. Wer schon einen
+  Scan-Ordner eingestellt hat, sieht ihn nach dem nächsten Start in der Leiste.
 - **ZIP-Dateien öffnen:** Liegt im Scan-Ordner eine ZIP-Datei, etwa ein Download „iCloud Fotos.zip“,
   steht sie jetzt oben bei den Ordnern, mit ZIP-Symbol und der Zahl der Dateien darin (#629).
   Ein Doppelklick öffnet sie wie einen Ordner: Die PDFs, Bilder und Office-Dateien darin
