@@ -14,6 +14,30 @@ msgstr ""
 msgid "PDF Sortier Meister"
 msgstr "PDF Sortmeister"
 
+#: src/core/agent_uebergabe.py
+msgid "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst erledigen kann. Bitte bring die Aufgabe zu Ende.\n\nMeine Dokumente kannst du mit dem MCP-Server „pdfsuche“ durchsuchen (Werkzeuge „suche“ und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort unten noch aktuell sind.\n\nWichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
+msgstr "I asked the chat of PDF Sortmeister for something that the chat cannot do itself. Please complete the task.\n\nYou can search my documents with the MCP server “pdfsuche” (tools “suche” and “dokument_lesen”). Please look up missing details such as address, customer number or bank details there instead of making them up, and check whether the details in the answer below are still current.\n\nImportant: Do not send anything, do not transfer money and do not delete anything. Create letters or e-mails as drafts and tell me where to find them. I will send them myself."
+
+#: src/core/agent_uebergabe.py
+msgid "Meine Bitte:"
+msgstr "My request:"
+
+#: src/core/agent_uebergabe.py
+msgid "Bisheriger Chatverlauf:"
+msgstr "Chat so far:"
+
+#: src/core/agent_uebergabe.py
+msgid "Ich: {text}"
+msgstr "Me: {text}"
+
+#: src/core/agent_uebergabe.py
+msgid "Chat: {text}"
+msgstr "Chat: {text}"
+
+#: src/core/agent_uebergabe.py
+msgid "Bezugsdokumente:"
+msgstr "Related documents:"
+
 #: src/core/bild_convert.py
 msgid "Für {0}-Bilder wird das Paket \"Pillow\" benötigt."
 msgstr "{0} images require the \"Pillow\" package."
@@ -1415,6 +1439,34 @@ msgstr "📁 Move to {anzeige}"
 #: src/gui/chat_view.py
 msgid "{name} nach {ordner} verschieben"
 msgstr "Move {name} to {ordner}"
+
+#: src/gui/chat_view.py
+msgid "Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, keine Formulare ausfüllen und keine Angaben außerhalb Ihrer Dokumente einsetzen. Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."
+msgstr "This goes beyond what the chat can do: it cannot send anything, fill in forms or use details that are not in your documents. An AI agent such as Claude or Hermes can complete the task."
+
+#: src/gui/chat_view.py
+msgid "➜ Weiter in {agent}"
+msgstr "➜ Continue in {agent}"
+
+#: src/gui/chat_view.py
+msgid "Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die Zwischenablage. In {agent} nur noch einfügen."
+msgstr "Puts the task together with the chat history and related documents on the clipboard. In {agent}, just paste it."
+
+#: src/gui/chat_view.py
+msgid "➜ Für einen KI-Agenten kopieren"
+msgstr "➜ Copy for an AI agent"
+
+#: src/gui/chat_view.py
+msgid "Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die Zwischenablage, zum Einfügen in Claude, Hermes oder einen anderen Agenten mit der PDF-Suche."
+msgstr "Puts the task together with the chat history and related documents on the clipboard, for pasting into Claude, Hermes or another agent with the PDF search."
+
+#: src/gui/chat_view.py
+msgid "Auftrag kopiert. In {agent} einfügen und abschicken."
+msgstr "Task copied. Paste it into {agent} and send it."
+
+#: src/gui/chat_view.py
+msgid "Auftrag kopiert. Im KI-Agenten einfügen und abschicken."
+msgstr "Task copied. Paste it into the AI agent and send it."
 
 #: src/gui/chat_view.py
 msgid "📁 {vor}Nach {anzeige} verschieben"

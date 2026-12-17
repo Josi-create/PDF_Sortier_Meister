@@ -51,6 +51,7 @@ from PyQt6.QtWidgets import (
     QMenu,
 )
 
+from src.core import agent_uebergabe
 from src.gui.chat_worker import ChatWorker
 from src.gui.farben import farbe, stil
 from src.rag.bezug import Bezug, schnellfragen_liste
@@ -224,6 +225,10 @@ class ChatView(QWidget):
         # Einstellungen zeigen“. Ohne Quelle gibt es den Verweis nicht.
         self.einstellungs_orte: Optional[Callable[[], list]] = None
         self._handbuch_frage = ""
+        # Issue #634: Gespraech fuer die Uebergabe an einen KI-Agenten (Claude, Hermes)
+        self._letzte_frage = ""
+        self._uebergabe_verlauf: list[agent_uebergabe.Schritt] = []
+        self._uebergabe_dokumente: list[str] = []
 
         # Phase 3 (Issue #166/#167): kompakt = schmale linke Spalte des
         # Vorschau-Reiters (Quellen unter dem Verlauf, Schnellfragen als Menue)
@@ -604,6 +609,7 @@ class ChatView(QWidget):
             if self._controller is None:
                 self._controller = self._controller_bauen()
             controller = self._controller
+            self._letzte_frage = question
 
         # UI in den Lade-Zustand versetzen.
         # Busy: Cancel-Button enabled (Label "Abbrechen"), Senden-Logik
@@ -710,6 +716,7 @@ class ChatView(QWidget):
                     "system",
                 ).setProperty("ohne_suche", True)
             self._zeige_vorschlaege(response)
+            self._uebergabe_anbieten(response)
             self._beste_quelle_melden(response)
             if getattr(response, "has_hallucinated_citations", False):
                 self._add_bubble(
@@ -1327,6 +1334,80 @@ class ChatView(QWidget):
         self.history_layout.insertWidget(self.history_layout.count() - 1, wrapper)
         self._scroll_to_bottom()
 
+    # ------------------------------------------------------------------ #
+    # Uebergabe an einen KI-Agenten (Issue #634)                         #
+    # ------------------------------------------------------------------ #
+
+    def _uebergabe_anbieten(self, response) -> None:
+        """Merkt sich die Runde fuer die Uebergabe; geht die Bitte ueber den Chat hinaus
+        (abschicken, ausfuellen, ...), stehen darunter Hinweis und „Weiter in Claude“ /
+        „Weiter in Hermes“ (ohne eingerichteten Agenten: „Für einen KI-Agenten kopieren“)."""
+        antwort = str(getattr(response, "answer_text", "") or "")
+        frage = self._letzte_frage
+        self._uebergabe_verlauf.append(agent_uebergabe.Schritt(frage, antwort))
+        pfade = [str(self._bezug)] if self._bezug is not None else []
+        for zitat in list(getattr(response, "citations", None) or []):
+            if getattr(zitat, "valid", False):
+                pfade.append(self._resolve_file_path(getattr(zitat, "file_path", "") or "",
+                                                     getattr(zitat, "pdf_id", "") or ""))
+        for pfad in pfade:
+            if pfad and pfad not in self._uebergabe_dokumente:
+                self._uebergabe_dokumente.append(pfad)
+        if not agent_uebergabe.braucht_agent(frage, antwort):
+            return
+        prompt = agent_uebergabe.uebergabe_prompt(self._uebergabe_verlauf, self._uebergabe_dokumente)
+        self._add_bubble(
+            tr("Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, "
+               "keine Formulare ausfüllen und keine Angaben außerhalb Ihrer Dokumente einsetzen. "
+               "Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."),
+            "system",
+        ).setProperty("agent_hinweis", True)
+        agenten = agent_uebergabe.agenten()
+        knoepfe: list[QPushButton] = []
+        for agent in agenten or [""]:
+            if agent:
+                name = agent_uebergabe.agent_name(agent)
+                knopf = QPushButton(tr("➜ Weiter in {agent}").format(agent=name))
+                knopf.setToolTip(tr("Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die "
+                                    "Zwischenablage. In {agent} nur noch einfügen.").format(agent=name))
+            else:
+                knopf = QPushButton(tr("➜ Für einen KI-Agenten kopieren"))
+                knopf.setToolTip(tr("Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die "
+                                    "Zwischenablage, zum Einfügen in Claude, Hermes oder einen "
+                                    "anderen Agenten mit der PDF-Suche."))
+            knopf.setStyleSheet("QPushButton { padding: 4px 10px; }")
+            knopf.setProperty("agent_uebergabe", agent or "andere")
+            knopf.setProperty("uebergabe_prompt", prompt)
+            knopf.clicked.connect(lambda _checked=False, k=knopf: self._uebergabe_kopieren(k))
+            knoepfe.append(knopf)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        for knopf in knoepfe:
+            row.addWidget(knopf)
+        row.addStretch(1)
+        wrapper = QWidget()
+        wrapper.setProperty("agent_uebergabe", True)
+        wrapper.setLayout(row)
+        self.history_layout.insertWidget(self.history_layout.count() - 1, wrapper)
+        self._scroll_to_bottom()
+
+    def uebergabe_knoepfe(self) -> list[QPushButton]:
+        """Alle Knoepfe „Weiter in …“ im Verlauf (fuer Tests)."""
+        return [k for k in self.findChildren(QPushButton) if k.property("agent_uebergabe")]
+
+    def _uebergabe_kopieren(self, knopf: QPushButton) -> None:
+        """Klick auf „Weiter in …“: Prompt in die Zwischenablage, Hinweis in der Statuszeile."""
+        from PyQt6.QtWidgets import QApplication
+
+        QApplication.clipboard().setText(str(knopf.property("uebergabe_prompt") or ""))
+        agent = str(knopf.property("agent_uebergabe") or "")
+        if agent in (agent_uebergabe.CLAUDE, agent_uebergabe.HERMES):
+            text = tr("Auftrag kopiert. In {agent} einfügen und abschicken.").format(
+                agent=agent_uebergabe.agent_name(agent))
+        else:
+            text = tr("Auftrag kopiert. Im KI-Agenten einfügen und abschicken.")
+        self.status_label.setText(text)
+
     def _ist_bezug(self, pfad) -> bool:
         from src.rag.bezug import gleicher_pfad
         return self._bezug is not None and gleicher_pfad(pfad, self._bezug)
@@ -1696,6 +1777,9 @@ class ChatView(QWidget):
             self._controller.reset()
         # Ein verworfener Controller hinterlaesst keinen Verlauf mehr
         self._session_uebernahme = None
+        self._letzte_frage = ""
+        self._uebergabe_verlauf = []
+        self._uebergabe_dokumente = []
         self.status_label.setText("")
 
     def refresh_llm_status(self) -> None:

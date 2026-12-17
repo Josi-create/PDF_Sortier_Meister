@@ -8,6 +8,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Chat übergibt an Claude oder Hermes:** Bittet man den Chat um etwas, das er selbst nicht
+  kann, etwa „bitte an die Krankenkasse schicken“ oder „Formular ausfüllen“, oder sagt seine
+  Antwort, dass er es nicht abschicken kann, steht darunter jetzt ein kurzer Hinweis und der
+  Knopf „Weiter in Claude“ bzw. „Weiter in Hermes“ (je nachdem, was auf dem Rechner eingerichtet
+  ist; sonst „Für einen KI-Agenten kopieren“) (#634). Der Knopf legt einen fertigen Auftrag in die
+  Zwischenablage: Ihre Bitte, den bisherigen Chatverlauf samt Entwurf, die Pfade der
+  Bezugsdokumente und den Hinweis, dass der Agent Ihre Dokumente mit der PDF-Suche durchsuchen
+  kann. Im Agenten nur noch einfügen. Der Auftrag bittet den Agenten ausdrücklich, nichts selbst
+  abzuschicken, sondern Entwürfe anzulegen; Schlüssel und Passwörter, die versehentlich im
+  Verlauf stehen, werden vorher unkenntlich gemacht.
 - **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
   von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
   geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben
