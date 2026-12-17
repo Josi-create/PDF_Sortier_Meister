@@ -29,7 +29,6 @@ from PyQt6.QtWidgets import (
     QPlainTextEdit,
     QScrollArea,
     QApplication,
-    QCheckBox,
     QComboBox,
     QCompleter,
     QFrame,
@@ -421,18 +420,8 @@ class DetailPanel(QWidget):
 
         options_row = QHBoxLayout()
         options_row.setSpacing(6)
-        # Schalter fuer "Dateiname aus Ordnerstruktur" (Issue #42) direkt am
-        # Ort des Geschehens - gleiche Einstellung wie im Einstellungsdialog
-        self.folder_naming_checkbox = QCheckBox(tr("Ordnerstruktur im Namen"))
-        self.folder_naming_checkbox.setStyleSheet("font-size: 10px;")
-        self.folder_naming_checkbox.setToolTip(
-            tr("Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\n"
-            "aufnehmen (Ordner-Bausteine im Muster unter Einstellungen > Dateinamen;\n"
-            "ohne solche Bausteine: Initialen und Ordnernummern voran).\n"
-            "Wirkt sofort, auch für den nächsten Verschiebe-Vorgang.")
-        )
-        self.folder_naming_checkbox.toggled.connect(self._on_folder_naming_toggled)
-        options_row.addWidget(self.folder_naming_checkbox)
+        # Issue #638: kein Schalter "Ordnerstruktur im Namen" mehr - ob Ordner-Bausteine
+        # beim Ablegen in den Namen kommen, entscheidet allein das Muster
         options_row.addStretch(1)
         self.edit_pattern_btn = QPushButton(tr("Muster bearbeiten…"))
         self.edit_pattern_btn.setFlat(True)
@@ -2065,26 +2054,18 @@ class DetailPanel(QWidget):
         except Exception as e:  # noqa: BLE001 - Lernen ist Komfort, kein Muss
             logger.debug(f"Korrespondent nicht gelernt: {e}")
 
-    # -- Kopfzeile: Ordnerstruktur-Schalter --------------------------------- #
+    # -- Abgleich mit den Einstellungen ------------------------------------ #
 
     def refresh_settings(self):
         """Gleicht das Panel an die Config an (nach Einstellungs-Aenderung).
 
-        Kopfzeilen-Schalter nachziehen; wurde in den Einstellungen ein neues
-        Dateinamen-Muster gespeichert, rueckt es sofort an die Spitze der
-        Vorschlaege und wird als neuer Dateiname uebernommen.
+        Wurde in den Einstellungen ein neues Dateinamen-Muster gespeichert, rueckt
+        es sofort an die Spitze der Vorschlaege und wird als neuer Dateiname
+        uebernommen.
         """
-        try:
-            from src.utils.config import get_config
-            enabled = bool(get_config().get("folder_naming_enabled", False))
-        except Exception:
-            enabled = False
         if fristen.aktiv() != self._frist_aktiv:  # Issue #393: Schalter in den Einstellungen
             self._frist_zeigen(fristen.aktiv())
             self._refresh_save_btn()
-        self.folder_naming_checkbox.blockSignals(True)
-        self.folder_naming_checkbox.setChecked(enabled)
-        self.folder_naming_checkbox.blockSignals(False)
 
         auszug_aktiv = kontoauszug.aktiv()
         umgeschaltet = self._seen_kontoauszug is not None and auszug_aktiv != self._seen_kontoauszug
@@ -2108,14 +2089,6 @@ class DetailPanel(QWidget):
         if self._current_pdf is not None:
             self._populate_suggestions()
             self._apply_top_suggestion()
-
-    def _on_folder_naming_toggled(self, checked: bool):
-        """Schalter in der Kopfzeile schreibt dieselbe Einstellung wie der Dialog."""
-        try:
-            from src.utils.config import get_config
-            get_config().set("folder_naming_enabled", bool(checked))
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"Ordnerstruktur-Schalter nicht gespeichert: {e}")
 
     # -- Rangfolge der Vorschlaege (Issue #106) --------------------------- #
 

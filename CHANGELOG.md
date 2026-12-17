@@ -32,7 +32,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
   Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
   Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
-  benennen“ (#597). Er ist zunächst aus. Eingeschaltet heißen sicher erkannte Kontoauszüge und
+  benennen“ (#597). Bei einer Neuinstallation ist er an, wer das Programm schon benutzt, behält
+  „aus“ (#638). Eingeschaltet heißen sicher erkannte Kontoauszüge und
   Kreditkartenabrechnungen `2026-11_Musterbank_Konto-1234.pdf`, Quartals- und Jahresauszüge
   `2026-Q4` bzw. `2026`; das gilt auch für schon geholte KI-Vorschläge und beim Umbenennen oder
   Ablegen mehrerer Dateien. Monat und Konto liest das Programm selbst aus dem Text. Findet es
@@ -117,6 +118,21 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   ist die Zeile „Bausteine“: jeder Teil des Musters als farbiger Baustein mit Klartext („Datum“,
   „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
+
+### Geändert
+- **Dateinamen: Das Muster allein entscheidet:** Unter „Einstellungen › Dateinamen“ ist der
+  Abschnitt „Beim Verschieben in einen Ordner“ weggefallen, ebenso das Kästchen „Ordnerstruktur im
+  Namen“ über den Namensvorschlägen (#638). Stehen die Bausteine „Ordnernummern“ oder
+  „Ordnerpfad“ im Muster, kommen sie beim Ablegen an ihre Stelle; sonst ändert das Ablegen nichts
+  am Namen. Eine eigene Zeile „Beim Ablegen in …“ unter der Vorschau zeigt dann gleich, wie die
+  Datei im Zielordner heißt. Bestehende Einstellungen werden beim ersten Start einmal umgestellt,
+  sodass beim Ablegen dieselben Namen herauskommen wie vorher; das bisherige Muster bleibt als
+  gespeichertes Muster „Bisheriges Muster (vor der Umstellung)“ in der Vorlagen-Liste. Weitere
+  Änderungen im selben Reiter: Der Baustein „Freier Name“ lässt sich mit anderen kombinieren,
+  `{datum}_{text}` ergibt zum Beispiel das Datum vorne und dahinter einen frei formulierten Namen
+  der KI. „Mit aktueller PDF“ bleibt gedrückt, und die Vorschau folgt dann jeder Änderung am
+  Muster. Ist „Kontoauszüge so benennen“ an, zeigt eine Zeile darunter die Ausnahme. Die Liste
+  „Alle Platzhalter“ ist weg; was ein Baustein bedeutet, steht im Tooltip seines Knopfs.
 
 ### Behoben
 - **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)

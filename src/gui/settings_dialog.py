@@ -173,6 +173,8 @@ class SettingsDialog(QDialog):
         self.config = get_config()
         self._example_values_provider = example_values_provider
         self._ki_preview_name = ""
+        # Werte der aktuellen PDF fuer die Vorschau, solange "Mit aktueller PDF" gedrueckt ist (#638)
+        self._pdf_vorschau_werte: dict | None = None
         self._setup_ui()
         self._load_settings()
         # Erst nach dem Laden: gespeicherte Modellnamen machen die Auswahlfelder breiter
@@ -666,15 +668,17 @@ class SettingsDialog(QDialog):
     _PREVIEW_DEFAULT_PATTERN = "{datum}_{kategorie}_{betreff}"
 
     def _create_filename_pattern_tab(self) -> QWidget:
-        """Tab "Dateinamen": die eine Namensvorlage mit Live-Vorschau + Verhalten beim Verschieben.
+        """Tab "Dateinamen": die eine Namensvorlage mit Live-Vorschau.
 
         Seit Issue #599 gibt es nur noch ein Muster: Die Ordner-Bausteine
         ({ordnernummern}, {ordnerpfad}) der frueheren zweiten Vorlage "Beim
-        Verschieben" sind normale Bausteine. Die Bedeutungen kommen aus
-        src.core.filename_placeholders und landen genauso im KI-Prompt.
+        Verschieben" sind normale Bausteine. Seit #638 entscheidet das Muster
+        allein, ob sie beim Ablegen in den Namen kommen (kein eigener Schalter
+        mehr). Die Bedeutungen kommen aus src.core.filename_placeholders und
+        landen genauso im KI-Prompt; die Erklaerung je Baustein steht im Tooltip.
         """
-        from PyQt6.QtWidgets import QComboBox, QGridLayout, QRadioButton, QSizePolicy, QToolButton
-        from src.core.filename_placeholders import ALL_PLACEHOLDERS, legend_html, placeholder_name
+        from PyQt6.QtWidgets import QComboBox, QGridLayout, QSizePolicy
+        from src.core.filename_placeholders import ALL_PLACEHOLDERS, placeholder_name
         from src.gui.namens_bausteine import BausteinZeile, baustein_stil, baustein_tooltip
 
         tab = QWidget()
@@ -749,20 +753,9 @@ class SettingsDialog(QDialog):
             btn.clicked.connect(lambda _checked=False, key=ph.key: self._insert_placeholder(key))
             chips.addWidget(btn, i // per_row, i % per_row)
             self.pattern_chip_buttons.append(btn)
-        self.pattern_legend_toggle = QToolButton()
-        self.pattern_legend_toggle.setText(tr("Alle Platzhalter"))
-        self.pattern_legend_toggle.setCheckable(True)
-        self.pattern_legend_toggle.setArrowType(Qt.ArrowType.RightArrow)
-        self.pattern_legend_toggle.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextBesideIcon
-        )
-        self.pattern_legend_toggle.setAutoRaise(True)
-        self.pattern_legend_toggle.toggled.connect(self._toggle_pattern_legend)
-        # Eigene Spalte rechts neben den Chips - nie in der Zelle eines Chips
-        # (bei vollen Zeilen lag der Knopf sonst ueber dem letzten Chip)
+        # Issue #638: keine aufklappbare Liste "Alle Platzhalter" mehr, die Erklaerung
+        # je Baustein steht im Tooltip des Knopfs
         last_row = (len(ALL_PLACEHOLDERS) - 1) // per_row
-        chips.addWidget(self.pattern_legend_toggle, last_row, per_row,
-                        Qt.AlignmentFlag.AlignRight)
         chips.setColumnStretch(per_row, 1)
 
         # Trennzeichen + Zuruecknehmen: Muster ganz ohne Tastatur zusammenklicken
@@ -803,13 +796,6 @@ class SettingsDialog(QDialog):
         chips.addLayout(sep_row, last_row + 1, 0, 1, per_row + 1)
         form.addRow("", chips_widget)
 
-        self.pattern_legend_label = QLabel(legend_html())
-        self.pattern_legend_label.setTextFormat(Qt.TextFormat.RichText)
-        self.pattern_legend_label.setWordWrap(True)
-        self.pattern_legend_label.setStyleSheet("font-size: 11px;")
-        self.pattern_legend_label.hide()
-        form.addRow("", self.pattern_legend_label)
-
         self.pattern_warning_label = QLabel()
         stil(self.pattern_warning_label, "color: $rot; font-size: 11px;")
         self.pattern_warning_label.hide()
@@ -830,14 +816,42 @@ class SettingsDialog(QDialog):
         preview_row.addWidget(self.pattern_preview_label, 1)
         self.pattern_try_button = QPushButton(tr("Mit aktueller PDF"))
         self.pattern_try_button.setToolTip(
-            tr("Vorschau mit den KI-Metadaten der gerade ausgewählten PDF")
+            tr("Vorschau mit den KI-Metadaten der gerade ausgewählten PDF.\n"
+               "Solange der Knopf gedrückt ist, folgt die Vorschau jeder Änderung am Muster.")
         )
-        self.pattern_try_button.clicked.connect(self._preview_with_current_pdf)
+        # Issue #638: Umschalter statt einmaliger Schnappschuss
+        self.pattern_try_button.setCheckable(True)
+        self.pattern_try_button.toggled.connect(self._preview_with_current_pdf)
         self.pattern_try_button.setVisible(self._example_values_provider is not None)
         preview_row.addWidget(self.pattern_try_button)
         form.addRow(tr("Vorschau:"), preview_widget)
 
-        # Issue #597: ab Werk aus
+        # Issue #638: Name beim Ablegen, nur wenn das Muster Ordner-Bausteine hat
+        # (dasselbe Beispieldokument wie die Vorschau darueber)
+        self.ablage_vorschau_widget = QWidget()
+        ablage_layout = QVBoxLayout(self.ablage_vorschau_widget)
+        ablage_layout.setContentsMargins(0, 0, 0, 0)
+        ablage_layout.setSpacing(2)
+        self.ablage_vorschau_titel = QLabel(
+            tr("Beim Ablegen in „{ordner}“:").format(ordner=self._PREVIEW_FOLDER)
+        )
+        stil(self.ablage_vorschau_titel, "color: $grau_55; font-size: 11px;")
+        ablage_layout.addWidget(self.ablage_vorschau_titel)
+        self.folder_naming_preview_label = QLineEdit()
+        self.folder_naming_preview_label.setReadOnly(True)
+        stil(self.folder_naming_preview_label,
+            "font-family: monospace; padding: 4px; background-color: $grau_f5; "
+            "border: 1px solid $grau_dd; border-radius: 3px; color: $grau_44;"
+        )
+        self.folder_naming_preview_label.setToolTip(
+            tr("Die Ordner-Bausteine des Musters werden erst beim Ablegen gefüllt,\n"
+               "hier am Beispiel-Zielordner. Ihre Initialen stellen Sie unter\n"
+               "„Persönliche Daten“ ein.")
+        )
+        ablage_layout.addWidget(self.folder_naming_preview_label)
+        form.addRow("", self.ablage_vorschau_widget)
+
+        # Issue #597, seit #638 ab Werk an
         self.kontoauszug_check = QCheckBox(tr("Kontoauszüge so benennen: {beispiel}").format(
             beispiel="2026-11_Musterbank_Konto-1234.pdf"))
         self.kontoauszug_check.setToolTip(
@@ -846,70 +860,19 @@ class SettingsDialog(QDialog):
                "Karte – unabhängig vom Muster oben. Die ganze Nummer steht nie im Namen.")
         )
         form.addRow("", self.kontoauszug_check)
+        # Issue #638: die Ausnahme sichtbar machen, solange das Kaestchen an ist
+        self.kontoauszug_vorschau_label = QLabel(
+            tr("Ausnahme Kontoauszüge: {beispiel}").format(beispiel="2026-11_Musterbank_Konto-1234.pdf")
+        )
+        stil(self.kontoauszug_vorschau_label, "color: $grau_55; font-size: 11px; font-family: monospace;")
+        self.kontoauszug_vorschau_label.setVisible(False)
+        self.kontoauszug_check.toggled.connect(self.kontoauszug_vorschau_label.setVisible)
+        form.addRow("", self.kontoauszug_vorschau_label)
 
         layout.addLayout(form)
 
-        # ---- Beim Verschieben in einen Ordner (Issue #42) ----
-        move_group = QGroupBox(tr("Beim Verschieben in einen Ordner"))
-        move_layout = QVBoxLayout(move_group)
-
-        # Beide Optionen gehen vom Namen im Feld "Neuer Dateiname" aus (KI-Vorschlag
-        # oder eigene Eingabe); "beibehalten" wurde als "KI-Vorschlag verwerfen" gelesen.
-        self.folder_naming_keep_radio = QRadioButton(
-            tr("Nichts ergänzen – Name wie vorgeschlagen bzw. eingegeben")
-        )
-        self.folder_naming_keep_radio.setToolTip(
-            tr("Die Datei bekommt genau den Namen aus dem Feld „Neuer Dateiname“\n"
-            "(KI-Vorschlag oder Ihre Änderung).")
-        )
-        self.folder_naming_prefix_radio = QRadioButton(
-            tr("Ordner-Bausteine ergänzen (z. B. Initialen und Ordnernummer voranstellen)")
-        )
-        self.folder_naming_prefix_radio.setToolTip(
-            tr("Beim Ablegen kommen die Ordner-Bausteine des Musters oben dazu\n"
-            "(Ordnernummern, Ordnerpfad). Enthält das Muster keinen davon, werden\n"
-            "Initialen, Ordnernummern und Datum vorangestellt. Gleiche Einstellung\n"
-            "wie der Schalter „Ordnerstruktur im Namen“ über den Vorschlägen.")
-        )
-        self.folder_naming_keep_radio.setChecked(True)
-        move_layout.addWidget(self.folder_naming_keep_radio)
-        move_layout.addWidget(self.folder_naming_prefix_radio)
-
-        move_form = QFormLayout()
-        move_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
-        self.folder_naming_preview_label = QLineEdit()
-        self.folder_naming_preview_label.setReadOnly(True)
-        stil(self.folder_naming_preview_label,
-            "font-family: monospace; padding: 4px; background-color: $grau_f5; "
-            "border: 1px solid $grau_dd; border-radius: 3px; color: $grau_44;"
-        )
-        move_form.addRow(tr("Ergebnis:"), self.folder_naming_preview_label)
-        move_layout.addLayout(move_form)
-
-        # Ordner-Bausteine im Muster, aber das Ergaenzen ist aus: sagen, statt zu schweigen
-        self.folder_naming_hint_label = QLabel(
-            tr("Das Muster enthält Ordner-Bausteine. Sie wirken nur mit „Ordner-Bausteine ergänzen“.")
-        )
-        self.folder_naming_hint_label.setWordWrap(True)
-        stil(self.folder_naming_hint_label, "color: $orange_text; font-size: 11px;")
-        self.folder_naming_hint_label.hide()
-        move_layout.addWidget(self.folder_naming_hint_label)
-
-        move_hint = QLabel(
-            tr(
-                "Beispiel für den Zielordner „{PREVIEW_FOLDER}“. Ihre Initialen stellen Sie "
-                "unter „Persönliche Daten“ ein."
-            ).format(PREVIEW_FOLDER=self._PREVIEW_FOLDER)
-        )
-        move_hint.setWordWrap(True)
-        stil(move_hint, "color: $grau_77; font-size: 11px;")
-        move_layout.addWidget(move_hint)
-
-        layout.addWidget(move_group)
         layout.addStretch()
 
-        self.folder_naming_prefix_radio.toggled.connect(self._on_folder_naming_mode_changed)
-        self._on_folder_naming_mode_changed(False)
         self._update_filename_previews()
         return tab
 
@@ -1026,14 +989,10 @@ class SettingsDialog(QDialog):
         ein "_" dazwischen - so laesst sich ein Muster nur mit Chips
         zusammenklicken. Wer "-" oder Leerzeichen will, klickt das vorher.
         """
-        from src.core.filename_placeholders import FOLDER_KEYS
         before = self.pattern_input.text()[: self.pattern_input.cursorPosition()]
         sep = "_" if before and before[-1] not in self._PATTERN_SEPARATORS else ""
         self.pattern_input.insert(sep + "{" + key + "}")
         self.pattern_input.setFocus()
-        # Ein Ordner-Baustein wirkt nur mit eingeschaltetem Ergaenzen (Issue #599)
-        if key in FOLDER_KEYS:
-            self.folder_naming_prefix_radio.setChecked(True)
 
     def _insert_own_text(self):
         """"+ Eigener Text": festes Wort erfragen und wie einen Baustein einfuegen."""
@@ -1081,12 +1040,6 @@ class SettingsDialog(QDialog):
         self.pattern_input.setCursorPosition(len(before))
         self.pattern_input.setFocus()
 
-    def _toggle_pattern_legend(self, checked: bool):
-        self.pattern_legend_label.setVisible(checked)
-        self.pattern_legend_toggle.setArrowType(
-            Qt.ArrowType.DownArrow if checked else Qt.ArrowType.RightArrow
-        )
-
     def _on_owner_name_changed(self, text: str):
         """Abgeleitete Initialen als Platzhalter zeigen + Vorschau aktualisieren."""
         from src.ml.llm_provider import derive_initials
@@ -1108,7 +1061,11 @@ class SettingsDialog(QDialog):
         return ""
 
     def _update_filename_previews(self, *_):
-        """Live-Vorschau: Name vor dem Ablegen und Ergebnis beim Verschieben."""
+        """Live-Vorschau: Name vor dem Ablegen und, bei Ordner-Bausteinen, beim Ablegen.
+
+        Ist "Mit aktueller PDF" gedrueckt, nehmen beide Zeilen die Werte dieser PDF,
+        sonst das Beispieldokument (Issue #638: beide Zeilen zeigen dasselbe Dokument).
+        """
         from src.core.filename_placeholders import ai_pattern, render_example
         from src.utils.filename_sanitizer import find_problem_chars
 
@@ -1123,52 +1080,62 @@ class SettingsDialog(QDialog):
         else:
             self.pattern_warning_label.hide()
 
+        values = dict(self._pdf_vorschau_werte or {})
         initials = self._current_initials()
-        values = {"initialen": initials} if initials else None
-        # Vor dem Ablegen: ohne Ordner-Bausteine; mit {text} entscheidet die KI frei
+        if initials:
+            values["initialen"] = initials
+        # Vor dem Ablegen: ohne Ordner-Bausteine; {text} allein = KI entscheidet frei
         pattern = ai_pattern(pattern)
         if pattern:
-            self._ki_preview_name = render_example(pattern, values)
+            self._ki_preview_name = render_example(pattern, values or None)
             self.pattern_preview_label.setText(self._ki_preview_name or tr("(leer)"))
         else:
-            self._ki_preview_name = render_example(self._PREVIEW_DEFAULT_PATTERN, values)
+            self._ki_preview_name = render_example(self._PREVIEW_DEFAULT_PATTERN, values or None)
             self.pattern_preview_label.setText(
                 tr("KI entscheidet selbst, z.B. {ki_preview_name}").format(ki_preview_name=self._ki_preview_name)
             )
         self._update_folder_naming_preview()
 
     def _update_folder_naming_preview(self):
+        """Zeile "Beim Ablegen in …": nur bei Ordner-Bausteinen im Muster (Issue #638)."""
         from datetime import date
         from pathlib import PurePath
         from src.core.folder_naming import (
             build_folder_based_name, has_folder_placeholder, move_template,
         )
 
-        base = self._ki_preview_name or "Dokument.pdf"
         muster = self.pattern_input.text().strip()
-        ergaenzen = self.folder_naming_prefix_radio.isChecked()
-        self.folder_naming_hint_label.setVisible(not ergaenzen and has_folder_placeholder(muster))
-        if not ergaenzen:
-            self.folder_naming_preview_label.setText(base)
+        zeigen = has_folder_placeholder(muster)
+        self.ablage_vorschau_widget.setVisible(zeigen)
+        if not zeigen:
+            self.folder_naming_preview_label.setText("")
             return
-        template = move_template(muster)
+        datum = date(2024, 3, 12)
+        if self._pdf_vorschau_werte:
+            try:
+                datum = date.fromisoformat(str(self._pdf_vorschau_werte.get("datum") or "")[:10])
+            except ValueError:
+                pass
         name = build_folder_based_name(
-            base,
+            self._ki_preview_name or "Dokument.pdf",
             PurePath(self._PREVIEW_FOLDER),
             self._PREVIEW_RELATIVE_PATH,
-            template=template,
+            template=move_template(muster),
             initials=self._current_initials(),
-            fallback_date=date(2024, 3, 12),
+            fallback_date=datum,
         )
         self.folder_naming_preview_label.setText(name)
 
-    def _on_folder_naming_mode_changed(self, _checked: bool):
-        self._update_folder_naming_preview()
+    def _preview_with_current_pdf(self, checked: bool = True):
+        """Umschalter "Mit aktueller PDF": Werte der ausgewaehlten PDF einmal holen und merken.
 
-    def _preview_with_current_pdf(self):
-        """Vorschau mit den KI-Metadaten der aktuell ausgewaehlten PDF."""
-        from src.core.filename_placeholders import ai_pattern, render_example
-
+        Solange der Knopf gedrueckt ist, gehen Vorschau und Ablage-Vorschau mit jeder
+        Aenderung am Muster mit (Issue #638); losgelassen gilt wieder das Beispiel.
+        """
+        if not checked:
+            self._pdf_vorschau_werte = None
+            self._update_filename_previews()
+            return
         values = None
         if self._example_values_provider is not None:
             try:
@@ -1176,15 +1143,16 @@ class SettingsDialog(QDialog):
             except Exception:
                 values = None
         if not values:
+            self._pdf_vorschau_werte = None
+            self.pattern_try_button.blockSignals(True)
+            self.pattern_try_button.setChecked(False)
+            self.pattern_try_button.blockSignals(False)
             self.pattern_preview_label.setText(
                 tr("Keine PDF ausgewählt oder noch keine KI-Metadaten vorhanden.")
             )
             return
-        pattern = ai_pattern(self.pattern_input.text()) or self._PREVIEW_DEFAULT_PATTERN
-        initials = self._current_initials()
-        if initials:
-            values = {**values, "initialen": initials}
-        self.pattern_preview_label.setText(render_example(pattern, values) or tr("(leer)"))
+        self._pdf_vorschau_werte = dict(values)
+        self._update_filename_previews()
 
     def _create_personal_tab(self) -> QWidget:
         """Erstellt den Tab für persönliche Daten."""
@@ -3443,13 +3411,8 @@ class SettingsDialog(QDialog):
             migrate_legacy_pattern(self.config.get("filename_pattern", "") or "")
         )
 
-        self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", False)))
-
-        # Beim Verschieben (Issue #42)
-        if self.config.get("folder_naming_enabled", False):
-            self.folder_naming_prefix_radio.setChecked(True)
-        else:
-            self.folder_naming_keep_radio.setChecked(True)
+        self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", True)))
+        self.kontoauszug_vorschau_label.setVisible(self.kontoauszug_check.isChecked())
 
         # Cache-Einstellungen
         self.persist_cache_checkbox.setChecked(self.config.get("persist_pdf_cache", True))
@@ -3603,9 +3566,6 @@ class SettingsDialog(QDialog):
         self.config.set("filename_pattern", self.pattern_input.text().strip())
 
         self.config.set("kontoauszug_namen", self.kontoauszug_check.isChecked())
-
-        # Beim Verschieben speichern (Issue #42)
-        self.config.set("folder_naming_enabled", self.folder_naming_prefix_radio.isChecked())
 
         # Explorer-Integration nur bei Aenderung anwenden.
         if sys.platform == "win32":

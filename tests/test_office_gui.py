@@ -307,7 +307,7 @@ def test_verschieben_mit_ordner_namensvorlage_behaelt_endung(main_window, fresh_
     scan = _scan(tmp)
     ziel = tmp / "JK 069-03 Rohbau"
     ziel.mkdir()
-    main_window.config.set("folder_naming_enabled", True, auto_save=False)
+    main_window.config.set("filename_pattern", "{initialen} {ordnernummern}-{datum_kompakt}-{text}", auto_save=False)
     main_window.config.set("owner_initials", "JK", auto_save=False)
     _office_ausgewaehlt(main_window, scan)
     _ja(monkeypatch)

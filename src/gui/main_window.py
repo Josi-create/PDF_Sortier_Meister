@@ -7307,7 +7307,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.chat_view.refresh_llm_status()
         self._update_llm_status()
         self._check_llm_connection()
-        # Kopfzeile der Vorschlaege (Ordnerstruktur-Schalter) nachziehen
+        # Vorschlaege an geaenderte Einstellungen (Muster, Fristen, Kontoauszuege) angleichen
         self.detail_panel.refresh_settings()
         # Reiter „Suche“: Suche ein-/ausgeschaltet, anderer Speicherort
         self.search_view.refresh_settings()

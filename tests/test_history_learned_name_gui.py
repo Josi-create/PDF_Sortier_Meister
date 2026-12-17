@@ -24,7 +24,8 @@ def test_history_keeps_user_name_without_folder_prefix(main_window, fresh_single
     scan = _make_scan_folder(tmp, ["scan_001.pdf"])
     ziel = tmp / "JK 069-03 Rohbau"
     ziel.mkdir()
-    main_window.config.set("folder_naming_enabled", True, auto_save=False)
+    # Issue #638: Ordner-Bausteine stehen im Muster, kein eigener Schalter mehr
+    main_window.config.set("filename_pattern", "{initialen} {ordnernummern}-{datum_kompakt}-{text}", auto_save=False)
     main_window.config.set("owner_initials", "JK", auto_save=False)
 
     main_window._navigate_to_folder(scan)
@@ -66,7 +67,6 @@ def test_ordner_baustein_der_einen_namensvorlage_kommt_beim_ablegen_dazu(main_wi
     scan = _make_scan_folder(tmp, ["scan_003.pdf"])
     ziel = tmp / "JK 069-03 Rohbau"
     ziel.mkdir()
-    main_window.config.set("folder_naming_enabled", True, auto_save=False)
     main_window.config.set("filename_pattern", "{ordnernummern}_{datum}_{kontakt}_{betreff}", auto_save=False)
 
     main_window._navigate_to_folder(scan)

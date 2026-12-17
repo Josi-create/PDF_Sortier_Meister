@@ -1510,14 +1510,6 @@ msgid "Alle Vorschläge für den Dateinamen ein- oder ausklappen.\nDer Zustand b
 msgstr "Expand or collapse all file name suggestions.\nThe state is kept for the next documents."
 
 #: src/gui/detail_panel.py
-msgid "Ordnerstruktur im Namen"
-msgstr "Folder structure in name"
-
-#: src/gui/detail_panel.py
-msgid "Beim Verschieben die Nummern/Namen des Zielordners in den Dateinamen\naufnehmen (Ordner-Bausteine im Muster unter Einstellungen > Dateinamen;\nohne solche Bausteine: Initialen und Ordnernummern voran).\nWirkt sofort, auch für den nächsten Verschiebe-Vorgang."
-msgstr "When moving, include the numbers/names of the target folder in the file name\n(folder building blocks in the pattern under Settings > File names;\nwithout such blocks: initials and folder numbers in front).\nTakes effect immediately, also for the next move."
-
-#: src/gui/detail_panel.py
 msgid "Muster bearbeiten…"
 msgstr "Edit patterns…"
 
@@ -7584,10 +7576,6 @@ msgid "Muster:"
 msgstr "Pattern:"
 
 #: src/gui/settings_dialog.py
-msgid "Alle Platzhalter"
-msgstr "All placeholders"
-
-#: src/gui/settings_dialog.py
 msgid "Leerzeichen"
 msgstr "Space"
 
@@ -7624,12 +7612,20 @@ msgid "Mit aktueller PDF"
 msgstr "With current PDF"
 
 #: src/gui/settings_dialog.py
-msgid "Vorschau mit den KI-Metadaten der gerade ausgewählten PDF"
-msgstr "Preview with the AI metadata of the currently selected PDF"
+msgid "Vorschau mit den KI-Metadaten der gerade ausgewählten PDF.\nSolange der Knopf gedrückt ist, folgt die Vorschau jeder Änderung am Muster."
+msgstr "Preview with the AI metadata of the currently selected PDF.\nWhile the button is pressed, the preview follows every change to the pattern."
 
 #: src/gui/settings_dialog.py
 msgid "Vorschau:"
 msgstr "Preview:"
+
+#: src/gui/settings_dialog.py
+msgid "Beim Ablegen in „{ordner}“:"
+msgstr "When filing into “{ordner}”:"
+
+#: src/gui/settings_dialog.py
+msgid "Die Ordner-Bausteine des Musters werden erst beim Ablegen gefüllt,\nhier am Beispiel-Zielordner. Ihre Initialen stellen Sie unter\n„Persönliche Daten“ ein."
+msgstr "The folder building blocks of the pattern are only filled in when filing,\nshown here for an example target folder. Set your initials under\n“Personal data”."
 
 #: src/gui/settings_dialog.py
 msgid "Kontoauszüge so benennen: {beispiel}"
@@ -7640,36 +7636,8 @@ msgid "Erkennt das Programm ein Dokument sicher als Kontoauszug oder Kreditkarte
 msgstr "If the program is sure that a document is a bank statement or credit card statement,\nit is named after the statement month, the correspondent and the last four digits of the\naccount or card, regardless of the pattern above. The full number never appears in the name."
 
 #: src/gui/settings_dialog.py
-msgid "Beim Verschieben in einen Ordner"
-msgstr "When moving to a folder"
-
-#: src/gui/settings_dialog.py
-msgid "Nichts ergänzen – Name wie vorgeschlagen bzw. eingegeben"
-msgstr "Add nothing – name as suggested or entered"
-
-#: src/gui/settings_dialog.py
-msgid "Die Datei bekommt genau den Namen aus dem Feld „Neuer Dateiname“\n(KI-Vorschlag oder Ihre Änderung)."
-msgstr "The file gets exactly the name from the “New file name” field\n(AI suggestion or your change)."
-
-#: src/gui/settings_dialog.py
-msgid "Ordner-Bausteine ergänzen (z. B. Initialen und Ordnernummer voranstellen)"
-msgstr "Add folder building blocks (e.g. put initials and folder number in front)"
-
-#: src/gui/settings_dialog.py
-msgid "Beim Ablegen kommen die Ordner-Bausteine des Musters oben dazu\n(Ordnernummern, Ordnerpfad). Enthält das Muster keinen davon, werden\nInitialen, Ordnernummern und Datum vorangestellt. Gleiche Einstellung\nwie der Schalter „Ordnerstruktur im Namen“ über den Vorschlägen."
-msgstr "When filing, the folder building blocks of the pattern above are added\n(folder numbers, folder path). If the pattern contains none of them,\ninitials, folder numbers and date are put in front. Same setting\nas the switch “Folder structure in name” above the suggestions."
-
-#: src/gui/settings_dialog.py
-msgid "Ergebnis:"
-msgstr "Result:"
-
-#: src/gui/settings_dialog.py
-msgid "Das Muster enthält Ordner-Bausteine. Sie wirken nur mit „Ordner-Bausteine ergänzen“."
-msgstr "The pattern contains folder building blocks. They only take effect with “Add folder building blocks”."
-
-#: src/gui/settings_dialog.py
-msgid "Beispiel für den Zielordner „{PREVIEW_FOLDER}“. Ihre Initialen stellen Sie unter „Persönliche Daten“ ein."
-msgstr "Example for the target folder “{PREVIEW_FOLDER}”. You set your initials under “Personal data”."
+msgid "Ausnahme Kontoauszüge: {beispiel}"
+msgstr "Exception for bank statements: {beispiel}"
 
 #: src/gui/settings_dialog.py
 msgid "Muster speichern"
