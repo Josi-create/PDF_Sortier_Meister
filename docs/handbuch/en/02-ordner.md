@@ -7,6 +7,13 @@ like a file manager.
 
 - **Change the scan folder:** **File › Open scan folder...** (`Ctrl+O`) or the "Scan folder"
   button in the toolbar.
+- **Favorites:** Right-click a folder in the folder tree or a subfolder row › "★ Add to
+  favorites", or right-click the path line › "Add the current folder to the favorites". The
+  folder then appears in the favorites bar above the path line; one click opens it.
+  Right-clicking a favorite offers "Remove", "Rename (display name)", "Move left" and "Move
+  right". The folder from "New scans are saved in:" (see "Scan now") is at the very front by
+  itself. If you change it, the new one replaces the old entry; favorites you added or renamed
+  yourself stay. If you remove it, it only comes back the next time this folder changes.
 - **Subfolders** are listed as rows above the tiles; a double-click opens them. The row
   ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
   goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
@@ -119,6 +126,10 @@ a folder moves the selected PDF there.
   PDFSM waits only briefly instead of freezing. The target folder stays in the list and is shown
   greyed out with "⚠ … (unreachable)" at the end of the folder tree. As soon as the drive
   responds again, PDFSM loads it by itself.
+- **Recycle bin and system folders:** Folders such as `$RECYCLE.BIN` or `System Volume
+  Information`, on macOS `.Trash`, and hidden folders are not shown anywhere: not in the
+  suggestions, the folder tree, the subfolders above the tiles or the folder search. Search does
+  not index files from there. This also applies if a whole drive is set as a target folder.
 
 ## Last moved to
 

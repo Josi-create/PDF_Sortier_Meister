@@ -8,6 +8,13 @@ Gehalt, Steuer …), den **Absender** und deine bisherigen Umbenennungen.
 
 Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechnung.pdf`.
 
+**Kein Text gefunden:** Hat eine PDF oder ein Bild keinen lesbaren Text, etwa ein Foto ohne
+Textebene oder eine fast leere Seite, fragt PDFSM die KI gar nicht erst. Über dem Namensfeld
+steht dann bei einer PDF „Kein Text gefunden – die KI wurde nicht gefragt, Vorschläge nur aus
+Dateiname und Datum.“, bei einem Bild „Kein Text gefunden – In PDF umwandeln (mit
+Texterkennung)?“ mit dem Knopf „In PDF umwandeln“. Er legt daneben eine durchsuchbare PDF an;
+das Bild bleibt erhalten.
+
 ## Umbenennen
 
 - Der vorgeschlagene Name steht in der Mitte im Feld „Neuer Dateiname“. Dort kannst du ihn
@@ -34,10 +41,10 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
 
 - **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
   Metadaten am Dokument. Vorher fragt PDFSM nach und zeigt den alten und den neuen Namen.
-- **Ordnernummern im Namen:** Ist „Ordnerstruktur im Namen“ bei den Namensvorschlägen
-  eingeschaltet, kommen beim Verschieben Teile des Zielordners in den Dateinamen. Welche das
-  sind und wo sie stehen, legt das Dateinamen-Muster fest (siehe
-  [Einstellungen](07-einstellungen.md)).
+- **Ordnernummern im Namen:** Stehen die Bausteine „Ordnernummern“ oder „Ordnerpfad“ im
+  Dateinamen-Muster, kommen beim Verschieben an ihrer Stelle Nummern oder Namen des Zielordners
+  in den Dateinamen. Stehen sie nicht darin, ändert das Verschieben den Namen nicht. Das Muster
+  legst du unter [Einstellungen](07-einstellungen.md) fest.
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
   „Verschieben und umbenennen“ bekommt jede Datei ihren Namen und die Metadaten werden am
   Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
@@ -45,7 +52,9 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
   die Suche.
 - **Standort des Papier-Originals für alle:** In derselben Rückfrage steht unter der Liste
   „Standort des Originals für alle setzen:“ mit einem Feld, in dem der zuletzt benutzte Ort
-  vorgeschlagen ist. Mit Haken wird der Ort an jeder PDF notiert, auch bei „Nur verschieben“.
+  vorgeschlagen ist. Mit Haken wird der Ort an jeder PDF notiert, auch bei „Nur verschieben“;
+  bei XRechnungen (XML-Dateien) steht er im Suchindex. Für Word-, Excel- und Bilddateien nennt
+  das Fenster, wie viele davon keinen Standort bekommen.
 - **Kopieren statt verschieben:** Rechtsklick auf einen Zielordner › „PDF hierhin kopieren“, oder
   die PDF mit gedrückter `Strg`-Taste (macOS: Wahltaste) auf den Ordner ziehen. Das Original
   bleibt im Scan-Ordner. So lässt sich eine PDF in mehrere Ordner legen.
@@ -204,7 +213,8 @@ UBL und CII. Andere XML-Dateien erscheinen nicht.
 - **Notiz und Angaben:** Die Notiz, „Metadaten speichern“ und „Umbenennen + Metadaten speichern“
   gehen wie bei einer PDF. Was du speicherst, steht nur im Suchindex, nicht in der XML-Datei; beim
   Ablegen geht es mit. Beim Umbenennen bleibt die Endung `.xml`. `F2` gibt es nur für PDFs. Sind
-  mehrere Dateien markiert, lässt „Umbenennen + Metadaten speichern“ die XML-Dateien aus.
+  mehrere Dateien markiert, nimmt „Umbenennen + Metadaten speichern“ die XML-Dateien mit; Word-,
+  Excel- und Bilddateien bleiben dabei unverändert.
 - **Ansicht als PDF:** Rechtsklick auf die Kachel › „Ansicht als PDF speichern“ legt eine PDF
   daneben, deren Name auf „(Ansicht)“ endet. Sie ist nur zum Lesen da. Das Original ist die
   XML-Datei; PDFSM bietet deshalb nicht an, sie danach wegzuräumen.

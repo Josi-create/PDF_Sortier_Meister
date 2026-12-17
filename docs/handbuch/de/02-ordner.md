@@ -7,6 +7,14 @@ einen Dateimanager.
 
 - **Scan-Ordner wechseln:** **Datei › Scan-Ordner öffnen...** (`Strg+O`) oder der Knopf
   „Scan-Ordner“ in der Werkzeugleiste.
+- **Favoriten:** Rechtsklick auf einen Ordner im Ordnerbaum oder auf eine Unterordner-Zeile ›
+  „★ Als Favorit merken“, oder Rechtsklick auf die Pfadzeile › „Aktuellen Ordner als Favorit
+  merken“. Der Ordner steht dann in der Favoritenleiste über der Pfadzeile; ein Klick öffnet
+  ihn. Rechtsklick auf einen Favoriten bietet „Entfernen“, „Umbenennen (Anzeigename)“, „Nach
+  links“ und „Nach rechts“. Der Ordner aus „Neue Scans landen in:“ (siehe „Jetzt scannen“)
+  steht von selbst ganz vorne. Änderst du ihn, ersetzt der neue den alten Eintrag; selbst
+  gemerkte oder umbenannte Favoriten bleiben. Entfernst du ihn, kommt er erst nach der nächsten
+  Änderung dieses Ordners wieder.
 - **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
   „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
   Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
@@ -119,6 +127,11 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
   das Laufwerk gerade nicht, wartet PDFSM nur kurz, statt stehen zu bleiben. Der Zielordner
   bleibt eingetragen und steht grau mit „⚠ … (nicht erreichbar)“ am Ende des Ordnerbaums.
   Sobald das Laufwerk wieder antwortet, lädt PDFSM ihn von selbst nach.
+- **Papierkorb und Systemordner:** Ordner wie `$RECYCLE.BIN` oder `System Volume Information`,
+  unter macOS `.Trash`, sowie versteckte Ordner zeigt PDFSM nirgends: nicht bei den
+  Vorschlägen, im Ordnerbaum, bei den Unterordnern über den Kacheln und in der Ordnersuche. Die
+  Suche nimmt Dateien von dort nicht auf. Das gilt auch, wenn ein ganzes Laufwerk als Zielordner
+  eingetragen ist.
 
 ## Zuletzt verschoben nach
 

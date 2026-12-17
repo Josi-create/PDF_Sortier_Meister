@@ -41,29 +41,35 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **Muster:** dasselbe als Text, Platzhalter in geschweiften Klammern, dazwischen beliebige
   Trennzeichen, z. B. `{datum}_{kontakt}_{betreff}`. Ein Klick auf einen der farbigen Knöpfe
   darunter fügt den Baustein an der Stelle des Cursors ein, „+ Eigener Text“ ein festes Wort.
-  „Alle Platzhalter“ erklärt jeden einzelnen. `{datum}` ergibt überall `2024-03-12`, die kurze
-  Form `20240312` heißt `{datum_kompakt}`.
+  Was ein Baustein bedeutet, zeigt der Tooltip seines Knopfs. `{datum}` ergibt überall
+  `2024-03-12`, die kurze Form `20240312` heißt `{datum_kompakt}`.
 - **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
-  ihn für die gerade ausgewählte PDF aus.
+  ihn für die gerade ausgewählte PDF aus. Solange der Knopf gedrückt ist, folgt die Vorschau
+  jeder Änderung am Muster.
+- **„Beim Ablegen in …“:** Steht „Ordnernummern“ oder „Ordnerpfad“ im Muster, zeigt eine zweite
+  Zeile unter der Vorschau, wie die Datei nach dem Ablegen in einem Beispiel-Zielordner heißt.
+  Diese Bausteine füllt PDFSM erst beim Ablegen; im Namensvorschlag davor fehlen sie noch.
 - **„Muster speichern…“** nimmt ein eigenes Muster unter einem Namen in die Vorlagen auf.
 - **Bausteine „Monat“ und „Konto“:** „Monat“ (`{monat}`) ergibt den Monat des Dokuments, z. B.
   `2026-11`, bei einem Kontoauszug den Monat, den er abdeckt. „Konto“ (`{konto}`) ergibt nur die
   letzten vier Ziffern der IBAN, Konto- oder Kartennummer, z. B. `1234`.
-- **„Kontoauszüge so benennen: 2026-11_Musterbank_Konto-1234.pdf“:** Ab Werk aus. Mit Haken
+- **„Kontoauszüge so benennen: 2026-11_Musterbank_Konto-1234.pdf“:** Nach einer Neuinstallation
+  an; wer PDFSM schon vorher benutzt hat, behält seine bisherige Einstellung. Mit Haken
   heißen Kontoauszüge und Kreditkartenabrechnungen, die PDFSM sicher als solche erkennt, nach
   Auszugsmonat, Absender und den letzten vier Ziffern von Konto oder Karte, unabhängig vom
   Muster oben. Quartals- und Jahresauszüge beginnen mit `2026-Q4` bzw. `2026`. Der Name steht
   dann ganz oben bei den Vorschlägen und gilt auch, wenn du mehrere Dateien auf einmal
   umbenennst oder ablegst. Findet PDFSM Monat oder Konto nicht sicher, bleibt es beim üblichen
   Namensvorschlag. Eine ganze IBAN oder Kartennummer steht nie im vorgeschlagenen Namen.
-- **Beim Verschieben in einen Ordner:** Mit „Ordner-Bausteine ergänzen“ nimmt PDFSM beim
-  Verschieben Teile des Zielordners in den Namen auf. Dafür gibt es die Bausteine
-  „Ordnernummern“ und „Ordnerpfad“ im selben Muster; ein Klick auf einen der beiden Knöpfe
-  schaltet das Ergänzen ein. Im Namensvorschlag vor dem Verschieben fehlen sie noch. Steht
-  keiner davon im Muster, kommen deine Initialen, die Nummer des Zielordners und das Datum nach
-  vorn. Dasselbe schaltet „Ordnerstruktur im Namen“ bei den Namensvorschlägen in der Mitte.
-- **Baustein „Freier Name“:** Die KI entscheidet wie ohne Muster, die Ordner-Bausteine kommen
-  trotzdem dazu, z. B. mit `{ordnernummern}-{text}`.
+  Solange der Haken gesetzt ist, steht darunter die Zeile „Ausnahme Kontoauszüge: …“.
+- **Bausteine „Ordnernummern“ und „Ordnerpfad“:** Sie nehmen beim Ablegen Teile des
+  Zielordners in den Namen auf: „Ordnernummern“ (`{ordnernummern}`) die Nummernkette aus dem
+  Ordnernamen, z. B. `069-03-05`, „Ordnerpfad“ (`{ordnerpfad}`) die Namen der Ordner auf dem Weg
+  dorthin, mit Bindestrich verbunden. Das Muster allein entscheidet: Stehen sie darin, kommen
+  sie beim Ablegen an ihre Stelle; sonst ändert das Ablegen nichts am Namen.
+- **Baustein „Freier Name“:** (`{text}`) Hier formuliert die KI den Namen frei. Er lässt sich
+  mit anderen Bausteinen kombinieren: `{datum}_{text}` ergibt vorne das Datum und dahinter den
+  Namen der KI.
 
 ## Allgemein
 

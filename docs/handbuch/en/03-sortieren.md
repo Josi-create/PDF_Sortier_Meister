@@ -8,6 +8,12 @@ or "March 2026"), the **category** (invoice, contract, insurance, bank, salary, 
 
 Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity bill.pdf`.
 
+**No text found:** If a PDF or an image has no readable text, such as a photo without a text
+layer or an almost empty page, PDFSM does not ask the AI at all. Above the name field, a PDF
+then shows "No text found – the AI was not asked, suggestions only from file name and date.",
+an image shows "No text found – convert to PDF (with text recognition)?" with the button
+"Convert to PDF". It creates a searchable PDF next to it; the image is kept.
+
 ## Renaming
 
 - The suggested name is in the middle, in the "New file name" field. You can change it there;
@@ -32,16 +38,19 @@ Example: `scan_0042.pdf` becomes `2026-03-12_Springfield Utilities_Electricity b
 
 - **One click** on a target folder moves the PDF, renames it and keeps the metadata with the
   document. PDFSM asks first and shows the old and the new name.
-- **Folder numbers in the name:** If "Folder structure in name" next to the name suggestions is
-  switched on, parts of the target folder are added to the file name on moving. The file name
-  pattern sets which parts and where (see [Settings](07-einstellungen.md)).
+- **Folder numbers in the name:** If the blocks "Folder numbers" or "Folder path" are in the
+  file name pattern, moving puts numbers or names of the target folder into the file name in
+  their place. If they are not, moving does not change the name. You set the pattern in
+  [Settings](07-einstellungen.md).
 - If **several files** are selected, a confirmation shows the new names first. "Move and rename"
   gives each file its name and keeps the metadata with the document. With "Move only" the names
   stay as they are and nothing is kept with the document; tax year, amount and category still go
   into the tax report and the search.
 - **Location of the paper originals for all:** The same confirmation has "Set location of the
   originals for all:" below the list, with a field that suggests the location you used last.
-  With the tick, the location is kept with every PDF, even with "Move only".
+  With the tick, the location is kept with every PDF, even with "Move only"; for XRechnungen
+  (XML files) it is stored in the search index. For Word, Excel and image files the window
+  says how many of them get no location.
 - **Copy instead of move:** right-click a target folder › "PDF: copy here", or drag the PDF onto
   the folder while holding `Ctrl` (macOS: Option key). The original stays in the scan folder.
   This way a PDF can go into several folders.
@@ -193,7 +202,8 @@ files do not appear.
 - **Note and details:** The note, "Save metadata" and "Rename + save metadata" work as with a PDF.
   What you save is kept in the search index only, not in the XML file; it goes along when you file
   the document. Renaming keeps the extension `.xml`. `F2` is for PDFs only. If several files are
-  selected, "Rename + save metadata" leaves out the XML files.
+  selected, "Rename + save metadata" includes the XML files; Word, Excel and image files stay
+  unchanged.
 - **View as PDF:** Right-click the tile › "Save view as PDF" puts a PDF next to it whose name
   ends in "(view)". It is for reading only. The XML file is the original, so PDFSM does not
   offer to clear it away afterwards.
