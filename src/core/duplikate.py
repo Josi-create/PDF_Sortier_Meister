@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Optional
 
 from src.search.plattform import nur_cloud, verknuepfung
+from src.core.systemordner import ist_system_eintrag
 
 _BLOCK = 1 << 20  # 1 MB je Lesevorgang
 
@@ -447,7 +448,7 @@ def gleiche_im_ordner(pfade: Iterable[Path | str],
 def dateien_unter(ordner: Path | str, abbrechen: Optional[Callable[[], bool]] = None) -> list[Path]:
     """Alle Dateien in ``ordner`` und seinen Unterordnern (Issue #299).
 
-    Nicht betreten werden versteckte Ordner (Name beginnt mit „.“ oder „$“, etwa
+    Nicht betreten werden Papierkorb- und Systemordner (``src.core.systemordner``, etwa
     ``$RECYCLE.BIN``) sowie Junctions und Symlinks - sonst kaeme eine Datei ueber
     zwei Wege doppelt vor, oder die Suche liefe im Kreis. Nicht lesbare Ordner
     werden uebersprungen. Bei ``abbrechen()`` endet die Suche mit dem bisher Gefundenen.
@@ -466,7 +467,7 @@ def dateien_unter(ordner: Path | str, abbrechen: Optional[Callable[[], bool]] = 
                         if verknuepfung(st) or stat_modul.S_ISLNK(st.st_mode):
                             continue
                         if stat_modul.S_ISDIR(st.st_mode):
-                            if not e.name.startswith((".", "$")):
+                            if not ist_system_eintrag(e):
                                 offen.append(e.path)
                         elif stat_modul.S_ISREG(st.st_mode):
                             dateien.append(Path(e.path))

@@ -40,6 +40,7 @@ from pathlib import Path
 
 from src.search import bedeutung, db, extract, mbox, office, plattform, textebene
 from src.search.konfig import SearchConfig
+from src.core import systemordner
 from src.i18n import tr
 
 _k = plattform.pfad_schluessel   # Pfad-Schluessel fuer ``bekannt``/``gesehen`` (Issue #575)
@@ -296,6 +297,8 @@ def einzeldatei_indizieren(con, konfig: SearchConfig, pfad: str, prioritaet: int
     unbekannt ist.
     """
     pfad = str(pfad)
+    if systemordner.liegt_in_systemordner(pfad):  # Papierkorb, Systemordner (Issue #633)
+        return None
     if not os.path.isfile(pfad):
         return None
     gelesen = datei_lesen(pfad, konfig) if vorab is None else None
@@ -852,6 +855,9 @@ class Indexer:
                         if e.is_dir(follow_symlinks=False):
                             if e.name.lower() in konfig.ordner_ausschliessen:
                                 continue
+                            # Papierkorb und Systemordner, unabhaengig von der Liste (Issue #633)
+                            if systemordner.ist_system_eintrag(e):
+                                continue
                             # Ausschluesse der Einstellungen bleiben klein (Issue #575: bewusst so)
                             if e.path.lower() in konfig.pfade_ausschliessen or _k(e.path) in auslassen:
                                 continue
@@ -982,8 +988,11 @@ class Indexer:
         self.aenderungen += 1
 
     def _bleibt(self, key: str, v: list) -> bool:
-        """Von PDFSM verwaltete Dokumente (Quelle 'pdfsm') werden nie entfernt, solange die Datei existiert."""
-        return v[5] == "pdfsm" and os.path.exists(key)
+        """Von PDFSM verwaltete Dokumente (Quelle 'pdfsm') werden nie entfernt, solange die Datei existiert.
+
+        Ausnahme: Dateien in Papierkorb oder Systemordnern fliegen immer heraus (Issue #633).
+        """
+        return v[5] == "pdfsm" and os.path.exists(key) and not systemordner.liegt_in_systemordner(key)
 
     def _aufraeumen(self, wurzel: str) -> None:
         """Eintraege entfernen, deren Datei unter ``wurzel`` nicht mehr existiert."""

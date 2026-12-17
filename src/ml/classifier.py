@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from src.utils.config import get_config
 from src.utils.database import get_database, SortingHistory
 from src.i18n import tr
+from src.core.systemordner import ist_system_ordner, liegt_in_systemordner
 
 logger = logging.getLogger("pdf_sortier_meister.classifier")
 
@@ -217,7 +218,8 @@ class PDFClassifier:
             try:
                 cache[root_folder.name.lower()] = root_folder
                 for folder in root_folder.rglob("*"):
-                    if folder.is_dir() and not folder.name.startswith('.'):
+                    # Papierkorb und Systemordner nie als Ziel (Issue #633)
+                    if folder.is_dir() and not liegt_in_systemordner(folder.relative_to(root_folder)):
                         cache[folder.name.lower()] = folder
             except (PermissionError, OSError):
                 pass
@@ -465,6 +467,9 @@ class PDFClassifier:
             for suggestion in frequent_suggestions:
                 if not any(s.folder_path == suggestion.folder_path for s in suggestions):
                     suggestions.append(suggestion)
+
+        # Gelernte Ordner, die inzwischen im Papierkorb liegen, nie vorschlagen (Issue #633)
+        suggestions = [s for s in suggestions if not liegt_in_systemordner(s.folder_path)]
 
         # Nach Konfidenz sortieren
         suggestions.sort(key=lambda s: s.confidence, reverse=True)
@@ -846,7 +851,7 @@ class PDFClassifier:
             try:
                 existing_subfolders = [
                     p for p in parent_folder.iterdir()
-                    if p.is_dir() and not p.name.startswith('.')
+                    if p.is_dir() and not ist_system_ordner(p)
                 ]
 
                 for subfolder in existing_subfolders[:max_suggestions - len(suggestions)]:

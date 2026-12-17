@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Iterable, Optional, Sequence
 
 from src.core.rename_examples import _TOKEN_RE, name_tokens
+from src.core.systemordner import liegt_in_systemordner
 from src.i18n import tr
 
 if TYPE_CHECKING:  # nur fuer Annotationen: src.rag importiert dieses Modul
@@ -80,7 +81,7 @@ def resolve_relative_folder(rel: str, root_folders: Sequence[Path]) -> Optional[
     gesucht.
     """
     rel = normalize_relative(rel)
-    if not rel:
+    if not rel or liegt_in_systemordner(rel):  # Papierkorb, Systemordner (Issue #633)
         return None
     first, _, rest = rel.partition("/")
     for root in root_folders:
@@ -273,6 +274,9 @@ def find_similar_documents(
             continue
         for cand in candidates:
             if not cand["filename"] or not cand["folder"]:
+                continue
+            # Alte Eintraege aus Papierkorb oder Systemordnern (Issue #633)
+            if liegt_in_systemordner(cand["folder"]):
                 continue
             score = scorer.score(cand["filename"], cand["keywords"], cand["korrespondent"])
             if score >= MIN_SCORE:
