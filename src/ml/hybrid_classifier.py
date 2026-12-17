@@ -519,6 +519,13 @@ class HybridClassifier:
         if not self.llm_provider:
             return None
 
+        # Issue #632: ohne lesbaren Text (Foto ohne Textebene, leere Seite) gibt es nichts
+        # zu fragen - die KI schrieb sonst ihren Hinweis "Kein Dokumentinhalt" als Namen
+        from src.core.kein_inhalt import hat_lesbaren_text, ist_kein_inhalt_antwort
+        if not hat_lesbaren_text(text):
+            self.last_llm_error = tr("Kein Text im Dokument gefunden, die KI wurde nicht gefragt.")
+            return None
+
         self.last_llm_error = None
         response = self.llm_provider.suggest_filename(
             text=text,
@@ -540,11 +547,18 @@ class HybridClassifier:
         if not response.filename_suggestion:
             self.last_llm_error = tr("KI hat keinen Dateinamen geliefert.")
             return None
+        metadata = response.metadata or {}
+        if ist_kein_inhalt_antwort(response.filename_suggestion,
+                                   metadata.get("description") or metadata.get("beschreibung")):
+            # Issue #632: die KI meldet nur, dass sie nichts lesen konnte - das ist kein Name
+            self.last_llm_error = tr("Die KI hat im Dokument keinen lesbaren Text gefunden.")
+            return None
         self.last_llm_error = None
 
-        # Letzte Instanz: keine verbotenen/ungluecklichen Zeichen (., @, ...)
+        # Letzte Instanz: keine verbotenen/ungluecklichen Zeichen (., @, ...); Issue #632:
+        # auch kein Semikolon aus einem Satz der KI
         from src.utils.filename_sanitizer import sanitize_filename
-        clean_name = sanitize_filename(response.filename_suggestion)
+        clean_name = sanitize_filename(response.filename_suggestion.replace(";", "_"))
         # Issue #597: nie eine ganze IBAN, Karten- oder Kontonummer im Dateinamen
         from src.core.kontoauszug import nur_endziffern
         clean_name = nur_endziffern(clean_name, text)

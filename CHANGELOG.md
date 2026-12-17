@@ -135,6 +135,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Alle Platzhalter“ ist weg; was ein Baustein bedeutet, steht im Tooltip seines Knopfs.
 
 ### Behoben
+- **Kein KI-Hinweis mehr als Dateiname bei Bildern ohne Text:** Bei einem Foto ohne Textebene
+  oder einer fast leeren Seite schlug das Programm bisher Namen wie
+  `2026-12-16_Sonstiges_Kein-Dokumentinhalt-vorhanden;-Dokument` vor (#632). Jetzt fragt es die
+  KI gar nicht erst, wenn kein Text da ist, und verwirft Antworten, die nur sagen, dass nichts
+  lesbar war. Stattdessen steht über dem Namensfeld „Kein Text gefunden – In PDF umwandeln (mit
+  Texterkennung)?“, bei Bildern mit einem Knopf dafür. Ein Semikolon aus einem KI-Satz kommt nicht
+  mehr in den Namen. Der Namensvorschlag ohne KI („automatisch erkannt“, etwa gleich nach der
+  Texterkennung) folgt jetzt der Namensvorlage aus den Einstellungen, mit Datum vorne. Ein
+  Schlüsselwort ordnet die Dokumentart nur noch als ganzes Wort oder Wortende zu: „Mietvertrag“
+  ist ein Vertrag, eine Quittung mit dem Aufdruck „Vertragslieferant“ nicht. Umlaute, die die
+  Texterkennung zerlegt liefert, werden im Namen wie alle anderen zu „ae“, „oe“, „ue“.
 - **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
   auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
   fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im

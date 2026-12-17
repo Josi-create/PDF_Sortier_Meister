@@ -259,6 +259,8 @@ class DetailPanel(QWidget):
     office_preview_requested = pyqtSignal(Path)      # .docx/.xlsx: Seitenvorschau erzeugen lassen (Issue #9)
     # "Muster bearbeiten" in der Vorschlags-Kopfzeile: Einstellungen > Dateinamen
     edit_pattern_requested = pyqtSignal()
+    # Issue #632: Bild ohne Text -> "In PDF umwandeln (mit Texterkennung)"
+    bild_umwandeln_requested = pyqtSignal(Path)
     # Rechtsklick auf das Feld Korrespondent: alle Dokumente zeigen (Issue #160)
     korrespondent_dokumente_requested = pyqtSignal(str)
     # Issue #382: geaenderte Notiz von selbst speichern (PDF, Notiztext; "" = entfernen)
@@ -380,6 +382,25 @@ class DetailPanel(QWidget):
         self.ocr_zeitgrenze_label.setWordWrap(True)
         self.ocr_zeitgrenze_label.hide()
         detail_layout.addWidget(self.ocr_zeitgrenze_label)
+
+        # Issue #632: kein lesbarer Text (Foto ohne Textebene, leere Seite) - sagen statt
+        # einen erfundenen Namen vorzuschlagen; bei Bildern gleich die Texterkennung anbieten
+        self.kein_text_widget = QWidget()
+        kein_text_row = QHBoxLayout(self.kein_text_widget)
+        kein_text_row.setContentsMargins(4, 0, 4, 0)
+        kein_text_row.setSpacing(6)
+        self.kein_text_label = QLabel()
+        stil(self.kein_text_label, "color: $orange_text_hell; font-size: 11px;")
+        self.kein_text_label.setWordWrap(True)
+        kein_text_row.addWidget(self.kein_text_label, 1)
+        self.kein_text_btn = QPushButton(tr("In PDF umwandeln"))
+        self.kein_text_btn.setToolTip(
+            tr("Legt daneben ein durchsuchbares PDF an (mit Texterkennung); das Bild bleibt erhalten.")
+        )
+        self.kein_text_btn.clicked.connect(self._kein_text_umwandeln)
+        kein_text_row.addWidget(self.kein_text_btn)
+        self.kein_text_widget.hide()
+        detail_layout.addWidget(self.kein_text_widget)
 
         # Neuer Dateiname mit einklappbaren Vorschlaegen (Issue #146).
         # Kopfzeile: Titel links, Pfeil "Vorschläge (n)" rechts. Eingeklappt
@@ -833,6 +854,7 @@ class DetailPanel(QWidget):
         self._has_learned_overrides = False
         jahr = bezugsjahr(extracted_text or "")
         self._bezugsjahr = str(jahr) if jahr else ""
+        self._kein_text_zeigen(pdf_path, self._text)
 
         if not vorschau_behalten:
             self._vorschau_laden(pdf_path)
@@ -946,6 +968,28 @@ class DetailPanel(QWidget):
         self.detail_container.show()
         timer.step("rest")
         timer.done()
+
+    def _kein_text_zeigen(self, pdf_path: Optional[Path], text: str) -> None:
+        """Hinweis "Kein Text gefunden" fuer PDFs und Bilder ohne lesbaren Text (Issue #632)."""
+        from src.core.bild_convert import ist_bild_datei
+        from src.core.kein_inhalt import hat_lesbaren_text
+
+        bild = pdf_path is not None and ist_bild_datei(pdf_path)
+        pdf = pdf_path is not None and pdf_path.suffix.lower() == ".pdf"
+        if not (bild or pdf) or hat_lesbaren_text(text):
+            self.kein_text_widget.hide()
+            return
+        if bild:
+            self.kein_text_label.setText(tr("Kein Text gefunden – In PDF umwandeln (mit Texterkennung)?"))
+        else:
+            self.kein_text_label.setText(
+                tr("Kein Text gefunden – die KI wurde nicht gefragt, Vorschläge nur aus Dateiname und Datum."))
+        self.kein_text_btn.setVisible(bild)
+        self.kein_text_widget.show()
+
+    def _kein_text_umwandeln(self) -> None:
+        if self._current_pdf is not None:
+            self.bild_umwandeln_requested.emit(self._current_pdf)
 
     def ocr_zeitgrenze_zeigen(self, seiten) -> None:
         """Hinweis, dass die Texterkennung zu lange dauerte und ``seiten`` in den Vorschlaegen fehlen (Issue #415)."""
@@ -1072,6 +1116,7 @@ class DetailPanel(QWidget):
         self.preview_label.clear()
         self.warning_label.hide()
         self.ocr_zeitgrenze_label.hide()
+        self.kein_text_widget.hide()
         self.metadata_status_label.hide()
         self._erechnung_anzeigen(None)  # Issue #601
         for widget in self._metadata_inputs.values():

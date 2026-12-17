@@ -1163,6 +1163,7 @@ msgid "{anzahl} PDF(s) erstellt"
 msgstr "{anzahl} PDF(s) created"
 
 #: src/gui/bild_aktionen.py
+#: src/gui/detail_panel.py
 #: src/gui/main_window.py
 #: src/gui/office_thumbnail.py
 msgid "In PDF umwandeln"
@@ -1498,6 +1499,10 @@ msgid "PDF auswählen\n\nKlicken Sie links auf ein PDF-Thumbnail,\num hier die D
 msgstr "Select a PDF\n\nClick a PDF thumbnail on the left\nto see its details here.\n\nThen click a target folder on the right\nto move it."
 
 #: src/gui/detail_panel.py
+msgid "Legt daneben ein durchsuchbares PDF an (mit Texterkennung); das Bild bleibt erhalten."
+msgstr "Creates a searchable PDF next to it (with text recognition); the image is kept."
+
+#: src/gui/detail_panel.py
 msgid "<b>Neuer Dateiname</b>"
 msgstr "<b>New file name</b>"
 
@@ -1718,6 +1723,14 @@ msgstr "The preview shows the PDF selected on the left again."
 #: src/gui/rename_dialog.py
 msgid "Metadaten (gelernt + am Dokument notiert)"
 msgstr "Metadata (learned + kept with the document)"
+
+#: src/gui/detail_panel.py
+msgid "Kein Text gefunden – In PDF umwandeln (mit Texterkennung)?"
+msgstr "No text found – convert to PDF (with text recognition)?"
+
+#: src/gui/detail_panel.py
+msgid "Kein Text gefunden – die KI wurde nicht gefragt, Vorschläge nur aus Dateiname und Datum."
+msgstr "No text found – the AI was not asked, suggestions only from file name and date."
 
 #: src/gui/detail_panel.py
 msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seite {seite}"
@@ -10242,12 +10255,20 @@ msgid "{reason} + LLM bestätigt"
 msgstr "{reason} + confirmed by LLM"
 
 #: src/ml/hybrid_classifier.py
+msgid "Kein Text im Dokument gefunden, die KI wurde nicht gefragt."
+msgstr "No text found in the document, the AI was not asked."
+
+#: src/ml/hybrid_classifier.py
 msgid "KI-Aufruf fehlgeschlagen."
 msgstr "AI call failed."
 
 #: src/ml/hybrid_classifier.py
 msgid "KI hat keinen Dateinamen geliefert."
 msgstr "The AI did not return a file name."
+
+#: src/ml/hybrid_classifier.py
+msgid "Die KI hat im Dokument keinen lesbaren Text gefunden."
+msgstr "The AI found no readable text in the document."
 
 #: src/ml/hybrid_classifier.py
 msgid "KI-Dateiname bestand nur aus ungültigen Zeichen."

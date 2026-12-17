@@ -63,10 +63,14 @@ _NUR_DOKUMENT = (
     "keinen vorschlag",
     "keinen dateinamen",
     "nur aus ungültigen zeichen",
+    "kein text im dokument",  # Issue #632
+    "keinen lesbaren text",
     # dieselben Meldungen in der englischen Oberflaeche (src/i18n/locale/en.po)
     "not return a suggestion",
     "not return a file name",
     "only of invalid characters",
+    "no text found in the document",
+    "no readable text",
 )
 
 
