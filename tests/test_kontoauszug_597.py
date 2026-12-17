@@ -106,7 +106,8 @@ def test_kein_kontoauszug(text):
 
 
 def test_name_nur_mit_schalter_und_nur_wenn_beides_sicher_ist(fresh_config):
-    assert fresh_config.get("kontoauszug_namen") is False  # ab Werk aus
+    assert fresh_config.get("kontoauszug_namen") is True  # Issue #638: bei Neuinstallation ab Werk an
+    fresh_config.set("kontoauszug_namen", False)
     assert ka.dateiname(GIRO, "Musterbank eG") == ""
     fresh_config.set("kontoauszug_namen", True)
     assert ka.dateiname(GIRO, "Musterbank eG") == "2026-11_Musterbank-eG_Konto-3000.pdf"

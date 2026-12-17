@@ -18,6 +18,7 @@ from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from src.core.office_convert import ist_sortierbar
 from src.core.ordnersuche import anzeigename, index_ordner_neu, indizes_veraltet
 from src.core.ordner_verschieben import pruefe as ordner_pruefen
+from src.core.systemordner import ist_system_eintrag, ist_system_ordner
 from src.gui.farben import melder, qfarbe, stil
 from src.gui.hierhin_kopieren import drop_aktion_setzen, kopier_eintrag, ordner_aus_mime
 from src.gui.ordner_suchfeld import OrdnerSuchfeld
@@ -69,7 +70,7 @@ class _TreeScanThread(QThread):
                         try:
                             if entry.is_file() and entry.name.lower().endswith('.pdf'):
                                 pdf_count += 1
-                            elif entry.is_dir() and not entry.name.startswith('.'):
+                            elif entry.is_dir() and not ist_system_eintrag(entry):
                                 subfolders.append(Path(entry.path))
                         except OSError:
                             continue
@@ -526,7 +527,7 @@ class FolderTreeWidget(QWidget):
         try:
             with os.scandir(folder) as it:
                 return any(
-                    e.is_dir() and not e.name.startswith('.') for e in it
+                    e.is_dir() and not ist_system_eintrag(e) for e in it
                 )
         except OSError:
             return False
@@ -580,7 +581,7 @@ class FolderTreeWidget(QWidget):
             try:
                 subfolders = sorted([
                     p for p in folder_path.iterdir()
-                    if p.is_dir() and not p.name.startswith('.')
+                    if p.is_dir() and not ist_system_ordner(p)
                 ])
                 for subfolder in subfolders:
                     self._add_folder_item(
@@ -799,7 +800,7 @@ class FolderTreeWidget(QWidget):
         try:
             with os.scandir(folder) as it:
                 subs = [Path(e.path) for e in it
-                        if e.is_dir() and not e.name.startswith('.')]
+                        if e.is_dir() and not ist_system_eintrag(e)]
         except OSError:
             return []
         return sorted(subs, key=lambda p: p.name.lower())

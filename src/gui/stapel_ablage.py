@@ -28,7 +28,7 @@ from PyQt6.QtCore import QEventLoop, Qt, QTimer
 from PyQt6.QtWidgets import QMessageBox, QProgressDialog
 
 from src.core import namen_unterscheiden, standort_original
-from src.core.office_convert import ist_office_datei
+from src.core.office_convert import ist_office_datei, ist_xrechnung
 from src.core.pdf_cache import PDFAnalysisResult
 from src.gui import stapel_rueckfrage
 from src.gui.detail_panel import DetailPanel
@@ -96,6 +96,11 @@ class StapelEintrag:
     text: Optional[str]
     keywords: Optional[list]
     dates: Optional[list]
+
+
+def _traegt_metadaten(pfad: Path) -> bool:
+    """PDFs und reine XRechnungen (Issue #624: Angaben im Suchindex); Word, Excel, Bilder nicht."""
+    return not ist_office_datei(pfad) or ist_xrechnung(pfad)
 
 
 class StapelAblageMixin:
@@ -337,6 +342,8 @@ class StapelAblageMixin:
         from src.core.pdf_metadata import PDFMetadata, ist_pdf, write_metadata
 
         if not ist_pdf(pdf_path):
+            if ist_xrechnung(pdf_path):  # Issue #624: die XML-Datei bleibt, der Standort steht im Suchindex
+                self.db.set_document_metadata(str(pdf_path), {"standort": standort}, sofort=False)
             return
 
         def _run():
@@ -376,10 +383,12 @@ class StapelAblageMixin:
         self._stapel_vorbereiten(dateien)
         eintraege = self._stapel_eintraege(dateien, folder_path, relative_path)
         # Issue #593: bei mehreren PDFs den Standort des Papier-Originals fuer alle anbieten
+        # (Issue #624: auch XRechnungen; wer ihn nicht bekommt, wird gezaehlt)
         standort = None
-        if len(dateien) > 1 and any(not ist_office_datei(p) for p in dateien):
+        if len(dateien) > 1 and any(_traegt_metadaten(p) for p in dateien):
             standort = {"vorschlag": standort_original.zuletzt(self.config),
-                        "liste": standort_original.liste(self.config)}
+                        "liste": standort_original.liste(self.config),
+                        "ohne": sum(1 for p in dateien if not _traegt_metadaten(p))}
         wahl = self._stapel_rueckfrage(
             tr("Mehrere Dateien verschieben") if len(dateien) > 1 else tr("Datei verschieben"),
             tr("{wer} nach '{relative_path}' verschieben?").format(
@@ -495,7 +504,8 @@ class StapelAblageMixin:
         neu = self.file_manager.move_file(e.pfad, folder_path, new_name=namen.new_name)
         self.pdf_cache.migrate_cache_entry(e.pfad, neu)
         meta = namen.metadata or {}
-        if standort_wert and not namen.office_ext:
+        xrechnung = bool(namen.office_ext) and ist_xrechnung(neu)  # Issue #624: Angaben im Suchindex
+        if standort_wert and (not namen.office_ext or xrechnung):
             meta = {**meta, "standort": standort_wert}  # Issue #593: gilt fuer alle
         try:
             self._aus_ablage_lernen(e.pfad, folder_path, relative_path, neu, namen,
@@ -518,18 +528,21 @@ class StapelAblageMixin:
         # Erst den Suchindex nachfuehren, dann den Hintergrund-Schreiber starten: beide
         # legen sonst gleichzeitig den Eintrag des neuen Pfads an (UNIQUE-Fehler)
         # "Nur verschieben" schreibt nichts in die PDF (Issue #556: nur Datenbank)
-        if umbenennen and meta and not namen.office_ext:
+        if umbenennen and meta and xrechnung:
+            # schreibt nichts in die Datei, meldet die Angaben dem Suchindex (wie bei einer einzelnen, #617)
+            self._write_pdf_metadata(neu, neu.name, e.keywords, meta)
+        elif umbenennen and meta and not namen.office_ext:
             self._write_pdf_metadata_async(neu, neu.name, e.keywords, meta)
-        elif standort_wert and not namen.office_ext:
+        elif standort_wert and (not namen.office_ext or xrechnung):
             self._standort_schreiben_async(neu, standort_wert)  # Issue #593: auch bei "Nur verschieben"
         return neu, bool(namen.name_changed)
 
     # --- Umbenennen am Platz --------------------------------------------------
 
     def stapel_umbenennen_speichern(self, dateien: list[Path]) -> None:
-        """"Umbenennen + Metadaten speichern" fuer alle markierten PDFs."""
+        """"Umbenennen + Metadaten speichern" fuer alle markierten PDFs und XRechnungen (Issue #624)."""
         dateien = [Path(p) for p in dateien]
-        pdfs = [p for p in dateien if not ist_office_datei(p)]
+        pdfs = [p for p in dateien if _traegt_metadaten(p)]
         anders = len(dateien) - len(pdfs)
         if not pdfs:
             self.statusbar.showMessage(
@@ -538,11 +551,17 @@ class StapelAblageMixin:
 
         self._stapel_vorbereiten(pdfs)
         eintraege = self._stapel_eintraege(pdfs, None, "")
-        frage = tr("{anzahl} PDFs umbenennen und Metadaten speichern?").format(anzahl=len(pdfs))
+        mit_xml = any(ist_xrechnung(p) for p in pdfs)
+        if mit_xml:
+            frage = tr("{anzahl} Dateien umbenennen und Metadaten speichern?").format(anzahl=len(pdfs))
+            frage += tr("\nXRechnungen (XML) bleiben unverändert, ihre Angaben stehen im Suchindex.")
+        else:
+            frage = tr("{anzahl} PDFs umbenennen und Metadaten speichern?").format(anzahl=len(pdfs))
         if anders:
-            frage += tr("\n{anders} weitere Datei(en) sind keine PDF und bleiben unverändert.").format(anders=anders)
+            frage += tr("\n{anders} weitere Datei(en) (Word, Excel, Bilder …) bleiben unverändert.").format(
+                anders=anders)
         wahl = self._stapel_rueckfrage(
-            tr("Mehrere PDFs umbenennen"), frage, eintraege,
+            tr("Mehrere Dateien umbenennen") if mit_xml else tr("Mehrere PDFs umbenennen"), frage, eintraege,
             ja_text=tr("Umbenennen und speichern"), ja_ohne_namen=tr("Metadaten speichern"), nur_text=None,
         )
         if wahl is None:
@@ -583,11 +602,14 @@ class StapelAblageMixin:
 
         if paare:
             desc = (f"{paare[0][0].name} → {paare[0][1].name}" if len(paare) == 1
-                    else tr("{anzahl} PDFs umbenannt").format(anzahl=len(paare)))
+                    else (tr("{anzahl} Dateien umbenannt") if mit_xml
+                          else tr("{anzahl} PDFs umbenannt")).format(anzahl=len(paare)))
             self._push_undo({"type": "renames", "moves": paare, "description": desc})
         if gespeichert:
             self.statusbar.showMessage(
-                tr("{gespeichert} PDFs gespeichert, {anzahl} umbenannt").format(gespeichert=gespeichert, anzahl=len(paare)), 4000)
+                (tr("{gespeichert} Dateien gespeichert, {anzahl} umbenannt") if mit_xml
+                 else tr("{gespeichert} PDFs gespeichert, {anzahl} umbenannt")).format(
+                    gespeichert=gespeichert, anzahl=len(paare)), 4000)
         if fehler:
             QMessageBox.warning(
                 self, tr("Teilweise fehlgeschlagen"),

@@ -487,6 +487,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.office_preview_requested.connect(self._on_office_preview_requested)
         self.detail_panel.enlarge_preview_requested.connect(self.show_preview_window)
         self.detail_panel.edit_pattern_requested.connect(self.open_filename_settings)
+        self.detail_panel.bild_umwandeln_requested.connect(self.on_bild_convert)  # Issue #632
         self.detail_panel.korrespondent_dokumente_requested.connect(self.show_korrespondent)
         # Aufteilung Details/Vorschau aus der letzten Sitzung wiederherstellen
         saved_sizes = self.config.get("detail_splitter_sizes") or []
@@ -1072,6 +1073,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Favoriten-Leiste ueber der Pfadzeile (Issue #114)
         self._favoriten_vorbelegen()
         self.favoriten_leiste = FavoritenLeiste(self.config)
+        self._scan_favorit_abgleichen()  # Issue #636, auch fuer Bestandsnutzer
         self.favoriten_leiste.ordner_geoeffnet.connect(self._on_favorit_geoeffnet)
         self.verbinde_hierhin_kopieren(self.favoriten_leiste)  # Issue #179
         # Favoriten und Pfadzeile eng beieinander, ohne den Panel-Abstand
@@ -2043,11 +2045,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         in dem die PDF schon liegt, wird nie vorgeschlagen (Verschieben waere wirkungslos).
         """
         from src.core import neuer_ordner
+        from src.core.systemordner import liegt_in_systemordner
         from src.rag.bezug import selber_ordner
         eigener = Path(pdf_path).parent if pdf_path else None
         # selber_ordner: auch ueber eine Junction (Documents -> OneDrive) derselbe Ordner
         rest = [s for s in suggestions
-                if not (eigener and not neuer_ordner.ist_neu(s) and selber_ordner(s.folder_path, eigener))]
+                if not (eigener and not neuer_ordner.ist_neu(s) and selber_ordner(s.folder_path, eigener))
+                # Letzter Filter: nie in Papierkorb oder Systemordner (Issue #633)
+                and not liegt_in_systemordner(s.folder_path)]
         rest.sort(key=lambda s: (not neuer_ordner.ist_neu(s), -float(s.confidence)))
         return rest
 
@@ -5964,6 +5969,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         else:
             self.config.save()
 
+    def _scan_favorit_abgleichen(self) -> None:
+        """Festgelegten Scan-Ordner als Favoriten zeigen (Issue #636, ``FavoritenLeiste``)."""
+        from src.gui import scan_eingang
+        self.favoriten_leiste.scan_ordner_abgleichen(self.config.get(scan_eingang.KONFIG_ORDNER, ""))
+
     def _on_favorit_geoeffnet(self, folder_path: Path):
         """Klick auf einen Favoriten: Ordner ueber die zentrale Navigation oeffnen."""
         if Path(self.config.get_scan_folder()) == folder_path:
@@ -6319,6 +6329,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #339: vor dem Start in den Scan-Ordner wechseln (mit Rueckfrage), damit die
         # Frage nicht hinter dem Fenster des Scanprogramms liegt
         scan_ordner = self._scan_eingang.vor_dem_scannen() if existiert(pfad) else None
+        self._scan_favorit_abgleichen()  # dort evtl. erstmals festgelegt (Issue #636)
         try:
             schon_offen = scan_programm.starten(pfad)
         except scan_programm.ScanprogrammFehler as e:
@@ -6722,7 +6733,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # PDFs sammeln
         if include_subfolders.isChecked():
-            pdf_files = list(folder_path.rglob("*.pdf"))
+            from src.core.systemordner import liegt_in_systemordner
+            pdf_files = [p for p in folder_path.rglob("*.pdf")
+                         if not liegt_in_systemordner(p.parent.relative_to(folder_path))]
         else:
             pdf_files = list(folder_path.glob("*.pdf"))
 
@@ -7249,6 +7262,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if zeigen:
             dialog.zeige_einstellung(*zeigen)
         dialog.exec()
+        self._scan_favorit_abgleichen()  # Scan-Ordner evtl. geaendert (Issue #636)
 
     def zeige_einstellung(self, reiter: str, gruppe: str = "", feld: str = "") -> None:
         """Öffnet die Einstellungen an einer Stelle und markiert sie rot (Issue #336)."""
@@ -7307,7 +7321,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.chat_view.refresh_llm_status()
         self._update_llm_status()
         self._check_llm_connection()
-        # Kopfzeile der Vorschlaege (Ordnerstruktur-Schalter) nachziehen
+        # Vorschlaege an geaenderte Einstellungen (Muster, Fristen, Kontoauszuege) angleichen
         self.detail_panel.refresh_settings()
         # Reiter „Suche“: Suche ein-/ausgeschaltet, anderer Speicherort
         self.search_view.refresh_settings()

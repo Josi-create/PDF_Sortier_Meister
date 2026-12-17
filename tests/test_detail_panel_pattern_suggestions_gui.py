@@ -235,20 +235,13 @@ def test_pdf_metadata_arriving_later_updates_auto_name_only(qtbot, monkeypatch, 
     assert panel.name_input.text() == "Mein Name"
 
 
-def test_header_folder_naming_switch_mirrors_config(qtbot, monkeypatch, tmp_path):
-    panel, cfg = _panel(qtbot, monkeypatch, tmp_path, folder_naming_enabled=True)
+def test_kein_schalter_ordnerstruktur_ueber_den_vorschlaegen(qtbot, monkeypatch, tmp_path):
+    """Issue #638: das Kaestchen "Ordnerstruktur im Namen" ist ersatzlos gestrichen."""
+    panel, cfg = _panel(qtbot, monkeypatch, tmp_path)
     _select(panel, tmp_path, [_ki_suggestion()])
-    assert panel.folder_naming_checkbox.isChecked()
-
-    # Schalter schreibt die Config (dieselbe Einstellung wie im Dialog)
-    panel.folder_naming_checkbox.setChecked(False)
-    assert cfg.get("folder_naming_enabled") is False
-    assert (tmp_path / "config.json").exists()
-
-    # Dialog aendert die Config -> refresh_settings zieht den Schalter nach
-    cfg.set("folder_naming_enabled", True, auto_save=False)
     panel.refresh_settings()
-    assert panel.folder_naming_checkbox.isChecked()
+    assert not hasattr(panel, "folder_naming_checkbox")
+    assert "folder_naming_enabled" not in cfg._config
 
 
 def test_header_edit_pattern_button_emits_signal(qtbot, monkeypatch, tmp_path):

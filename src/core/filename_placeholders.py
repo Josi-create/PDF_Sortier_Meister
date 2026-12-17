@@ -94,11 +94,15 @@ FOLDER_PLACEHOLDERS: list[Placeholder] = [
         "Behoerden-Arbeitsamt", "",
     ),
 ]
-# {text}: der Name, wie ihn die KI ohne Muster vorschlaegt oder wie er im Feld
-# "Neuer Dateiname" steht. Ein Muster mit {text} ist fuer die KI "kein Muster".
+# {text}: der Teil des Namens, den die KI frei formuliert (Issue #638: mit anderen
+# Bausteinen kombinierbar, "{datum}_{text}"). Steht er allein, entscheidet die KI
+# wie ohne Muster.
 TEXT_PLACEHOLDER = Placeholder(
     "text", "Name, wie ihn die KI frei vorschlägt oder Sie ihn eingeben",
-    "Arbeitsuchendmeldung", "",
+    "Arbeitsuchendmeldung",
+    "frei formulierter, aussagekraeftiger Name fuer das Dokument (wie ohne Muster), "
+    "aber ohne die Angaben, die die anderen Platzhalter des Musters schon setzen "
+    "(z.B. kein Datum, wenn {datum} im Muster steht)",
 )
 FOLDER_KEYS: frozenset[str] = frozenset(p.key for p in FOLDER_PLACEHOLDERS)
 TEXT_KEY = TEXT_PLACEHOLDER.key
@@ -267,16 +271,27 @@ def without_keys(pattern: str, keys) -> str:
 def ai_pattern(pattern: str) -> str:
     """Der Teil der Namensvorlage, den die KI als Muster bekommt (Issue #599).
 
-    Ordner-Bausteine kennt erst das Ablegen, sie fallen heraus. Enthaelt die
-    Vorlage ``{text}`` (freier Name), entscheidet die KI wie ohne Muster: ``""``.
+    Ordner-Bausteine kennt erst das Ablegen, sie fallen heraus. ``{text}`` (freier
+    Name) ist seit #638 ein Baustein wie die anderen: ``{datum}_{text}`` bleibt
+    stehen, die KI formuliert nur den Teil an der Stelle von ``{text}`` frei. Bleibt
+    ausser ``{text}`` nichts uebrig, entscheidet die KI wie ohne Muster: ``""``.
     """
     pattern = (pattern or "").strip()
     keys = find_placeholders(pattern)
-    if TEXT_KEY in keys:
+    if FOLDER_KEYS.intersection(keys):
+        pattern = without_keys(pattern, FOLDER_KEYS)
+    if _nur_freier_name(pattern):
         return ""
-    if not FOLDER_KEYS.intersection(keys):
-        return pattern
-    return without_keys(pattern, FOLDER_KEYS)
+    return pattern
+
+
+def _nur_freier_name(pattern: str) -> bool:
+    """True fuer ``{text}`` allein (auch mit Trennzeichen drumherum)."""
+    teile = split_pattern(pattern)
+    return (
+        any(t == ("key", TEXT_KEY) for t in teile)
+        and all(t == ("key", TEXT_KEY) or (t[0] == "text" and not _has_word_chars(t[1])) for t in teile)
+    )
 
 
 def find_placeholders(pattern: str) -> list[str]:
@@ -452,6 +467,8 @@ def placeholder_values_from_metadata(
     summary = md.get("description") or md.get("beschreibung")
     if summary:
         values["betreff"] = " ".join(str(summary).split()[:4])
+        # {text} (freier Name, Issue #638): ohne KI-Namen dieselben Woerter wie {betreff}
+        values["text"] = values["betreff"]
     for key in ("aktenzeichen", "projekt", "einheit"):
         if md.get(key):
             values[key] = str(md[key]).strip()
@@ -533,20 +550,3 @@ def describe_for_prompt(pattern: str, initials: str = "") -> str:
     example_values = {"initialen": initials} if initials else None
     lines.append(f"Beispiel-Ergebnis: {render_example(pattern, example_values)}")
     return "\n".join(lines) + "\n"
-
-
-def legend_html() -> str:
-    """Kleine Tabelle aller Platzhalter fuer die Einstellungen."""
-    rows = "".join(
-        f"<tr><td><code>{{{p.key}}}</code></td><td>{p.label}</td>"
-        f"<td style='color:#666'>{p.example}</td></tr>"
-        for p in ALL_PLACEHOLDERS
-    )
-    return (
-        "<table cellspacing='0' cellpadding='3'>"
-        "<tr><th align='left'>Platzhalter</th><th align='left'>Bedeutung</th>"
-        "<th align='left'>Beispiel</th></tr>"
-        f"{rows}</table>"
-        "<p style='color:#666'>Eigene Platzhalter wie <code>{lieferant}</code> sind erlaubt – "
-        "die KI füllt sie nach der Bezeichnung.</p>"
-    )

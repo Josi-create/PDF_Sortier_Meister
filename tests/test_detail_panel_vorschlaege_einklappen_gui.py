@@ -26,7 +26,6 @@ def test_standard_ist_eingeklappt(qtbot, monkeypatch, tmp_path):
 
     assert not panel.suggestions_expanded
     assert not _sichtbar(panel.suggestions_list)
-    assert not _sichtbar(panel.folder_naming_checkbox)
     assert not _sichtbar(panel.edit_pattern_btn)
     assert _sichtbar(panel.name_input)
     # Oberster Vorschlag ist trotzdem der Dateiname
@@ -42,7 +41,6 @@ def test_pfeil_klappt_auf_und_zu_und_schreibt_config(qtbot, monkeypatch, tmp_pat
     assert panel.suggestions_expanded
     assert panel.suggestions_toggle.arrowType() == Qt.ArrowType.DownArrow
     assert _sichtbar(panel.suggestions_list)
-    assert _sichtbar(panel.folder_naming_checkbox)
     assert _sichtbar(panel.edit_pattern_btn)
     assert cfg.get("suggestions_expanded") is True
     assert (tmp_path / "config.json").exists()

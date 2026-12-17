@@ -33,6 +33,7 @@ from src.core.similar_documents import (
     year_adjusted_folder,
 )
 from src.i18n import tr
+from src.core.systemordner import ist_systemname
 
 MAX_DATEIEN = 300  # so viele Dateien werden betrachtet
 MAX_KLASSIFIKATOR = 25  # so viele davon fragen den Klassifikator (Text aus dem Cache)
@@ -189,7 +190,7 @@ def _gleichnamige(ordner: Path, root_folders: Sequence[Path]) -> list[Path]:
             continue
         basis = len(root.parts)
         for wurzel, dirs, _files in os.walk(root):
-            dirs[:] = [d for d in dirs if not d.startswith((".", "$"))]
+            dirs[:] = [d for d in dirs if not ist_systemname(d)]
             if len(Path(wurzel).parts) - basis >= MAX_TIEFE_BAUM:
                 dirs[:] = []
             for d in dirs:

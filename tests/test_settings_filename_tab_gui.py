@@ -1,6 +1,6 @@
 """Einstellungen > Dateinamen (Widgets liegen auf einem Tab, daher isHidden()
-statt isVisibleTo()): Vorlage-Combo, Muster-Feld, Chips, Live-Vorschau,
-Verschiebe-Modus; Initialen unter "Persoenliche Daten"."""
+statt isVisibleTo()): Vorlage-Combo, Muster-Feld, Chips, Live-Vorschau
+samt Zeile "Beim Ablegen"; Initialen unter "Persoenliche Daten"."""
 from PyQt6.QtTest import QTest
 
 
@@ -27,10 +27,14 @@ def test_default_state_is_standard_with_example_preview(qtbot, monkeypatch, tmp_
     assert dlg.pattern_input.text() == ""
     assert dlg.pattern_preview_label.text().startswith("KI entscheidet selbst")
     assert dlg.pattern_warning_label.isHidden()
-    assert dlg.folder_naming_keep_radio.isChecked()
     # Issue #599: es gibt nur noch eine Vorlage, kein zweites Feld "Beim Verschieben"
     assert not hasattr(dlg, "folder_naming_template_input")
-    assert dlg.folder_naming_hint_label.isHidden()
+    # Issue #638: kein Abschnitt "Beim Verschieben" mehr, keine Liste "Alle Platzhalter"
+    assert not hasattr(dlg, "folder_naming_prefix_radio")
+    assert not hasattr(dlg, "folder_naming_keep_radio")
+    assert not hasattr(dlg, "pattern_legend_toggle")
+    # ohne Ordner-Bausteine im Muster keine Zeile "Beim Ablegen"
+    assert dlg.ablage_vorschau_widget.isHidden()
 
 
 def test_preset_fills_pattern_and_preview(qtbot, monkeypatch, tmp_path):
@@ -79,15 +83,17 @@ def test_initials_from_personal_tab_feed_preview(qtbot, monkeypatch, tmp_path):
     assert dlg.pattern_preview_label.text() == "JW_2024-03-12.pdf"
 
 
-def test_folder_naming_mode_enables_template_and_preview(qtbot, monkeypatch, tmp_path):
+def test_ablage_vorschau_folgt_allein_dem_muster(qtbot, monkeypatch, tmp_path):
+    """Issue #638: Ordner-Bausteine im Muster -> Zeile "Beim Ablegen", sonst keine."""
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
     dlg.owner_initials_input.setText("JW")
     dlg.pattern_input.setText("{datum}_{betreff}")
-    dlg.folder_naming_prefix_radio.setChecked(True)
-    # Muster ohne Ordner-Baustein: Initialen, Ordnernummern und Datum voran
+    assert dlg.ablage_vorschau_widget.isHidden()
+    dlg.pattern_input.setText("{initialen} {ordnernummern}-{datum_kompakt}-{betreff}")
+    assert not dlg.ablage_vorschau_widget.isHidden()
+    assert dlg.pattern_preview_label.text() == "JW 20240312-Arbeitsuchendmeldung.pdf"
     assert dlg.folder_naming_preview_label.text() == "JW 069-03-05-20240312-Arbeitsuchendmeldung.pdf"
-    dlg.folder_naming_keep_radio.setChecked(True)
-    assert dlg.folder_naming_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+    assert "069-03-05 Arbeitsamt" in dlg.ablage_vorschau_titel.text()
 
 
 def test_legacy_pattern_is_shown_in_new_syntax(qtbot, monkeypatch, tmp_path):
@@ -103,11 +109,10 @@ def test_save_writes_new_keys(qtbot, monkeypatch, tmp_path):
     dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path)
     dlg.owner_initials_input.setText("jhw")
     dlg.pattern_input.setText("{initialen}_{datum}")
-    dlg.folder_naming_prefix_radio.setChecked(True)
     dlg._save_settings()
     assert cfg.get("owner_initials") == "JHW"
     assert cfg.get("filename_pattern") == "{initialen}_{datum}"
-    assert cfg.get("folder_naming_enabled") is True
+    assert "folder_naming_enabled" not in cfg._config  # Issue #638: kein eigener Schalter mehr
     assert "folder_naming_template" not in cfg._config  # Issue #599: zweite Vorlage gibt es nicht mehr
     assert "folder_naming_initials" not in cfg._config
 
@@ -129,10 +134,32 @@ def test_try_button_renders_real_values(qtbot, monkeypatch, tmp_path):
     )
 
 
+def test_mit_aktueller_pdf_ist_ein_umschalter_und_geht_live_mit(qtbot, monkeypatch, tmp_path):
+    """Issue #638: gedrueckt folgen Vorschau und Ablage-Vorschau jeder Aenderung am Muster."""
+    aufrufe = []
+    values = {"datum": "2013-04-23", "kontakt": "Agentur für Arbeit", "betreff": "Arbeitsuchendmeldung"}
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: aufrufe.append(1) or values)
+    dlg.owner_initials_input.setText("JW")
+    dlg.pattern_input.setText("{datum}_{kontakt}")
+    dlg.pattern_try_button.click()
+    assert dlg.pattern_try_button.isChecked()
+    assert dlg.pattern_preview_label.text() == "2013-04-23_Agentur-fuer-Arbeit.pdf"
+    # Muster aendern: die Werte der PDF bleiben, auch in der Zeile "Beim Ablegen"
+    dlg.pattern_input.setText("{ordnernummern}_{datum}_{betreff}")
+    assert dlg.pattern_preview_label.text() == "2013-04-23_Arbeitsuchendmeldung.pdf"
+    assert dlg.folder_naming_preview_label.text() == "069-03-05_2013-04-23_Arbeitsuchendmeldung.pdf"
+    assert len(aufrufe) == 1  # Werte nur einmal geholt
+    # loslassen: wieder das Beispieldokument
+    dlg.pattern_try_button.click()
+    assert not dlg.pattern_try_button.isChecked()
+    assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+
+
 def test_try_button_without_pdf_shows_hint(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: None)
     dlg.pattern_try_button.click()
     assert "Keine PDF" in dlg.pattern_preview_label.text()
+    assert not dlg.pattern_try_button.isChecked()
 
 
 def test_connection_test_button_only_on_llm_tab(qtbot, monkeypatch, tmp_path):
@@ -151,17 +178,14 @@ def test_show_tab_selects_dateinamen(qtbot, monkeypatch, tmp_path):
     assert not dialog.show_tab("Gibt es nicht")
 
 
-def test_legend_toggle_does_not_share_a_cell_with_a_chip(qtbot, monkeypatch, tmp_path):
-    """Bei vollen Chip-Zeilen lag "Alle Platzhalter" ueber dem letzten Chip."""
+def test_chips_teilen_keine_zelle(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
-    grid = dlg.pattern_legend_toggle.parentWidget().layout()
+    grid = dlg.pattern_chip_buttons[0].parentWidget().layout()
     cells = {}
     for i in range(grid.count()):
         item = grid.itemAt(i)
         row, col, _rs, _cs = grid.getItemPosition(i)
         cells.setdefault((row, col), []).append(item.widget())
-    toggle_cells = [c for c, ws in cells.items() if dlg.pattern_legend_toggle in ws]
-    assert toggle_cells and len(cells[toggle_cells[0]]) == 1
     assert all(len(ws) == 1 for ws in cells.values())
 
 
@@ -298,33 +322,35 @@ def test_ordner_baustein_im_muster_wirkt_in_beiden_vorschauen(qtbot, monkeypatch
     dlg.pattern_input.setText("{ordnernummern}_{datum}_{betreff}")
     # vor dem Ablegen ist der Zielordner unbekannt: ohne Ordnernummern
     assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
-    # Ergaenzen ist aus: Name bleibt, und ein Hinweis sagt, warum der Baustein nichts tut
-    assert dlg.folder_naming_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
-    assert not dlg.folder_naming_hint_label.isHidden()
-    dlg.folder_naming_prefix_radio.setChecked(True)
-    assert dlg.folder_naming_hint_label.isHidden()
+    # beim Ablegen kommt der Baustein dazu - ohne Schalter (Issue #638)
     assert dlg.folder_naming_preview_label.text() == "069-03-05_2024-03-12_Arbeitsuchendmeldung.pdf"
     dlg._save_settings()
     assert cfg.get("filename_pattern") == "{ordnernummern}_{datum}_{betreff}"
-    assert cfg.get("folder_naming_enabled") is True
 
 
-def test_klick_auf_ordner_baustein_schaltet_ergaenzen_ein(qtbot, monkeypatch, tmp_path):
-    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
-    _chip(dlg, "datum").click()
-    assert dlg.folder_naming_keep_radio.isChecked()
-    _chip(dlg, "ordnernummern").click()
-    assert dlg.pattern_input.text() == "{datum}_{ordnernummern}"
-    assert dlg.folder_naming_prefix_radio.isChecked()
-
-
-def test_muster_mit_freiem_namen_laesst_die_ki_entscheiden(qtbot, monkeypatch, tmp_path):
+def test_muster_mit_nur_freiem_namen_laesst_die_ki_entscheiden(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
     dlg.owner_initials_input.setText("JW")
     dlg.pattern_input.setText("{ordnernummern}-{text}")
     assert dlg.pattern_preview_label.text().startswith("KI entscheidet selbst")
-    dlg.folder_naming_prefix_radio.setChecked(True)
     assert dlg.folder_naming_preview_label.text() == "069-03-05-2024-03-12_Behoerde_Arbeitsuchendmeldung.pdf"
+
+
+def test_freier_name_ist_mit_anderen_bausteinen_kombinierbar(qtbot, monkeypatch, tmp_path):
+    """Issue #638: {datum}_{text} -> Datum vorne, der Rest frei von der KI."""
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.pattern_input.setText("{datum}_{text}")
+    assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+
+
+def test_kontoauszug_ausnahme_steht_in_der_vorschau(qtbot, monkeypatch, tmp_path):
+    """Issue #638: solange das Kaestchen an ist, zeigt eine Zeile die Ausnahme."""
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    assert dlg.kontoauszug_check.isChecked()  # neue Konfiguration: ab Werk an
+    assert not dlg.kontoauszug_vorschau_label.isHidden()
+    assert "2026-11_Musterbank_Konto-1234.pdf" in dlg.kontoauszug_vorschau_label.text()
+    dlg.kontoauszug_check.setChecked(False)
+    assert dlg.kontoauszug_vorschau_label.isHidden()
 
 
 def test_bausteinzeile_zeigt_das_muster_und_folgt_dem_textfeld(qtbot, monkeypatch, tmp_path):

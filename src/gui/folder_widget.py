@@ -15,6 +15,7 @@ from PyQt6.QtGui import (
 )
 
 from src.core.office_convert import ist_sortierbar
+from src.core.systemordner import ist_system_eintrag
 from src.gui.farben import stil
 from src.gui.hierhin_kopieren import drop_aktion_setzen, kopier_eintrag
 from PyQt6.QtWidgets import (
@@ -34,12 +35,12 @@ _REGENBOGEN_FRAME_MS = 33  # ca. 30 fps
 def unterordner(ordner: Path) -> list[str]:
     """Namen der sichtbaren Unterordner, alphabetisch (Issue #344); bei Lesefehlern leer.
 
-    Wie im Ordnerbaum: Ordner mit Punkt am Anfang fehlen, Verknuepfungen auf Ordner
+    Wie im Ordnerbaum: Papierkorb- und Systemordner fehlen (Issue #633), Verknuepfungen auf Ordner
     (OneDrive-Junction) zaehlen mit.
     """
     try:
         with os.scandir(ordner) as eintraege:
-            namen = [e.name for e in eintraege if not e.name.startswith(".") and e.is_dir()]
+            namen = [e.name for e in eintraege if e.is_dir() and not ist_system_eintrag(e)]
     except OSError:
         return []
     return sorted(namen, key=str.casefold)

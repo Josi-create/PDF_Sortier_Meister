@@ -69,11 +69,10 @@ def test_edit_pattern_button_opens_settings_on_dateinamen_tab(main_window, monke
     assert seen["tab"] == "Dateinamen"
 
 
-def test_settings_change_refreshes_header_switch(main_window):
-    cfg = main_window.config
-    cfg.set("folder_naming_enabled", True, auto_save=False)
+def test_kein_schalter_ordnerstruktur_mehr(main_window):
+    """Issue #638: ob Ordner-Bausteine in den Namen kommen, entscheidet allein das Muster."""
     main_window._on_settings_changed()
-    assert main_window.detail_panel.folder_naming_checkbox.isChecked()
+    assert not hasattr(main_window.detail_panel, "folder_naming_checkbox")
 
 
 def test_big_preview_window_applies_text_to_detail_panel(main_window, tmp_path):

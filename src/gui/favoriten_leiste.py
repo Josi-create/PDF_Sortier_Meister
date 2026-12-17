@@ -10,6 +10,13 @@ Entfernen, Umbenennen, verschieben, im Dateimanager oeffnen.
 Gespeichert wird in der Konfiguration unter ``"favoriten"`` als Liste von
 ``{"pfad": ..., "name": ...}``. Ohne Eintraege ist die Leiste ausgeblendet.
 
+Der festgelegte Scan-Ordner ("Neue Scans landen in:") erscheint von selbst vorne
+in der Leiste (Issue #636, ``scan_ordner_abgleichen``). Ein so angelegter Eintrag
+traegt ``"auto": "scan"``; wird der Scan-Ordner geaendert, ersetzt der neue ihn.
+Von Hand gemerkte oder umbenannte Favoriten bleiben immer. Wer den Eintrag
+entfernt, bekommt ihn erst nach der naechsten Aenderung des Scan-Ordners wieder
+(Merker ``favorit_scan_ordner``: zuletzt abgeglichener Scan-Ordner).
+
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
@@ -34,6 +41,10 @@ from src.gui.farben import stil
 from src.gui.hierhin_kopieren import kopier_eintrag
 from src.gui.pfad_aktionen import im_dateimanager_zeigen, oeffnen_text
 from src.i18n import tr
+from src.utils.netzpfad import ist_ordner
+
+AUTO_SCAN = "scan"  # Merker "auto" eines automatisch angelegten Scan-Favoriten (Issue #636)
+KONFIG_SCAN_ZULETZT = "favorit_scan_ordner"  # zuletzt abgeglichener Scan-Ordner
 
 FAVORIT_MERKEN_TEXT = tr("★ Als Favorit merken")
 FAVORIT_ENTFERNEN_TEXT = tr("Favorit entfernen")
@@ -109,6 +120,7 @@ class FavoritenLeiste(QFrame):
         roh = self._config.get("favoriten", []) or []
         return [
             {"pfad": str(e["pfad"]), "name": str(e.get("name") or "")}
+            | ({"auto": str(e["auto"])} if e.get("auto") else {})
             for e in roh
             if isinstance(e, dict) and e.get("pfad")
         ]
@@ -156,6 +168,7 @@ class FavoritenLeiste(QFrame):
             return
         liste = self.favoriten()
         liste[i]["name"] = name.strip()
+        liste[i].pop("auto", None)  # umbenannt = bewusst gemerkt (Issue #636)
         self._speichern(liste)
 
     def verschieben(self, pfad: Path | str, richtung: int) -> None:
@@ -167,6 +180,33 @@ class FavoritenLeiste(QFrame):
             return
         liste[i], liste[j] = liste[j], liste[i]
         self._speichern(liste)
+
+    def scan_ordner_abgleichen(self, scan_ordner: Optional[Path | str]) -> bool:
+        """Den festgelegten Scan-Ordner vorne als Favoriten zeigen (Issue #636).
+
+        Wirkt nur, wenn sich der Scan-Ordner seit dem letzten Abgleich geaendert
+        hat (beim ersten Aufruf auch fuer Bestandsnutzer). Dann wird der alte
+        automatische Eintrag entfernt und der neue Ordner vorne eingetragen,
+        sofern er nicht schon Favorit ist. Ein nicht erreichbarer Ordner
+        (Laufwerk/NAS getrennt) wird spaeter erneut versucht. Liefert True, wenn
+        sich die Liste geaendert hat.
+        """
+        scan = str(scan_ordner or "").strip()
+        zuletzt = str(self._config.get(KONFIG_SCAN_ZULETZT, "") or "").strip()
+        if (_schluessel(scan) if scan else "") == (_schluessel(zuletzt) if zuletzt else ""):
+            return False
+        if scan and not ist_ordner(scan):
+            return False
+        vorher = self.favoriten()
+        liste = [e for e in vorher if e.get("auto") != AUTO_SCAN]
+        if scan and not any(_schluessel(e["pfad"]) == _schluessel(scan) for e in liste):
+            liste.insert(0, {"pfad": str(Path(scan)), "name": "", "auto": AUTO_SCAN})
+        self._config.set(KONFIG_SCAN_ZULETZT, scan, auto_save=False)
+        if liste == vorher:
+            self._config.save()
+            return False
+        self._speichern(liste)
+        return True
 
     # --- Anzeige -------------------------------------------------------
 

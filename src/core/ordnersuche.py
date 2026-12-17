@@ -34,10 +34,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
+from src.core.systemordner import ATTR_VERSTECKT_SYSTEM, ist_systemname
+
 MAX_TIEFE = 8
 MAX_TREFFER = 50
 
-_ATTR_VERSTECKT_SYSTEM = 0x2 | 0x4  # FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM
+_ATTR_VERSTECKT_SYSTEM = ATTR_VERSTECKT_SYSTEM  # FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM
 
 
 @dataclass(frozen=True)
@@ -84,7 +86,7 @@ def muster_zu_regex(text: str) -> Optional["re.Pattern[str]"]:
 
 def _ist_ausgeschlossen(eintrag: "os.DirEntry[str]") -> bool:
     """Versteckt, System, Symlink oder Junction -> nicht betreten."""
-    if eintrag.name.startswith("."):
+    if ist_systemname(eintrag.name):  # Papierkorb, $-Ordner (Issue #633)
         return True
     try:
         if eintrag.is_symlink():

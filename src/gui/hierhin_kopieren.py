@@ -22,7 +22,7 @@ from typing import Callable, Optional
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMenu, QMessageBox
 
-from src.core.folder_naming import build_folder_based_name, coerce_date, move_template
+from src.core.folder_naming import build_folder_based_name, coerce_date, has_folder_placeholder, move_template
 from src.core.office_convert import endung_tauschen, ist_office_datei
 from src.core.schlagwoerter import zusammenfuehren
 from src.gui import ordner_angaben as ordner_angaben_gui
@@ -180,8 +180,10 @@ class HierhinKopierenMixin:
         learned_name = new_name
         folder_naming_applied = False
 
-        # Dateiname aus Ordnerstruktur aufbauen (Issue #42, Opt-in)
-        if folder_path is not None and self.config.get("folder_naming_enabled", False):
+        # Dateiname aus Ordnerstruktur aufbauen (Issue #42): seit #638 genau dann, wenn
+        # die Namensvorlage Ordner-Bausteine enthaelt - das Muster allein entscheidet
+        muster = self.config.get("filename_pattern", "") or ""
+        if folder_path is not None and has_folder_placeholder(muster):
             folder_naming_applied = True
             # Datum aus dem Feld "Datum" des Detail-Panels (Issue #132),
             # sonst das erkannte Datum der Analyse
@@ -196,7 +198,7 @@ class HierhinKopierenMixin:
                 folder_path,
                 relative_path,
                 # Issue #599: eine Namensvorlage; ihre Ordner-Bausteine kommen hier dazu
-                template=move_template(self.config.get("filename_pattern", "") or ""),
+                template=move_template(muster),
                 initials=self.config.get("owner_initials", ""),
                 fallback_date=fallback_date,
             )

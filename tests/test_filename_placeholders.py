@@ -5,7 +5,6 @@ from src.core.filename_placeholders import (
     PRESETS,
     describe_for_prompt,
     find_placeholders,
-    legend_html,
     migrate_legacy_pattern,
     render_example,
 )
@@ -92,10 +91,6 @@ def test_presets_render_cleanly():
             assert "{" not in rendered
 
 
-def test_legend_html_mentions_every_placeholder():
-    html = legend_html()
-    for key in ("datum", "kontakt", "betreff", "initialen", "aktenzeichen"):
-        assert "{" + key + "}" in html
 
 
 def test_render_example_keeps_pattern_spaces_and_derives_compact_date():
@@ -181,6 +176,7 @@ def test_placeholder_values_from_metadata_maps_canonical_keys():
         "kontakt": "Testfirma GmbH",
         "kategorie": "Rechnung",
         "betreff": "Rechnung fuer Beratung im",
+        "text": "Rechnung fuer Beratung im",  # Issue #638: freier Name ohne KI wie {betreff}
         "betrag": "123,45 EUR",
         "initialen": "JW",
     }
@@ -189,7 +185,7 @@ def test_placeholder_values_from_metadata_maps_canonical_keys():
 def test_placeholder_values_from_metadata_accepts_legacy_keys_and_empty():
     assert placeholder_values_from_metadata(None) == {}
     values = placeholder_values_from_metadata({"beschreibung": "Mietvertrag Wohnung", "category": "Vertrag"})
-    assert values == {"betreff": "Mietvertrag Wohnung", "kategorie": "Vertrag"}
+    assert values == {"betreff": "Mietvertrag Wohnung", "text": "Mietvertrag Wohnung", "kategorie": "Vertrag"}
 
 
 def test_pattern_choices_presets_and_custom_settings_pattern():

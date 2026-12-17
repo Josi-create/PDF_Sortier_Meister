@@ -954,7 +954,9 @@ class Database:
         """
         folder_path = Path(folder)
         pattern = "**/*.pdf" if recursive else "*.pdf"
-        pdf_files = sorted(folder_path.glob(pattern))
+        from src.core.systemordner import liegt_in_systemordner
+        pdf_files = sorted(p for p in folder_path.glob(pattern)  # ohne Papierkorb (Issue #633)
+                           if not liegt_in_systemordner(p.parent.relative_to(folder_path)))
         total = len(pdf_files)
 
         indexed = 0

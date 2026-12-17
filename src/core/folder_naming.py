@@ -25,7 +25,9 @@ from datetime import date, datetime
 from pathlib import PurePath
 from typing import Any, Optional
 
-# Anordnung beim Ablegen, wenn die Namensvorlage keinen Ordner-Baustein enthaelt
+# Frueher (bis #638) die unsichtbare Anordnung beim Ablegen, wenn die Namensvorlage keinen
+# Ordner-Baustein enthielt und "Ordner-Bausteine ergaenzen" an war. Heute nur noch fuer die
+# einmalige Umstellung (migrate_folder_naming_switch) und als Vorgabe von build_folder_based_name.
 DEFAULT_TEMPLATE = "{initialen} {ordnernummern}-{datum_kompakt}-{text}"
 # Vorgabe der frueheren zweiten Vorlage (bis #599); dort hiess {datum} noch JJJJMMTT
 LEGACY_DEFAULT_TEMPLATE = "{initialen} {ordnernummern}-{datum}-{text}"
@@ -137,12 +139,12 @@ def move_template(pattern: str) -> str:
     - Ab dem ersten inhaltlichen Baustein steht der vorhandene Name (``{text}``).
     - Ordner-Bausteine dahinter werden mit dem Zeichen davor angehaengt.
 
-    Ohne Ordner-Baustein in der Vorlage gilt :data:`DEFAULT_TEMPLATE`
-    (Initialen und Ordnernummer voran), wie vor #599 die Vorgabe.
+    Ohne Ordner-Baustein in der Vorlage kommt ``""`` zurueck: Seit #638 aendert
+    das Ablegen den Namen dann nicht (keine unsichtbare Ersatzvorlage mehr).
     """
     teile = _tokens(pattern)
     if not any(art == "key" and wert in _FOLDER_KEYS for art, wert in teile):
-        return DEFAULT_TEMPLATE
+        return ""
     erster_inhalt = next(
         (i for i, (art, wert) in enumerate(teile) if art == "key" and wert not in _HEAD_KEYS),
         None,
@@ -328,3 +330,64 @@ def merge_legacy_templates(
         return pattern, [(NAME_ALTE_VERSCHIEBE_VORLAGE, zusammen)]
     merken = [(NAME_ALTES_MUSTER, pattern)] if pattern and pattern != zusammen else []
     return zusammen, merken
+
+
+# --------------------------------------------------------------------------- #
+# Einmalige Umstellung: das Muster allein entscheidet (Issue #638)
+# --------------------------------------------------------------------------- #
+
+NAME_MUSTER_VOR_638 = "Bisheriges Muster (vor der Umstellung)"
+
+
+def _inhaltlicher_teil(pattern: str) -> str:
+    """Das Muster ohne fuehrende Initialen und fuehrendes Datum samt Trennzeichen.
+
+    Genau das schnitt die fruehere Ersatzvorlage vom Namen ab (siehe :func:`_strip_head`),
+    bevor sie Initialen, Ordnernummern und Datum selbst davorsetzte.
+    """
+    teile = _tokens(pattern)
+    start = 0
+    for erlaubt in (("initialen",), _DATE_KEYS):
+        i = start
+        if i < len(teile) and teile[i][0] == "text" and not any(c.isalnum() for c in teile[i][1]):
+            i += 1
+        if i < len(teile) and teile[i][0] == "key" and teile[i][1] in erlaubt:
+            start = i + 1
+    if start < len(teile) and teile[start][0] == "text" and not any(c.isalnum() for c in teile[start][1]):
+        start += 1
+    rest = teile[start:]
+    if not any(art == "key" for art, _w in rest):
+        return "{text}"
+    return "".join("{" + w + "}" if a == "key" else w for a, w in rest)
+
+
+def migrate_folder_naming_switch(pattern: str, enabled: bool) -> tuple[str, list[tuple[str, str]]]:
+    """Loest den frueheren Schalter "Beim Verschieben in einen Ordner" auf (Issue #638).
+
+    Seitdem gilt: Was im Muster steht, gilt. Damit niemand nach dem Update andere
+    Namen beim Ablegen bekommt, wird das Muster einmalig so umgeschrieben, dass es
+    das bisherige Ergebnis selbst ausdrueckt.
+
+    Returns:
+        ``(neues Muster, aufzuhebende Muster als (Name, Muster))``.
+
+    - an, Muster ohne Ordner-Bausteine: Bisher setzte eine unsichtbare Ersatzvorlage
+      Initialen, Ordnernummern und Datum voran. Das steht jetzt im Muster:
+      ``{initialen} {ordnernummern}-{datum_kompakt}-`` + inhaltlicher Teil.
+    - aus, Muster mit Ordner-Bausteinen: Sie wirkten nicht und fallen heraus.
+    - an mit Ordner-Bausteinen, aus ohne: nichts zu tun.
+
+    Das alte Muster wird in den beiden ersten Faellen als gespeichertes Muster aufgehoben.
+    """
+    from src.core.filename_placeholders import FOLDER_KEYS, without_keys
+
+    pattern = (pattern or "").strip()
+    hat_ordner = has_folder_placeholder(pattern)
+    if enabled and not hat_ordner:
+        neu = DEFAULT_TEMPLATE.replace("{text}", _inhaltlicher_teil(pattern))
+    elif not enabled and hat_ordner:
+        neu = without_keys(pattern, FOLDER_KEYS)
+    else:
+        return pattern, []
+    merken = [(NAME_MUSTER_VOR_638, pattern)] if pattern and pattern != neu else []
+    return neu, merken

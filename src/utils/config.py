@@ -73,6 +73,8 @@ class Config:
         "favoriten": [],
         # Wurde die Favoritenliste einmal mit dem Scan-Ordner vorbelegt?
         "favoriten_vorbelegt": False,
+        # Zuletzt als Favorit abgeglichener Scan-Ordner (Issue #636, siehe FavoritenLeiste)
+        "favorit_scan_ordner": "",
         "window_width": 1200,
         "window_height": 800,
         "window_maximized": True,
@@ -126,10 +128,12 @@ class Config:
         "suggestion_kind_order": [],
         # Zuletzt verwendete Kategorien fuer die Aufklappliste (Issue #110)
         "recent_categories": [],
-        # Dateiname aus Ordnerstruktur beim Verschieben (Issue #42), Opt-in.
-        "folder_naming_enabled": False,
-        # Issue #597: erkannte Kontoauszuege als "2026-11_Musterbank_Konto-1234" benennen, Opt-in
-        "kontoauszug_namen": False,
+        # Issue #597: erkannte Kontoauszuege als "2026-11_Musterbank_Konto-1234" benennen.
+        # Seit #638 bei Neuinstallation ab Werk an; bestehende Konfigurationen ohne den
+        # Schluessel behalten den frueheren Stand "aus" (siehe BESTAND_WERTE).
+        # "folder_naming_enabled" (Issue #42) gibt es seit #638 nicht mehr: Das Muster
+        # allein entscheidet, ob beim Ablegen Ordner-Bausteine in den Namen kommen.
+        "kontoauszug_namen": True,
         # LLM-Konfiguration
         "llm": {
             # Gueltige Werte: "none", "claude", "openai", "poe",
@@ -193,6 +197,11 @@ class Config:
         "gespeicherte_suchen": [],
     }
 
+    # Werte, die fuer eine schon vorhandene Konfiguration gelten, wenn ihr der Schluessel
+    # fehlt - anders als fuer eine Neuinstallation (DEFAULTS). Sonst griffe ein geaenderter
+    # Standardwert bei Bestandsnutzern unbemerkt (Issue #638: Kontoauszuege ab Werk an).
+    BESTAND_WERTE = {"kontoauszug_namen": False}
+
     def __init__(self, config_path: str = None):
         """
         Initialisiert die Konfiguration.
@@ -222,16 +231,18 @@ class Config:
                 logger.error(f"Fehler beim Laden der Konfiguration: {e}")
                 self._config = copy.deepcopy(self.DEFAULTS)
             else:
-                self._migrate()
+                fehlend = {k: v for k, v in self.BESTAND_WERTE.items()
+                           if isinstance(loaded, dict) and k not in loaded}
+                self._config.update(fehlend)
+                self._migrate(bool(fehlend))
 
     # Alter App-Default fuer llm.max_tokens (bis 0.20.0). Reasoning-Modelle
     # verbrauchen damit das ganze Budget fuers Nachdenken und liefern leere
     # Antworten - deshalb wird der alte Default beim Laden angehoben.
     LEGACY_MAX_TOKENS = 500
 
-    def _migrate(self) -> None:
-        """Hebt veraltete Werte aus aelteren Versionen an."""
-        changed = False
+    def _migrate(self, changed: bool = False) -> None:
+        """Hebt veraltete Werte aus aelteren Versionen an (``changed``: ohnehin speichern)."""
 
         llm = self._config.get("llm")
         if isinstance(llm, dict) and llm.get("max_tokens") == self.LEGACY_MAX_TOKENS:
@@ -261,6 +272,8 @@ class Config:
 
         if self._merge_name_templates():
             changed = True
+        if self._folder_naming_switch_aufloesen():
+            changed = True
 
         if changed:
             self.save()
@@ -277,7 +290,6 @@ class Config:
         """
         if "folder_naming_template" not in self._config:
             return False
-        from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
         from src.core.folder_naming import merge_legacy_templates
 
         template = self._config.pop("folder_naming_template") or ""
@@ -293,19 +305,53 @@ class Config:
         if neu != pattern.strip():
             self._config["filename_pattern"] = neu
             logger.info(f"Konfiguration: Namensvorlage '{pattern}' + '{template}' -> '{neu}'")
-        if merken:
-            gespeichert = self._config.get(CUSTOM_PATTERNS_KEY)
-            gespeichert = list(gespeichert) if isinstance(gespeichert, list) else []
-            for name, muster in merken:
-                if any(isinstance(g, dict) and g.get("pattern") == muster for g in gespeichert):
-                    continue
-                namen = {str(g.get("name") or "").lower() for g in gespeichert if isinstance(g, dict)}
-                frei, nr = name, 2
-                while frei.lower() in namen:
-                    frei, nr = f"{name} {nr}", nr + 1
-                gespeichert.append({"name": frei, "pattern": muster})
-                logger.info(f"Konfiguration: fruehere Vorlage als Muster '{frei}' aufgehoben")
-            self._config[CUSTOM_PATTERNS_KEY] = gespeichert
+        self._muster_aufheben(merken)
+        return True
+
+    def _muster_aufheben(self, merken: list[tuple[str, str]]) -> None:
+        """Haengt ``(Name, Muster)`` an die gespeicherten Muster an (ohne Doppelte)."""
+        if not merken:
+            return
+        from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
+
+        gespeichert = self._config.get(CUSTOM_PATTERNS_KEY)
+        gespeichert = list(gespeichert) if isinstance(gespeichert, list) else []
+        for name, muster in merken:
+            if any(isinstance(g, dict) and g.get("pattern") == muster for g in gespeichert):
+                continue
+            namen = {str(g.get("name") or "").lower() for g in gespeichert if isinstance(g, dict)}
+            frei, nr = name, 2
+            while frei.lower() in namen:
+                frei, nr = f"{name} {nr}", nr + 1
+            gespeichert.append({"name": frei, "pattern": muster})
+            logger.info(f"Konfiguration: fruehere Vorlage als Muster '{frei}' aufgehoben")
+        self._config[CUSTOM_PATTERNS_KEY] = gespeichert
+
+    def _folder_naming_switch_aufloesen(self) -> bool:
+        """Issue #638: den Schalter "Beim Verschieben in einen Ordner" einmalig aufloesen.
+
+        Seitdem entscheidet das Muster allein. Das Muster wird so umgeschrieben, dass
+        beim Ablegen dieselben Namen entstehen wie vorher (siehe
+        :func:`src.core.folder_naming.migrate_folder_naming_switch`); der alte Schluessel
+        verschwindet, ein zweiter Lauf aendert nichts.
+        """
+        if "folder_naming_enabled" not in self._config:
+            return False
+        from src.core.folder_naming import migrate_folder_naming_switch
+
+        enabled = bool(self._config.pop("folder_naming_enabled"))
+        pattern = self._config.get("filename_pattern", "") or ""
+        try:
+            neu, merken = migrate_folder_naming_switch(pattern, enabled)
+        except Exception as e:  # noqa: BLE001 - lieber nichts aendern als die Config verlieren
+            logger.error(f"Konfiguration: Schalter 'Beim Verschieben' nicht aufgeloest: {e}")
+            self._config["folder_naming_enabled"] = enabled
+            return False
+        if neu != pattern.strip():
+            self._config["filename_pattern"] = neu
+            logger.info(f"Konfiguration: Muster '{pattern}' -> '{neu}' (Schalter 'Beim Verschieben' war "
+                        f"{'an' if enabled else 'aus'})")
+        self._muster_aufheben(merken)
         return True
 
     def save(self) -> None:
