@@ -261,6 +261,8 @@ class DetailPanel(QWidget):
     edit_pattern_requested = pyqtSignal()
     # Issue #632: Bild ohne Text -> "In PDF umwandeln (mit Texterkennung)"
     bild_umwandeln_requested = pyqtSignal(Path)
+    # Issue #642: .eml mit PDF-Anhaengen -> "PDF-Anhänge in den Scan-Ordner legen"
+    anhaenge_herauslegen_requested = pyqtSignal(Path)
     # Rechtsklick auf das Feld Korrespondent: alle Dokumente zeigen (Issue #160)
     korrespondent_dokumente_requested = pyqtSignal(str)
     # Issue #382: geaenderte Notiz von selbst speichern (PDF, Notiztext; "" = entfernen)
@@ -401,6 +403,25 @@ class DetailPanel(QWidget):
         kein_text_row.addWidget(self.kein_text_btn)
         self.kein_text_widget.hide()
         detail_layout.addWidget(self.kein_text_widget)
+
+        # Issue #642: Mail (.eml) mit PDF-Anhaengen - die Anhaenge neben die Mail legen
+        self.mail_anhaenge_widget = QWidget()
+        mail_anhaenge_row = QHBoxLayout(self.mail_anhaenge_widget)
+        mail_anhaenge_row.setContentsMargins(4, 0, 4, 0)
+        mail_anhaenge_row.setSpacing(6)
+        self.mail_anhaenge_label = QLabel()
+        stil(self.mail_anhaenge_label, "font-size: 11px;")
+        self.mail_anhaenge_label.setWordWrap(True)
+        mail_anhaenge_row.addWidget(self.mail_anhaenge_label, 1)
+        self.mail_anhaenge_btn = QPushButton(tr("PDF-Anhänge in den Scan-Ordner legen"))
+        self.mail_anhaenge_btn.setToolTip(
+            tr("Legt die PDF-Anhänge unverändert neben die Mail. "
+               "Gleiche Namen bekommen eine Nummer; die Mail-Datei bleibt erhalten.")
+        )
+        self.mail_anhaenge_btn.clicked.connect(self._mail_anhaenge_herauslegen)
+        mail_anhaenge_row.addWidget(self.mail_anhaenge_btn)
+        self.mail_anhaenge_widget.hide()
+        detail_layout.addWidget(self.mail_anhaenge_widget)
 
         # Neuer Dateiname mit einklappbaren Vorschlaegen (Issue #146).
         # Kopfzeile: Titel links, Pfeil "Vorschläge (n)" rechts. Eingeklappt
@@ -855,6 +876,7 @@ class DetailPanel(QWidget):
         jahr = bezugsjahr(extracted_text or "")
         self._bezugsjahr = str(jahr) if jahr else ""
         self._kein_text_zeigen(pdf_path, self._text)
+        self.mail_anhaenge_zeigen(pdf_path)
 
         if not vorschau_behalten:
             self._vorschau_laden(pdf_path)
@@ -987,6 +1009,22 @@ class DetailPanel(QWidget):
         self.kein_text_btn.setVisible(bild)
         self.kein_text_widget.show()
 
+    def mail_anhaenge_zeigen(self, pdf_path: Optional[Path]) -> None:
+        """Knopf "PDF-Anhänge in den Scan-Ordner legen", nur bei einer Mail mit PDF-Anhaengen (Issue #642)."""
+        from src.core import eml_ansicht
+
+        anzahl = eml_ansicht.pdf_anhang_anzahl(pdf_path) if pdf_path is not None and eml_ansicht.ist_mail(pdf_path) else 0
+        if not anzahl:
+            self.mail_anhaenge_widget.hide()
+            return
+        self.mail_anhaenge_label.setText(
+            tr("📎 1 PDF-Anhang") if anzahl == 1 else tr("📎 {anzahl} PDF-Anhänge").format(anzahl=anzahl))
+        self.mail_anhaenge_widget.show()
+
+    def _mail_anhaenge_herauslegen(self) -> None:
+        if self._current_pdf is not None:
+            self.anhaenge_herauslegen_requested.emit(self._current_pdf)
+
     def _kein_text_umwandeln(self) -> None:
         if self._current_pdf is not None:
             self.bild_umwandeln_requested.emit(self._current_pdf)
@@ -1117,6 +1155,7 @@ class DetailPanel(QWidget):
         self.warning_label.hide()
         self.ocr_zeitgrenze_label.hide()
         self.kein_text_widget.hide()
+        self.mail_anhaenge_widget.hide()
         self.metadata_status_label.hide()
         self._erechnung_anzeigen(None)  # Issue #601
         for widget in self._metadata_inputs.values():

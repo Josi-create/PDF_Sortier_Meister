@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **PDF-Anhänge aus einer Mail ablegen:** Hat eine `.eml`-Mail im Scan-Ordner PDF-Anhänge, legt
+  der Rechtsklick „PDF-Anhänge in den Scan-Ordner legen“ sie unverändert neben die Mail (#642).
+  Derselbe Knopf steht rechts in der Ansicht der Mail, nur wenn sie PDF-Anhänge hat. Die PDFs
+  erscheinen sofort als neue Kacheln und lassen sich wie jedes andere Dokument benennen und
+  wegsortieren; der erste ist gleich ausgewählt. Gleiche Namen bekommen eine Nummer, nichts wird
+  überschrieben, die Mail selbst bleibt unverändert liegen. Andere Anhänge (Bilder, Office, ZIP)
+  bleiben in der Mail; Anhänge werden nie geöffnet oder ausgeführt.
 - **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
   von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
   geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben

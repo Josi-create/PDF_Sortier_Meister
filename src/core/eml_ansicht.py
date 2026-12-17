@@ -8,7 +8,8 @@ der Anhaenge (``ansicht_pdf``, ueber ``office_convert.umwandeln``).
 Sicherheit: gelesen wird nur mit dem Bordmittel ``email`` (``BytesParser``,
 ``policy.default``). Bevorzugt wird der reine Textteil, HTML wird zu Text
 umgewandelt (keine Web-Engine, keine Bilder oder Verweise aus dem Netz).
-Anhaenge werden nur aufgelistet, nie ausgefuehrt oder geoeffnet. Grenzen gegen
+Anhaenge werden nur aufgelistet, nie ausgefuehrt oder geoeffnet; PDF-Anhaenge lassen
+sich unveraendert neben die Mail legen (``pdf_anhaenge_herauslegen``, Issue #642). Grenzen gegen
 riesige oder kaputte Dateien: Dateigroesse, Zahl der Teile, Verschachtelung.
 Die ``.eml`` selbst wird nie veraendert.
 
@@ -249,3 +250,47 @@ def ansicht_pdf(quelle: Path | str, ziel: Path | str) -> None:
     from src.core.office_convert import txt_zeilen, zeilen_in_pdf
 
     zeilen_in_pdf(txt_zeilen(ansicht_text(lesen(quelle))), Path(ziel))
+
+
+def _pdf_anhaenge(pfad: Path) -> list[tuple[str, bytes]]:
+    """PDF-Anhaenge als (Name, Inhalt), gleiche Regel wie in der Suche (Issue #327).
+
+    Raises:
+        MailFehler
+    """
+    from src.search.extract import pdf_anhaenge_aus_bytes
+
+    try:
+        if pfad.stat().st_size > MAX_BYTES:
+            raise MailFehler(tr("Die Mail-Datei ist zu groß (über {mb} MB).").format(mb=MAX_BYTES // (1024 * 1024)))
+        roh = pfad.read_bytes()
+    except OSError as e:
+        raise MailFehler(tr("Die Mail-Datei lässt sich nicht lesen: {fehler}").format(fehler=e)) from e
+    try:
+        return pdf_anhaenge_aus_bytes(roh)
+    except Exception as e:  # noqa: BLE001 - der Parser ist nachsichtig; das hier ist wirklich kaputt
+        raise MailFehler(tr("Die Mail-Datei ist beschädigt.")) from e
+
+
+def pdf_anhang_anzahl(pfad: Path | str) -> int:
+    """Wie viele PDF-Anhaenge die Mail hat (0 auch bei unlesbarer Datei) - fuer Menue und Knopf."""
+    try:
+        return len(_pdf_anhaenge(Path(pfad)))
+    except MailFehler:
+        return 0
+
+
+def pdf_anhaenge_herauslegen(pfad: Path | str) -> list[Path]:
+    """PDF-Anhaenge der Mail unveraendert in den Ordner der Mail legen (Issue #642).
+
+    Gleiche Namen bekommen " (2)", " (3)" ...; nichts wird ueberschrieben, die
+    Mail bleibt unveraendert. Liefert die neuen Dateien (leer: keine PDF-Anhaenge).
+
+    Raises:
+        MailFehler: Mail nicht lesbar oder zu gross
+        OSError: Ordner nicht beschreibbar
+    """
+    from src.search.suchindex import anhaenge_ablegen
+
+    pfad = Path(pfad)
+    return anhaenge_ablegen(_pdf_anhaenge(pfad), pfad.parent)
