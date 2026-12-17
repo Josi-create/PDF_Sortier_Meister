@@ -119,6 +119,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
 ### Behoben
+- **Mehrere XRechnungen auf einmal umbenennen:** Sind mehrere Dateien markiert, nimmt „Umbenennen +
+  Metadaten speichern“ jetzt auch XRechnungen (XML-Dateien) mit, wie schon bei einer einzelnen
+  (#624). Die Endung `.xml` bleibt, der Inhalt der Datei bleibt unverändert, die Angaben stehen
+  im Suchindex. Sind nur XRechnungen markiert, kommt nicht mehr der falsche Rat „erst in PDF
+  umwandeln“. Word-, Excel- und Bilddateien bleiben wie bisher ausgenommen, die Rückfrage zählt
+  nur noch sie. Beim Verschieben mehrerer Dateien geht „Standort des Originals für alle setzen“
+  jetzt auch an XRechnungen; für Word, Excel und Bilder nennt das Fenster, wie viele Dateien
+  keinen Standort bekommen, statt ihn still auszulassen.
 - **Mehrere Dateien per KI umbenennen hält das Programm nicht mehr an:** „Ausgewählte (n)
   auto-umbenennen (LLM)“ nimmt jetzt die KI-Vorschläge, die im Hintergrund schon geholt wurden, und
   fragt die KI nur noch für die übrigen Dateien (#579). Texterkennung und KI laufen dabei im

@@ -78,6 +78,7 @@ class StapelDialog(QDialog):
         self._standort = standort
         self.standort_check: Optional[QCheckBox] = None
         self.standort_edit: Optional[QLineEdit] = None
+        self.standort_ohne_label: Optional[QLabel] = None
         if standort is not None:
             standort["wert"] = None
             zeile = QHBoxLayout()
@@ -96,6 +97,12 @@ class StapelDialog(QDialog):
             zeile.addWidget(self.standort_check)
             zeile.addWidget(self.standort_edit, 1)
             layout.addLayout(zeile)
+            ohne = int(standort.get("ohne") or 0)
+            if ohne:  # Issue #624: nicht still auslassen
+                self.standort_ohne_label = QLabel(tr(
+                    "{anzahl} Datei(en) (Word, Excel, Bilder …) bekommen keinen Standort.").format(anzahl=ohne))
+                self.standort_ohne_label.setWordWrap(True)
+                layout.addWidget(self.standort_ohne_label)
 
         knoepfe = QDialogButtonBox()
         self.ja_knopf = knoepfe.addButton(ja_text, QDialogButtonBox.ButtonRole.AcceptRole)
