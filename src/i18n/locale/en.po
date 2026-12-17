@@ -9718,12 +9718,24 @@ msgid "{anzahl} Dateien → {relative_path}"
 msgstr "{anzahl} files → {relative_path}"
 
 #: src/gui/stapel_ablage.py
+msgid "{anzahl} Dateien umbenennen und Metadaten speichern?"
+msgstr "Rename {anzahl} files and save metadata?"
+
+#: src/gui/stapel_ablage.py
+msgid "\nXRechnungen (XML) bleiben unverändert, ihre Angaben stehen im Suchindex."
+msgstr "\nXRechnungen (XML) remain unchanged, their details are stored in the search index."
+
+#: src/gui/stapel_ablage.py
 msgid "{anzahl} PDFs umbenennen und Metadaten speichern?"
 msgstr "Rename {anzahl} PDFs and save metadata?"
 
 #: src/gui/stapel_ablage.py
-msgid "\n{anders} weitere Datei(en) sind keine PDF und bleiben unverändert."
-msgstr "\n{anders} other file(s) are not PDFs and remain unchanged."
+msgid "\n{anders} weitere Datei(en) (Word, Excel, Bilder …) bleiben unverändert."
+msgstr "\n{anders} other file(s) (Word, Excel, images …) remain unchanged."
+
+#: src/gui/stapel_ablage.py
+msgid "Mehrere Dateien umbenennen"
+msgstr "Rename multiple files"
 
 #: src/gui/stapel_ablage.py
 msgid "Mehrere PDFs umbenennen"
@@ -9734,8 +9746,16 @@ msgid "Umbenennen und speichern"
 msgstr "Rename and save"
 
 #: src/gui/stapel_ablage.py
+msgid "{anzahl} Dateien umbenannt"
+msgstr "{anzahl} files renamed"
+
+#: src/gui/stapel_ablage.py
 msgid "{anzahl} PDFs umbenannt"
 msgstr "{anzahl} PDFs renamed"
+
+#: src/gui/stapel_ablage.py
+msgid "{gespeichert} Dateien gespeichert, {anzahl} umbenannt"
+msgstr "{gespeichert} files saved, {anzahl} renamed"
 
 #: src/gui/stapel_ablage.py
 msgid "{gespeichert} PDFs gespeichert, {anzahl} umbenannt"
@@ -9784,6 +9804,10 @@ msgstr "Set location of the originals for all:"
 #: src/gui/stapel_rueckfrage.py
 msgid "Wo die Papier-Originale dieser Dokumente liegen, z. B. „Ordner 7, Keller“. Wird an jedem Dokument notiert, auch bei „Nur verschieben“; die Suche kann danach filtern."
 msgstr "Where the paper originals of these documents are kept, e.g. “Binder 7, basement”. Noted on every document, also with “Move only”; search can filter by it."
+
+#: src/gui/stapel_rueckfrage.py
+msgid "{anzahl} Datei(en) (Word, Excel, Bilder …) bekommen keinen Standort."
+msgstr "{anzahl} file(s) (Word, Excel, images …) will not get a location."
 
 #: src/gui/stapel_rueckfrage.py
 msgid "Die Dateien behalten ihre Namen. Erkanntes wie Steuerjahr, Betrag und Kategorie kommt trotzdem in die Steuerauswertung und die Suche; am Dokument selbst wird nichts notiert."

@@ -234,7 +234,7 @@ def test_verschieben_mehrerer_setzt_den_standort_fuer_alle(stapel, monkeypatch):
     win.on_suggestion_clicked(ziel)
 
     # der zuletzt benutzte Standort wird vorgeschlagen
-    assert angeboten == [{"vorschlag": "Schrank Büro", "liste": ["Schrank Büro"]}]
+    assert angeboten == [{"vorschlag": "Schrank Büro", "liste": ["Schrank Büro"], "ohne": 0}]
     assert len(stapel["geschrieben"]) == 2
     assert all(m["standort"] == "Ordner 7, Keller" for _p, m in stapel["geschrieben"])
     # und der neue beim naechsten Mal
