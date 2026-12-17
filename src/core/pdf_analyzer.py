@@ -19,6 +19,7 @@ import re
 import shutil
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from typing import Optional
 from datetime import datetime
@@ -286,6 +287,27 @@ KEYWORD_PATTERNS = {
     "energie": ["strom", "gas", "energie", "verbrauch", "zählerstand", "kwh"],
     "telefon": ["telefon", "mobilfunk", "internet", "tarif", "anschluss"],
 }
+
+
+def _keyword_regex(keyword: str) -> "re.Pattern":
+    # Issue #632: ein Schluesselwort trifft nur als ganzes Wort oder als Ende eines
+    # zusammengesetzten Worts ("Mietvertrag" ist ein Vertrag), nicht als Anfang
+    # ("Vertragslieferant aller Krankenkassen" macht eine Quittung nicht zum Vertrag)
+    return re.compile(re.escape(keyword) + r"(?![^\W\d_])")
+
+
+_KEYWORD_REGEXE = {
+    category: [_keyword_regex(k) for k in keywords] for category, keywords in KEYWORD_PATTERNS.items()
+}
+
+
+def keywords_in_text(text: str) -> list[str]:
+    """Kategorien aus KEYWORD_PATTERNS, deren Schluesselwoerter im Text stehen."""
+    text = unicodedata.normalize("NFC", text or "").lower()
+    return [
+        category for category, regexe in _KEYWORD_REGEXE.items()
+        if any(r.search(text) for r in regexe)
+    ]
 
 
 class AnalyseAbgebrochen(Exception):
@@ -596,17 +618,7 @@ class PDFAnalyzer:
         Returns:
             Liste von Schlüsselwörtern
         """
-        text = self.extract_text().lower()
-
-        found_keywords = []
-        for category, keywords in KEYWORD_PATTERNS.items():
-            for keyword in keywords:
-                if keyword in text:
-                    if category not in found_keywords:
-                        found_keywords.append(category)
-                    break
-
-        return found_keywords
+        return keywords_in_text(self.extract_text())
 
     def suggest_filename(
         self,

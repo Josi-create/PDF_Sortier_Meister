@@ -947,6 +947,18 @@ class PDFCache(QObject):
         ``dringend`` (Issue #218) reiht mit hoechster Prioritaet ein und ueberholt
         dabei eine schon wartende Vorab-Anfrage derselben PDF.
         """
+        from src.core.kein_inhalt import hat_lesbaren_text
+        if not hat_lesbaren_text(getattr(analysis_result, "extracted_text", "")):
+            # Issue #632: Bild ohne Textebene, leere Seite - die KI hat nichts zu lesen. Als
+            # erledigt (ohne Vorschlag) vermerken, damit die Vorabfrage nicht wartet oder
+            # es immer wieder versucht; aendert sich der Inhalt, gibt es eine neue Analyse.
+            with self._lock:
+                for eintrag in {id(e): e for e in (self._cache.get(pdf_path), analysis_result)
+                                if e is not None}.values():
+                    eintrag.llm_fetched = True
+                    eintrag.llm_suggestions = []
+            logger.info(f"LLM-Pre-Cache: {pdf_path.name} ohne lesbaren Text, KI nicht gefragt")
+            return False
         with self._lock:
             schon = pdf_path in self._llm_queued
             self._llm_queued.add(pdf_path)

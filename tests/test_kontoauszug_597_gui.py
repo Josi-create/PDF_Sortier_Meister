@@ -40,8 +40,9 @@ def test_panel_mit_vorschlag_aus_dem_cache(umgebung, schalter):
     _auszug(u.win, a)
     _in_den_cache(u.win, b, "Rechnung_Muster.pdf")
     panel = u.win.detail_panel
+    schalter(False)  # Issue #638: neue Konfiguration ab Werk an - hier erst aus
     u.win.on_pdf_clicked(a)
-    assert panel.name_input.text() == KI_NAME[:-4]  # ab Werk aus
+    assert panel.name_input.text() == KI_NAME[:-4]
 
     schalter(True)
     panel.refresh_settings()  # wie nach dem Schliessen der Einstellungen
@@ -153,7 +154,10 @@ def test_einstellungen_laden_und_speichern(main_window, fresh_singletons, qtbot)
     config = fresh_singletons["config"]
     dialog = SettingsDialog(main_window)
     qtbot.addWidget(dialog)
-    assert not dialog.kontoauszug_check.isChecked()
+    assert dialog.kontoauszug_check.isChecked()  # Issue #638: neue Konfiguration ab Werk an
+    dialog.kontoauszug_check.setChecked(False)
+    dialog._save_settings()
+    assert config.get("kontoauszug_namen") is False
     dialog.kontoauszug_check.setChecked(True)
     dialog._save_settings()
     assert config.get("kontoauszug_namen") is True

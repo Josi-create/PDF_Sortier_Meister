@@ -38,7 +38,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
   Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
   Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
-  benennen“ (#597). Er ist zunächst aus. Eingeschaltet heißen sicher erkannte Kontoauszüge und
+  benennen“ (#597). Bei einer Neuinstallation ist er an, wer das Programm schon benutzt, behält
+  „aus“ (#638). Eingeschaltet heißen sicher erkannte Kontoauszüge und
   Kreditkartenabrechnungen `2026-11_Musterbank_Konto-1234.pdf`, Quartals- und Jahresauszüge
   `2026-Q4` bzw. `2026`; das gilt auch für schon geholte KI-Vorschläge und beim Umbenennen oder
   Ablegen mehrerer Dateien. Monat und Konto liest das Programm selbst aus dem Text. Findet es
@@ -124,7 +125,33 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
 
+### Geändert
+- **Dateinamen: Das Muster allein entscheidet:** Unter „Einstellungen › Dateinamen“ ist der
+  Abschnitt „Beim Verschieben in einen Ordner“ weggefallen, ebenso das Kästchen „Ordnerstruktur im
+  Namen“ über den Namensvorschlägen (#638). Stehen die Bausteine „Ordnernummern“ oder
+  „Ordnerpfad“ im Muster, kommen sie beim Ablegen an ihre Stelle; sonst ändert das Ablegen nichts
+  am Namen. Eine eigene Zeile „Beim Ablegen in …“ unter der Vorschau zeigt dann gleich, wie die
+  Datei im Zielordner heißt. Bestehende Einstellungen werden beim ersten Start einmal umgestellt,
+  sodass beim Ablegen dieselben Namen herauskommen wie vorher; das bisherige Muster bleibt als
+  gespeichertes Muster „Bisheriges Muster (vor der Umstellung)“ in der Vorlagen-Liste. Weitere
+  Änderungen im selben Reiter: Der Baustein „Freier Name“ lässt sich mit anderen kombinieren,
+  `{datum}_{text}` ergibt zum Beispiel das Datum vorne und dahinter einen frei formulierten Namen
+  der KI. „Mit aktueller PDF“ bleibt gedrückt, und die Vorschau folgt dann jeder Änderung am
+  Muster. Ist „Kontoauszüge so benennen“ an, zeigt eine Zeile darunter die Ausnahme. Die Liste
+  „Alle Platzhalter“ ist weg; was ein Baustein bedeutet, steht im Tooltip seines Knopfs.
+
 ### Behoben
+- **Kein KI-Hinweis mehr als Dateiname bei Bildern ohne Text:** Bei einem Foto ohne Textebene
+  oder einer fast leeren Seite schlug das Programm bisher Namen wie
+  `2026-12-16_Sonstiges_Kein-Dokumentinhalt-vorhanden;-Dokument` vor (#632). Jetzt fragt es die
+  KI gar nicht erst, wenn kein Text da ist, und verwirft Antworten, die nur sagen, dass nichts
+  lesbar war. Stattdessen steht über dem Namensfeld „Kein Text gefunden – In PDF umwandeln (mit
+  Texterkennung)?“, bei Bildern mit einem Knopf dafür. Ein Semikolon aus einem KI-Satz kommt nicht
+  mehr in den Namen. Der Namensvorschlag ohne KI („automatisch erkannt“, etwa gleich nach der
+  Texterkennung) folgt jetzt der Namensvorlage aus den Einstellungen, mit Datum vorne. Ein
+  Schlüsselwort ordnet die Dokumentart nur noch als ganzes Wort oder Wortende zu: „Mietvertrag“
+  ist ein Vertrag, eine Quittung mit dem Aufdruck „Vertragslieferant“ nicht. Umlaute, die die
+  Texterkennung zerlegt liefert, werden im Namen wie alle anderen zu „ae“, „oe“, „ue“.
 - **Kein Ordner aus dem Papierkorb mehr als Vorschlag:** Ist ein ganzes Laufwerk als Zielordner
   eingetragen, konnte „Ähnliche Ordner“ einen gelöschten Ordner aus dem Papierkorb vorschlagen
   (#633). Papierkorb- und Systemordner wie `$RECYCLE.BIN`, `System Volume Information`, unter

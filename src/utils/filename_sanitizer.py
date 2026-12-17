@@ -153,7 +153,9 @@ def sanitize_filename(name: str, ensure_pdf: bool = True) -> str:
         Bereinigter Dateiname. Leere Eingabe ergibt ``""`` bzw. ``".pdf"``
         wird NICHT erzeugt - bei leerem Namensteil kommt ``""`` zurueck.
     """
-    stem = strip_pdf_extension(name or "")
+    # Issue #632: zerlegte Umlaute ("a" + U+0308, z.B. aus der Texterkennung oder von macOS)
+    # erst zusammensetzen - sonst fiele unten der Akzent weg und aus "ä" wuerde "a" statt "ae"
+    stem = unicodedata.normalize("NFC", strip_pdf_extension(name or ""))
     stem = replace_email_addresses(stem)
 
     for old, new in _UMLAUT_MAP.items():

@@ -42,12 +42,13 @@ def test_datum_ist_beim_ablegen_iso_und_kompakt_hat_eigenen_baustein():
     assert name == "069-03-05_2024-03-12_20240312_Rechnung.pdf"
 
 
-def test_vorgabe_ohne_ordner_baustein_ergibt_dieselben_namen_wie_frueher():
-    assert move_template("") == DEFAULT_TEMPLATE
-    assert move_template("{datum}_{kontakt}_{betreff}") == DEFAULT_TEMPLATE
+def test_ohne_ordner_baustein_keine_ersatzvorlage_mehr():
+    # Issue #638: das Muster allein entscheidet, ohne Ordner-Baustein aendert das Ablegen nichts
+    assert move_template("") == ""
+    assert move_template("{datum}_{kontakt}_{betreff}") == ""
     name = build_folder_based_name(
         "2026-05-12_Rechnung_Elektro-Beispiel.pdf", ZIEL, REL,
-        template=move_template("{datum}_{kontakt}_{betreff}"), initials="JK",
+        template=DEFAULT_TEMPLATE, initials="JK",
     )
     assert name == "JK 069-03-05-20260512-Rechnung_Elektro-Beispiel.pdf"
 
@@ -229,7 +230,7 @@ def test_config_legt_die_vorlagen_einmalig_zusammen(tmp_path):
         "custom_patterns": [{"name": "Mieter", "pattern": "{jahr}_{kontakt}_Miete"}],
     })
     assert cfg.get("filename_pattern") == "{ordnernummern}_{datum_kompakt}_{kontakt}_{betreff}"
-    assert cfg.get("folder_naming_enabled") is True
+    assert "folder_naming_enabled" not in cfg._config  # Issue #638: Schalter aufgeloest
     assert "folder_naming_template" not in cfg._config
     # nichts verloren: gespeichertes Muster bleibt, das bisherige KI-Muster kommt dazu
     assert cfg.get("custom_patterns") == [
@@ -256,8 +257,10 @@ def test_config_mit_vorgabe_bleibt_bis_auf_den_alten_schluessel_gleich(tmp_path)
         "folder_naming_enabled": True,
         "folder_naming_template": LEGACY_DEFAULT_TEMPLATE,
     })
-    assert cfg.get("filename_pattern") == "{datum}_{kontakt}"
-    assert cfg.get("custom_patterns") == []
+    # Issue #638: Das Ergaenzen war an, das Muster hat keinen Ordner-Baustein - die
+    # bisherige Ersatzvorlage steht jetzt im Muster
+    assert cfg.get("filename_pattern") == "{initialen} {ordnernummern}-{datum_kompakt}-{kontakt}"
+    assert [g["pattern"] for g in cfg.get("custom_patterns")] == ["{datum}_{kontakt}"]
     assert "folder_naming_template" not in json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -269,7 +272,7 @@ def test_config_ausgeschaltet_hebt_eigene_vorlage_als_muster_auf(tmp_path):
         "custom_patterns": [{"name": NAME_ALTE_VERSCHIEBE_VORLAGE, "pattern": "{jahr}"}],
     })
     assert cfg.get("filename_pattern") == ""
-    assert cfg.get("folder_naming_enabled") is False
+    assert "folder_naming_enabled" not in cfg._config
     # der Name war schon vergeben: die aufgehobene Vorlage bekommt eine Nummer
     assert cfg.get("custom_patterns")[-1] == {
         "name": NAME_ALTE_VERSCHIEBE_VORLAGE + " 2", "pattern": "{ordnerpfad} {datum} {text}",
@@ -279,7 +282,7 @@ def test_config_ausgeschaltet_hebt_eigene_vorlage_als_muster_auf(tmp_path):
 def test_neue_config_ohne_alten_schluessel_wird_nicht_angefasst(tmp_path):
     from src.utils.config import Config
     assert "folder_naming_template" not in Config.DEFAULTS
-    cfg, path = _load(tmp_path, {"filename_pattern": "{ordnernummern}_{datum}_{betreff}"})
+    daten = {"filename_pattern": "{ordnernummern}_{datum}_{betreff}", "kontoauszug_namen": False}
+    cfg, path = _load(tmp_path, daten)
     assert cfg.get("filename_pattern") == "{ordnernummern}_{datum}_{betreff}"
-    assert json.loads(path.read_text(encoding="utf-8")) == {
-        "filename_pattern": "{ordnernummern}_{datum}_{betreff}"}
+    assert json.loads(path.read_text(encoding="utf-8")) == daten

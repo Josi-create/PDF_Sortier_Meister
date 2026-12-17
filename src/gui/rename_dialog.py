@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
 )
 from src.gui.farben import qfarbe, stil
 from src.i18n import tr
+from src.utils.logging_config import get_logger
 from src.core.suggestion_order import reason_display
 
 
@@ -523,6 +524,53 @@ class RenameDialog(QDialog):
         return metadata
 
 
+logger = get_logger(__name__)
+
+
+def _nach_namensvorlage(suggested: str, analyzer, text, keywords, dates) -> str:
+    """Bringt den regelbasierten Vorschlag in die Form der Namensvorlage (Issue #632).
+
+    Ohne KI-Antwort (noch nicht da, nicht eingerichtet) hiess das Dokument sonst
+    "Vertrag Firma Muster" - ohne Datum vorne und ohne die Trennzeichen des Musters.
+    Gefuellt wird, was die Regeln selbst finden: Datum, Dokumentart (Schluesselwort),
+    Absender (Firmenname) und Initialen; ``{text}`` bekommt Dokumentart und Absender.
+    Bleibt kein Wert, gilt der bisherige Vorschlag.
+    """
+    try:
+        from src.core.filename_placeholders import ai_pattern, render_with_values
+        from src.ml.llm_provider import derive_initials
+        from src.utils.config import get_config
+
+        config = get_config()
+        pattern = ai_pattern(config.get("filename_pattern", "") or "")
+        if not pattern:
+            return suggested
+        werte: dict[str, str] = {}
+        if dates and hasattr(dates[0], "strftime"):
+            werte["datum"] = dates[0].strftime("%Y-%m-%d")
+        teile = []
+        if keywords:
+            werte["kategorie"] = keywords[0].capitalize()
+            teile.append(werte["kategorie"])
+        firma = analyzer._extract_company_name(text or "")
+        if firma:
+            werte["kontakt"] = firma
+            teile.append(firma)
+        if teile:
+            werte["text"] = " ".join(teile)
+        initialen = (config.get("owner_initials", "") or "").strip() or derive_initials(
+            config.get("owner_name", "") or "")
+        if initialen:
+            werte["initialen"] = initialen
+        # Initialen allein machen noch keinen Namen
+        if not any(k in werte for k in ("datum", "kategorie", "kontakt")):
+            return suggested
+        return render_with_values(pattern, werte) or suggested
+    except Exception as e:  # noqa: BLE001 - lieber der bisherige Vorschlag als keiner
+        logger.debug(f"Namensvorlage fuer den regelbasierten Vorschlag nicht angewendet: {e}")
+        return suggested
+
+
 def generate_rename_suggestions(
     pdf_path: Path,
     extracted_text: str = None,
@@ -572,6 +620,8 @@ def generate_rename_suggestions(
             suggested = analyzer.suggest_filename(
                 text=extracted_text, keywords=keywords, dates=dates
             )
+            # Issue #632: auch ohne KI nach der Namensvorlage aus den Einstellungen
+            suggested = _nach_namensvorlage(suggested, analyzer, extracted_text, keywords, dates)
         finally:
             analyzer.close()
 
