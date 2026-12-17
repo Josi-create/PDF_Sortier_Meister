@@ -1,0 +1,102 @@
+"""GUI-Tests zu Issue #623: Die Einwilligung nennt, was an einen Cloud-Anbieter geht.
+
+Nur der Text ist neu; eine schon erteilte Einwilligung bleibt gueltig.
+"""
+from __future__ import annotations
+
+import pytest
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication
+
+from src import i18n
+from src.gui.settings_dialog import SettingsDialog
+
+
+@pytest.fixture
+def config(monkeypatch, tmp_path):
+    from src.core import pdf_cache as pc_mod
+    from src.ml import classifier as cl_mod
+    from src.ml import hybrid_classifier as hc_mod
+    from src.utils import config as cfg_mod
+    from src.utils import database as db_mod
+
+    from tests.conftest import patch_singletons
+
+    fresh = cfg_mod.Config(config_path=tmp_path / "config.json")
+    fresh.set("persist_pdf_cache", False)
+    monkeypatch.setattr(pc_mod.PDFCache, "_instance", None)
+    patch_singletons(monkeypatch, {
+        "get_config": lambda: fresh,
+        "get_database": lambda: db_mod.Database(db_path=str(tmp_path / "t.db")),
+        "get_classifier": cl_mod.PDFClassifier,
+        "get_hybrid_classifier": hc_mod.HybridClassifier,
+        "get_pdf_cache": pc_mod.PDFCache,
+    })
+    return fresh
+
+
+def _dialog(qtbot) -> SettingsDialog:
+    d = SettingsDialog()
+    qtbot.addWidget(d)
+    return d
+
+
+def test_liste_nennt_was_gesendet_wird(qtbot, config):
+    d = _dialog(qtbot)
+    assert "unten genannten Angaben" in d.cloud_consent_check.text()
+    text = " ".join(label.text() for label in d.consent_detail_labels)
+    for angabe in ("Textauszug", "Datei- und Ordnernamen", "ähnlichen Dokumenten", "Korrespondenten",
+                   "Schlagwörter", "Zähler- oder Vertragsnummer", "Firma und E-Mail-Adressen",
+                   "<b>Chat:</b>", "lange Texte", "Trennen", "Bilder der Seiten, nur nach Rückfrage"):
+        assert angabe in text, angabe
+    # Die genannten Einstellungen heissen wirklich so
+    assert "LLM-Vorschläge im Hintergrund vorladen" in text
+    assert d.llm_precache_checkbox.text().startswith("LLM-Vorschläge im Hintergrund vorladen")
+    assert "Gilt nicht für den Chat" in d.text_limit_spin.toolTip()
+
+
+def test_liste_auch_ohne_cloud_anbieter_sichtbar(qtbot, config):
+    d = _dialog(qtbot)
+    assert not d.cloud_consent_check.isEnabled()
+    assert all(not label.isHidden() for label in d.consent_detail_labels)
+
+
+def test_erteilte_einwilligung_bleibt(qtbot, config):
+    llm = config.get_llm_config()
+    llm.update(provider="openai", cloud_consent=True)
+    config.set("llm", llm)
+    d = _dialog(qtbot)
+    assert d.cloud_consent_check.isChecked()
+    d._apply_settings()
+    assert config.get_llm_config()["cloud_consent"] is True
+
+
+@pytest.mark.parametrize("sprache", ["de", "en"])
+def test_schmales_fenster_bricht_um(qtbot, config, sprache):
+    i18n.set_language(sprache)
+    try:
+        d = _dialog(qtbot)
+    finally:
+        i18n.set_language("de")
+    assert ("Vorschläge" in d.consent_detail_labels[0].text()) == (sprache == "de")
+    d.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    d.resize(d.minimumSize())
+    d.show()
+    QApplication.processEvents()
+    assert d.width() == d.minimumWidth()
+    rollbereich = d.tab_widget.widget(0)
+    sichtbar = rollbereich.viewport()
+    # Andere Zeilen machen den Reiter breiter als das Fenster, der Text bleibt trotzdem ganz lesbar
+    d.chat_tools_check.setMinimumWidth(sichtbar.width() + 200)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert rollbereich.horizontalScrollBar().maximum() >= 200
+    for label in d.consent_detail_labels:
+        assert label.wordWrap()
+        assert label.height() >= label.heightForWidth(label.width()), label.text()
+        rechts = label.mapTo(rollbereich.widget(), label.rect().topRight()).x()
+        assert rechts < sichtbar.width(), label.text()
+    d.resize(1400, 700)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert d.consent_detail_labels[0].width() > sichtbar.width() - 100  # wieder die volle Breite

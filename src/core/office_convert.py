@@ -81,6 +81,8 @@ OFFICE_ENDUNGEN = WORD_ENDUNGEN + EXCEL_ENDUNGEN + TEXT_ENDUNGEN
 # Issue #606: reine XRechnung. Nicht in OFFICE_ENDUNGEN, weil die Endung allein nicht genuegt -
 # nur .xml, die wirklich eine Rechnung (UBL oder CII) ist, wird wie eine Office-Datei behandelt.
 XRECHNUNG_ENDUNGEN = (".xml",)
+# Issue #630: E-Mail als Datei. PDFSM liest sie selbst (eml_ansicht) und zeigt eine lesbare Fassung.
+from src.core.eml_ansicht import MAIL_ENDUNGEN  # noqa: E402 - gehoert zu den Endungen oben
 
 # Felder, die beim Umwandeln auf "jetzt" springen wuerden
 DATUMSFELDER = ("PRINTDATE", "DATE", "TIME")
@@ -127,7 +129,7 @@ def ist_office_datei(pfad: Path | str) -> bool:
     from src.core.bild_convert import ist_bild_datei
 
     endung = Path(pfad).suffix.lower()
-    return endung in OFFICE_ENDUNGEN or ist_bild_datei(pfad) or ist_xrechnung(pfad)
+    return endung in OFFICE_ENDUNGEN + MAIL_ENDUNGEN or ist_bild_datei(pfad) or ist_xrechnung(pfad)
 
 
 def ist_xrechnung(pfad: Path | str) -> bool:
@@ -146,7 +148,7 @@ def sortierbare_endungen() -> tuple[str, ...]:
     """
     from src.core.bild_convert import bild_endungen
 
-    return OFFICE_ENDUNGEN + XRECHNUNG_ENDUNGEN + bild_endungen()
+    return OFFICE_ENDUNGEN + MAIL_ENDUNGEN + XRECHNUNG_ENDUNGEN + bild_endungen()
 
 
 def ist_sortierbar(pfad: Path | str) -> bool:
@@ -619,7 +621,7 @@ def finde_libreoffice() -> Optional[str]:
 
 def umwandler_verfuegbar(endung: str) -> bool:
     """Gibt es fuer diese Dateiendung (.docx/.odt/.xlsx/.txt) irgendeinen Umwandler?"""
-    if endung.lower() in TEXT_ENDUNGEN:
+    if endung.lower() in TEXT_ENDUNGEN + MAIL_ENDUNGEN:
         return True  # wandelt PDFSM selbst um
     if endung.lower() in XRECHNUNG_ENDUNGEN:
         from src.core.xrechnung_ansicht import saxon_verfuegbar
@@ -1006,8 +1008,6 @@ def txt_zeilen(text: str, spalten: int = TXT_SPALTEN) -> list[str]:
 
 def _txt_in_pdf(quelle: Path, pdf: Path) -> None:
     """Setzt eine Textdatei als PDF (A4, Schreibmaschinenschrift); der Text bleibt durchsuchbar."""
-    import pymupdf
-
     from src.search.office import txt_dekodieren
 
     if quelle.stat().st_size > TXT_MAX_BYTES:
@@ -1017,6 +1017,13 @@ def _txt_in_pdf(quelle: Path, pdf: Path) -> None:
     zeilen = txt_zeilen(txt_dekodieren(quelle.read_bytes()))
     if not zeilen:
         raise UmwandlungFehler(tr("Die Textdatei ist leer."))
+    zeilen_in_pdf(zeilen, pdf)
+
+
+def zeilen_in_pdf(zeilen: list[str], pdf: Path) -> None:
+    """Druckzeilen (``txt_zeilen``) als PDF: A4, Schreibmaschinenschrift, Text durchsuchbar."""
+    import pymupdf
+
     schrift = pymupdf.Font("cour")  # mitgelieferte Schrift: Latein, Griechisch, Kyrillisch
     fehlt = {z for z in set("".join(zeilen)) if not schrift.has_glyph(ord(z))}
     if fehlt:  # sonst stuenden im PDF Null-Zeichen
@@ -1048,6 +1055,26 @@ def _txt_umwandeln(quelle: Path, ziel: Path, pdfa: bool) -> UmwandlungsErgebnis:
     try:
         pdf_tmp = arbeit / "ergebnis.pdf"
         _txt_in_pdf(quelle, pdf_tmp)
+        shutil.move(str(pdf_tmp), str(ziel))
+    finally:
+        shutil.rmtree(arbeit, ignore_errors=True)
+    return ergebnis
+
+
+def _mail_umwandeln(quelle: Path, ziel: Path, pdfa: bool) -> UmwandlungsErgebnis:
+    """Lesbare Fassung einer .eml als PDF (Issue #630); die Mail-Datei bleibt das Original."""
+    from src.core import eml_ansicht
+
+    ergebnis = UmwandlungsErgebnis(pdf=ziel, werkzeug=eml_ansicht.WERKZEUG)
+    if pdfa:
+        ergebnis.hinweise.append(tr("Die Ansicht einer E-Mail wird als normales PDF erstellt (kein PDF/A)."))
+    arbeit = Path(tempfile.mkdtemp(prefix="pdfsm-office-"))
+    try:
+        pdf_tmp = arbeit / "ergebnis.pdf"
+        try:
+            eml_ansicht.ansicht_pdf(quelle, pdf_tmp)
+        except eml_ansicht.MailFehler as e:
+            raise UmwandlungFehler(str(e)) from e
         shutil.move(str(pdf_tmp), str(ziel))
     finally:
         shutil.rmtree(arbeit, ignore_errors=True)
@@ -1096,6 +1123,10 @@ def umwandeln(quelle: Path | str, ziel: Path | str | None = None, pdfa: bool = F
 
         return _xrechnung_umwandeln(
             quelle, _freier_pfad(Path(ziel) if ziel else quelle.with_name(ansicht_name(quelle))), pdfa)
+    if endung in MAIL_ENDUNGEN:  # Issue #630: lesbare Fassung der Mail
+        if not quelle.is_file():
+            raise UmwandlungFehler(tr("Datei nicht gefunden: {quelle}").format(quelle=quelle))
+        return _mail_umwandeln(quelle, _freier_pfad(Path(ziel) if ziel else quelle.with_suffix(".pdf")), pdfa)
     if endung not in OFFICE_ENDUNGEN:
         raise UmwandlungFehler(tr("Dateityp {0} wird nicht unterstützt.").format(endung or '(keiner)'))
     if not quelle.is_file():

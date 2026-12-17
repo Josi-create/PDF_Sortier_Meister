@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
     QWidget, QSpinBox, QDoubleSpinBox, QRadioButton,
     QButtonGroup, QPlainTextEdit, QScrollArea, QStyle, QCompleter, QMenu
 )
-from PyQt6.QtCore import QObject, QSize, Qt, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QEvent, QObject, QPoint, QSize, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QKeySequence, QShortcut
 
 import sys
@@ -82,6 +82,53 @@ class _Hintergrund(QObject):
     @pyqtSlot(object, object)
     def _ausliefern(self, rueckruf, ergebnis) -> None:
         rueckruf(ergebnis)
+
+
+class _SichtbarLabel(QLabel):
+    """Text, der im sichtbaren Teil eines Rollbereichs umbricht (Issue #623).
+
+    Breite Zeilen anderswo im Reiter (Modellauswahl) machen den Inhalt breiter als ein
+    schmales Fenster; gewoehnlicher umbrochener Text liefe dann rechts aus dem Bild.
+    Linksbuendig ins Layout legen: Die Breite kommt aus ``sizeHint``. Die Mindestbreite
+    bleibt unberuehrt, sonst wuechse der Inhalt mit jeder Anpassung weiter.
+    """
+
+    def __init__(self, text: str):
+        super().__init__(text)
+        self.setWordWrap(True)
+        self._breite = 0  # 0 = noch kein Rollbereich
+        self._scroll: QScrollArea | None = None
+
+    def folge(self, scroll: QScrollArea) -> None:
+        """Richtet die Breite ab jetzt nach dem sichtbaren Teil von ``scroll``."""
+        self._scroll = scroll
+        scroll.viewport().installEventFilter(self)
+
+    def eventFilter(self, objekt, event):
+        if event.type() == QEvent.Type.Resize:
+            self._anpassen()
+        return False
+
+    def moveEvent(self, event):
+        super().moveEvent(event)
+        self._anpassen()
+
+    def _anpassen(self) -> None:
+        if self._scroll is None:
+            return
+        links = self.mapTo(self._scroll.widget(), QPoint(0, 0)).x()
+        breite = max(1, self._scroll.viewport().width() - 2 * links)  # rechts derselbe Rand
+        if breite != self._breite:
+            self._breite = breite
+            self.updateGeometry()
+
+    def sizeHint(self) -> QSize:
+        if not self._breite:
+            return super().sizeHint()
+        return QSize(self._breite, super().heightForWidth(self._breite))
+
+    def heightForWidth(self, breite: int) -> int:
+        return super().heightForWidth(min(breite, self._breite) if self._breite else breite)
 
 
 class SettingsDialog(QDialog):
@@ -383,14 +430,36 @@ class SettingsDialog(QDialog):
         consent_group = QGroupBox(tr("Datenschutz"))
         consent_layout = QVBoxLayout(consent_group)
         self.cloud_consent_check = QCheckBox(
-            tr("Ich willige ein, dass Textauszüge meiner Dokumente an den\n"
-            "gewählten Cloud-Anbieter übertragen werden.")
+            tr("Ich willige ein, dass Inhalte meiner Dokumente und die\n"
+            "unten genannten Angaben an den gewählten Cloud-Anbieter\n"
+            "übertragen werden.")
         )
         self.cloud_consent_check.toggled.connect(self._update_consent_hint)
         consent_layout.addWidget(self.cloud_consent_check)
         self.consent_hint_label = QLabel("")
         self.consent_hint_label.setWordWrap(True)
         consent_layout.addWidget(self.consent_hint_label)
+        # Was gesendet wird, immer sichtbar (Issue #623). Aendert sich ein Prompt,
+        # gehoert es hier, in README(.en).md und ins Handbuch (Kapitel KI).
+        self.consent_detail_labels: list[_SichtbarLabel] = []
+        for text in (
+            tr("<b>Vorschläge:</b> ein Textauszug der PDF (Länge: „Text-Limit“), Datei- und "
+               "Ordnernamen, auch von ähnlichen Dokumenten, Namen von Korrespondenten, Ihre "
+               "Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name, "
+               "Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge "
+               "im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten "
+               "Ordner von selbst."),
+            tr("<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, "
+               "Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der "
+               "Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im "
+               "Suchindex."),
+            tr("<b>KI-unterstütztes Trennen:</b> Textauszüge der Seiten."),
+            tr("<b>Handschrift mit KI entziffern:</b> Bilder der Seiten, nur nach Rückfrage."),
+            tr("Die PDF-Datei selbst wird nicht hochgeladen."),
+        ):
+            label = _SichtbarLabel(text)
+            consent_layout.addWidget(label, 0, Qt.AlignmentFlag.AlignLeft)
+            self.consent_detail_labels.append(label)
         layout.addWidget(consent_group)
 
         # Erweiterte Einstellungen
@@ -425,9 +494,11 @@ class SettingsDialog(QDialog):
         self.text_limit_spin.setSingleStep(500)
         self.text_limit_spin.setSuffix(tr(" Zeichen"))
         self.text_limit_spin.setToolTip(
-            tr("Maximale Textlänge die an die LLM gesendet wird.\n"
+            tr("Maximale Textlänge je PDF, die für Vorschläge an die LLM gesendet wird.\n"
             "Weniger = schneller + günstiger, aber weniger Kontext.\n"
-            "Empfohlen: 1500 (meist ausreichend für Kopfzeile/Absender)")
+            "Empfohlen: 1500 (meist ausreichend für Kopfzeile/Absender)\n"
+            "Gilt nicht für den Chat und das KI-unterstützte Trennen. Bekämen mehrere PDFs\n"
+            "denselben Namen, sind es zum Unterscheiden immer bis zu 1500 Zeichen je PDF.")
         )
         advanced_layout.addRow(tr("Text-Limit:"), self.text_limit_spin)
 
@@ -444,6 +515,8 @@ class SettingsDialog(QDialog):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setWidget(tab)
+        for label in self.consent_detail_labels:
+            label.folge(scroll)
         # Der Dialog soll sich weiter nach dem Inhalt richten (sonst liefert der
         # Scrollbereich einen festen, kleinen sizeHint und der Reiter bekommt
         # auf grossen Bildschirmen unnoetig Scrollbalken, Review-Befund)

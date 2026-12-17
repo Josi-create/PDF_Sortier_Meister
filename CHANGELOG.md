@@ -8,6 +8,27 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **ZIP-Dateien öffnen:** Liegt im Scan-Ordner eine ZIP-Datei, etwa ein Download „iCloud Fotos.zip“,
+  steht sie jetzt oben bei den Ordnern, mit ZIP-Symbol und der Zahl der Dateien darin (#629).
+  Ein Doppelklick öffnet sie wie einen Ordner: Die PDFs, Bilder und Office-Dateien darin
+  erscheinen als Kacheln, Unterordner im ZIP als Ordner, und alles lässt sich wie gewohnt
+  wegsortieren. Andere Dateitypen bleiben ausgeblendet, die Statusleiste nennt ihre Zahl. Die
+  ZIP-Datei selbst bleibt unverändert; das Programm entpackt nur in einen Arbeitsordner, den es
+  beim Beenden wieder löscht. Rechtsklick „Alles entpacken nach …“ legt stattdessen einen
+  Ordner neben die ZIP-Datei. Gegen manipulierte Archive gibt es feste Grenzen: Pfade, die aus
+  dem Ordner herausführen, werden übersprungen, übergroße oder auffällig stark gepackte Inhalte
+  brechen das Entpacken mit einer Meldung ab. ZIPs im ZIP werden nicht automatisch geöffnet,
+  ZIPs mit Kennwort gemeldet. Umlaute in Namen aus macOS-Archiven kommen richtig an.
+- **E-Mails (.eml) im Scan-Ordner:** Wer eine Mail aus Thunderbird oder einem anderen Mailprogramm
+  als `.eml`-Datei in den Scan-Ordner zieht, etwa als Erinnerung, sieht sie jetzt als eigene
+  Kachel mit dem Zeichen „✉ E-Mail“ (#630). Das Kachelbild zeigt Absender, Betreff, Datum und den
+  Anfang des Textes. Ein Klick zeigt rechts die ganze Mail lesbar, mit der Liste der Anhänge
+  (Name, Typ, Größe); ein Doppelklick öffnet sie im Mailprogramm. Die Mail lässt sich wie jede
+  andere Datei umbenennen, wegsortieren und löschen, Betreff, Absender und Datum fließen in die
+  Ordner- und Namensvorschläge ein. Rechtsklick „Ansicht als PDF speichern“ legt die lesbare
+  Fassung daneben; die Mail-Datei bleibt erhalten und wird danach nicht zum Wegräumen angeboten.
+  Das Programm liest Mails nur als Text: HTML-Mails werden in Text umgewandelt, Bilder aus dem
+  Netz nicht geladen und Anhänge nie geöffnet. Die `.eml` selbst wird nie verändert.
 - **Kontoauszüge nach Monat und Konto benennen:** Für das Dateinamen-Muster gibt es zwei neue
   Bausteine, „Monat“ (`2026-11`) und „Konto“ (die letzten vier Ziffern von IBAN, Konto- oder
   Kartennummer). Dazu kommt unter „Einstellungen › Dateinamen“ der Schalter „Kontoauszüge so
@@ -135,6 +156,18 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   Windows Defender beim allerersten Start einzeln prüft. Außerdem steht „gestartet“ nur noch einmal
   im Protokoll (der zweite Eintrag war kein zweiter Start), und das Protokoll nennt zusätzlich, wann
   Qt geladen war.
+- **Kein Stocken mehr beim Einrichtungs-Assistenten des ersten Starts** (#628): Kurz nach dem
+  Erscheinen reagierte das Fenster auf frischem Windows teils mehrere Sekunden nicht, weil das
+  Programm im Hintergrund schon die Lernfunktion für Ordnervorschläge samt Rechenbibliotheken lud.
+  Das geschieht jetzt erst, wenn der Assistent geschlossen ist. Wer das Programm noch im
+  Assistenten beendet, wartet beim Schließen auch nicht mehr darauf.
+- **Einwilligung für Cloud-KI nennt jetzt alles, was gesendet wird:** Das Häkchen in den Einstellungen
+  sprach nur von „Textauszügen“. Tatsächlich gehen je nach Funktion auch Datei- und Ordnernamen,
+  Namen von Korrespondenten, Name, Firma und E-Mail-Adressen aus „Persönliche Daten“ und im Chat
+  längere Texte an den gewählten Anbieter. Das steht jetzt als Liste direkt unter dem Häkchen und in
+  der README (#623). Auch das „Text-Limit“, der Einrichtungs-Assistent und die Rückfrage bei
+  „Korrespondenten aufräumen“ sind genauer. Was gesendet wird, hat sich nicht geändert; eine schon
+  erteilte Einwilligung bleibt gültig, und ohne Häkchen geht weiterhin nichts an einen Cloud-Anbieter.
 
 ## [0.35.0] - 2026-12-08
 

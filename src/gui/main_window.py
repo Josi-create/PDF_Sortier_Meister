@@ -113,10 +113,12 @@ from src.gui.ordner_beobachtung import OrdnerBeobachtung
 from src.gui.scan_eingang import ScanEingang
 from src.gui.doppelte import DoppelteImOrdner, DoppelteMixin
 from src.core import office_vorschau
+from src.core import zip_ansicht
 from src.core.bild_convert import ist_bild_datei, pdf_lesbar
 from src.core.bild_drehen import bild_drehen, ist_drehbares_bild
-from src.core.office_convert import endung_tauschen, ist_office_datei, ist_sortierbar, ist_xrechnung
+from src.core.office_convert import MAIL_ENDUNGEN, endung_tauschen, ist_office_datei, ist_sortierbar, ist_xrechnung
 from src.gui import original_wegraeumen
+from src.gui import zip_zeile
 from src.gui import duplex_zusammensetzen, seiten_bearbeiten
 from src.gui import feld_fuer_alle as feld_fuer_alle_gui
 from src.gui import ordner_angaben as ordner_angaben_gui
@@ -250,7 +252,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         einheiten.quelle_setzen(self._einheiten_fuer_prompt)
         self.file_manager = FileManager()
         self.folder_manager = FolderManager()
-        self.classifier = get_classifier()
+        # Issue #628: Ohne Scan-Ordner (erster Start) laedt das Modell erst mit dem Vorladen,
+        # also nach dem Einrichtungs-Assistenten. Sein sklearn-Import zieht NumPy und SciPy
+        # nach; neben dem gerade erschienenen Assistenten stand das Fenster sonst sekundenlang.
+        self.classifier = get_classifier(sofort_laden=bool(self.config.get_scan_folder()))
         self.hybrid_classifier = get_hybrid_classifier()
         self.pdf_cache = get_pdf_cache()
         # Issue #414: Metadaten liessen sich nicht in die PDF schreiben (auch aus dem Schreib-Thread).
@@ -314,6 +319,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._grid_cols = 3
         self._folder_cols = 1  # Ordnerzeilen-Spalten (Issue #147)
         self.folder_tiles: list = []
+        self.zip_zeilen: list = []  # ZIP-Dateien unter den Ordnerzeilen (Issue #629)
         # Kachelgroesse im Scan-Bereich: Klein / Mittel / Gross (Issue #117)
         self._tile_view = tile_view(self.config.get("tile_view"))
         self._sortierung = sortierung_id(self.config.get("kachel_sortierung"))  # Issue #33
@@ -1374,6 +1380,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Lädt die initialen Daten nach dem Start."""
         # Scan-Ordner laden
         scan_folder = self.config.get_scan_folder()
+        # Issue #629: Lief beim letzten Beenden eine ZIP-Ansicht, gilt der Ordner der ZIP-Datei;
+        # Arbeitsordner aus frueheren Sitzungen werden geloescht
+        if zip_ansicht.herkunft(scan_folder) is not None:
+            scan_folder = zip_ansicht.echter_ordner(scan_folder)
+            self.config.set_scan_folder(str(scan_folder))
+        zip_ansicht.aufraeumen()
         # Issue #488: Antwortet das Netzlaufwerk nicht, bleibt der Ordner eingestellt;
         # load_pdfs zeigt dann den Hinweis, statt auf die Freigabe zu warten
         if scan_folder and (existiert(scan_folder) or not erreichbar(scan_folder)):
@@ -1466,6 +1478,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     item.widget().deleteLater()
         self.pdf_widgets.clear()
         self.folder_tiles = []
+        self.zip_zeilen = []
 
         # Issue #488: Antwortet das Netzlaufwerk nicht, wird der Ordner gar nicht erst gelesen
         self._scan_ordner_nicht_erreichbar = bool(
@@ -1493,10 +1506,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         parent_folder = None
         if scan_folder and scan_folder.parent != scan_folder and existiert(scan_folder.parent):
             parent_folder = scan_folder.parent
+        zip_herkunft = zip_ansicht.herkunft(scan_folder)  # Issue #629: Ansicht einer ZIP-Datei
+        if zip_herkunft is not None and not zip_herkunft[1]:
+            parent_folder = zip_herkunft[0].parent  # ".." fuehrt zurueck zum Ordner des ZIPs
+        zip_dateien = [] if zip_herkunft is not None else zip_ansicht.zip_dateien(scan_folder) if scan_folder else []
         self._update_breadcrumb(scan_folder)
         self.favoriten_leiste.set_aktueller_ordner(scan_folder)
 
-        if not pdf_files and not office_files and not subfolders and parent_folder is None:
+        if not pdf_files and not office_files and not subfolders and not zip_dateien and parent_folder is None:
             self.empty_label.setText(
                 tr("Keine PDFs im Scan-Ordner gefunden.\n\nOrdner: {scan_folder}").format(scan_folder=self.file_manager.scan_folder)
             )
@@ -1517,6 +1534,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         count_text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
         if subfolders:
             count_text += f" · {len(subfolders)} {'Ordner' if len(subfolders) == 1 else 'Ordner'}"
+        if zip_dateien:
+            count_text += f" · {len(zip_dateien)} ZIP"
         self.pdf_folder_count_label.setText(count_text)
 
         # Ordnerzeilen zuerst (".." und Unterordner, Issue #147), darunter die PDFs
@@ -1531,6 +1550,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 pdf_count=None if is_parent else self.folder_manager.count_pdfs(folder),
                 is_parent=is_parent,
             ))
+        self.zip_zeilen = zip_zeile.erzeuge_zeilen(self, scan_folder) if zip_dateien else []
         self._place_folder_rows()
         self._ordner_markierung_anwenden()  # Issue #196: markierter Ordner bleibt markiert
 
@@ -1780,7 +1800,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             erzeugt.append(erg.pdf)
             index_melden("datei_aufnehmen", str(erg.pdf))
             # Eine XRechnung (Issue #606) ist das Original; ihre Ansicht ersetzt sie nie
-            if pdf_lesbar(erg.pdf) and not ist_xrechnung(quelle):
+            # ebenso eine Mail (Issue #630): ihre Ansicht enthaelt die Anhaenge nicht
+            if pdf_lesbar(erg.pdf) and not ist_xrechnung(quelle) and quelle.suffix.lower() not in MAIL_ENDUNGEN:
                 lesbar.append((quelle, erg.pdf))
             hinweise.extend(f"{quelle.name}: {h}" for h in erg.hinweise)
             self.statusbar.showMessage(
@@ -2514,6 +2535,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Laedt teure Module im Hintergrund vor, damit der erste Klick nicht wartet."""
         import threading
 
+        # Beim ersten Start wartete das Modell bis hierher (Issue #628); sonst laeuft es schon
+        self.classifier.laden_starten()
+
         def _run():
             try:
                 import pikepdf  # noqa: F401  (Detail-Panel liest Metadaten aus der PDF)
@@ -3202,6 +3226,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if app is not None:
             app.removeEventFilter(self)
         """Wird beim Schließen des Fensters aufgerufen."""
+        # Issue #629: aus einer ZIP-Ansicht heraus beginnt der naechste Start im Ordner der ZIP-Datei
+        if zip_ansicht.herkunft(self.config.get_scan_folder()) is not None:
+            self.config.set_scan_folder(str(zip_ansicht.echter_ordner(self.config.get_scan_folder())))
         self.save_settings()
         # Issue #382: eine eben getippte Notiz nicht verlieren
         try:
@@ -3262,6 +3289,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # PDF-Cache Worker stoppen
         self.pdf_cache.stop_worker()
         self.pdf_cache.stop_llm_worker()
+        zip_ansicht.aufraeumen()  # entpackte Dateien aus ZIP-Ansichten (Issue #629)
 
         event.accept()
 
@@ -3338,11 +3366,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         """Verteilt die Ordnerzeilen zeilenweise auf self._folder_cols Spalten."""
         cols = self._folder_cols
         grid = self.folder_rows_layout
-        for tile in self.folder_tiles:
+        # Die ZIP-Zeilen (Issue #629) stehen hinter den Ordnern; die Ordner-Beobachtung kennt sie nicht
+        zeilen = self.folder_tiles + [z for z in self.zip_zeilen if z not in self.folder_tiles]
+        for tile in zeilen:
             grid.removeWidget(tile)
         for c in range(2):
             grid.setColumnStretch(c, 1 if c < cols else 0)
-        for i, tile in enumerate(self.folder_tiles):
+        for i, tile in enumerate(zeilen):
             grid.addWidget(tile, i // cols, i % cols)
 
     def _relayout_pdf_grid(self, force: bool = False):
@@ -6040,6 +6070,16 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if not folder:
             return
         parts = list(Path(folder).parts)
+        ziele = [Path(*parts[: i + 1]) for i in range(len(parts))]
+        zip_herkunft = zip_ansicht.herkunft(folder)
+        if zip_herkunft is not None:  # Issue #629: Pfad der ZIP-Datei zeigen, nicht den Arbeitsordner
+            zip_pfad, innen = zip_herkunft
+            wurzel = Path(folder)
+            for _ in innen:
+                wurzel = wurzel.parent
+            parts = list(zip_pfad.parts) + list(innen)
+            ziele = ([Path(*zip_pfad.parts[: i + 1]) for i in range(len(zip_pfad.parts) - 1)]
+                     + [wurzel.joinpath(*innen[:i]) for i in range(len(innen) + 1)])
         max_parts = 5
         start = max(0, len(parts) - max_parts)
         pos = 0
@@ -6049,7 +6089,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.breadcrumb_layout.insertWidget(pos, ellipsis)
             pos += 1
         for i in range(start, len(parts)):
-            target = Path(*parts[: i + 1])
+            target = ziele[i]
             is_last = i == len(parts) - 1
             btn = QToolButton()
             btn.setAutoRaise(True)
