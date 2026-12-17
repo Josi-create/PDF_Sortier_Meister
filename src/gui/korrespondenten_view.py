@@ -679,8 +679,9 @@ class KorrespondentenView(QWidget):
                 self, tr("Korrespondenten aufräumen"),
                 tr(
                     "{anzahl} Dokumente werden neu bewertet ({teile}).\n\n"
-                    "Dabei geht der Text jedes Dokuments an {name}. Das ist ein KI-Aufruf je "
-                    "Dokument und kann je nach Tarif Kosten verursachen.\n\n"
+                    "Dabei gehen ein Textauszug jedes Dokuments und die Angaben, die in den "
+                    "Einstellungen unter „Datenschutz“ bei „Vorschläge“ stehen, an {name}. Das ist "
+                    "ein KI-Aufruf je Dokument und kann je nach Tarif Kosten verursachen.\n\n"
                     "Jetzt starten?"
                 ).format(anzahl=len(doks), teile=teile, name=name),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,

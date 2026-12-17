@@ -252,7 +252,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         einheiten.quelle_setzen(self._einheiten_fuer_prompt)
         self.file_manager = FileManager()
         self.folder_manager = FolderManager()
-        self.classifier = get_classifier()
+        # Issue #628: Ohne Scan-Ordner (erster Start) laedt das Modell erst mit dem Vorladen,
+        # also nach dem Einrichtungs-Assistenten. Sein sklearn-Import zieht NumPy und SciPy
+        # nach; neben dem gerade erschienenen Assistenten stand das Fenster sonst sekundenlang.
+        self.classifier = get_classifier(sofort_laden=bool(self.config.get_scan_folder()))
         self.hybrid_classifier = get_hybrid_classifier()
         self.pdf_cache = get_pdf_cache()
         # Issue #414: Metadaten liessen sich nicht in die PDF schreiben (auch aus dem Schreib-Thread).
@@ -2531,6 +2534,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     def _start_warmup(self):
         """Laedt teure Module im Hintergrund vor, damit der erste Klick nicht wartet."""
         import threading
+
+        # Beim ersten Start wartete das Modell bis hierher (Issue #628); sonst laeuft es schon
+        self.classifier.laden_starten()
 
         def _run():
             try:

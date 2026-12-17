@@ -45,8 +45,14 @@ class PDFClassifier:
     Lernt aus Benutzerentscheidungen und schlägt Zielordner vor.
     """
 
-    def __init__(self):
-        """Initialisiert den Klassifikator."""
+    def __init__(self, sofort_laden: bool = True):
+        """Initialisiert den Klassifikator.
+
+        Args:
+            sofort_laden: Modell gleich im Hintergrund laden. Mit False wartet das Laden
+                auf ``laden_starten()`` (oder den ersten Bedarf); so laedt das Hauptfenster
+                sklearn, NumPy und SciPy beim ersten Start erst nach dem Assistenten (Issue #628).
+        """
         self.config = get_config()
         self.db = get_database()
 
@@ -72,6 +78,17 @@ class PDFClassifier:
 
         # Modell im Hintergrund laden (sklearn-Import + Pickle), damit das
         # Fenster sofort erscheint. suggest()/learn() warten bei Bedarf darauf.
+        self._laden_lock = threading.Lock()
+        self._laden_gestartet = False
+        if sofort_laden:
+            self.laden_starten()
+
+    def laden_starten(self):
+        """Startet das Laden des Modells im Hintergrund; weitere Aufrufe tun nichts."""
+        with self._laden_lock:
+            if self._laden_gestartet:
+                return
+            self._laden_gestartet = True
         threading.Thread(
             target=self._load_or_create_model, name="classifier-load", daemon=True
         ).start()
@@ -103,12 +120,19 @@ class PDFClassifier:
         self._model = (self._model[0], self._model[1], value)
 
     def is_model_ready(self) -> bool:
-        """True, sobald das Hintergrund-Laden des Modells abgeschlossen ist."""
-        return self._model_ready.is_set()
+        """True, sobald das Hintergrund-Laden des Modells abgeschlossen ist.
+
+        Wer fragt, wartet auf das Modell: Lief das Laden noch nicht an, startet es jetzt.
+        """
+        if self._model_ready.is_set():
+            return True
+        self.laden_starten()
+        return False
 
     def _ensure_model(self):
         """Wartet, bis das Hintergrund-Laden des Modells abgeschlossen ist."""
         if not self._model_ready.is_set():
+            self.laden_starten()
             self._model_ready.wait()
 
     @staticmethod
@@ -317,6 +341,8 @@ class PDFClassifier:
         timer = self._retrain_timer
         if timer is not None:
             timer.cancel()
+        if not self._laden_gestartet:
+            return  # Modell nie gebraucht (z. B. Beenden im Assistenten): nichts zu trainieren
         self._ensure_model()
         if self._retrain_pending:
             self._retrain()
@@ -842,9 +868,12 @@ class PDFClassifier:
 _classifier_instance: Optional[PDFClassifier] = None
 
 
-def get_classifier() -> PDFClassifier:
-    """Gibt die globale Klassifikator-Instanz zurück."""
+def get_classifier(sofort_laden: bool = True) -> PDFClassifier:
+    """Gibt die globale Klassifikator-Instanz zurück.
+
+    ``sofort_laden`` gilt nur beim Anlegen der Instanz (siehe ``PDFClassifier``).
+    """
     global _classifier_instance
     if _classifier_instance is None:
-        _classifier_instance = PDFClassifier()
+        _classifier_instance = PDFClassifier(sofort_laden=sofort_laden)
     return _classifier_instance

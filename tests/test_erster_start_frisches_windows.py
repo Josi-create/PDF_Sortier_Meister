@@ -293,3 +293,107 @@ def test_gestartet_steht_nur_einmal_im_protokoll(monkeypatch, tmp_path):
 
     text = (tmp_path / "pdf_sortier_meister.log").read_text(encoding="utf-8")
     assert text.count("PDF Sortier Meister gestartet") == 1
+
+
+# --------------------------------------------------------------------- #
+# #628: Klassifikator-Modell erst nach dem Assistenten laden
+# --------------------------------------------------------------------- #
+
+
+def _klassifikator(tmp_path, monkeypatch, sofort_laden):
+    from src.ml import classifier as cl_mod
+    from src.utils import config as cfg_mod
+    from src.utils import database as db_mod
+    from tests.conftest import patch_singletons
+
+    cfg = cfg_mod.Config(config_path=tmp_path / "config.json")
+    db = db_mod.Database(db_path=str(tmp_path / "history.db"))
+    patch_singletons(monkeypatch, {"get_config": lambda: cfg, "get_database": lambda: db})
+    return cl_mod.PDFClassifier(sofort_laden=sofort_laden)
+
+
+def _ladethreads():
+    return [t for t in threading.enumerate() if t.name == "classifier-load"]
+
+
+def test_klassifikator_wartet_auf_laden_starten(tmp_path, monkeypatch):
+    vorher = len(_ladethreads())
+    c = _klassifikator(tmp_path, monkeypatch, sofort_laden=False)
+    assert len(_ladethreads()) == vorher
+    assert not c._model_ready.wait(0.3)  # ohne Anstoss laedt nichts
+
+    c.laden_starten()
+    c.laden_starten()  # zweiter Aufruf: kein zweiter Ladethread
+    assert c._model_ready.wait(30)
+    assert c.is_model_ready()
+    assert c._laden_gestartet
+
+
+def test_nachfrage_startet_das_aufgeschobene_laden(tmp_path, monkeypatch):
+    """Wer auf das Modell wartet (Vorschlagsanzeige fragt is_model_ready), haengt nie fest."""
+    c = _klassifikator(tmp_path, monkeypatch, sofort_laden=False)
+    assert c.is_model_ready() is False  # startet das Laden
+    assert c._laden_gestartet
+    assert c._model_ready.wait(30)
+
+    (tmp_path / "zwei").mkdir()
+    d = _klassifikator(tmp_path / "zwei", monkeypatch, sofort_laden=False)
+    d._ensure_model()  # suggest()/learn(): laedt und wartet
+    assert d.is_model_ready()
+
+
+_ASSISTENT_LAEDT_NICHTS = """
+import sys
+from PyQt6.QtWidgets import QApplication
+app = QApplication(sys.argv)
+from src.gui.main_window import MainWindow
+from src.gui.setup_wizard import SetupWizard
+
+def schwer():
+    return sorted({m.split(".")[0] for m in sys.modules} & {"numpy", "scipy", "sklearn"})
+
+fenster = MainWindow()  # PDFSM_DATA_DIR ist leer: kein Scan-Ordner, erster Start
+fenster.einrichtung_beginnt()
+fenster.show()
+app.processEvents()
+assistent = SetupWizard(fenster)
+assistent.show()
+ende = __import__("time").monotonic() + 2.0
+while __import__("time").monotonic() < ende:
+    app.processEvents()
+assert schwer() == [], schwer()
+assert not fenster.classifier._laden_gestartet
+
+assistent.close()
+fenster.einrichtung_beendet()  # startet das Vorladen und damit das Modell
+assert fenster.classifier._model_ready.wait(120)
+assert "sklearn" in sys.modules
+print("ok")
+"""
+
+
+def test_assistent_offen_laedt_weder_sklearn_noch_numpy(tmp_path):
+    """Issue #628: Neben dem Einrichtungs-Assistenten laedt kein Thread sklearn, NumPy oder
+    SciPy. Auf frischem Windows prueft Defender dabei jede Bibliothek, und das gerade
+    erschienene Fenster reagierte bis zu 6,6 s nicht."""
+    import os
+    import subprocess
+    from pathlib import Path
+
+    umgebung = dict(os.environ, PDFSM_DATA_DIR=str(tmp_path), QT_QPA_PLATFORM="offscreen")
+    r = subprocess.run(
+        [sys.executable, "-c", _ASSISTENT_LAEDT_NICHTS],
+        cwd=str(Path(__file__).resolve().parents[1]),
+        env=umgebung, capture_output=True, text=True, timeout=240,
+    )
+    assert r.returncode == 0, r.stderr[-3000:]
+    assert r.stdout.strip().endswith("ok")
+
+
+def test_beenden_ohne_gebrauch_laedt_das_modell_nicht(tmp_path, monkeypatch):
+    """Schliesst jemand das Programm noch im Assistenten, laedt closeEvent (flush_training)
+    nicht erst sklearn samt Modell, nur um nichts zu trainieren."""
+    c = _klassifikator(tmp_path, monkeypatch, sofort_laden=False)
+    c.flush_training(timeout=1)
+    assert not c._laden_gestartet
+    assert not c._model_ready.is_set()
