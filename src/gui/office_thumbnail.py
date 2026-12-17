@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QLabel, QMenu
 from src.core import office_vorschau
 from src.core.bild_convert import erste_seite_png, ist_bild_datei
 from src.core.bild_drehen import ist_drehbares_bild
-from src.core.office_convert import TEXT_ENDUNGEN, WORD_ENDUNGEN, XRECHNUNG_ENDUNGEN, ist_office_datei
+from src.core.office_convert import MAIL_ENDUNGEN, TEXT_ENDUNGEN, WORD_ENDUNGEN, XRECHNUNG_ENDUNGEN, ist_office_datei
 from src.gui.farben import stil
 from src.gui.pdf_thumbnail import PDFThumbnailWidget
 from src.gui.pfad_aktionen import (
@@ -35,6 +35,7 @@ EXCEL_FARBE = "#217346"
 BILD_FARBE = "#7a5195"
 TEXT_FARBE = "#5f6368"  # .txt (Issue #227)
 XRECHNUNG_FARBE = "#00695c"  # .xml, reine XRechnung (Issue #606)
+MAIL_FARBE = "#b26a00"  # .eml, E-Mail als Datei (Issue #630)
 
 
 def _typfarbe(pfad: Path) -> str:
@@ -44,6 +45,8 @@ def _typfarbe(pfad: Path) -> str:
         return TEXT_FARBE
     if pfad.suffix.lower() in XRECHNUNG_ENDUNGEN:
         return XRECHNUNG_FARBE
+    if pfad.suffix.lower() in MAIL_ENDUNGEN:
+        return MAIL_FARBE
     return WORD_FARBE if pfad.suffix.lower() in WORD_ENDUNGEN else EXCEL_FARBE
 
 
@@ -121,6 +124,9 @@ def kachelbild(pfad: Path) -> Optional[QImage]:
     """
     if ist_bild_datei(pfad):
         return bild_kachelbild(pfad)
+    if pfad.suffix.lower() in MAIL_ENDUNGEN:  # Issue #630: Kopf der Mail statt Symbol des Mailprogramms
+        zeilen = office_vorschau.erste_zeilen(pfad)
+        return text_seite(zeilen, pfad) if zeilen else None
     roh = office_vorschau.eingebettetes_bild(pfad)
     if roh:
         bild = QImage.fromData(roh)
@@ -196,10 +202,19 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
         "Rechtsklick: Ansicht als PDF speichern (zum Lesen; die XML-Datei bleibt erhalten).")
     )
 
+    _MAIL_TOOLTIP = (
+        tr("E-Mail (.eml). Anklicken zeigt Absender, Betreff, Text und die Liste der Anhänge.\n"
+        "Ziehen verschiebt sie per Drag & Drop in einen Zielordner.\n"
+        "Doppelklick öffnet sie im Mailprogramm. Anhänge werden nie von selbst geöffnet.\n"
+        "Rechtsklick: Ansicht als PDF speichern (die Mail-Datei bleibt erhalten).")
+    )
+
     @property
     def _BASE_TOOLTIP(self) -> str:  # noqa: N802 - ersetzt das Klassenattribut der PDF-Kachel
         if ist_bild_datei(self.pdf_path):
             return self._BILD_TOOLTIP
+        if self.pdf_path.suffix.lower() in MAIL_ENDUNGEN:
+            return self._MAIL_TOOLTIP
         if self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
             return self._XRECHNUNG_TOOLTIP
         return self._TEXT_TOOLTIP if self.pdf_path.suffix.lower() in TEXT_ENDUNGEN else self._OFFICE_TOOLTIP
@@ -228,8 +243,11 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
             else (tr("OpenDocument-Text") if pfad.suffix.lower() == ".odt"
                   else tr("Textdatei") if pfad.suffix.lower() in TEXT_ENDUNGEN
                   else tr("E-Rechnung (XRechnung)") if pfad.suffix.lower() in XRECHNUNG_ENDUNGEN
+                  else tr("E-Mail") if pfad.suffix.lower() in MAIL_ENDUNGEN
                   else tr("Word-Dokument") if pfad.suffix.lower() in WORD_ENDUNGEN else tr("Excel-Tabelle"))
         )
+        if pfad.suffix.lower() in MAIL_ENDUNGEN:  # Issue #630: Briefsymbol statt "EML"
+            self.typ_label.setText(tr("✉ E-Mail"))
         self.typ_label.adjustSize()
         self.typ_label.move(3, 3)
         self.typ_label.raise_()
@@ -266,7 +284,8 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
 
     def _build_context_menu(self) -> QMenu:
         menu = QMenu(self)
-        menu.addAction(tr("Öffnen")).triggered.connect(lambda: self.open_requested.emit(self.pdf_path))
+        oeffnen = tr("Im Mailprogramm öffnen") if self.pdf_path.suffix.lower() in MAIL_ENDUNGEN else tr("Öffnen")
+        menu.addAction(oeffnen).triggered.connect(lambda: self.open_requested.emit(self.pdf_path))
         menu.addAction(zeigen_text()).triggered.connect(lambda: im_dateimanager_zeigen(self.pdf_path))
         menu.addAction(PFAD_KOPIEREN_TEXT).triggered.connect(lambda: pfad_kopieren(self.pdf_path))
         menu.addSeparator()
@@ -329,7 +348,8 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
             return menu
         dateien = self._markierte_office()
         # Textdateien (.txt, Issue #227) wandelt PDFSM selbst um - ohne PDF/A; ebenso XRechnungen (Issue #606)
-        nur_text = all(p.suffix.lower() in TEXT_ENDUNGEN + XRECHNUNG_ENDUNGEN for p in (dateien or [self.pdf_path]))
+        nur_text = all(p.suffix.lower() in TEXT_ENDUNGEN + XRECHNUNG_ENDUNGEN + MAIL_ENDUNGEN
+                       for p in (dateien or [self.pdf_path]))
         if len(dateien) > 1:
             # Mehrfachauswahl: alle markierten Dateien, je ein PDF (Live-Test 08.11.2026)
             convert = menu.addAction(tr("In PDF umwandeln ({anzahl} Dateien)").format(anzahl=len(dateien)))
@@ -339,6 +359,11 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
                 convert_a = menu.addAction(tr("In PDF/A umwandeln ({anzahl} Dateien)").format(anzahl=len(dateien)))
                 convert_a.setToolTip(tr("Wie oben, als archivfähiges PDF/A"))
                 convert_a.triggered.connect(lambda: self.mehrere_umwandeln_requested.emit(dateien, True))
+        elif self.pdf_path.suffix.lower() in MAIL_ENDUNGEN:  # Issue #630
+            convert = menu.addAction(tr("Ansicht als PDF speichern"))
+            convert.setToolTip(tr("Erzeugt neben der Mail ein PDF mit Kopf, Text und Liste der Anhänge. "
+                                  "Die Anhänge selbst sind darin nicht enthalten; die Mail-Datei bleibt erhalten."))
+            convert.triggered.connect(lambda: self.convert_requested.emit(self.pdf_path, False))
         elif self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
             convert = menu.addAction(tr("Ansicht als PDF speichern"))
             convert.setToolTip(tr("Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."))

@@ -380,7 +380,8 @@ def recommend(gpus: list[GpuInfo], ram_mb: int = 0) -> OllamaRecommendation:
                     "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} läuft auch "
                     "ohne Grafikkarte auf dem Prozessor - möglich, aber je nach Dokument "
                     "spürbar langsamer als mit GPU. Alternative: Ollama Cloud (keine "
-                    "Wartezeit, aber Dokumentinhalte werden dabei an ollama.com übertragen)."
+                    "Wartezeit, aber Dokumentinhalte und weitere Angaben werden dabei an "
+                    "ollama.com übertragen)."
                 ).format(_gb(ram_mb), gpu_desc=gpu_desc, model=RAM_ONLY_MODEL.model)
             )
             return OllamaRecommendation(

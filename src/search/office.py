@@ -62,6 +62,18 @@ def office_text(pfad: str, fmt: str) -> dict:
             if not t:
                 erg["status"] = "leer"
             return erg
+        if fmt == "eml":  # E-Mail als Datei im Scan-Ordner (Issue #630): Kopf und Text fuer die Vorschlaege
+            from src.search.extract import eml_text
+
+            mail = eml_text(pfad)
+            t = _knapp(mail.get("text") or "")
+            erg["seiten"] = [(1, "text", t)]
+            erg["titel"], erg["autor"] = mail.get("betreff") or None, mail.get("von") or None
+            if mail.get("status") != "text":
+                erg.update(status=mail.get("status") or "fehler", fehler=mail.get("fehler"))
+            elif not t:
+                erg["status"] = "leer"
+            return erg
         if fmt == "xml":  # reine XRechnung (Issue #606): die wichtigsten Angaben der Rechnung
             from src.core.xrechnung_ansicht import rechnungstext
 

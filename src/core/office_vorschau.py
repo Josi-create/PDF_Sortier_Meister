@@ -21,7 +21,9 @@ import zipfile
 from pathlib import Path
 from typing import Optional
 
+from src.core import eml_ansicht
 from src.core.bild_convert import bilder_in_pdf, ist_bild_datei
+from src.core.eml_ansicht import MAIL_ENDUNGEN
 from src.core.office_convert import umwandeln
 
 MAX_CACHE_DATEIEN = 40
@@ -48,10 +50,12 @@ def eingebettetes_bild(pfad: Path | str) -> Optional[bytes]:
 
 
 def erste_zeilen(pfad: Path | str, anzahl: int = 14, breite: int = 60) -> list[str]:
-    """Die ersten nichtleeren Textzeilen (docx/odt: Dokument, xlsx: erstes Blatt)."""
+    """Die ersten nichtleeren Textzeilen (docx/odt: Dokument, xlsx: erstes Blatt; .eml: Kopf und Text)."""
     from src.search.office import office_text
 
     pfad = Path(pfad)
+    if pfad.suffix.lower() in MAIL_ENDUNGEN:  # Issue #630: Absender, Betreff, Datum, Textanfang
+        return eml_ansicht.erste_zeilen(pfad, anzahl, breite)
     fmt = pfad.suffix.lower().lstrip(".")
     try:
         seiten = office_text(str(pfad), fmt).get("seiten") or []
