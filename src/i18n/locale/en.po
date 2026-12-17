@@ -3305,8 +3305,8 @@ msgid "Korrespondenten aufräumen"
 msgstr "Clean up correspondents"
 
 #: src/gui/korrespondenten_view.py
-msgid "{anzahl} Dokumente werden neu bewertet ({teile}).\n\nDabei geht der Text jedes Dokuments an {name}. Das ist ein KI-Aufruf je Dokument und kann je nach Tarif Kosten verursachen.\n\nJetzt starten?"
-msgstr "{anzahl} documents will be re-evaluated ({teile}).\n\nThe text of each document is sent to {name}. That is one AI call per document and may incur costs depending on your plan.\n\nStart now?"
+msgid "{anzahl} Dokumente werden neu bewertet ({teile}).\n\nDabei gehen ein Textauszug jedes Dokuments und die Angaben, die in den Einstellungen unter „Datenschutz“ bei „Vorschläge“ stehen, an {name}. Das ist ein KI-Aufruf je Dokument und kann je nach Tarif Kosten verursachen.\n\nJetzt starten?"
+msgstr "{anzahl} documents will be re-evaluated ({teile}).\n\nA text excerpt of each document and the details listed in the settings under “Privacy” at “Suggestions” are sent to {name}. That is one AI call per document and may incur costs depending on your plan.\n\nStart now?"
 
 #: src/gui/korrespondenten_view.py
 msgid "{anzahl} Dokumente: {teile}"
@@ -7302,8 +7302,28 @@ msgid "Datenschutz"
 msgstr "Privacy"
 
 #: src/gui/settings_dialog.py
-msgid "Ich willige ein, dass Textauszüge meiner Dokumente an den\ngewählten Cloud-Anbieter übertragen werden."
-msgstr "I consent to text excerpts of my documents being transferred\nto the selected cloud provider."
+msgid "Ich willige ein, dass Inhalte meiner Dokumente und die\nunten genannten Angaben an den gewählten Cloud-Anbieter\nübertragen werden."
+msgstr "I consent to the contents of my documents and the\ndetails listed below being transferred to the selected\ncloud provider."
+
+#: src/gui/settings_dialog.py
+msgid "<b>Vorschläge:</b> ein Textauszug der PDF (Länge: „Text-Limit“), Datei- und Ordnernamen, auch von ähnlichen Dokumenten, Namen von Korrespondenten, Ihre Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name, Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten Ordner von selbst."
+msgstr "<b>Suggestions:</b> a text excerpt of the PDF (length: “Text limit”), file and folder names, including those of similar documents, names of correspondents, your tags, known flats with their meter or contract number, and the name, name variants, company and email addresses from “Personal data”. If “Preload LLM suggestions in the background” is turned on, this happens by itself for all PDFs in the open folder."
+
+#: src/gui/settings_dialog.py
+msgid "<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im Suchindex."
+msgstr "<b>Chat:</b> your questions, the last messages of the conversation, search results with name, location and details such as sender or amount, and the text of the documents the chat reads to answer. These can be long texts, also from Office files and mails in the search index."
+
+#: src/gui/settings_dialog.py
+msgid "<b>KI-unterstütztes Trennen:</b> Textauszüge der Seiten."
+msgstr "<b>AI-assisted splitting:</b> text excerpts of the pages."
+
+#: src/gui/settings_dialog.py
+msgid "<b>Handschrift mit KI entziffern:</b> Bilder der Seiten, nur nach Rückfrage."
+msgstr "<b>Decipher handwriting with AI:</b> images of the pages, only after asking you."
+
+#: src/gui/settings_dialog.py
+msgid "Die PDF-Datei selbst wird nicht hochgeladen."
+msgstr "The PDF file itself is not uploaded."
 
 #: src/gui/settings_dialog.py
 msgid "Erweiterte Einstellungen"
@@ -7334,8 +7354,8 @@ msgid " Zeichen"
 msgstr " characters"
 
 #: src/gui/settings_dialog.py
-msgid "Maximale Textlänge die an die LLM gesendet wird.\nWeniger = schneller + günstiger, aber weniger Kontext.\nEmpfohlen: 1500 (meist ausreichend für Kopfzeile/Absender)"
-msgstr "Maximum text length sent to the LLM.\nLess = faster + cheaper, but less context.\nRecommended: 1500 (usually enough for header/sender)"
+msgid "Maximale Textlänge je PDF, die für Vorschläge an die LLM gesendet wird.\nWeniger = schneller + günstiger, aber weniger Kontext.\nEmpfohlen: 1500 (meist ausreichend für Kopfzeile/Absender)\nGilt nicht für den Chat und das KI-unterstützte Trennen. Bekämen mehrere PDFs\ndenselben Namen, sind es zum Unterscheiden immer bis zu 1500 Zeichen je PDF."
+msgstr "Maximum text length per PDF sent to the LLM for suggestions.\nLess = faster + cheaper, but less context.\nRecommended: 1500 (usually enough for header/sender)\nDoes not apply to the chat and AI-assisted splitting. If several PDFs would get\nthe same name, up to 1500 characters per PDF are always sent to tell them apart."
 
 #: src/gui/settings_dialog.py
 msgid "Text-Limit:"
@@ -9168,8 +9188,8 @@ msgid "<b>Empfehlung: Ollama lokal.</b> {reason} Ihre Dokumente bleiben dabei au
 msgstr "<b>Recommendation: Ollama locally.</b> {reason} Your documents stay on this PC."
 
 #: src/gui/setup_wizard.py
-msgid "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte werden dabei an ollama.com übertragen)."
-msgstr "<b>Ollama locally not recommended.</b> {reason} Recommendation: <b>Ollama Cloud</b> — the same models, only an API key needed (document contents are transferred to ollama.com)."
+msgid "<b>Ollama lokal nicht empfohlen.</b> {reason} Empfehlung: <b>Ollama Cloud</b> — dieselben Modelle, nur ein API-Key nötig (Dokumentinhalte und weitere Angaben werden dabei an ollama.com übertragen)."
+msgstr "<b>Ollama locally not recommended.</b> {reason} Recommendation: <b>Ollama Cloud</b> — the same models, only an API key needed (document contents and further details are transferred to ollama.com)."
 
 #: src/gui/setup_wizard.py
 msgid "{0}  (empfohlen)"
@@ -9232,8 +9252,8 @@ msgid "Der lokale Server von LM Studio muss beim Sortieren laufen\n(LM Studio st
 msgstr "The local server of LM Studio must be running while sorting\n(start LM Studio, Developer > Start Server). You can change the model\nlater under Tools -> Settings."
 
 #: src/gui/setup_wizard.py
-msgid "Ollama Cloud führt die Ollama-Modelle auf Servern von ollama.com aus -\nideal für PCs ohne Grafikkarte. Dokumentinhalte werden dabei übertragen.\n1. Öffnen Sie den Link unten und melden Sie sich bei ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n3. Fügen Sie ihn unten ein. Standardmodell: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (änderbar unter Extras -> Einstellungen)."
-msgstr "Ollama Cloud runs the Ollama models on servers of ollama.com -\nideal for PCs without a graphics card. Document contents are transferred.\n1. Open the link below and sign in to ollama.com.\n2. Create an API key under 'Keys' and copy it.\n3. Paste it below. Default model: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (can be changed under Tools -> Settings)."
+msgid "Ollama Cloud führt die Ollama-Modelle auf Servern von ollama.com aus -\nideal für PCs ohne Grafikkarte. Dokumentinhalte und weitere Angaben werden\ndabei übertragen; welche, steht in den Einstellungen unter „Datenschutz“.\n1. Öffnen Sie den Link unten und melden Sie sich bei ollama.com an.\n2. Unter 'Keys' einen API-Key erstellen und kopieren.\n3. Fügen Sie ihn unten ein. Standardmodell: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (änderbar unter Extras -> Einstellungen)."
+msgstr "Ollama Cloud runs the Ollama models on servers of ollama.com -\nideal for PCs without a graphics card. Document contents and further details are\ntransferred; the settings list them under “Privacy”.\n1. Open the link below and sign in to ollama.com.\n2. Create an API key under 'Keys' and copy it.\n3. Paste it below. Default model: {OLLAMA_CLOUD_DEFAULT_MODEL}\n   (can be changed under Tools -> Settings)."
 
 #: src/gui/setup_wizard.py
 msgid "1. Öffnen Sie den Link unten (oder gehen Sie zu poe.com).\n2. Melden Sie sich an oder erstellen Sie ein Konto.\n3. Gehen Sie zu poe.com/api_key und kopieren Sie Ihren Key.\n4. Fügen Sie ihn unten ein. Modell wählen Sie später unter\n   Extras -> Einstellungen (z.B. GPT-4o-Mini)."
@@ -11564,8 +11584,8 @@ msgid "Keine Grafikkarte erkannt"
 msgstr "No graphics card detected"
 
 #: src/utils/hardware.py
-msgid "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} läuft auch ohne Grafikkarte auf dem Prozessor - möglich, aber je nach Dokument spürbar langsamer als mit GPU. Alternative: Ollama Cloud (keine Wartezeit, aber Dokumentinhalte werden dabei an ollama.com übertragen)."
-msgstr "{gpu_desc}, but {0} of memory available. {model} also runs without a graphics card on the processor - possible, but noticeably slower than with a GPU, depending on the document. Alternative: Ollama Cloud (no waiting, but document contents are transferred to ollama.com)."
+msgid "{gpu_desc}, aber {0} Arbeitsspeicher vorhanden. {model} läuft auch ohne Grafikkarte auf dem Prozessor - möglich, aber je nach Dokument spürbar langsamer als mit GPU. Alternative: Ollama Cloud (keine Wartezeit, aber Dokumentinhalte und weitere Angaben werden dabei an ollama.com übertragen)."
+msgstr "{gpu_desc}, but {0} of memory available. {model} also runs without a graphics card on the processor - possible, but noticeably slower than with a GPU, depending on the document. Alternative: Ollama Cloud (no waiting, but document contents and further details are transferred to ollama.com)."
 
 #: src/utils/hardware.py
 msgid ", die sich den Arbeitsspeicher teilt. Ein lokales Modell würde auf dem Prozessor laufen - pro Dokument dauert das oft eine Minute oder länger."
