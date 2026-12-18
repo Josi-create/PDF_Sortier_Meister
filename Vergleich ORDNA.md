@@ -4,6 +4,8 @@
 
 Am 17.12.2026 geprüft: ORDNA weiter 0.53.2, ohne Preis und Datum für 1.0.0. Bei PDFSM neu auf `main`: ZIP-Dateien wie einen Ordner öffnen (#629), .eml-Mails im Scan-Ordner als Kachel mit Vorschau (#630), die Einwilligung für Cloud-KI zählt alles auf, was gesendet wird (#623).
 
+Nachtrag 17.12.2026, mittags (ORDNA nicht erneut geprüft): Bei PDFSM neu auf `main`: das Namensmuster entscheidet allein (#638), mehrere XRechnungen auf einmal umbenennen (#624); „Kontoauszüge so benennen“ ist bei einer Neuinstallation jetzt an.
+
 Am 16.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM ist #597 (Kontoauszüge nach Monat und Kontoendung) jetzt auf `main`, dazu „Was ist neu“ nach einem Update (#585) und das Umbenennen mehrerer Dateien per KI ohne Anhalten des Fensters (#579).
 
 Am 15.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM sind seit v0.35.0 fünf Punkte aus diesem Vergleich auf `main` (noch nicht veröffentlicht): #591, #593, #596, #602 (ein Feld für alle) und #601 mit #606 (E-Rechnungen, seit dem 15.12.2026 auch die lesbare Ansicht reiner XRechnung-XML-Dateien); die Tabelle nennt sie mit „auf `main`“. Der Fehler im Zusammenspiel von #602 und #601 (#613) ist auf `main` behoben. Dazu kommen #599 (eine Namensvorlage statt zwei, mit farbigen Bausteinen), #611 (Angaben aus Ordnernamen übernehmen) und #617 (Notiz und Angaben zu XRechnung-XML-Dateien im Suchindex).
@@ -44,8 +46,8 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
 | Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
-| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
-| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (zunächst aus), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
+| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen; das Muster allein entscheidet, auch beim Ablegen (#638) | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
+| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (bei Neuinstallation an, bei bestehender Einrichtung aus, #638), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
 | Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
