@@ -15,6 +15,10 @@ einen Dateimanager.
   steht von selbst ganz vorne. Änderst du ihn, ersetzt der neue den alten Eintrag; selbst
   gemerkte oder umbenannte Favoriten bleiben. Entfernst du ihn, kommt er erst nach der nächsten
   Änderung dieses Ordners wieder.
+- **Ordner suchen:** Ein Klick auf die Lupe rechts in der Pfadzeile oder auf deren freie Fläche
+  öffnet ein Suchfeld. Tippe einen Teil des Ordnernamens; gesucht wird unter dem geöffneten Ordner
+  und den Zielordnern. Ein Klick auf einen Treffer öffnet den Ordner links, `Esc` schließt das
+  Feld.
 - **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
   „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
   Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
@@ -78,8 +82,10 @@ Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
 Der Knopf **„Jetzt scannen“** in der Werkzeugleiste startet dein Scanprogramm. Es wird unter
 **Einstellungen › Allgemein › Scannen** hinterlegt; der Knopf „Vorschläge“ zeigt die
 Scanprogramme, die auf dem Rechner gefunden wurden. Im Feld „Neue Scans landen in:“ steht der
-Ordner, in den das Scanprogramm speichert. Erscheint danach der neue Scan, wird er gleich
-ausgewählt und angezeigt.
+Ordner, in den das Scanprogramm speichert. Ist er leer, fragt PDFSM beim ersten „Jetzt scannen“
+danach. Ist links ein anderer Ordner geöffnet, fragt PDFSM, ob es in den Scan-Ordner wechseln soll;
+mit „Künftig immer automatisch wechseln“ entfällt die Frage. Erscheint dort der neue Scan, wird er
+gleich ausgewählt und angezeigt.
 
 Gescannt wird im Scanprogramm selbst. Jedes Programm, das PDFs in einen Ordner speichert, geht.
 

@@ -14,6 +14,10 @@ like a file manager.
   right". The folder from "New scans are saved in:" (see "Scan now") is at the very front by
   itself. If you change it, the new one replaces the old entry; favorites you added or renamed
   yourself stay. If you remove it, it only comes back the next time this folder changes.
+- **Search folders:** Click the magnifying glass at the right of the path line, or an empty part of
+  the line, to open a search field. Type part of a folder name; PDFSM searches below the open
+  folder and the target folders. Clicking a result opens the folder on the left, `Esc` closes the
+  field.
 - **Subfolders** are listed as rows above the tiles; a double-click opens them. The row
   ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
   goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
@@ -76,7 +80,9 @@ shows sender, subject, date and the beginning of the text.
 The **"Scan now"** button in the toolbar starts your scanning program. You set it under
 **Settings › General › Scanning**; the "Suggestions" button lists the scanning programs found on
 the computer. The field "New scans are saved in:" holds the folder your scanning program saves
-to. When the new scan appears, it is selected and shown right away.
+to. If it is empty, PDFSM asks for it the first time you use "Scan now". If another folder is open
+on the left, PDFSM asks whether to switch to the scan folder; "Always switch automatically from now
+on" turns this question off. When the new scan appears there, it is selected and shown right away.
 
 Scanning itself happens in the scanning program. Any program that saves PDFs into a folder
 works.

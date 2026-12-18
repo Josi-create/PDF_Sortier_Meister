@@ -25,6 +25,7 @@ der Korrespondent ist immer die andere Seite (Firma, Behörde, Person).
 
 - **Namensvarianten:** weitere Schreibweisen deines Namens, mit Komma getrennt, z. B.
   „M. Mustermann, Mustermann“.
+- **Adresse:** Dieses Feld wird gespeichert, aber derzeit nicht ausgewertet.
 - **Initialen:** zwei bis drei Großbuchstaben für den Platzhalter `{initialen}` in Dateinamen.
   Bleibt das Feld leer, leitet PDFSM sie aus dem Namen ab.
 

@@ -23,6 +23,7 @@ E-mail addresses. This keeps PDFSM from taking you for the correspondent of a le
 correspondent is always the other party (company, authority, person).
 
 - **Name variants:** other spellings of your name, separated by commas, e.g. "J. Doe, Doe".
+- **Address:** this field is saved but currently not used.
 - **Initials:** two or three capital letters for the placeholder `{initialen}` in file names.
   If the field is empty, PDFSM derives them from the name.
 
