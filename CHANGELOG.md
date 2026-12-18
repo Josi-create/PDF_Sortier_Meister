@@ -8,6 +8,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Pfad eintippen und Ordner öffnen:** Im Ordner-Eingabefeld über den Kacheln führt jetzt auch
+  ein getippter Pfad zum Ziel, wie in der Adresszeile des Explorers (#650): `F:\` oder `F:`,
+  `F:\Scans\2026`, ein Netzpfad wie `\\NAS\Dokumente`, auf dem Mac `/Volumes/…` oder
+  `~/Dokumente`. In der Liste steht zuerst „Ordner öffnen: …“, Enter öffnet ihn; darunter stehen
+  die Unterordner zum Weitergehen. Gibt es den Pfad nicht, erscheint „Pfad nicht gefunden“ und die
+  Ansicht bleibt, wie sie ist. Die Suche nach Ordnernamen funktioniert wie bisher.
 - **Ordner über den Ordnerdialog wählen:** Im Ordner-Eingabefeld über den Kacheln (Klick auf
   die Pfadzeile oder die Lupe) steht ganz rechts ein Ordner-Symbol (#635). Ein Klick öffnet die
   gewohnte Ordnerauswahl von Windows bzw. macOS, beginnend im gerade angezeigten Ordner; dort

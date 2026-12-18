@@ -5813,6 +5813,10 @@ msgid "… Ordner werden noch eingelesen ({gelesen} bisher)"
 msgstr "… folders are still being read ({gelesen} so far)"
 
 #: src/gui/ordner_suchfeld.py
+msgid "Ordner öffnen: {name}"
+msgstr "Open folder: {name}"
+
+#: src/gui/ordner_suchfeld.py
 msgid "Im Ordnerbaum zeigen: {pfad}"
 msgstr "Show in folder tree: {pfad}"
 
@@ -5827,6 +5831,10 @@ msgstr "Adds this folder to the target folders: {pfad}"
 #: src/gui/ordner_suchfeld.py
 msgid "Hineinspringen: {pfad}"
 msgstr "Jump into: {pfad}"
+
+#: src/gui/ordner_suchfeld.py
+msgid "Pfad nicht gefunden"
+msgstr "Path not found"
 
 #: src/gui/ordner_suchfeld.py
 msgid "Ordner auswählen"

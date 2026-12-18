@@ -17,6 +17,10 @@ zeigt den Ordner und seine Unterordner, ein Unterordner springt hinein, die
 erste Zeile zeigt den Ordner im Baum oder bietet ihn als neuen Zielordner an
 (``hinzufuegen_gewuenscht(Path)``).
 
+Mit ``pfad_oeffnen=True`` (Pfadzeile der PDF-Ansicht, Issue #650) gilt dieselbe
+Pfadeingabe, aber die erste Zeile heisst „Ordner öffnen: …“ und meldet jeden
+vorhandenen Ordner wie einen Treffer, auch ausserhalb der Wurzeln.
+
 Mit ``ordnerdialog_start`` (Pfadzeile der PDF-Ansicht, Issue #635) steht
 rechts im Feld ein Ordner-Symbol: Es oeffnet den Ordnerdialog des Systems
 und meldet den gewaehlten Ordner wie einen Treffer. Startordner ist, was
@@ -50,7 +54,7 @@ from src.utils import netzpfad
 _ROLLE_PFAD = Qt.ItemDataRole.UserRole
 _ROLLE_AKTION = Qt.ItemDataRole.UserRole + 1
 # Zeilen der Pfadeingabe (#258); Treffer der Namenssuche haben keine Aktion
-_ZEIGEN, _HINZUFUEGEN, _HINEIN = "zeigen", "hinzufuegen", "hinein"
+_ZEIGEN, _HINZUFUEGEN, _HINEIN, _OEFFNEN = "zeigen", "hinzufuegen", "hinein", "oeffnen"
 
 
 class OrdnerSuchfeld(QWidget):
@@ -75,11 +79,13 @@ class OrdnerSuchfeld(QWidget):
         parent=None,
         pfad_eingabe: bool = False,
         ordnerdialog_start: Optional[Callable[[], str]] = None,
+        pfad_oeffnen: bool = False,
     ):
         super().__init__(parent)
         self._wurzeln = wurzeln
         self._schwebend = schwebend
-        self._pfad_eingabe = pfad_eingabe
+        self._pfad_eingabe = pfad_eingabe or pfad_oeffnen
+        self._pfad_oeffnen = pfad_oeffnen
         self._treffer: list[Treffer] = []
         self._pfad_zeilen: list[tuple[str, Path]] = []  # (Aktion, Ordner) bei Pfadeingabe
         self.vollstaendig = True  # False: Index liest noch ein, Liste kann wachsen
@@ -267,7 +273,13 @@ class OrdnerSuchfeld(QWidget):
         if eingabe.ordner is not None:
             # nur der Name: der Pfad steht schon im Feld, die Zeile bleibt ohne Rollbalken lesbar
             name = anzeigename(eingabe.ordner)
-            if self._unter_wurzel(eingabe.ordner):
+            if self._pfad_oeffnen:
+                # normpath: "F:\Scans\.." oeffnet F:\ (sonst stimmen Pfadzeile und ".." nicht)
+                ordner = Path(os.path.normpath(eingabe.ordner))
+                zeilen.append((
+                    _OEFFNEN, ordner, tr("Ordner öffnen: {name}").format(name=anzeigename(ordner)), str(ordner),
+                ))
+            elif self._unter_wurzel(eingabe.ordner):
                 zeilen.append((
                     _ZEIGEN, eingabe.ordner, f"📁 {name}",
                     tr("Im Ordnerbaum zeigen: {pfad}").format(pfad=eingabe.ordner),
@@ -281,7 +293,7 @@ class OrdnerSuchfeld(QWidget):
         for kind in eingabe.kinder:
             zeilen.append((_HINEIN, kind, f"    ↳ {kind.name}", tr("Hineinspringen: {pfad}").format(pfad=kind)))
         if not zeilen:
-            self._zeige_hinweis(tr("Ordner nicht gefunden"))
+            self._zeige_hinweis(tr("Pfad nicht gefunden") if self._pfad_oeffnen else tr("Ordner nicht gefunden"))
             return
         self.liste.clear()
         for aktion, pfad, text, tooltip in zeilen:
