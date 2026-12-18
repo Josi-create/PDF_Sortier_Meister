@@ -1,6 +1,8 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 17. Dezember 2026 (PDFSM v0.35.0 und `main` 79dbac0; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 18. Dezember 2026 (PDFSM v0.35.0 und `main` 33b722a; ORDNA 0.53.4 vom 17.12.2026)**
+
+Am 18.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt jetzt **0.53.4 vom 17.12.2026** (0.53.3 ist nicht erschienen). Nur Fehlerbehebungen: Die Abschlusszeile eines Laufs nennt den Grund, wenn Dateien nicht fertig wurden, und zählt alle Dateien mit; ein gescheiterter Download des Erkennungsmodells wird begründet; Mails, deren Anhänge sich nicht umwandeln lassen, bleiben im Postfach; Umlaute in Meldungen der Texterkennung stimmen. Weiter kein Preis und kein Datum für 1.0.0. An den Tabellen ändert das nichts; die Spalte „ORDNA 0.53.2“ bleibt, weil das die ausprobierte Fassung ist. Bei PDFSM seit gestern Mittag nichts Neues auf `main`.
 
 Am 17.12.2026 geprüft: ORDNA weiter 0.53.2, ohne Preis und Datum für 1.0.0. Bei PDFSM neu auf `main`: ZIP-Dateien wie einen Ordner öffnen (#629), .eml-Mails im Scan-Ordner als Kachel mit Vorschau (#630), die Einwilligung für Cloud-KI zählt alles auf, was gesendet wird (#623).
 
@@ -34,7 +36,7 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.2 (05.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.4 (17.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
@@ -94,6 +96,6 @@ Bewusst **nicht** übernommen:
 ## 5. Beobachten
 
 ORDNA erscheint in kurzen Abständen (0.41 bis 0.53 in neun Wochen, seit 0.53.0 vom 04.11. nur noch
-Fehlerbehebungen). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
+Fehlerbehebungen, zuletzt 0.53.4 vom 17.12.2026). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
 Übergang zu 1.0.0, weil ORDNA dann kostenpflichtig wird; dann steht „kostenlos und quelloffen“ als
 Unterschied für PDFSM.
