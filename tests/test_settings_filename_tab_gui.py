@@ -378,7 +378,9 @@ def test_baustein_mit_der_maus_ziehen_sortiert_um(qtbot, monkeypatch, tmp_path):
     ziel = betreff.mapFrom(zeile, datum.geometry().center())
     QTest.mousePress(betreff, Qt.MouseButton.LeftButton, pos=start)
     QTest.mouseMove(betreff, start + QPoint(-30, 0))
+    ursprung = betreff.pos()
     QTest.mouseMove(betreff, ziel)
+    assert betreff.pos() == ursprung
     QTest.mouseRelease(betreff, Qt.MouseButton.LeftButton, pos=ziel)
     # die Bausteine tauschen die Plaetze, die Trennzeichen bleiben stehen
     assert dlg.pattern_input.text() == "{betreff}_{datum}-{kontakt}"

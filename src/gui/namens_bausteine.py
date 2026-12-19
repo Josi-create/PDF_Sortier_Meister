@@ -165,13 +165,20 @@ class _Ziehbar:
             self._kopie.setPixmap(self.grab())
             self._kopie.resize(self.size())
             self._kopie.show()
+            if isinstance(self, QFrame):
+                from PyQt6.QtWidgets import QGraphicsOpacityEffect
+                effekt = QGraphicsOpacityEffect(self)
+                effekt.setOpacity(0)
+                self.setGraphicsEffect(effekt)
         self._kopie.move(self.mapTo(self.window(), punkt - self._druck))
-        self._zeile.markieren(self._zeile.mapFromGlobal(self.mapToGlobal(punkt)))
+        self._zeile.markieren(self._zeile.mapFromGlobal(self.mapToGlobal(punkt)), self)
 
     def mouseReleaseEvent(self, event):
         self._druck = None
         if self._kopie is None:
             return super().mouseReleaseEvent(event)
+        if isinstance(self, QFrame):
+            self.setGraphicsEffect(None)
         self._kopie.hide()
         self._kopie.deleteLater()
         self._kopie = None
@@ -353,15 +360,21 @@ class BausteinZeile(QWidget):
         self._marke.hide()
         self._layout.setGeometry(self.rect())
 
-    def markieren(self, punkt):
+    def markieren(self, punkt, quelle):
         self.markierung_entfernen()
         if not self.rect().contains(punkt):
             return
         index, x, y, h = self._position(punkt)
         # Nur die betroffene Zeile auseinanderrücken, ohne einen Umbruch auszulösen.
         rechts = [chip for chip in self._chips[index:] if chip.y() == y]
+        # Den Ursprung der Mausereignisse nie mitverschieben. Der gezogene
+        # Chip ist währenddessen unsichtbar und schafft Platz für die Lücke.
+        ende = self.width()
+        if quelle in rechts:
+            ende = quelle.geometry().right() + 1
+            rechts = rechts[:rechts.index(quelle)]
         if rechts:
-            abstand = min(12, max(0, self.width() - rechts[-1].geometry().right() - 1))
+            abstand = min(12, max(0, ende - rechts[-1].geometry().right() - 1))
             self._layout.luecke = rechts, abstand
             self._layout.setGeometry(self.rect())
             x += abstand // 2
