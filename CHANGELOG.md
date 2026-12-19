@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-19
+
 ### Neu
 - **PDF-Anhänge aus einer Mail ablegen:** Hat eine `.eml`-Mail im Scan-Ordner PDF-Anhänge, legt
   der Rechtsklick „PDF-Anhänge in den Scan-Ordner legen“ sie unverändert neben die Mail (#642).
