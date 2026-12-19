@@ -1215,6 +1215,14 @@ msgid ", durchsuchbar)"
 msgstr ", searchable)"
 
 #: src/gui/bild_aktionen.py
+msgid "Metadaten werden ermittelt…"
+msgstr "Retrieving metadata…"
+
+#: src/gui/bild_aktionen.py
+msgid "Vorschau nicht verfügbar. Originale wurden behalten."
+msgstr "Preview unavailable. Originals have been kept."
+
+#: src/gui/bild_aktionen.py
 msgid "Das PDF '{name}' wurde erstellt.\n\nOriginal in den Papierkorb verschieben?\n{0}"
 msgstr "The PDF '{name}' was created.\n\nMove the original to the Recycle Bin?\n{0}"
 
@@ -5659,10 +5667,6 @@ msgstr "Merge into one PDF ({anzahl} images)"
 #: src/gui/office_thumbnail.py
 msgid "Ein PDF aus den markierten Bildern, in der Reihenfolge der Ansicht"
 msgstr "One PDF from the marked images, in the order of the view"
-
-#: src/gui/office_thumbnail.py
-msgid "Fotos entzerren ({anzahl} Bilder)"
-msgstr "Correct perspective of photos ({anzahl} images)"
 
 #: src/gui/office_thumbnail.py
 msgid "Einzeln in PDFs umwandeln und automatisch entzerren"

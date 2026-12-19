@@ -3308,6 +3308,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._office_worker.requestInterruption()
         if self._erkennung_worker is not None:
             self._erkennung_worker.requestInterruption()
+        if self._bild_vorschau_timer is not None:
+            self._bild_vorschau_timer.stop()
         if self._bild_worker is not None:
             self._bild_worker.requestInterruption()
         self._office_preview_pfad = None  # laufende Vorschau-Umwandlung nicht mehr nachziehen

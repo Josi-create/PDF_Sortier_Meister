@@ -14,7 +14,7 @@ from PIL import Image
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
 from src.gui import original_wegraeumen as ow
-from tests.test_office_gui import _prime_cache_on_load, fresh_singletons, main_window  # noqa: F401 - Fixtures
+from tests.test_office_gui import _prime_cache_on_load, fresh_singletons, main_window as office_window  # noqa: F401
 
 
 def _bild(pfad: Path, groesse=(200, 100), farbe="red") -> Path:
@@ -39,6 +39,31 @@ def cursor_aufraeumen():
     from PyQt6.QtWidgets import QApplication
     while QApplication.overrideCursor() is not None:
         QApplication.restoreOverrideCursor()
+
+
+@pytest.fixture
+def main_window(office_window, monkeypatch):  # noqa: F811
+    # Die Office-Fixture deaktiviert beide Lader. Für Bildtests echte PDFs
+    # ohne Hintergrundthreads in die Qt-Vorschau und die Kachel laden.
+    from src.gui.pdf_thumbnail import PDFThumbnailWidget
+    from src.core.pdf_analyzer import get_thumbnail
+    preview = office_window.detail_panel.preview
+
+    def laden(pfad):
+        if Path(pfad).is_file():
+            preview.load_bytes(pfad, Path(pfad).read_bytes())
+
+    def kachel(widget):
+        try:
+            pixmap = get_thumbnail(widget.pdf_path, 120, 160)
+        except Exception:
+            return  # Test mit absichtlich defektem Ergebnis
+        if pixmap is not None:
+            widget._on_thumbnail_loaded(pixmap)
+
+    monkeypatch.setattr(preview, "load_pdf", laden)
+    monkeypatch.setattr(PDFThumbnailWidget, "load_thumbnail", kachel)
+    return office_window
 
 
 @pytest.fixture
@@ -67,7 +92,7 @@ def _statusmeldungen(mw) -> list:
 
 def _umwandeln_und_warten(qtbot, mw, pfad):
     mw.on_office_convert(pfad, False)
-    qtbot.waitUntil(lambda: mw._bild_worker is None, timeout=10000)
+    qtbot.waitUntil(lambda: mw._bild_worker is None and mw._bild_vorschau_timer is None, timeout=10000)
 
 
 # --- Kacheln und Menue -----------------------------------------------------------------
@@ -274,7 +299,7 @@ def test_zusammenfuegen_mehrerer_bilder(qtbot, main_window, scan, monkeypatch): 
     reihenfolge = [w.pdf_path for w in main_window.pdf_widgets]
     assert reihenfolge.index(vorn) < reihenfolge.index(hinten)
     main_window.on_bilder_zusammenfuegen(vorn)
-    qtbot.waitUntil(lambda: main_window._bild_worker is None, timeout=10000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None, timeout=10000)
 
     pdf = scan / "a_vorn.pdf"
     with pymupdf.open(pdf) as doc:
@@ -575,3 +600,37 @@ def fresh_config_dialog(qtbot, fresh_singletons, monkeypatch):  # noqa: F811
     d = SettingsDialog()
     qtbot.addWidget(d)
     return d
+
+def test_vorschau_vor_wegraeumen(qtbot, main_window, scan, monkeypatch):
+    bild = _bild(scan / "foto.jpg")
+    pdf = bild.with_suffix(".pdf")
+    main_window._navigate_to_folder(scan)
+    bereit = []
+
+    def frage(mw, text):
+        v = mw.detail_panel.preview
+        k = mw._pdf_widget_for(pdf)
+        bereit.append(v.current_path == pdf and v.is_showing_document() and k.selected
+                      and not k.thumbnail_label.pixmap().isNull())
+        return False, False
+
+    monkeypatch.setattr(ow, "_frage", frage)
+    _umwandeln_und_warten(qtbot, main_window, bild)
+    assert bereit == [True]
+    assert bild.exists() and pdf.exists()
+
+def test_bild_aus_zip_neben_archiv(qtbot, main_window, scan, monkeypatch, tmp_path):
+    import zipfile
+    from src.core import zip_ansicht
+    monkeypatch.setattr(zip_ansicht, "wurzel", lambda: tmp_path / "zip-test")
+    archiv = scan / "bilder.zip"
+    with zipfile.ZipFile(archiv, "w") as z:
+        z.write(_bild(tmp_path / "foto.jpg"), "seiten/foto.jpg")
+    vorher = archiv.read_bytes()
+    bild = zip_ansicht.ansicht_oeffnen(archiv).ordner / "seiten" / "foto.jpg"
+    main_window._navigate_to_folder(bild.parent)
+    gestellt = _fragen(monkeypatch)
+    _umwandeln_und_warten(qtbot, main_window, bild)
+    assert main_window.selected_pdf == scan / "foto.pdf"
+    assert (scan / "foto.pdf").is_file() and bild.exists()
+    assert archiv.read_bytes() == vorher and not gestellt

@@ -319,8 +319,6 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
                 zusammen = menu.addAction(tr("Zu einem PDF zusammenfügen ({anzahl} Bilder)").format(anzahl=len(bilder)))
                 zusammen.setToolTip(tr("Ein PDF aus den markierten Bildern, in der Reihenfolge der Ansicht"))
                 zusammen.triggered.connect(lambda: self.bilder_zusammenfuegen_requested.emit(self.pdf_path))
-                # Entzerren (Issue #205): Untermenue, damit das Menue schlank bleibt
-                sub = menu.addMenu(tr("Fotos entzerren ({anzahl} Bilder)").format(anzahl=len(bilder)))
                 for text, art, modus, tipp in (
                     (tr("Einzeln in PDFs umwandeln und automatisch entzerren"), "einzeln", "auto",
                      tr("Je Foto ein PDF; das Blatt wird erkannt und gerade gezogen. "
@@ -332,7 +330,7 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
                     (tr("Zu einem PDF zusammenfügen und von Hand entzerren"), "zusammen", "hand",
                      tr("Ein PDF aus allen markierten Fotos; die Ecken legen Sie selbst fest.")),
                 ):
-                    aktion = sub.addAction(text)
+                    aktion = menu.addAction(text)
                     aktion.setToolTip(tipp)
                     aktion.triggered.connect(
                         lambda _c=False, a=art, m=modus: self.bild_entzerren_requested.emit(self.pdf_path, a, m))
