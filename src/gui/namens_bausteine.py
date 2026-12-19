@@ -16,7 +16,7 @@ import re
 
 from PyQt6.QtCore import QPoint, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QSizePolicy, QToolButton, QWidget,
+    QApplication, QPushButton, QFrame, QHBoxLayout, QLabel, QSizePolicy, QToolButton, QWidget,
 )
 
 from src.core.filename_placeholders import (
@@ -136,7 +136,59 @@ def verschoben(teile, von: int, nach: int) -> list[tuple[str, str]]:
     return teile
 
 
-class _Chip(QFrame):
+class _Ziehbar:
+    """Lokaler Drag mit sichtbarer Kopie. Kein verschachtelter Qt-Eventloop."""
+
+    _druck = None
+    _kopie = None
+    ziehbar = True
+
+    def mousePressEvent(self, event):
+        if self.ziehbar and event.button() == Qt.MouseButton.LeftButton:
+            self._druck = event.position().toPoint()
+            if isinstance(self, QFrame):
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        punkt = event.position().toPoint()
+        if self._druck is None or not event.buttons() & Qt.MouseButton.LeftButton:
+            return super().mouseMoveEvent(event)
+        if self._kopie is None:
+            if (punkt - self._druck).manhattanLength() < QApplication.startDragDistance():
+                return
+            if isinstance(self, QPushButton):
+                self.setDown(False)
+            self._kopie = QLabel(self.window())
+            self._kopie.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            self._kopie.setPixmap(self.grab())
+            self._kopie.resize(self.size())
+            self._kopie.show()
+            if isinstance(self, QFrame):
+                from PyQt6.QtWidgets import QGraphicsOpacityEffect
+                effekt = QGraphicsOpacityEffect(self)
+                effekt.setOpacity(0)
+                self.setGraphicsEffect(effekt)
+        self._kopie.move(self.mapTo(self.window(), punkt - self._druck))
+        self._zeile.markieren(self._zeile.mapFromGlobal(self.mapToGlobal(punkt)), self)
+
+    def mouseReleaseEvent(self, event):
+        self._druck = None
+        if self._kopie is None:
+            return super().mouseReleaseEvent(event)
+        if isinstance(self, QFrame):
+            self.setGraphicsEffect(None)
+        self._kopie.hide()
+        self._kopie.deleteLater()
+        self._kopie = None
+        punkt = self._zeile.mapFromGlobal(event.globalPosition().toPoint())
+        self._zeile.markierung_entfernen()
+        if self._zeile.rect().contains(punkt):
+            self._zeile.einfuegen(self, self._zeile._position(punkt)[0])
+
+
+class _Chip(_Ziehbar, QFrame):
     """Ein Baustein in der Zeile: Name und ×; Bausteine und Woerter lassen sich ziehen."""
 
     def __init__(self, zeile: "BausteinZeile", index: int, art: str, wert: str):
@@ -146,7 +198,6 @@ class _Chip(QFrame):
         self.art = art
         self.wert = wert
         self._druck: QPoint | None = None
-        self._zieht = False
         self.setObjectName("baustein")
 
         layout = QHBoxLayout(self)
@@ -189,36 +240,25 @@ class _Chip(QFrame):
     def ziehbar(self) -> bool:
         return self.art != TRENNER
 
-    # -- Ziehen mit der Maus (ohne QDrag: bleibt im Fenster und ist pruefbar) -- #
+class BausteinKnopf(_Ziehbar, QPushButton):
+    """Klick setzt am Cursor ein, Ziehen direkt in die Bausteinzeile."""
 
-    def mousePressEvent(self, event):  # noqa: N802 (Qt-API)
-        if self.ziehbar and event.button() == Qt.MouseButton.LeftButton:
-            self._druck = event.position().toPoint()
-            self._zieht = False
-            event.accept()
-            return
-        super().mousePressEvent(event)
+    def __init__(self, text, zeile):
+        super().__init__(text)
+        self._zeile = zeile
 
-    def mouseMoveEvent(self, event):  # noqa: N802 (Qt-API)
-        if self._druck is None:
-            super().mouseMoveEvent(event)
-            return
-        punkt = event.position().toPoint()
-        if not self._zieht:
-            if (punkt - self._druck).manhattanLength() < QApplication.startDragDistance():
-                return
-            self._zieht = True
-            self.setCursor(Qt.CursorShape.ClosedHandCursor)
-        self._zeile.ziel_zeigen(self, self.mapTo(self._zeile, punkt))
 
-    def mouseReleaseEvent(self, event):  # noqa: N802 (Qt-API)
-        if self._druck is None:
-            super().mouseReleaseEvent(event)
-            return
-        zog, self._druck, self._zieht = self._zieht, None, False
-        self.setCursor(Qt.CursorShape.OpenHandCursor)
-        if zog:
-            self._zeile.ablegen(self, self.mapTo(self._zeile, event.position().toPoint()))
+class _BausteinLayout(UmbruchLayout):
+    """Die Einfügelücke auch bei einem erneuten Layout während des Ziehens behalten."""
+
+    luecke = None
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        if self.luecke:
+            chips, abstand = self.luecke
+            for chip in chips:
+                chip.move(chip.x() + abstand, chip.y())
 
 
 class BausteinZeile(QWidget):
@@ -230,8 +270,11 @@ class BausteinZeile(QWidget):
         super().__init__(parent)
         self._teile: list[tuple[str, str]] = []
         self._chips: list[_Chip] = []
-        self._ziel: _Chip | None = None
-        self._layout = UmbruchLayout(self, abstand=3)
+        self._marke = QFrame(self)
+        self._marke.setStyleSheet("background: palette(highlight);")
+        self._marke.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._marke.hide()
+        self._layout = _BausteinLayout(self, abstand=3)
         # volle Breite der Formularzeile; die Hoehe folgt dem Umbruch
         politik = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         politik.setHeightForWidth(True)
@@ -260,7 +303,7 @@ class BausteinZeile(QWidget):
         self._aufbauen()
 
     def _aufbauen(self) -> None:
-        self._ziel = None
+        self.markierung_entfernen()
         for chip in self._chips:
             self._layout.removeWidget(chip)
             chip.hide()
@@ -302,31 +345,53 @@ class BausteinZeile(QWidget):
     def verschieben(self, von: int, nach: int) -> None:
         self._setzen(verschoben(self._teile, von, nach))
 
-    def _chip_bei(self, punkt: QPoint, ausser: _Chip) -> _Chip | None:
-        for chip in self._chips:
-            if chip is not ausser and chip.ziehbar and chip.geometry().contains(punkt):
-                return chip
-        return None
+    def _position(self, punkt):
+        for i, chip in enumerate(self._chips):
+            r = chip.geometry()
+            if punkt.y() < r.top() or (punkt.y() <= r.bottom() and punkt.x() <= r.center().x()):
+                return i, r.left(), r.top(), r.height()
+        if not self._chips:
+            return 0, 0, 0, self.height()
+        r = self._chips[-1].geometry()
+        return len(self._chips), r.right() + 2, r.top(), r.height()
 
-    def ziel_zeigen(self, gezogen: _Chip, punkt: QPoint) -> None:
-        """Waehrend des Ziehens den Baustein unter der Maus hervorheben."""
-        ziel = self._chip_bei(punkt, gezogen)
-        if ziel is self._ziel:
+    def markierung_entfernen(self):
+        self._layout.luecke = None
+        self._marke.hide()
+        self._layout.setGeometry(self.rect())
+
+    def markieren(self, punkt, quelle):
+        self.markierung_entfernen()
+        if not self.rect().contains(punkt):
             return
-        if self._ziel is not None:
-            self._ziel.setGraphicsEffect(None)
-        self._ziel = ziel
-        if ziel is not None:
-            from PyQt6.QtWidgets import QGraphicsOpacityEffect
-            effekt = QGraphicsOpacityEffect(ziel)
-            effekt.setOpacity(0.45)
-            ziel.setGraphicsEffect(effekt)
+        index, x, y, h = self._position(punkt)
+        # Nur die betroffene Zeile auseinanderrücken, ohne einen Umbruch auszulösen.
+        rechts = [chip for chip in self._chips[index:] if chip.y() == y]
+        # Den Ursprung der Mausereignisse nie mitverschieben. Der gezogene
+        # Chip ist währenddessen unsichtbar und schafft Platz für die Lücke.
+        ende = self.width()
+        if quelle in rechts:
+            ende = quelle.geometry().right() + 1
+            rechts = rechts[:rechts.index(quelle)]
+        if rechts:
+            abstand = min(12, max(0, ende - rechts[-1].geometry().right() - 1))
+            self._layout.luecke = rechts, abstand
+            self._layout.setGeometry(self.rect())
+            x += abstand // 2
+        self._marke.setGeometry(max(0, min(self.width() - 3, x - 2)), y, 3, h)
+        self._marke.raise_()
+        self._marke.show()
 
-    def ablegen(self, gezogen: _Chip, punkt: QPoint) -> None:
-        """Maus losgelassen: der gezogene Baustein nimmt den Platz dessen unter der Maus ein."""
-        ziel = self._chip_bei(punkt, gezogen)
-        if self._ziel is not None:
-            self._ziel.setGraphicsEffect(None)
-            self._ziel = None
-        if ziel is not None:
-            self.verschieben(gezogen.index, ziel.index)
+    def einfuegen(self, quelle, index):
+        teile = self.teile()
+        if isinstance(quelle, _Chip):
+            plaetze = [i for i, (art, _) in enumerate(teile) if art != TRENNER]
+            ziel = sum(i < index for i in plaetze if i != quelle.index)
+            self.verschieben(quelle.index, plaetze[ziel])
+            return
+        neu = [(KEY, quelle.property("baustein"))]
+        if index and teile[index - 1][0] != TRENNER:
+            neu.insert(0, (TRENNER, "_"))
+        if index < len(teile) and teile[index][0] != TRENNER:
+            neu.append((TRENNER, "_"))
+        self._setzen(teile[:index] + neu + teile[index:])

@@ -276,7 +276,10 @@ def bilder_in_pdf(quellen: list[Path | str], ziel: Path | str | None = None, ocr
             raise BildFehler(tr("Datei nicht gefunden: {q}").format(q=q))
         if not ist_bild_datei(q):
             raise BildFehler(tr("Dateityp {0} wird nicht unterstützt.").format(q.suffix.lower() or '(keiner)'))
-    ziel = _freier_pfad(Path(ziel) if ziel else quellen[0].with_suffix(".pdf"))
+    if not ziel:
+        from src.core.zip_ansicht import echter_ordner
+        ziel = echter_ordner(quellen[0].parent) / quellen[0].with_suffix(".pdf").name
+    ziel = _freier_pfad(Path(ziel))
     teil = ziel.with_name(ziel.name + ".part")  # endet nicht auf .pdf: erscheint nie in der Ansicht
     doc = pymupdf.open()
     try:

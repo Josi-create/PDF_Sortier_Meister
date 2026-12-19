@@ -15,6 +15,7 @@ from tests.test_bild_gui import (  # noqa: F401 - Fixtures
     cursor_aufraeumen,
     fresh_singletons,
     main_window,
+    office_window,
     scan,
 )
 
@@ -50,7 +51,7 @@ def test_mehrere_bilder_werden_je_ein_pdf(qtbot, main_window, scan, monkeypatch)
     aktion = next(a for a in _kachel(main_window, bilder[1])._build_context_menu().actions()
                   if a.text().startswith("Einzeln in PDFs umwandeln"))
     aktion.trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None, timeout=15000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None, timeout=15000)
 
     for bild in bilder:
         pdf = bild.with_suffix(".pdf")
@@ -62,6 +63,9 @@ def test_mehrere_bilder_werden_je_ein_pdf(qtbot, main_window, scan, monkeypatch)
     assert len([e for e in main_window._undo_stack if e["type"] == "wegraeumen"]) == 1
 
     main_window.undo_last_action()  # ein Strg+Z holt alle Originale zurueck
+    assert all(b.exists() for b in bilder)
+    main_window.undo_last_action()
+    qtbot.waitUntil(lambda: all(not b.with_suffix(".pdf").exists() for b in bilder))
     assert all(b.exists() for b in bilder)
 
 
@@ -76,7 +80,7 @@ def test_ein_fehler_haelt_die_anderen_nicht_auf(qtbot, main_window, scan, monkey
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: warnungen.append(a[2]))
 
     main_window.on_mehrere_umwandeln([gut, kaputt], False)
-    qtbot.waitUntil(lambda: main_window._bild_worker is None, timeout=15000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None, timeout=15000)
 
     assert (scan / "a.pdf").exists() and not gut.exists()
     assert kaputt.exists() and not (scan / "b.pdf").exists()  # das kaputte bleibt liegen

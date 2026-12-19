@@ -166,15 +166,14 @@ class SettingsDialog(QDialog):
 
         Args:
             example_values_provider: optionaler Callable, der Platzhalter-Werte
-                der gerade ausgewaehlten PDF liefert (fuer die Muster-Vorschau
-                "Mit aktueller PDF"); None = Button ausgeblendet.
+                der gerade ausgewaehlten PDF fuer die Vorschau liefert.
+                None bedeutet keine Auswahl.
         """
         super().__init__(parent)
         self.config = get_config()
-        self._example_values_provider = example_values_provider
+
         self._ki_preview_name = ""
-        # Werte der aktuellen PDF fuer die Vorschau, solange "Mit aktueller PDF" gedrueckt ist (#638)
-        self._pdf_vorschau_werte: dict | None = None
+        self._pdf_vorschau_werte = example_values_provider() if example_values_provider else None
         self._setup_ui()
         self._load_settings()
         # Erst nach dem Laden: gespeicherte Modellnamen machen die Auswahlfelder breiter
@@ -679,7 +678,7 @@ class SettingsDialog(QDialog):
         """
         from PyQt6.QtWidgets import QComboBox, QGridLayout, QSizePolicy
         from src.core.filename_placeholders import ALL_PLACEHOLDERS, placeholder_name
-        from src.gui.namens_bausteine import BausteinZeile, baustein_stil, baustein_tooltip
+        from src.gui.namens_bausteine import BausteinKnopf, BausteinZeile, baustein_stil, baustein_tooltip
 
         tab = QWidget()
         layout = QVBoxLayout(tab)
@@ -731,7 +730,10 @@ class SettingsDialog(QDialog):
             "Klick auf einen Platzhalter unten fügt ihn an der Cursorposition ein.")
         )
         self.pattern_input.textChanged.connect(self._on_pattern_text_changed)
-        form.addRow(tr("Muster:"), self.pattern_input)
+        self.pattern_advanced = QCheckBox(tr("Erweitert"))
+        self.pattern_advanced.toggled.connect(self.pattern_input.setVisible)
+        self.pattern_input.hide()
+        form.addRow(self.pattern_advanced, self.pattern_input)
 
         # Platzhalter-Chips: Klick fuegt an der Cursorposition ein
         chips_widget = QWidget()
@@ -744,7 +746,7 @@ class SettingsDialog(QDialog):
         for i, ph in enumerate(ALL_PLACEHOLDERS):
             # Klartext-Name in der Farbe des Bausteins (Issue #599); der Schluessel
             # steht im Tooltip und als Eigenschaft "baustein" am Knopf
-            btn = QPushButton(placeholder_name(ph.key))
+            btn = BausteinKnopf(placeholder_name(ph.key), self.pattern_bausteine)
             btn.setProperty("baustein", ph.key)
             btn.setToolTip(baustein_tooltip(ph.key))
             stil(btn, baustein_stil(ph.key, knopf=True))
@@ -814,17 +816,11 @@ class SettingsDialog(QDialog):
             "border: 1px solid $gruen_rand; border-radius: 3px; color: $gruen_text;"
         )
         preview_row.addWidget(self.pattern_preview_label, 1)
-        self.pattern_try_button = QPushButton(tr("Mit aktueller PDF"))
-        self.pattern_try_button.setToolTip(
-            tr("Vorschau mit den KI-Metadaten der gerade ausgewählten PDF.\n"
-               "Solange der Knopf gedrückt ist, folgt die Vorschau jeder Änderung am Muster.")
-        )
-        # Issue #638: Umschalter statt einmaliger Schnappschuss
-        self.pattern_try_button.setCheckable(True)
-        self.pattern_try_button.toggled.connect(self._preview_with_current_pdf)
-        self.pattern_try_button.setVisible(self._example_values_provider is not None)
-        preview_row.addWidget(self.pattern_try_button)
-        form.addRow(tr("Vorschau:"), preview_widget)
+        real = self._pdf_vorschau_werte is not None
+        form.addRow(tr("Vorschau:") if real else tr("Beispiel:"), preview_widget)
+        self.pattern_missing = QLabel()
+        self.pattern_missing.setWordWrap(True)
+        form.addRow("", self.pattern_missing)
 
         # Issue #638: Name beim Ablegen, nur wenn das Muster Ordner-Bausteine hat
         # (dasselbe Beispieldokument wie die Vorschau darueber)
@@ -1061,12 +1057,11 @@ class SettingsDialog(QDialog):
         return ""
 
     def _update_filename_previews(self, *_):
-        """Live-Vorschau: Name vor dem Ablegen und, bei Ordner-Bausteinen, beim Ablegen.
-
-        Ist "Mit aktueller PDF" gedrueckt, nehmen beide Zeilen die Werte dieser PDF,
-        sonst das Beispieldokument (Issue #638: beide Zeilen zeigen dasselbe Dokument).
-        """
-        from src.core.filename_placeholders import ai_pattern, render_example
+        """Vorschau der aktuellen PDF. Nur ohne Auswahl Beispieldaten verwenden."""
+        from src.core.filename_placeholders import (
+            ai_pattern, find_placeholders, placeholder_name, render_example,
+            render_with_values, _with_derived_dates,
+        )
         from src.utils.filename_sanitizer import find_problem_chars
 
         pattern = self.pattern_input.text().strip()
@@ -1086,7 +1081,20 @@ class SettingsDialog(QDialog):
             values["initialen"] = initials
         # Vor dem Ablegen: ohne Ordner-Bausteine; {text} allein = KI entscheidet frei
         pattern = ai_pattern(pattern)
-        if pattern:
+        self.pattern_missing.clear()
+        if self._pdf_vorschau_werte is not None:
+            ki_name = values.pop("_ki_name", "")
+            if pattern:
+                available = _with_derived_dates(values)
+                missing = [placeholder_name(k) for k in find_placeholders(pattern) if not available.get(k)]
+                if missing:
+                    self.pattern_missing.setText(tr("Nicht erkannt: {felder}").format(felder=", ".join(missing)))
+                self._ki_preview_name = render_with_values(pattern, values)
+                self.pattern_preview_label.setText(self._ki_preview_name or tr("(leer)"))
+            else:
+                self._ki_preview_name = ki_name
+                self.pattern_preview_label.setText(ki_name or tr("KI-Vorschlag noch nicht verfügbar"))
+        elif pattern:
             self._ki_preview_name = render_example(pattern, values or None)
             self.pattern_preview_label.setText(self._ki_preview_name or tr("(leer)"))
         else:
@@ -1094,6 +1102,7 @@ class SettingsDialog(QDialog):
             self.pattern_preview_label.setText(
                 tr("KI entscheidet selbst, z.B. {ki_preview_name}").format(ki_preview_name=self._ki_preview_name)
             )
+        self.pattern_missing.setVisible(bool(self.pattern_missing.text()))
         self._update_folder_naming_preview()
 
     def _update_folder_naming_preview(self):
@@ -1110,12 +1119,11 @@ class SettingsDialog(QDialog):
         if not zeigen:
             self.folder_naming_preview_label.setText("")
             return
+        if self._pdf_vorschau_werte is not None:
+            self.ablage_vorschau_titel.setText(tr("Ordnerangaben werden beim Ablegen ergänzt."))
+            self.folder_naming_preview_label.clear()
+            return
         datum = date(2024, 3, 12)
-        if self._pdf_vorschau_werte:
-            try:
-                datum = date.fromisoformat(str(self._pdf_vorschau_werte.get("datum") or "")[:10])
-            except ValueError:
-                pass
         name = build_folder_based_name(
             self._ki_preview_name or "Dokument.pdf",
             PurePath(self._PREVIEW_FOLDER),
@@ -1125,34 +1133,6 @@ class SettingsDialog(QDialog):
             fallback_date=datum,
         )
         self.folder_naming_preview_label.setText(name)
-
-    def _preview_with_current_pdf(self, checked: bool = True):
-        """Umschalter "Mit aktueller PDF": Werte der ausgewaehlten PDF einmal holen und merken.
-
-        Solange der Knopf gedrueckt ist, gehen Vorschau und Ablage-Vorschau mit jeder
-        Aenderung am Muster mit (Issue #638); losgelassen gilt wieder das Beispiel.
-        """
-        if not checked:
-            self._pdf_vorschau_werte = None
-            self._update_filename_previews()
-            return
-        values = None
-        if self._example_values_provider is not None:
-            try:
-                values = self._example_values_provider()
-            except Exception:
-                values = None
-        if not values:
-            self._pdf_vorschau_werte = None
-            self.pattern_try_button.blockSignals(True)
-            self.pattern_try_button.setChecked(False)
-            self.pattern_try_button.blockSignals(False)
-            self.pattern_preview_label.setText(
-                tr("Keine PDF ausgewählt oder noch keine KI-Metadaten vorhanden.")
-            )
-            return
-        self._pdf_vorschau_werte = dict(values)
-        self._update_filename_previews()
 
     def _create_personal_tab(self) -> QWidget:
         """Erstellt den Tab für persönliche Daten."""

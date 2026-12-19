@@ -117,49 +117,37 @@ def test_save_writes_new_keys(qtbot, monkeypatch, tmp_path):
     assert "folder_naming_initials" not in cfg._config
 
 
-def test_try_button_hidden_without_provider(qtbot, monkeypatch, tmp_path):
-    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
-    assert dlg.pattern_try_button.isHidden()
-
-
-def test_try_button_renders_real_values(qtbot, monkeypatch, tmp_path):
-    values = {"datum": "2013-04-23", "kontakt": "Agentur für Arbeit", "betreff": "Arbeitsuchendmeldung"}
+def test_vorschau_ohne_beispieldaten(qtbot, monkeypatch, tmp_path):
+    values = {"betreff": "Schulbuchseite", "_ki_name": "Mathematik.pdf"}
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: values)
-    assert not dlg.pattern_try_button.isHidden()
-    dlg.owner_initials_input.setText("JW")
-    dlg.pattern_input.setText("{initialen}_{datum}_{betreff}_{kontakt}")
-    dlg.pattern_try_button.click()
-    assert dlg.pattern_preview_label.text() == (
-        "JW_2013-04-23_Arbeitsuchendmeldung_Agentur-fuer-Arbeit.pdf"
-    )
+    dlg.pattern_input.setText("{datum}_{kontakt}_{betreff}")
+    assert dlg.pattern_preview_label.text() == "Schulbuchseite.pdf"
+    assert "Korrespondent" in dlg.pattern_missing.text()
+    dlg.pattern_input.clear()
+    assert dlg.pattern_preview_label.text() == "Mathematik.pdf"
+    assert dlg.pattern_input.isHidden()
+    dlg.pattern_advanced.click()
+    assert not dlg.pattern_input.isHidden()
 
 
-def test_mit_aktueller_pdf_ist_ein_umschalter_und_geht_live_mit(qtbot, monkeypatch, tmp_path):
-    """Issue #638: gedrueckt folgen Vorschau und Ablage-Vorschau jeder Aenderung am Muster."""
-    aufrufe = []
-    values = {"datum": "2013-04-23", "kontakt": "Agentur für Arbeit", "betreff": "Arbeitsuchendmeldung"}
-    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: aufrufe.append(1) or values)
-    dlg.owner_initials_input.setText("JW")
-    dlg.pattern_input.setText("{datum}_{kontakt}")
-    dlg.pattern_try_button.click()
-    assert dlg.pattern_try_button.isChecked()
-    assert dlg.pattern_preview_label.text() == "2013-04-23_Agentur-fuer-Arbeit.pdf"
-    # Muster aendern: die Werte der PDF bleiben, auch in der Zeile "Beim Ablegen"
-    dlg.pattern_input.setText("{ordnernummern}_{datum}_{betreff}")
-    assert dlg.pattern_preview_label.text() == "2013-04-23_Arbeitsuchendmeldung.pdf"
-    assert dlg.folder_naming_preview_label.text() == "069-03-05_2013-04-23_Arbeitsuchendmeldung.pdf"
-    assert len(aufrufe) == 1  # Werte nur einmal geholt
-    # loslassen: wieder das Beispieldokument
-    dlg.pattern_try_button.click()
-    assert not dlg.pattern_try_button.isChecked()
-    assert dlg.pattern_preview_label.text() == "2024-03-12_Arbeitsuchendmeldung.pdf"
+def test_vorschau_ohne_metadaten(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: {})
+    dlg.pattern_input.clear()
+    assert "noch nicht verfügbar" in dlg.pattern_preview_label.text()
+    dlg.pattern_input.setText("{ordnernummern}_{kontakt}")
+    assert dlg.pattern_preview_label.text() == "(leer)"
+    assert not dlg.folder_naming_preview_label.text()
 
 
-def test_try_button_without_pdf_shows_hint(qtbot, monkeypatch, tmp_path):
-    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path, provider=lambda: None)
-    dlg.pattern_try_button.click()
-    assert "Keine PDF" in dlg.pattern_preview_label.text()
-    assert not dlg.pattern_try_button.isChecked()
+def test_baustein_einfuegen_und_umordnen(qtbot, monkeypatch, tmp_path):
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    zeile = dlg.pattern_bausteine
+    dlg.pattern_input.setText("{kontakt}_{betreff}")
+    datum = next(b for b in dlg.pattern_chip_buttons if b.property("baustein") == "datum")
+    zeile.einfuegen(datum, 0)
+    assert dlg.pattern_input.text() == "{datum}_{kontakt}_{betreff}"
+    zeile.einfuegen(zeile.chips()[0], 5)
+    assert dlg.pattern_input.text() == "{kontakt}_{betreff}_{datum}"
 
 
 def test_connection_test_button_only_on_llm_tab(qtbot, monkeypatch, tmp_path):
@@ -390,7 +378,9 @@ def test_baustein_mit_der_maus_ziehen_sortiert_um(qtbot, monkeypatch, tmp_path):
     ziel = betreff.mapFrom(zeile, datum.geometry().center())
     QTest.mousePress(betreff, Qt.MouseButton.LeftButton, pos=start)
     QTest.mouseMove(betreff, start + QPoint(-30, 0))
+    ursprung = betreff.pos()
     QTest.mouseMove(betreff, ziel)
+    assert betreff.pos() == ursprung
     QTest.mouseRelease(betreff, Qt.MouseButton.LeftButton, pos=ziel)
     # die Bausteine tauschen die Plaetze, die Trennzeichen bleiben stehen
     assert dlg.pattern_input.text() == "{betreff}_{datum}-{kontakt}"
@@ -410,3 +400,22 @@ def test_eigener_text_wird_als_grauer_baustein_eingefuegt(qtbot, monkeypatch, tm
     monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("", False)))
     dlg.pattern_text_btn.click()
     assert dlg.pattern_input.text() == "{datum}_Miete"
+
+def test_neuen_baustein_mit_maus_ziehen(qtbot, monkeypatch, tmp_path):
+    from PyQt6.QtCore import QPoint, Qt
+    dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
+    dlg.show_tab("Dateinamen")
+    dlg.show()
+    dlg.pattern_input.setText("{betreff}")
+    qtbot.wait(20)
+    zeile = dlg.pattern_bausteine
+    datum = next(b for b in dlg.pattern_chip_buttons if b.property("baustein") == "datum")
+    ziel = datum.mapFromGlobal(zeile.mapToGlobal(QPoint(2, 6)))
+    start_x = zeile.chips()[0].x()
+    QTest.mousePress(datum, Qt.MouseButton.LeftButton)
+    QTest.mouseMove(datum, ziel)
+    assert zeile.chips()[0].x() > start_x
+    assert datum._kopie.isVisible() and zeile._marke.isVisible()
+    QTest.mouseRelease(datum, Qt.MouseButton.LeftButton, pos=ziel)
+    assert dlg.pattern_input.text() == "{datum}_{betreff}"
+    assert datum._kopie is None and zeile._marke.isHidden()
