@@ -1215,12 +1215,40 @@ msgid ", durchsuchbar)"
 msgstr ", searchable)"
 
 #: src/gui/bild_aktionen.py
+msgid "PDF aus Bildern erstellt: {namen}"
+msgstr "Created PDF from images: {namen}"
+
+#: src/gui/bild_aktionen.py
 msgid "Metadaten werden ermittelt…"
 msgstr "Retrieving metadata…"
 
 #: src/gui/bild_aktionen.py
 msgid "Vorschau nicht verfügbar. Originale wurden behalten."
 msgstr "Preview unavailable. Originals have been kept."
+
+#: src/gui/bild_aktionen.py
+msgid "PDF geändert oder nicht mehr vorhanden: {name}"
+msgstr "PDF changed or no longer available: {name}"
+
+#: src/gui/bild_aktionen.py
+msgid "Original fehlt. PDF bleibt erhalten: {name}"
+msgstr "Original missing. PDF kept: {name}"
+
+#: src/gui/bild_aktionen.py
+#: src/gui/original_wegraeumen.py
+msgid "Rückgängig nicht (ganz) möglich"
+msgstr "Undo not (completely) possible"
+
+#: src/gui/bild_aktionen.py
+#: src/gui/feld_fuer_alle.py
+#: src/gui/hierhin_kopieren.py
+#: src/gui/main_window.py
+#: src/gui/ordner_angaben.py
+#: src/gui/ordner_verschieben_gui.py
+#: src/gui/original_wegraeumen.py
+#: src/gui/seiten_bearbeiten.py
+msgid "Rückgängig: {description}"
+msgstr "Undone: {description}"
 
 #: src/gui/bild_aktionen.py
 msgid "Das PDF '{name}' wurde erstellt.\n\nOriginal in den Papierkorb verschieben?\n{0}"
@@ -2715,16 +2743,6 @@ msgstr "{anzahl} already had this value."
 #: src/gui/feld_fuer_alle.py
 msgid "In diese Dateien konnte nichts geschrieben werden (geöffnet, schreibgeschützt oder beschädigt):\n\n{namen}"
 msgstr "Nothing could be written to these files (open, read-only or damaged):\n\n{namen}"
-
-#: src/gui/feld_fuer_alle.py
-#: src/gui/hierhin_kopieren.py
-#: src/gui/main_window.py
-#: src/gui/ordner_angaben.py
-#: src/gui/ordner_verschieben_gui.py
-#: src/gui/original_wegraeumen.py
-#: src/gui/seiten_bearbeiten.py
-msgid "Rückgängig: {description}"
-msgstr "Undone: {description}"
 
 #: src/gui/feld_fuer_alle.py
 #: src/gui/main_window.py
@@ -6132,10 +6150,6 @@ msgstr "Do not ask again"
 #: src/gui/original_wegraeumen.py
 msgid "{name}: Papierkorb nicht verfügbar - das Original bleibt liegen."
 msgstr "{name}: Recycle Bin not available - the original stays where it is."
-
-#: src/gui/original_wegraeumen.py
-msgid "Rückgängig nicht (ganz) möglich"
-msgstr "Undo not (completely) possible"
 
 #: src/gui/pdf_extern.py
 msgid "PDF bearbeiten"

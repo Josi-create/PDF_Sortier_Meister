@@ -12,6 +12,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - #662: „Muster bearbeiten“ öffnet direkt die Dateinamenvorschau der ausgewählten PDF. Bausteine lassen sich aus der Auswahl ins Muster ziehen. Fehlende Angaben werden kenntlich gemacht.
 - #663 und #660: Fotos direkt im Kontextmenü entzerren, mögliche Buchfalze kontrollieren und das Ergebnis vor dem Wegräumen sehen. PDFs aus ZIP-Dateien liegen neben dem Archiv.
 
+### Behoben
+
+- #664: Strg+Z holt zuerst weggeräumte Bilder zurück und nimmt anschließend die PDF-Erstellung zurück. Nachträglich bearbeitete PDFs bleiben erhalten.
+
 ## [0.36.0] - 2026-12-19
 
 ### Neu

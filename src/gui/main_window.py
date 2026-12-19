@@ -5555,6 +5555,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             seiten_bearbeiten.rueckgaengig(self, entry)
         elif entry_type == "delete":
             self._undo_delete(entry)
+        elif entry_type == "bild_pdf":
+            self._undo_bild_pdf(entry)
         elif entry_type == "wegraeumen":  # Issues #184/#187: Original(e) nach Umwandeln/Trennen
             original_wegraeumen.rueckgaengig(self, entry)
         elif entry_type == "ordner":  # Issue #196: ganzer Ordner verschoben/kopiert

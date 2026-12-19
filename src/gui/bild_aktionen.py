@@ -24,6 +24,15 @@ from src.search.meldungen import melden as index_melden
 from src.i18n import tr
 
 
+def _dateistand(pfad):
+    """Ersetzte oder nachbearbeitete PDFs beim Rückgängigmachen schützen."""
+    try:
+        st = pfad.stat()
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+    except OSError:
+        return None
+
+
 def _seiten_summe(pdfs: list[Path]) -> int:
     """Seiten aller PDFs zusammen; nicht lesbare zaehlen als sehr viele (dann wird nichts weggeraeumt)."""
     import pymupdf
@@ -234,6 +243,14 @@ class BildAktionenMixin:
 
     def _bild_ergebnis_zeigen(self, erzeugt, lesbar, meldung):
         """Erst Kachel und Vorschau laden. Bei Auswahlwechsel oder Fehler Originale behalten."""
+        # Vor dem Wegraeumen merken: Strg+Z stellt zuerst die Quellen wieder her.
+        dateien = {pfad: _dateistand(pfad) for _, pfad in lesbar}
+        quellen = {quelle: _dateistand(quelle) for quelle, _ in lesbar}
+        if dateien and all(dateien.values()):
+            self._push_undo({
+                "type": "bild_pdf", "dateien": dateien, "quellen": quellen,
+                "description": tr("PDF aus Bildern erstellt: {namen}").format(namen=_namen(list(dateien))),
+            })
         pdf = lesbar[0][1] if lesbar else erzeugt[0]
         self.neues_pdf_auswaehlen(pdf)
         self.statusbar.showMessage(meldung, 8000)
@@ -269,7 +286,8 @@ class BildAktionenMixin:
             timer.stop()
             timer.deleteLater()
             self._bild_vorschau_timer = None
-            if bereit and all(p.is_file() for p in erzeugt):
+            if (bereit and all(stand and _dateistand(p) == stand for p, stand in dateien.items())
+                    and all(stand and _dateistand(q) == stand for q, stand in quellen.items())):
                 self.zur_kachel_scrollen(pdf)
                 self.original_nach_umwandeln([q for q, _ in paare], list(dict.fromkeys(p for _, p in paare)))
             else:
@@ -277,6 +295,32 @@ class BildAktionenMixin:
 
         timer.timeout.connect(pruefen)
         timer.start()
+
+    def _undo_bild_pdf(self, entry):
+        """Nur unveränderte Ergebnisse in den Papierkorb legen, nie endgültig löschen."""
+        self._undo_stack.pop()
+        self._update_undo_ui()
+        probleme = []
+        for pdf, stand in entry["dateien"].items():
+            if not stand or _dateistand(pdf) != stand:
+                probleme.append(tr("PDF geändert oder nicht mehr vorhanden: {name}").format(name=pdf.name))
+                continue
+            # Auch nach einem fehlgeschlagenen Wiederherstellen keine letzte Kopie entfernen.
+            if any(not q.is_file() for q in entry["quellen"]):
+                probleme.append(tr("Original fehlt. PDF bleibt erhalten: {name}").format(name=pdf.name))
+                continue
+            try:
+                self.file_manager.delete_file(pdf)
+            except Exception as exc:
+                probleme.append(f"{pdf.name}: {exc}")
+                continue
+            if self.selected_pdf == pdf:
+                self._end_analysis_wait()
+            self.original_entfernt(pdf)
+        if probleme:
+            QMessageBox.warning(self, tr("Rückgängig nicht (ganz) möglich"), "\n".join(probleme))
+        else:
+            self.statusbar.showMessage(tr("Rückgängig: {description}").format(description=entry["description"]), 3000)
 
     # --- Original wegraeumen -------------------------------------------------------
 
