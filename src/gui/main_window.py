@@ -1111,7 +1111,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         zeile_layout.addWidget(self.breadcrumb_widget, stretch=1)
         zeile_layout.addWidget(self.breadcrumb_suche_btn)
         navi_layout.addWidget(self.breadcrumb_zeile)
-        self.ordner_suche_links = OrdnerSuchfeld(self._ordnersuche_wurzeln, schwebend=True)
+        # Ordner-Symbol im Feld oeffnet den Ordnerdialog des Systems (Issue #635)
+        self.ordner_suche_links = OrdnerSuchfeld(
+            self._ordnersuche_wurzeln, schwebend=True,
+            ordnerdialog_start=lambda: str(self.config.get_scan_folder() or ""),
+            pfad_oeffnen=True,  # getippter Pfad + Enter oeffnet den Ordner (Issue #650)
+        )
         self.ordner_suche_links.setFixedHeight(20)
         self.ordner_suche_links.eingabe.setFixedHeight(20)
         self.ordner_suche_links.eingabe.setStyleSheet("font-size: 11px;")
@@ -1730,8 +1735,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
         if self.selected_pdf != pfad:
             return  # inzwischen etwas anderes ausgewaehlt
-        if self.detail_panel.zeigt_chat_quelle():
-            return  # Issue #355: die Vorschau zeigt die Chat-Quelle; "Zurück" laedt die Auswahl neu
         if pdf is not None:
             self.detail_panel.preview.load_pdf(pdf)
         else:
@@ -3471,8 +3474,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             widget = self._pdf_widget_for(pdf_path)
             if widget is not None and not widget.selected:
                 widget.selected = True  # z. B. nach einem Neuaufbau der Kacheln
-            if self.detail_panel.zeigt_chat_quelle():
-                self.detail_panel.zurueck_zur_auswahl()  # Issue #355: Klick auf die Auswahl zeigt sie wieder
             return
 
         # Alte Auswahl aufheben (Einzelauswahl)
@@ -5398,14 +5399,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if self.selected_pdf == path and not self.selected_pdfs:
             if self.detail_panel.has_user_edits():
                 # Eingaben des Nutzers nicht verwerfen: nur die Vorschau neu laden
-                if self.detail_panel.zeigt_chat_quelle():
-                    pass  # Issue #355: Vorschau zeigt die Chat-Quelle; "Zurück" laedt den neuen Stand
-                elif ist_drehbares_bild(path):
+                if ist_drehbares_bild(path):
                     self._on_office_preview_requested(path)  # Bild: Vorschau-PDF im Hintergrund neu
                 else:
                     self.detail_panel.preview.load_pdf(path)
             else:
-                if not ist_drehbares_bild(path) and not self.detail_panel.zeigt_chat_quelle():
+                if not ist_drehbares_bild(path):
                     # Vorschau sofort neu (Issue #345): Die neue Analyse (OCR) dauert bei
                     # Scans Sekunden, bis dahin zeigte die Vorschau noch den alten Stand
                     self.detail_panel.preview.load_pdf(path)
@@ -5976,10 +5975,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _on_favorit_geoeffnet(self, folder_path: Path):
         """Klick auf einen Favoriten: Ordner ueber die zentrale Navigation oeffnen."""
-        if Path(self.config.get_scan_folder()) == folder_path:
+        if self.config.get_scan_folder() == folder_path:
             return
         self._navigate_to_folder(folder_path)
-        self.statusbar.showMessage(tr("Ordner geöffnet: {name}").format(name=folder_path.name), 3000)
+        self.statusbar.showMessage(tr("Ordner geöffnet: {name}").format(name=anzeigename(folder_path)), 3000)
 
     def _breadcrumb_menue(self, pos):
         """Rechtsklick auf die Pfadzeile: aktuellen Ordner als Favorit merken."""

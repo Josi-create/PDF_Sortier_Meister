@@ -127,7 +127,7 @@ def test_unbekannter_pfad_und_feld_ohne_pfadeingabe(qtbot, tmp_path):
     QTest.keyClick(f.eingabe, Qt.Key.Key_Return)  # ohne Wirkung
     assert f.eingabe.text() != ""
 
-    # die Pfadzeile links (ohne pfad_eingabe) sucht weiter nur nach Namen
+    # ohne pfad_eingabe sucht das Feld nur nach Namen (Pfadzeile links: siehe Issue #650)
     links = _feld(qtbot, [ziel])
     links.eingabe.setText(str(ablage))
     qtbot.waitUntil(_gelistet(links), timeout=5000)

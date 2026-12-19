@@ -18,6 +18,17 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   kann. Im Agenten nur noch einfügen. Der Auftrag bittet den Agenten ausdrücklich, nichts selbst
   abzuschicken, sondern Entwürfe anzulegen; Schlüssel und Passwörter, die versehentlich im
   Verlauf stehen, werden vorher unkenntlich gemacht.
+- **Pfad eintippen und Ordner öffnen:** Im Ordner-Eingabefeld über den Kacheln führt jetzt auch
+  ein getippter Pfad zum Ziel, wie in der Adresszeile des Explorers (#650): `F:\` oder `F:`,
+  `F:\Scans\2026`, ein Netzpfad wie `\\NAS\Dokumente`, auf dem Mac `/Volumes/…` oder
+  `~/Dokumente`. In der Liste steht zuerst „Ordner öffnen: …“, Enter öffnet ihn; darunter stehen
+  die Unterordner zum Weitergehen. Gibt es den Pfad nicht, erscheint „Pfad nicht gefunden“ und die
+  Ansicht bleibt, wie sie ist. Die Suche nach Ordnernamen funktioniert wie bisher.
+- **Ordner über den Ordnerdialog wählen:** Im Ordner-Eingabefeld über den Kacheln (Klick auf
+  die Pfadzeile oder die Lupe) steht ganz rechts ein Ordner-Symbol (#635). Ein Klick öffnet die
+  gewohnte Ordnerauswahl von Windows bzw. macOS, beginnend im gerade angezeigten Ordner; dort
+  lässt sich auch ein Laufwerk wie `F:\` oder ein Netzlaufwerk wählen. Der gewählte Ordner wird
+  sofort angezeigt. Abbrechen ändert nichts; die Suche per Tippen bleibt wie bisher.
 - **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
   von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
   geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben
@@ -134,6 +145,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   ist die Zeile „Bausteine“: jeder Teil des Musters als farbiger Baustein mit Klartext („Datum“,
   „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
+- **Linux-Paket (AppImage, neu und wenig erprobt)** (#421): Zu jeder neuen Version gibt es ab
+  jetzt auch eine Linux-Datei `PDF_Sortier_Meister-x86_64.AppImage` zum Herunterladen (ausführbar
+  machen und starten). Tesseract für die Texterkennung kommt über die Paketverwaltung, z. B.
+  `sudo apt install tesseract-ocr tesseract-ocr-deu`. Der Hinweis auf eine neue Version nennt
+  unter Linux diese Datei.
 
 ### Geändert
 - **Dateinamen: Das Muster allein entscheidet:** Unter „Einstellungen › Dateinamen“ ist der
@@ -227,6 +243,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   der README (#623). Auch das „Text-Limit“, der Einrichtungs-Assistent und die Rückfrage bei
   „Korrespondenten aufräumen“ sind genauer. Was gesendet wird, hat sich nicht geändert; eine schon
   erteilte Einwilligung bleibt gültig, und ohne Häkchen geht weiterhin nichts an einen Cloud-Anbieter.
+
+### Entfernt
+- **Leiste „Quelle der Chat-Antwort“ mit „Zurück zur ausgewählten PDF“** (#576): Seit der Chat
+  einen eigenen Reiter mit eigener Vorschau hat (0.35.0), erschien diese Leiste in „Sortieren“
+  nicht mehr. Ihr Programmcode und der Satz dazu im Handbuch sind jetzt entfernt; an der
+  Bedienung ändert sich nichts.
 
 ## [0.35.0] - 2026-12-08
 

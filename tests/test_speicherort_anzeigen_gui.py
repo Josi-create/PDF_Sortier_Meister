@@ -1,16 +1,54 @@
-"""Speicherort des gezeigten Dokuments: oben in der Mitte und oben im Chat stehen Name und Ordner.
+"""Speicherort des gezeigten Dokuments: oben in der Mitte stehen Name und Ordner.
 
-Wie links in "Sortieren" soll man auch bei einer Suche oder im Chat sehen, wo das Dokument liegt,
-das die Vorschau gerade zeigt (ausgewaehlte PDF oder Quelle einer Chat-Antwort).
+Wie links in "Sortieren" soll man auch bei einer Suche sehen, wo die ausgewaehlte PDF liegt.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from tests.test_chat_hauptquelle_355_gui import _auswaehlen, _make_pdf, panel  # noqa: F401
+import fitz
+import pytest
 
 
-def test_kopf_nennt_ordner_der_auswahl(qtbot, panel, tmp_path):  # noqa: F811
+def _make_pdf(path: Path, pages: int = 1) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    doc = fitz.open()
+    try:
+        for i in range(pages):
+            doc.new_page().insert_text((72, 72), f"Seite {i + 1}")
+        doc.save(str(path))
+    finally:
+        doc.close()
+    return path
+
+
+@pytest.fixture
+def panel(qtbot, monkeypatch, tmp_path):
+    from src.core.pdf_metadata import PDFMetadata
+    from src.gui import detail_panel as dp
+    from src.utils import config as cfg_mod
+    from src.utils import database as db_mod
+    from tests.conftest import patch_singletons
+
+    fresh_config = cfg_mod.Config(config_path=tmp_path / "config.json")
+    patch_singletons(monkeypatch, {
+        "get_config": lambda: fresh_config,
+        "get_database": lambda: db_mod.Database(db_path=str(tmp_path / "p.db")),
+    })
+    monkeypatch.setattr("src.core.pdf_metadata.read_metadata", lambda p: PDFMetadata())
+    p = dp.DetailPanel()
+    qtbot.addWidget(p)
+    p.resize(500, 900)
+    p.show()
+    return p
+
+
+def _auswaehlen(qtbot, panel, pdf: Path) -> None:
+    with qtbot.waitSignal(panel.preview.document_loaded, timeout=5000):
+        panel.set_pdf(pdf_path=pdf, suggestions=[], extracted_text="x", keywords=["rechnung"])
+
+
+def test_kopf_nennt_ordner_der_auswahl(qtbot, panel, tmp_path):
     auswahl = _make_pdf(tmp_path / "Eingang" / "Auswahl.pdf")
     gemeldet: list = []
     panel.vorschau_dokument_geaendert.connect(gemeldet.append)
@@ -21,38 +59,25 @@ def test_kopf_nennt_ordner_der_auswahl(qtbot, panel, tmp_path):  # noqa: F811
     assert gemeldet[-1] == auswahl
 
 
-def test_chat_quelle_nennt_ordner_und_meldet_sich(qtbot, panel, tmp_path):  # noqa: F811
+def test_leeren_meldet_kein_dokument_und_leert_den_kopf(qtbot, panel, tmp_path):
     auswahl = _make_pdf(tmp_path / "Eingang" / "Auswahl.pdf")
-    quelle = _make_pdf(tmp_path / "Ablage" / "Handwerker" / "Rechnung.pdf")
     _auswaehlen(qtbot, panel, auswahl)
     gemeldet: list = []
     panel.vorschau_dokument_geaendert.connect(gemeldet.append)
-
-    with qtbot.waitSignal(panel.preview.document_loaded, timeout=5000):
-        panel.chat_quelle_zeigen(quelle)
-    assert str(quelle.parent) in panel.chat_quelle_label.text()
-    assert gemeldet[-1] == quelle
-
-    with qtbot.waitSignal(panel.preview.document_loaded, timeout=5000):
-        panel.zurueck_zur_auswahl_btn.click()
-    assert gemeldet[-1] == auswahl
-
     panel.clear()
     assert gemeldet[-1] is None
     assert panel.header_label.text() == ""
 
 
-def test_neue_auswahl_waehrend_chat_quelle_meldet_neue_auswahl(qtbot, panel, tmp_path):  # noqa: F811
+def test_neue_auswahl_meldet_neue_auswahl(qtbot, panel, tmp_path):
     a = _make_pdf(tmp_path / "Eingang" / "A.pdf")
-    b = _make_pdf(tmp_path / "Eingang" / "B.pdf")
-    quelle = _make_pdf(tmp_path / "Ablage" / "Q.pdf")
+    b = _make_pdf(tmp_path / "Eingang Ä" / "B.pdf")
     _auswaehlen(qtbot, panel, a)
-    with qtbot.waitSignal(panel.preview.document_loaded, timeout=5000):
-        panel.chat_quelle_zeigen(quelle)
     gemeldet: list = []
     panel.vorschau_dokument_geaendert.connect(gemeldet.append)
     _auswaehlen(qtbot, panel, b)
     assert gemeldet[-1] == b
+    assert str(b.parent) in panel.header_label.text()
 
 
 def test_chat_leiste_zeigt_name_und_ordner(qtbot, tmp_path):

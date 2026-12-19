@@ -17,6 +17,15 @@ zeigt den Ordner und seine Unterordner, ein Unterordner springt hinein, die
 erste Zeile zeigt den Ordner im Baum oder bietet ihn als neuen Zielordner an
 (``hinzufuegen_gewuenscht(Path)``).
 
+Mit ``pfad_oeffnen=True`` (Pfadzeile der PDF-Ansicht, Issue #650) gilt dieselbe
+Pfadeingabe, aber die erste Zeile heisst „Ordner öffnen: …“ und meldet jeden
+vorhandenen Ordner wie einen Treffer, auch ausserhalb der Wurzeln.
+
+Mit ``ordnerdialog_start`` (Pfadzeile der PDF-Ansicht, Issue #635) steht
+rechts im Feld ein Ordner-Symbol: Es oeffnet den Ordnerdialog des Systems
+und meldet den gewaehlten Ordner wie einen Treffer. Startordner ist, was
+``ordnerdialog_start()`` liefert, sonst der zuletzt im Dialog gewaehlte.
+
 Netzwerkpfade (``\\\\server\\freigabe\\...`` oder ein verbundenes Netzlaufwerk,
 Issue #532) prueft das Feld erst nach ca. 1 s Tipp-Pause und in einem
 Hintergrund-Thread; derweil steht „Prüfe Netzwerkpfad …“ in der Liste. Ein
@@ -32,19 +41,20 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
-from PyQt6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFileDialog, QLineEdit, QListWidget, QListWidgetItem, QSizePolicy, QVBoxLayout, QWidget
 
 from src.core.ordnersuche import (
     PfadEingabe, Treffer, anzeigename, indizes_vorwaermen, pfad_eingabe, suche_im_index,
 )
-from src.gui.farben import stil
+from src.gui.farben import melder, stil
+from src.gui.lupe import ordner_symbol
 from src.i18n import tr
 from src.utils import netzpfad
 
 _ROLLE_PFAD = Qt.ItemDataRole.UserRole
 _ROLLE_AKTION = Qt.ItemDataRole.UserRole + 1
 # Zeilen der Pfadeingabe (#258); Treffer der Namenssuche haben keine Aktion
-_ZEIGEN, _HINZUFUEGEN, _HINEIN = "zeigen", "hinzufuegen", "hinein"
+_ZEIGEN, _HINZUFUEGEN, _HINEIN, _OEFFNEN = "zeigen", "hinzufuegen", "hinein", "oeffnen"
 
 
 class OrdnerSuchfeld(QWidget):
@@ -68,11 +78,14 @@ class OrdnerSuchfeld(QWidget):
         schwebend: bool = False,
         parent=None,
         pfad_eingabe: bool = False,
+        ordnerdialog_start: Optional[Callable[[], str]] = None,
+        pfad_oeffnen: bool = False,
     ):
         super().__init__(parent)
         self._wurzeln = wurzeln
         self._schwebend = schwebend
-        self._pfad_eingabe = pfad_eingabe
+        self._pfad_eingabe = pfad_eingabe or pfad_oeffnen
+        self._pfad_oeffnen = pfad_oeffnen
         self._treffer: list[Treffer] = []
         self._pfad_zeilen: list[tuple[str, Path]] = []  # (Aktion, Ordner) bei Pfadeingabe
         self.vollstaendig = True  # False: Index liest noch ein, Liste kann wachsen
@@ -87,6 +100,18 @@ class OrdnerSuchfeld(QWidget):
         self.eingabe.setClearButtonEnabled(True)
         self.eingabe.installEventFilter(self)
         layout.addWidget(self.eingabe)
+
+        # Ordner-Symbol rechts im Feld: Ordnerdialog des Systems (#635)
+        self._dialog_start = ordnerdialog_start
+        self._letzter_dialog_ordner = ""
+        self.dialog_aktion = None
+        if ordnerdialog_start is not None:
+            self.dialog_aktion = self.eingabe.addAction(
+                ordner_symbol(14), QLineEdit.ActionPosition.TrailingPosition
+            )
+            self.dialog_aktion.setToolTip(tr("Ordner auswählen …"))
+            self.dialog_aktion.triggered.connect(self.ordnerdialog_oeffnen)
+            melder.geaendert.connect(self._ordner_einfaerben)
 
         # Fokus bleibt im Eingabefeld: ein Klick in die Liste nimmt ihn nicht weg
         self.liste = QListWidget(None if schwebend else self)
@@ -248,7 +273,13 @@ class OrdnerSuchfeld(QWidget):
         if eingabe.ordner is not None:
             # nur der Name: der Pfad steht schon im Feld, die Zeile bleibt ohne Rollbalken lesbar
             name = anzeigename(eingabe.ordner)
-            if self._unter_wurzel(eingabe.ordner):
+            if self._pfad_oeffnen:
+                # normpath: "F:\Scans\.." oeffnet F:\ (sonst stimmen Pfadzeile und ".." nicht)
+                ordner = Path(os.path.normpath(eingabe.ordner))
+                zeilen.append((
+                    _OEFFNEN, ordner, tr("Ordner öffnen: {name}").format(name=anzeigename(ordner)), str(ordner),
+                ))
+            elif self._unter_wurzel(eingabe.ordner):
                 zeilen.append((
                     _ZEIGEN, eingabe.ordner, f"📁 {name}",
                     tr("Im Ordnerbaum zeigen: {pfad}").format(pfad=eingabe.ordner),
@@ -262,7 +293,7 @@ class OrdnerSuchfeld(QWidget):
         for kind in eingabe.kinder:
             zeilen.append((_HINEIN, kind, f"    ↳ {kind.name}", tr("Hineinspringen: {pfad}").format(pfad=kind)))
         if not zeilen:
-            self._zeige_hinweis(tr("Ordner nicht gefunden"))
+            self._zeige_hinweis(tr("Pfad nicht gefunden") if self._pfad_oeffnen else tr("Ordner nicht gefunden"))
             return
         self.liste.clear()
         for aktion, pfad, text, tooltip in zeilen:
@@ -316,6 +347,22 @@ class OrdnerSuchfeld(QWidget):
             self.liste.move(self.mapTo(fenster, self.eingabe.rect().bottomLeft()))
             self.liste.raise_()
         self.liste.setVisible(True)
+
+    # -------------------------------------------------------- Ordnerdialog
+    def _ordner_einfaerben(self):
+        """Ordner-Symbol in der Textfarbe des aktiven Schemas (#635)."""
+        if self.dialog_aktion is not None:
+            self.dialog_aktion.setIcon(ordner_symbol(14))
+
+    def ordnerdialog_oeffnen(self):
+        """Ordnerdialog des Systems; der gewaehlte Ordner gilt als Treffer, Abbrechen aendert nichts (#635)."""
+        start = (self._dialog_start() if self._dialog_start else "") or self._letzter_dialog_ordner
+        gewaehlt = QFileDialog.getExistingDirectory(self.window(), tr("Ordner auswählen"), start or "")
+        if not gewaehlt:
+            self.eingabe.setFocus()
+            return
+        self._letzter_dialog_ordner = gewaehlt
+        self._waehlen(Path(gewaehlt))
 
     # ------------------------------------------------------------- Auswahl
     def _on_item_geklickt(self, item: QListWidgetItem):
