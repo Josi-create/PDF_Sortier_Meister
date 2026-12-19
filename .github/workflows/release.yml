@@ -97,7 +97,30 @@ jobs:
           cache: pip
 
       - name: Tesseract installieren
+        if: matrix.arch == 'arm64'
         run: brew install tesseract tesseract-lang
+
+      # Auf Intel scheitert der Homebrew-Quellbau an gobject-introspection.
+      # Nur die OCR-Laufzeit aus dem letzten veröffentlichten Intel-DMG übernehmen.
+      - name: Tesseract für Intel vorbereiten
+        if: matrix.arch == 'x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          dmg="$tmp/ocr.dmg"
+          curl -fL --retry 3 -o "$dmg" https://github.com/Josi-create/PDF_Sortier_Meister/releases/download/v0.35.0/PDF_Sortier_Meister-macos-x86_64.dmg
+          echo "bcff699e9a7cf05f2048ea7e194fdf8580ee6404a8d2657bc4b4e4a7c6eaacd0  $dmg" | shasum -a 256 -c -
+          mkdir -p "$tmp/mount" "$tmp/bin" "$tmp/share/tessdata"
+          hdiutil attach -readonly -nobrowse -mountpoint "$tmp/mount" "$dmg"
+          trap 'hdiutil detach "$tmp/mount"' EXIT
+          app="$tmp/mount/PDF Sortier Meister.app/Contents"
+          cp "$app/Frameworks/tesseract/tesseract" "$app/Frameworks/tesseract/"*.dylib "$tmp/bin/"
+          cp "$app/Resources/tesseract/tessdata/"{deu,eng}.traineddata "$tmp/share/tessdata/"
+          python scripts/prepare_tesseract_mac.py "$tmp/bin/tesseract"
+          vendor/tesseract/tesseract --tessdata-dir vendor/tesseract/tessdata --list-langs > "$tmp/sprachen"
+          grep -Fx deu "$tmp/sprachen"
+          grep -Fx eng "$tmp/sprachen"
 
       - name: Dependencies installieren
         run: |
