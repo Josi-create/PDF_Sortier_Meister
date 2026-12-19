@@ -115,8 +115,6 @@ sources are clickable: the preview on the right jumps to the passage.
 - The selected PDF is the reference: contract, meter and customer numbers from it bring in linked
   documents (statement, contract, mails).
 - The top of the chat says which document the preview is showing and which folder it is in.
-- If the preview in the middle shows the source of an answer, its folder is given above it
-  ("Located in: …"). "Back to the selected PDF" shows the PDF selected on the left again.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
 - **Appointments to the calendar:** If you ask about a deadline, an appointment or a reminder
