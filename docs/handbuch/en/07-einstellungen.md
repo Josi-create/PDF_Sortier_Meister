@@ -12,7 +12,9 @@ you clicked it first.
 ## AI assistant (LLM)
 
 Provider, model and API key, consent for cloud providers and the length of the text excerpt. The
-chat can have a model of its own. More in the chapter [AI providers](06-ki.md).
+chat can have a model of its own. If you switch providers, the model you last used with that
+provider is selected again, even after a restart. More in the chapter
+[AI providers](06-ki.md).
 
 ## Personal data
 
@@ -21,6 +23,7 @@ E-mail addresses. This keeps PDFSM from taking you for the correspondent of a le
 correspondent is always the other party (company, authority, person).
 
 - **Name variants:** other spellings of your name, separated by commas, e.g. "J. Doe, Doe".
+- **Address:** this field is saved but currently not used.
 - **Initials:** two or three capital letters for the placeholder `{initialen}` in file names.
   If the field is empty, PDFSM derives them from the name.
 
@@ -35,16 +38,36 @@ Here you set the pattern the AI follows when it suggests file names.
   with the mouse, × removes it. The separators in between stay where they are when you reorder.
 - **Pattern:** the same as text, placeholders in curly braces with any separators in between,
   e.g. `{datum}_{kontakt}_{betreff}`. Clicking one of the coloured buttons below inserts the
-  block at the cursor, "+ Custom text" a fixed word. "All placeholders" explains each one.
+  block at the cursor, "+ Custom text" a fixed word. The tooltip of each button explains its
+  block.
   `{datum}` gives `2024-03-12` everywhere, the short form `20240312` is `{datum_kompakt}`.
 - **Preview:** immediately shows an example name built from the pattern. "With current PDF"
-  works it out for the PDF that is selected right now.
+  works it out for the PDF that is selected right now. While the button is pressed, the preview
+  follows every change to the pattern.
+- **"When filing into …":** If "Folder numbers" or "Folder path" is in the pattern, a second
+  line below the preview shows what the file is called after filing it into an example target
+  folder. PDFSM fills these blocks only when filing; the name suggestion before that does not
+  contain them yet.
 - **"Save pattern…"** adds your own pattern to the templates under a name.
-- **When moving to a folder:** if you want, PDFSM adds parts of the target folder to the name on
-  moving. The blocks "Folder numbers" and "Folder path" in the same pattern do that; there is no
-  second template any more. If the pattern has neither, your initials, the number of the target
-  folder and the date are put in front. The switch "Folder structure in name" next to the name
-  suggestions in the middle column does the same.
+- **Blocks "Month" and "Account":** "Month" (`{monat}`) gives the month of the document,
+  e.g. `2026-11`; for a bank statement, the month it covers. "Account" (`{konto}`) gives only
+  the last four digits of the IBAN, account or card number, e.g. `1234`.
+- **"Name bank statements like this: 2026-11_Musterbank_Konto-1234.pdf":** on after a new
+  installation; if you used PDFSM before, your previous setting is kept.
+  When ticked, bank statements and credit card statements that PDFSM recognises with certainty
+  are named after the statement month, the sender and the last four digits of the account or
+  card, regardless of the pattern above. Quarterly and annual statements start with `2026-Q4`
+  or `2026`. This name is then at the top of the suggestions and also applies when you rename
+  or file several files at once. If PDFSM cannot find the month or the account with certainty,
+  the usual name suggestion stays. A full IBAN or card number never appears in a suggested name.
+  While it is ticked, the line "Exception for bank statements: …" appears below it.
+- **Blocks "Folder numbers" and "Folder path":** they add parts of the target folder to the
+  name when filing: "Folder numbers" (`{ordnernummern}`) the chain of numbers from the folder
+  name, e.g. `069-03-05`, "Folder path" (`{ordnerpfad}`) the names of the folders on the way
+  there, joined with hyphens. The pattern alone decides: if they are in it, they take their
+  place when filing; otherwise filing does not change the name.
+- **Block "Free name":** (`{text}`) here the AI words the name freely. It can be combined with
+  other blocks: `{datum}_{text}` puts the date in front and the AI's name after it.
 
 ## General
 

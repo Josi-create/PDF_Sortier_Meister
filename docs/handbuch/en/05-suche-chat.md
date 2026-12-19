@@ -12,6 +12,8 @@ Searched are:
 - PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
   recognised only once, even if the file is later moved or renamed.
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
+- XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
+  as type "Office".
 - **Mails:** Thunderbird, on the Mac also Apple Mail, plus saved `.eml` and `.msg` files (e.g.
   from Outlook).
 
@@ -24,9 +26,11 @@ all configured folders, drives and mailboxes.
 
 `Ctrl+Shift+F` opens the **"Search"** tab next to "Sort". Results show the match highlighted and
 with its page; the preview jumps to the matching page. You can filter by type, folder, period and
-the PDFSM metadata (tax year, category, correspondent, tag, amount). The "Sort by:" choice orders
-by relevance, date or the date in the file name. If deadline detection is switched on, there is
-also the filter "Deadline in the next 30 days" (see [Sorting and naming](03-sortieren.md)).
+the PDFSM metadata (tax year, category, correspondent, tag, amount). If at least one document
+has a location in the "Original" field, there is also the filter "Original:", and the result
+line names the location. The "Sort by:" choice orders by relevance, date or the date in the
+file name. If deadline detection is switched on, there is also the filter
+"Deadline in the next 30 days" (see [Sorting and naming](03-sortieren.md)).
 
 Search syntax:
 
@@ -36,13 +40,15 @@ Search syntax:
 | `"exact phrase"` | exactly this phrase |
 | `invoice*` | words starting like this |
 | `electricity OR gas` | either word |
+| `(electricity OR gas) instalment` | instalment and one of the words in brackets |
 | `invoice NOT reminder` | the first without the second |
 | `NEAR(notice period, 10)` | both words, at most 10 words apart |
 | `heating taxyear:2025 category:Utilities` | heating, only tax year 2025 and category Utilities |
 
 The German operators `ODER` and `NICHT` work as well. Umlauts do not matter. File names, folders
-and the subjects of mails are searched too. The "?" next to the search field shows this help in
-the program.
+and the subjects of mails are searched too, and for e-invoices also the invoice number,
+recipient, IBAN and line items from the invoice data. The "?" next to the search field shows
+this help in the program.
 
 **Fields in the search text:** Instead of opening the filters you can narrow the search while
 typing. Available are `taxyear:`, `category:`, `correspondent:`, `tag:`, `type:` (pdf, mail, office,
@@ -65,6 +71,12 @@ result offers the same. "Show in folder" opens the result's folder on the left i
 and selects the file. For mails there is no such button; for files that cannot be sorted (e.g.
 Markdown) it is greyed out.
 
+**Selecting several results:** A `Ctrl`-click adds a result or takes it out again, a
+`Shift`-click selects everything from the result shown to the one you click. The view stays on
+the result shown. A plain click or the arrow keys clear the selection. A right-click inside the
+selection offers "Set field for all (N)…": it sets the tax year, the category, a tag or the
+location of the original for all selected PDFs (see [Sorting and naming](03-sortieren.md)).
+
 **The search field at the top:** The toolbar has the field "Search:"; `Ctrl+F`
 (**View › Document search...**) puts the cursor into it. If you type there, you land in the
 "Search" tab and keep typing at the top. The field at the top and the large search field in the
@@ -78,7 +90,8 @@ the search apply to the whole collection, not to a PDF that happens to be select
 
 ## Mails and their attachments
 
-Mails appear in the result list of the "Search" tab as well.
+Mails appear in the result list of the "Search" tab as well. A mail that lies in the scan folder
+as an `.eml` file is shown there as a tile (see [Scan folder and target folders](02-ordner.md)).
 
 - **"Open mail"** opens the mail in your mail program. **"Save as .eml…"** stores it as a file,
   e.g. with your receipts.
@@ -91,9 +104,13 @@ Mails appear in the result list of the "Search" tab as well.
 
 ## Chat about your own documents
 
-The **"Chat"** tab on the left answers questions with the AI you have set up. Ask in plain words,
-e.g. "How much did I pay for electricity in 2025?". The chat searches the same index, cites with
-page numbers, and the sources are clickable.
+The **"Chat"** tab at the top, next to "Sort" and "Search", answers questions with the AI you
+have set up: the conversation on the left, on the right the preview of the document it is
+about. `Ctrl+J` (**View › Chat ("Chat" tab)**) opens it from anywhere and puts the cursor in the
+input field. Coming from "Sort", the selected PDF becomes the reference; coming from "Search",
+the highlighted hit, if it is a PDF. Ask in plain words, e.g. "How much did I pay for
+electricity in 2025?". The chat searches the same index, cites with page numbers, and the
+sources are clickable: the preview on the right jumps to the passage.
 
 - The selected PDF is the reference: contract, meter and customer numbers from it bring in linked
   documents (statement, contract, mails).
@@ -106,7 +123,7 @@ page numbers, and the sources are clickable.
   from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
   the answer. One click opens the appointment in the computer's calendar app, with a reminder the
   day before, like the "Add to calendar" button next to the metadata (see [Sorting and
-  renaming](03-sortieren.md)). If a letter names several dates, there are several buttons. If the
+  naming](03-sortieren.md)). If a letter names several dates, there are several buttons. If the
   AI calculated the day instead of reading it, the button's tooltip says from what ("Calculated
   from: …"). Right-click the button › "Save as…" stores the appointment as an `.ics` file in a
   place of your choice. No appointment is created without a click. Such buttons only appear with

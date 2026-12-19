@@ -8,6 +8,13 @@ Gehalt, Steuer …), den **Absender** und deine bisherigen Umbenennungen.
 
 Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechnung.pdf`.
 
+**Kein Text gefunden:** Hat eine PDF oder ein Bild keinen lesbaren Text, etwa ein Foto ohne
+Textebene oder eine fast leere Seite, fragt PDFSM die KI gar nicht erst. Über dem Namensfeld
+steht dann bei einer PDF „Kein Text gefunden – die KI wurde nicht gefragt, Vorschläge nur aus
+Dateiname und Datum.“, bei einem Bild „Kein Text gefunden – In PDF umwandeln (mit
+Texterkennung)?“ mit dem Knopf „In PDF umwandeln“. Er legt daneben eine durchsuchbare PDF an;
+das Bild bleibt erhalten.
+
 ## Umbenennen
 
 - Der vorgeschlagene Name steht in der Mitte im Feld „Neuer Dateiname“. Dort kannst du ihn
@@ -20,28 +27,64 @@ Beispiel: Aus `scan_0042.pdf` wird `2026-03-12_Stadtwerke Musterstadt_Stromrechn
   unter **Einstellungen › Dateinamen** fest; „Muster bearbeiten…“ bei den aufgeklappten
   Vorschlägen führt dorthin. Nach diesem Muster schlägt die KI die Namen vor. Mehr dazu im
   Kapitel [Einstellungen](07-einstellungen.md).
+- **Mehrere PDFs von der KI benennen lassen:** mindestens zwei PDFs markieren, Rechtsklick auf
+  eine davon › „Ausgewählte (N) auto-umbenennen (LLM)“ und die Rückfrage bestätigen. Dafür muss
+  ein KI-Anbieter eingerichtet sein. PDFSM nimmt die Vorschläge, die es schon im Hintergrund
+  geholt hat, und fragt die KI nur noch für die übrigen Dateien. Das Fenster bleibt dabei
+  bedienbar, „Abbrechen“ hält den Lauf sofort an. Dateien, die inzwischen verschoben oder
+  gelöscht wurden, werden übersprungen. Meldet der KI-Anbieter zweimal hintereinander einen
+  Fehler, hört der Lauf auf und nennt den Grund. Am Ende steht, wie viele Dateien umbenannt,
+  übersprungen, fehlgeschlagen oder nicht bearbeitet sind. Word-, Excel- und Bilddateien
+  bleiben, wie sie sind.
 
 ## Verschieben
 
 - **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
-  Metadaten am Dokument.
+  Metadaten am Dokument. Vorher fragt PDFSM nach und zeigt den alten und den neuen Namen.
+- **Ordnernummern im Namen:** Stehen die Bausteine „Ordnernummern“ oder „Ordnerpfad“ im
+  Dateinamen-Muster, kommen beim Verschieben an ihrer Stelle Nummern oder Namen des Zielordners
+  in den Dateinamen. Stehen sie nicht darin, ändert das Verschieben den Namen nicht. Das Muster
+  legst du unter [Einstellungen](07-einstellungen.md) fest.
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
   „Verschieben und umbenennen“ bekommt jede Datei ihren Namen und die Metadaten werden am
   Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
   nichts notiert; Steuerjahr, Betrag und Kategorie kommen trotzdem in die Steuerauswertung und in
   die Suche.
+- **Standort des Papier-Originals für alle:** In derselben Rückfrage steht unter der Liste
+  „Standort des Originals für alle setzen:“ mit einem Feld, in dem der zuletzt benutzte Ort
+  vorgeschlagen ist. Mit Haken wird der Ort an jeder PDF notiert, auch bei „Nur verschieben“;
+  bei XRechnungen (XML-Dateien) steht er im Suchindex. Für Word-, Excel- und Bilddateien nennt
+  das Fenster, wie viele davon keinen Standort bekommen.
 - **Kopieren statt verschieben:** Rechtsklick auf einen Zielordner › „PDF hierhin kopieren“, oder
   die PDF mit gedrückter `Strg`-Taste (macOS: Wahltaste) auf den Ordner ziehen. Das Original
   bleibt im Scan-Ordner. So lässt sich eine PDF in mehrere Ordner legen.
+
+## Sichere Vorschläge auf einmal ablegen
+
+Nach einem großen Scan-Stapel ist bei vielen Dateien der beste Zielordner eindeutig. Der Knopf
+**„Sichere Vorschläge ablegen (N)“** in der Werkzeugleiste legt diese Dateien in einem Rutsch ab;
+N ist ihre Anzahl. Als sicher gilt ein Vorschlag, wenn er sehr sicher ist, deutlich vor dem
+zweitbesten liegt, der Ordner schon besteht und kein neuer Ordner (etwa für ein neues Jahr)
+vorgeschlagen wird. Gibt es keinen solchen Vorschlag, ist der Knopf grau.
+
+1. Auf den Knopf klicken. Das Fenster „Sichere Vorschläge ablegen“ zeigt je Datei den bisherigen
+   Namen, den neuen Namen und den Zielordner.
+2. Bei Dateien, die liegen bleiben sollen, den Haken entfernen.
+3. „Ablegen“ verschiebt und benennt alle angehakten Dateien und notiert die Metadaten am
+   Dokument, wie „Verschieben und umbenennen“ bei mehreren Dateien.
+
+Ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist danach gelb umrandet: Dort
+entscheidest du selbst.
 
 ## Metadaten am Dokument
 
 Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
 Betrag Netto, Betrag Brutto, Währung, MwSt-Satz, IBAN, Einheit (die Wohnung oder
-Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Schlagwörter, Zusammenfassung und
-Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
+Verbrauchsstelle, zu der das Dokument gehört), Absetzbar, Original, Schlagwörter, Zusammenfassung
+und Notiz. PDFSM **notiert sie am Dokument**: als Metadaten zur Datei (XMP, ein ISO-Standard). Was
 auf den Seiten steht, bleibt unverändert. Die Angaben bleiben beim Kopieren und Umziehen erhalten. Zusätzlich
-landen sie im Suchindex.
+landen sie im Suchindex. Eine Ausnahme sind E-Rechnungen (siehe unten): Dort stehen die
+Angaben nur im Suchindex.
 
 - Mit eingerichteter KI füllt PDFSM die Felder selbst aus; der Knopf „KI-Metadaten neu
   generieren“ fragt die KI noch einmal. Über den Feldern steht, woher die Angaben kommen, z. B.
@@ -54,7 +97,11 @@ landen sie im Suchindex.
   ist, nimm „Metadaten speichern“ oder „Umbenennen + Metadaten speichern“.
 - Die **Notiz** ist für eigene Vermerke, z. B. „Kopie ans Finanzamt geschickt“. Sie wird von
   selbst am Dokument notiert, sobald du das Feld oder das Dokument verlässt, und wird von der
-  Suche und vom Chat gefunden.
+  Suche und vom Chat gefunden. Bei Word-, Excel- und Bilddateien lässt sich keine Notiz speichern;
+  PDFSM sagt das in der Statusleiste. Wandle die Datei dann erst in eine PDF um.
+- Im Feld **Original** notierst du, wo das Papier aufbewahrt wird, z. B. „Ordner 7, Keller“.
+  Beim Tippen erscheinen die zuletzt benutzten Orte. Im Reiter „Suche“ lässt sich danach
+  filtern (siehe [Suche, Mails und Chat](05-suche-chat.md)).
 - **Schlagwörter** trennst du mit Komma. Ebenen schreibst du mit Schrägstrich:
   „Steuer/Werbungskosten“ wird auch unter „Steuer“ gefunden. Gibt es ein Schlagwort schon in
   anderer Schreibweise, übernimmt PDFSM beim Speichern die vorhandene: Aus
@@ -67,6 +114,114 @@ landen sie im Suchindex.
   Zuordnungen als Liste: Einheit, Zähler / Vertragskonto, Ordner und wie oft dorthin abgelegt
   wurde. Stimmt eine Zeile nicht, entfernt „Löschen“ sie nach einer Rückfrage; der Ordner wird
   für diese Einheit dann nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert.
+
+## Ein Feld für viele Dokumente setzen
+
+Steuerjahr, Kategorie, ein Schlagwort oder den Standort des Originals trägst du bei vielen PDFs
+auf einmal ein, z. B. das Steuerjahr für alle Belege eines Ordners.
+
+1. Mehrere Dateien markieren: bei den Kacheln mit `Strg` oder `Umschalt`, im Reiter „Suche“
+   ebenso (siehe [Suche, Mails und Chat](05-suche-chat.md)).
+2. Rechtsklick auf eine der markierten Dateien › „Feld für alle setzen (N)…“; N ist die Zahl der
+   markierten PDFs. Ist keine PDF dabei, ist der Eintrag grau.
+3. Im Fenster „Feld für alle setzen“ bei „Feld:“ wählen: „Steuerjahr“, „Kategorie“, „Schlagwort
+   hinzufügen“ oder „Standort des Originals“. Bei „Wert:“ den Wert eintippen oder aus der Liste
+   wählen. Beim Steuerjahr ist das Vorjahr vorbelegt.
+4. „Für N Dokumente setzen“ schreibt den Wert; der Knopf nennt die Zahl der PDFs.
+
+- Steuerjahr, Kategorie und Standort ersetzen, was schon am Dokument steht. Ein Schlagwort kommt
+  dazu, die vorhandenen bleiben; mehrere trennst du mit Komma.
+- Die Angabe wird am Dokument notiert (bei E-Rechnungen nur im Suchindex) und in der Suche
+  sofort gefunden.
+- PDFs, die den Wert schon haben, bleiben unverändert; die Statusleiste nennt ihre Zahl.
+- Word-, Excel- und Bilddateien, XRechnungen als XML-Datei und Mails in der Auswahl bleiben
+  unverändert: Nur PDFs tragen diese Angaben.
+- Ein `Strg+Z` stellt bei allen den alten Stand wieder her. Dateien, die inzwischen verschoben
+  oder umbenannt wurden, bleiben dabei, wie sie sind; ein Hinweis nennt sie.
+
+## Angaben aus Ordnernamen übernehmen
+
+Hast du deine Ablage schon von Hand sortiert, etwa `Steuer 2025/Handwerker_Meyer/scan001.pdf`,
+macht PDFSM aus den Ordnernamen Angaben an den Dokumenten: das Steuerjahr und dazu eine Kategorie
+oder einen Korrespondenten.
+
+1. Rechtsklick auf einen Ordner, rechts im Ordnerbaum oder links auf die Zeile eines
+   Unterordners › „🏷️ Angaben aus Ordnernamen übernehmen…“. PDFSM sieht den Ordner und seine
+   Unterordner durch.
+2. Das Fenster „Angaben aus Ordnernamen übernehmen“ zeigt je Ordner mit PDFs eine Zeile: die Zahl
+   der PDFs, das Steuerjahr, die Art („Kategorie“ oder „Korrespondent“) und den Namen dazu.
+   Steuerjahr, Art und Name kannst du ändern. Bei Ordnern, die du auslassen willst, entfernst du
+   den Haken.
+3. „Übernehmen (N PDFs)“ trägt die Angaben ein; N ist die Zahl der PDFs in den angehakten Ordnern.
+
+- **Nur leere Felder** werden gefüllt. Was schon am Dokument oder im Suchindex steht, bleibt.
+- **Steuerjahr:** Es kommt aus dem Namen des Ordners oder des nächsten Ordners darüber, der ein
+  Jahr nennt. Stehen dort zwei Jahre („2023-2024“), bleibt das Feld leer. Von selbst erkennt PDFSM
+  Jahre ab 2000; ältere tippst du ein.
+- **Kategorie oder Korrespondent:** Enthält der Ordnername einen Korrespondenten, den PDFSM schon
+  kennt, schlägt es ihn vor, sonst den Ordnernamen ohne das Jahr als Kategorie.
+- **E-Rechnungen** bleiben unverändert; bei ihnen stehen die Angaben nur im Suchindex. Andere
+  Dateien als PDFs lässt PDFSM aus.
+- Bei vielen PDFs dauert das Schreiben eine Weile; ein Fenster zeigt den Fortschritt. „Abbrechen“
+  hält das an; was bis dahin eingetragen ist, bleibt. Dateien, die nur online in der Cloud liegen,
+  werden dafür heruntergeladen.
+- Lässt sich eine Datei nicht beschreiben, etwa weil ein anderes Programm sie geöffnet hat, nennt
+  PDFSM sie am Ende. Die übrigen werden trotzdem bearbeitet.
+- Ein `Strg+Z` nimmt alle übernommenen Angaben zurück. Hast du eine davon inzwischen geändert,
+  bleibt deine Änderung stehen.
+
+## E-Rechnungen
+
+Eine E-Rechnung (ZUGFeRD, Factur-X oder XRechnung im PDF) ist eine PDF, in der die
+Rechnungsdaten zusätzlich als XML-Datei stecken. PDFSM erkennt solche PDFs: Auf der Kachel steht
+unten links „E-Rechnung“.
+
+- **Die Datei bleibt unverändert.** Beim Ablegen wird sie nur umbenannt und verschoben.
+  Kategorie, Steuerjahr, Notiz und die übrigen Angaben stehen dann nur im Suchindex, nicht in
+  der Datei. Gibst du die Datei weiter, gehen diese Angaben nicht mit.
+- **Felder aus der Rechnung:** Korrespondent, Datum, Betrag Netto, Betrag Brutto, Währung,
+  MwSt-Satz und IBAN füllt PDFSM aus der eingebetteten Rechnung, statt sie per Texterkennung
+  oder KI zu schätzen. Was du selbst gespeichert hast, geht vor. Über den Feldern steht dazu
+  eine Zeile, die mit „E-Rechnung“ und der Rechnungsnummer beginnt.
+- **Abgleich der Summen:** Liegen Positionen, Steuer und Summen der Rechnung um einen Cent oder
+  mehr auseinander oder nennt die Rechnung keine Währung, steht in dieser Zeile „Achtung:“ mit
+  der Abweichung. Das ist ein Rechenabgleich, keine förmliche Prüfung der E-Rechnung.
+- **Gesperrt:** Trennen, Zusammenfügen, Stapeln, „Vorder- und Rückseiten zusammensetzen…“,
+  „Seiten bearbeiten…“, Drehen, Gerade ausrichten und „PDF bearbeiten (LibreOffice)…“ lehnt
+  PDFSM bei einer E-Rechnung mit einem Hinweis ab. Auch die automatische Textebene lässt sie
+  aus.
+- **Suche:** Der Reiter „Suche“ findet E-Rechnungen auch über Rechnungsnummer, Empfänger, IBAN
+  und die Positionen.
+
+E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind. Gib deshalb auch immer diese
+Datei weiter, etwa an die Steuerberatung, und keinen Ausdruck: Nur sie enthält die
+Rechnungsdaten.
+
+### XRechnung als XML-Datei
+
+Manche E-Rechnungen kommen ganz ohne PDF, nur als XML-Datei. Liegt eine solche XRechnung im
+Scan-Ordner, bekommt sie eine Kachel mit dem Zeichen „XML“. PDFSM erkennt beide Schreibweisen,
+UBL und CII. Andere XML-Dateien erscheinen nicht.
+
+- **Lesen:** Ein Klick auf die Kachel zeigt in der Vorschau eine lesbare Ansicht mit Absender,
+  Empfänger, Positionen, Summen und Zahlungsdaten. Sie zeigt, was in der Datei steht, und
+  bestätigt nicht, dass die Rechnung gültig ist.
+- **Felder:** Korrespondent, Datum, Beträge und IBAN kommen aus der XML-Datei, mit demselben
+  Abgleich der Summen wie oben.
+- **Ablegen:** Wie bei einer PDF, mit einem Klick auf den Zielordner. Die Datei wird dabei nur
+  umbenannt und verschoben, ihr Inhalt bleibt unverändert.
+- **Notiz und Angaben:** Die Notiz, „Metadaten speichern“ und „Umbenennen + Metadaten speichern“
+  gehen wie bei einer PDF. Was du speicherst, steht nur im Suchindex, nicht in der XML-Datei; beim
+  Ablegen geht es mit. Beim Umbenennen bleibt die Endung `.xml`. `F2` gibt es nur für PDFs. Sind
+  mehrere Dateien markiert, nimmt „Umbenennen + Metadaten speichern“ die XML-Dateien mit; Word-,
+  Excel- und Bilddateien bleiben dabei unverändert.
+- **Ansicht als PDF:** Rechtsklick auf die Kachel › „Ansicht als PDF speichern“ legt eine PDF
+  daneben, deren Name auf „(Ansicht)“ endet. Sie ist nur zum Lesen da. Das Original ist die
+  XML-Datei; PDFSM bietet deshalb nicht an, sie danach wegzuräumen.
+- **Suche:** Sobald du die Datei abgelegt oder Angaben dazu gespeichert hast, findet der Reiter
+  „Suche“ sie über Rechnungsnummer, Absender und Positionen.
+
+Bewahre die XML-Datei auf und gib sie weiter, nicht die Ansicht.
 
 ## Fristen
 

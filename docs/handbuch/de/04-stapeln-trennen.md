@@ -17,7 +17,10 @@ mit den Seiten 1, 3, 5 und eine mit 6, 4, 2. Markiere genau diese zwei PDFs und 
 **Rechtsklick › „Vorder- und Rückseiten zusammensetzen…“**. Das Fenster zeigt die Seiten in der
 neuen Reihenfolge und fragt:
 
-- **Welche Datei enthält die Vorderseiten?** Vorbelegt ist die ältere der beiden.
+- **Welche Datei enthält die Vorderseiten?** Vorbelegt ist die zuerst gescannte: die mit der
+  kleineren Nummer im Namen (`scan_0052` vor `scan_0053`), sonst die zuerst angelegte Datei.
+  Stimmt das nicht, wählst du die andere. Als Namen der neuen Datei schlägt das Fenster den
+  Namen der Vorderseiten-Datei mit dem Zusatz `_beidseitig` vor.
 - **„Rückseiten wurden in umgekehrter Reihenfolge gescannt“:** Der Haken ist gesetzt, das ist der
   übliche Fall beim gewendeten Stapel. Nimm ihn heraus, wenn die Rückseiten in derselben
   Reihenfolge wie die Vorderseiten gescannt wurden.
@@ -46,6 +49,9 @@ zusammensetzen. Signierte und verschlüsselte PDFs werden nicht verwendet.
   fragt PDFSM jedes Mal, auch wenn „In den Papierkorb verschieben“ gemerkt ist, und diese Frage
   hat kein „Nicht mehr fragen“: Die übrigen Seiten lägen sonst nur noch im Papierkorb. Ist
   „Behalten“ gemerkt, bleibt das Original ohne Frage liegen.
+- E-Rechnungen lassen sich nicht trennen, zusammenfügen oder stapeln, und auch ihre Seiten
+  lassen sich nicht bearbeiten oder drehen: Ein Hinweis nennt den Grund, die Datei bleibt, wie
+  sie ist (siehe [Sortieren und Benennen](03-sortieren.md)).
 
 ## Seiten bearbeiten
 
@@ -55,7 +61,8 @@ Bilder. Damit löschst, drehst und sortierst du einzelne Seiten:
 1. Eine Seite anklicken, mit `Strg` oder `Umschalt` mehrere.
 2. „Löschen“ (oder `Entf`) merkt die Seiten zum Löschen vor; ein zweiter Klick nimmt das zurück.
    „90° nach links“ und „90° nach rechts“ drehen sie.
-3. Die Reihenfolge änderst du durch Ziehen oder mit „Nach vorn“ und „Nach hinten“.
+3. Die Reihenfolge änderst du durch Ziehen, mit „Nach vorn“ und „Nach hinten“ oder mit `Strg+←` und
+   `Strg+→`.
 4. „Leere Seiten markieren“ sucht fast weiße Seiten, z. B. leere Rückseiten, und merkt sie zum
    Löschen vor. Sieh sie dir an, bevor du speicherst.
 5. Erst „Speichern“ ändert die Datei.
@@ -103,7 +110,7 @@ entsteht dort eine eigene Datei ohne die Metadaten.
 Gescannte PDFs ohne Text bekommen auf Wunsch den erkannten Text als **unsichtbare Ebene**. Dann
 finden auch der Explorer, Acrobat und andere Programme den Text. Das Scanbild bleibt
 unverändert, und vorher entsteht eine Sicherungskopie. Signierte, verschlüsselte und
-PDF/A-Dateien bleiben unberührt.
+PDF/A-Dateien sowie E-Rechnungen bleiben unberührt.
 
 Eingestellt wird das unter **Einstellungen › Suche › Gescannte PDFs verbessern** bei „Textebene
 schreiben:“. Dort zeigt „Geänderte PDFs anzeigen / rückgängig machen…“ alle geänderten PDFs;
@@ -137,5 +144,9 @@ Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
   PDF/A umwandeln (Langzeitarchiv)“.
 - Danach fragt PDFSM, ob das Original in den Papierkorb soll. Die Antwort lässt sich merken wie
   beim Trennen.
+- **XRechnung als XML-Datei:** Hier heißt der Eintrag „Ansicht als PDF speichern“. Die XML-Datei
+  bleibt als Original liegen, ohne Frage (siehe [Sortieren und Benennen](03-sortieren.md)).
+- **Mails (`.eml`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
+  bleibt ohne Frage liegen (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)

@@ -7,6 +7,17 @@ like a file manager.
 
 - **Change the scan folder:** **File › Open scan folder...** (`Ctrl+O`) or the "Scan folder"
   button in the toolbar.
+- **Favorites:** Right-click a folder in the folder tree or a subfolder row › "★ Add to
+  favorites", or right-click the path line › "Add the current folder to the favorites". The
+  folder then appears in the favorites bar above the path line; one click opens it.
+  Right-clicking a favorite offers "Remove", "Rename (display name)", "Move left" and "Move
+  right". The folder from "New scans are saved in:" (see "Scan now") is at the very front by
+  itself. If you change it, the new one replaces the old entry; favorites you added or renamed
+  yourself stay. If you remove it, it only comes back the next time this folder changes.
+- **Search folders:** Click the magnifying glass at the right of the path line, or an empty part of
+  the line, to open a search field. Type part of a folder name; PDFSM searches below the open
+  folder and the target folders. Clicking a result opens the folder on the left, `Esc` closes the
+  field.
 - **Subfolders** are listed as rows above the tiles; a double-click opens them. The row
   ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
   goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
@@ -14,7 +25,7 @@ like a file manager.
 - **Delete an empty subfolder:** right-click the row › "🗑️ Delete folder (to the Recycle
   Bin)", as in the folder tree on the right. This only works for folders that contain nothing at
   all; otherwise the entry is greyed out. After a confirmation the folder goes to the Recycle
-  Bin, and `Ctrl+Z` brings it back.
+  Bin, and `Ctrl+Z` brings it back, also after deleting in the folder tree.
 - **Tile size and order:** Above the tiles you find the folder name, the count and two
   selection boxes: one for the tile size (Small, Medium or Large as in Explorer), one for the
   order of the files. If the left column is narrow, the two selection boxes move to a second
@@ -23,12 +34,55 @@ like a file manager.
 - **Start from Explorer (Windows):** right-click a folder or a PDF › "Open PDF Sortmeister
   here".
 
+## Opening ZIP files
+
+If there is a ZIP file in the scan folder, e.g. a downloaded photo archive, it appears among the
+subfolders as a row of its own with the 🗜 symbol and the number of files inside, e.g. "ZIP · 12
+files". PDFSM never changes the ZIP file itself.
+
+- **Open:** A double-click or right-click › "🗜 Open" opens the ZIP file like a folder. PDFs,
+  images and Office files inside appear as tiles, subfolders in the ZIP as folder rows. You sort
+  them away as usual. The row ".. parent folder" takes you back to the folder of the ZIP file.
+- **What is left out:** Other file types stay hidden; the status bar gives their number. PDFSM
+  does not open a ZIP file inside the ZIP file by itself. If the ZIP file is protected with a
+  password, PDFSM tells you so; then extract it with the file manager.
+- **Where the files are:** PDFSM only extracts into a working folder, which it deletes again when
+  you quit. Whatever you sort away is then in the target folder and still contained in the ZIP
+  file as well. If you quit the program while a ZIP file is open, the next start begins in the
+  folder of the ZIP file.
+- **Extract everything:** Right-click the row › "Extract all to …" creates a folder with the
+  ZIP file's name next to it (with "(1)" appended if that already exists), extracts everything
+  into it and opens it.
+- **Protection:** PDFSM skips entries whose path would lead out of the folder. Very large or
+  suspiciously highly compressed contents stop the extraction with a message. If extracting takes
+  longer, a window shows the progress; you can cancel it there.
+
+## Mails in the scan folder
+
+If you drag a mail from Thunderbird or another mail program into the scan folder as an `.eml`
+file, e.g. as a reminder, it gets a tile of its own with the label "✉ E-mail". The tile image
+shows sender, subject, date and the beginning of the text.
+
+- **Read:** A click shows the whole mail in the preview, with the list of attachments (name, type,
+  size). A double-click or right-click › "Open in mail program" opens it in your mail program.
+- **Sort:** The mail can be renamed, filed and deleted like other files. The subject, sender and
+  date of the mail feed into the suggestions for folder and name.
+- **View as PDF:** Right-click › "Save view as PDF" creates a PDF with the same name next to it,
+  with the header, the text and the list of attachments. The attachments themselves are not
+  included. The mail file stays the original; PDFSM therefore does not offer to clear it away
+  afterwards.
+- **Safety:** PDFSM reads mails as text only. HTML mails are converted to text, images from the
+  internet are not loaded and attachments are never opened. The `.eml` file itself is never
+  changed.
+
 ## Scan now
 
 The **"Scan now"** button in the toolbar starts your scanning program. You set it under
 **Settings › General › Scanning**; the "Suggestions" button lists the scanning programs found on
 the computer. The field "New scans are saved in:" holds the folder your scanning program saves
-to. When the new scan appears, it is selected and shown right away.
+to. If it is empty, PDFSM asks for it the first time you use "Scan now". If another folder is open
+on the left, PDFSM asks whether to switch to the scan folder; "Always switch automatically from now
+on" turns this question off. When the new scan appears there, it is selected and shown right away.
 
 Scanning itself happens in the scanning program. Any program that saves PDFs into a folder
 works.
@@ -49,6 +103,13 @@ a folder moves the selected PDF there.
   below it; a folder above it such as `Archive 2015` stays as it is. If the target folder itself
   is a year folder such as `Taxes 2025`, creating `Taxes 2026/Receipts` also adds `Taxes 2026`
   to the target folders right away.
+- **Suggestions from the start:** If PDFSM has not learned anything for a document yet, e.g. right
+  after setting it up with an archive that is already filled, it suggests up to two folders where
+  similar documents are already stored ("Similar documents are stored there (…)"). This also
+  works without AI. If the document belongs to another year, PDFSM takes the matching year
+  folder if it exists. These suggestions come after the learned ones and those of the AI. If
+  there is no suggestion at all, it says "No suggestions yet. They appear once you file
+  documents."
 - **Subfolders of a suggestion:** right-click a suggestion tile › "Subfolders" lists the
   subfolders of this target. Clicking one of them moves the selected file straight there. At the
   bottom, "New subfolder…" creates a folder and puts the selected file into it. If nothing is
@@ -62,12 +123,19 @@ a folder moves the selected PDF there.
 - **Search folders:** In the field "Search folders (e.g. Cert*) or enter a path" above the folder
   tree, type part of a folder name. A full path works too, and so does a network path such as
   `\\server\share\…`. Below it you can click through its subfolders; if it is not yet under your
-  target folders, the line with ➕ adds it.
+  target folders, the line with ➕ adds it. PDFSM checks a network path in the background after
+  you pause typing for a second; meanwhile it says "Checking network path …", and the window
+  stays usable. A NAS that first has to wake up gets up to 15 seconds. If it does not answer, it
+  says "Network drive unreachable".
 - **Network drives:** The scan folder and target folders may be on a network drive (`Z:\`) or a
   share (`\\server\share`); you add them like any other folder. If the drive is not responding,
   PDFSM waits only briefly instead of freezing. The target folder stays in the list and is shown
   greyed out with "⚠ … (unreachable)" at the end of the folder tree. As soon as the drive
   responds again, PDFSM loads it by itself.
+- **Recycle bin and system folders:** Folders such as `$RECYCLE.BIN` or `System Volume
+  Information`, on macOS `.Trash`, and hidden folders are not shown anywhere: not in the
+  suggestions, the folder tree, the subfolders above the tiles or the folder search. Search does
+  not index files from there. This also applies if a whole drive is set as a target folder.
 
 ## Last moved to
 
@@ -91,7 +159,11 @@ changes.
   "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
   "Edit PDF (LibreOffice)…", "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
   ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at
-  the very bottom, deleting.
+  the very bottom, deleting. If several files are selected, the file group also has
+  "Auto-rename selected (N) (LLM)" and "Set field for all (N)…" (see [Sorting and
+  naming](03-sortieren.md)). For a password-protected PDF, "Remove password protection…" is at
+  the very top: PDFSM asks for the password and saves a copy without protection next to the
+  original.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
 
 ## Duplicate files
@@ -116,6 +188,13 @@ PDFSM recognises files with exactly the same content, even if their names differ
   are added by every full index run in the step "Completing checksums"; an older index therefore
   finds all duplicate PDFs only after a full run. Files that are only online in the cloud are
   not downloaded for this.
+- **Second scan of the same sheet:** In the window for the whole archive, the identical files
+  are followed by the section "Probably duplicates (second scan)". It lists PDFs that are not
+  exactly identical but whose text in the search index matches by at least 90 %, with the
+  percentage for each group. Only PDFs with the same number of pages and enough text are
+  compared; nothing is read again for this. "Tick all but the oldest in each group" leaves these
+  files out: look at them first (double-click shows the file in the file manager) and tick them
+  yourself.
 - In both windows, tick the files that should go to the Recycle Bin; "Tick all but the oldest in
   each group" does this in one go. At least one file of each group stays. Before deleting, PDFSM
   checks every ticked file once more; `Ctrl+Z` brings them back.

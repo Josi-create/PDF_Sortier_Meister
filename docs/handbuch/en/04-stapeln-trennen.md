@@ -17,7 +17,10 @@ with pages 1, 3, 5 and one with 6, 4, 2. Select exactly these two PDFs and choos
 **right-click › "Combine front and back pages…"**. The window shows the pages in the new order
 and asks:
 
-- **Which file contains the front pages?** The older of the two is preselected.
+- **Which file contains the front pages?** The one scanned first is preselected: the one with
+  the lower number in its name (`scan_0052` before `scan_0053`), otherwise the file created
+  first. If that is wrong, choose the other one. As the name of the new file, the window
+  suggests the name of the front-pages file with `_combined` added.
 - **"Back pages were scanned in reverse order":** the box is ticked, which is the usual case for
   a pile that was turned over. Untick it if the back pages were scanned in the same order as the
   front pages.
@@ -45,6 +48,9 @@ and encrypted PDFs are not used.
   every time, even if "Move to the Recycle Bin" is remembered, and this question has no "Do not
   ask again": otherwise the remaining pages would only be left in the Recycle Bin. If "Keep" is
   remembered, the original stays without a question.
+- E-invoices cannot be split, merged or stacked, and their pages cannot be edited or rotated
+  either: a notice gives the reason and the file stays as it is (see
+  [Sorting and naming](03-sortieren.md)).
 
 ## Editing pages
 
@@ -54,7 +60,8 @@ delete, rotate and reorder single pages:
 1. Click a page, or several with `Ctrl` or `Shift`.
 2. "Delete" (or `Del`) marks the pages for deletion; a second click takes that back.
    "90° counterclockwise" and "90° clockwise" rotate them.
-3. Change the order by dragging or with "Move forward" and "Move back".
+3. Change the order by dragging, with "Move forward" and "Move back" or with `Ctrl+←` and
+   `Ctrl+→`.
 4. "Mark blank pages" looks for almost white pages, e.g. blank reverse sides, and marks them for
    deletion. Have a look at them before you save.
 5. Only "Save" changes the file.
@@ -101,7 +108,7 @@ there without the metadata.
 
 Scanned PDFs without text can get the recognised text as an **invisible layer**. Then Explorer,
 Acrobat and other programs find the text too. The scanned image stays unchanged, and a backup
-copy is made first. Signed, encrypted and PDF/A files are left untouched.
+copy is made first. Signed, encrypted and PDF/A files and e-invoices are left untouched.
 
 You set this under **Settings › Search › Improve scanned PDFs** at "Write text layer:". There,
 "Show changed PDFs / undo…" lists all changed PDFs; single changes can be taken back.
@@ -134,5 +141,9 @@ turns them into a PDF; it is created next to the file.
   PDF/A (long-term archive)".
 - Afterwards PDFSM asks whether the original should go to the Recycle Bin. The answer can be
   remembered as with splitting.
+- **XRechnung as an XML file:** Here the entry is called "Save view as PDF". The XML file stays
+  as the original, without a question (see [Sorting and naming](03-sortieren.md)).
+- **Mails (`.eml`):** Here, too, the entry is called "Save view as PDF", and the mail file stays
+  where it is without a question (see [Scan folder and target folders](02-ordner.md)).
 
 Next: [Search, mails and chat](05-suche-chat.md)

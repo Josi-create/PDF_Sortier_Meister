@@ -7,13 +7,25 @@ einen Dateimanager.
 
 - **Scan-Ordner wechseln:** **Datei › Scan-Ordner öffnen...** (`Strg+O`) oder der Knopf
   „Scan-Ordner“ in der Werkzeugleiste.
+- **Favoriten:** Rechtsklick auf einen Ordner im Ordnerbaum oder auf eine Unterordner-Zeile ›
+  „★ Als Favorit merken“, oder Rechtsklick auf die Pfadzeile › „Aktuellen Ordner als Favorit
+  merken“. Der Ordner steht dann in der Favoritenleiste über der Pfadzeile; ein Klick öffnet
+  ihn. Rechtsklick auf einen Favoriten bietet „Entfernen“, „Umbenennen (Anzeigename)“, „Nach
+  links“ und „Nach rechts“. Der Ordner aus „Neue Scans landen in:“ (siehe „Jetzt scannen“)
+  steht von selbst ganz vorne. Änderst du ihn, ersetzt der neue den alten Eintrag; selbst
+  gemerkte oder umbenannte Favoriten bleiben. Entfernst du ihn, kommt er erst nach der nächsten
+  Änderung dieses Ordners wieder.
+- **Ordner suchen:** Ein Klick auf die Lupe rechts in der Pfadzeile oder auf deren freie Fläche
+  öffnet ein Suchfeld. Tippe einen Teil des Ordnernamens; gesucht wird unter dem geöffneten Ordner
+  und den Zielordnern. Ein Klick auf einen Treffer öffnet den Ordner links, `Esc` schließt das
+  Feld.
 - **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
   „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
   Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
 - **Leeren Unterordner löschen:** Rechtsklick auf die Zeile › „🗑️ Ordner löschen (in den
   Papierkorb)“, wie im Ordnerbaum rechts. Das geht nur bei Ordnern, in denen gar nichts liegt;
   sonst ist der Eintrag grau. Nach einer Rückfrage landet der Ordner im Papierkorb, `Strg+Z`
-  holt ihn zurück.
+  holt ihn zurück, auch nach dem Löschen im Ordnerbaum.
 - **Kachelgröße und Reihenfolge:** Über den Kacheln stehen der Ordnername, die Anzahl und zwei
   Auswahlfelder: eines für die Kachelgröße (Klein, Mittel oder Groß wie im Explorer), eines für
   die Reihenfolge der Dateien. Ist die linke Spalte schmal, stehen die beiden Auswahlfelder in
@@ -23,13 +35,57 @@ einen Dateimanager.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
   „PDF Sortier Meister von hier öffnen“.
 
+## ZIP-Dateien öffnen
+
+Liegt im Scan-Ordner eine ZIP-Datei, etwa ein heruntergeladenes Fotoarchiv, steht sie bei den
+Unterordnern als eigene Zeile mit dem Zeichen 🗜 und der Zahl der Dateien darin, z. B. „ZIP · 12
+Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
+
+- **Öffnen:** Ein Doppelklick oder Rechtsklick › „🗜 Öffnen“ öffnet die ZIP-Datei wie einen
+  Ordner. PDFs, Bilder und Office-Dateien darin erscheinen als Kacheln, Unterordner im ZIP als
+  Ordnerzeilen. Du sortierst sie weg wie gewohnt. Die Zeile „.. übergeordneter Ordner“ führt
+  zurück zum Ordner der ZIP-Datei.
+- **Was fehlt:** Andere Dateitypen bleiben ausgeblendet; die Statusleiste nennt ihre Zahl. Eine
+  ZIP-Datei in der ZIP-Datei öffnet PDFSM nicht von selbst. Ist die ZIP-Datei mit einem Kennwort
+  geschützt, sagt PDFSM das; entpacke sie dann mit dem Dateimanager.
+- **Wo die Dateien liegen:** PDFSM entpackt nur in einen Arbeitsordner, den es beim Beenden
+  wieder löscht. Was du wegsortierst, liegt danach im Zielordner und ist in der ZIP-Datei
+  trotzdem weiter enthalten. Beendest du das Programm, während eine ZIP-Datei offen ist, beginnt
+  der nächste Start im Ordner der ZIP-Datei.
+- **Alles entpacken:** Rechtsklick auf die Zeile › „Alles entpacken nach …“ legt neben der
+  ZIP-Datei einen Ordner mit ihrem Namen an (gibt es den schon, mit „(1)“ dahinter), entpackt
+  alles hinein und öffnet ihn.
+- **Schutz:** Einträge, deren Pfad aus dem Ordner herausführen würde, überspringt PDFSM. Sehr
+  große oder auffällig stark gepackte Inhalte brechen das Entpacken mit einer Meldung ab. Dauert
+  das Entpacken länger, zeigt ein Fenster den Fortschritt; dort lässt es sich abbrechen.
+
+## Mails im Scan-Ordner
+
+Ziehst du eine Mail aus Thunderbird oder einem anderen Mailprogramm als `.eml`-Datei in den
+Scan-Ordner, etwa als Erinnerung, bekommt sie eine eigene Kachel mit dem Zeichen „✉ E-Mail“. Das
+Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
+
+- **Lesen:** Ein Klick zeigt in der Vorschau die ganze Mail mit der Liste der Anhänge (Name, Typ,
+  Größe). Ein Doppelklick oder Rechtsklick › „Im Mailprogramm öffnen“ öffnet sie im
+  Mailprogramm.
+- **Sortieren:** Die Mail lässt sich umbenennen, ablegen und löschen wie andere Dateien. Betreff,
+  Absender und Datum der Mail fließen in die Vorschläge für Ordner und Namen ein.
+- **Ansicht als PDF:** Rechtsklick › „Ansicht als PDF speichern“ legt daneben eine PDF mit
+  demselben Namen an, mit Kopf, Text und der Liste der Anhänge. Die Anhänge selbst sind nicht
+  darin. Die Mail-Datei bleibt das Original; PDFSM bietet nicht an, sie danach wegzuräumen.
+- **Sicherheit:** PDFSM liest Mails nur als Text. HTML-Mails werden in Text umgewandelt, Bilder
+  aus dem Netz nicht geladen und Anhänge nie geöffnet. Die `.eml`-Datei selbst wird nie
+  verändert.
+
 ## Jetzt scannen
 
 Der Knopf **„Jetzt scannen“** in der Werkzeugleiste startet dein Scanprogramm. Es wird unter
 **Einstellungen › Allgemein › Scannen** hinterlegt; der Knopf „Vorschläge“ zeigt die
 Scanprogramme, die auf dem Rechner gefunden wurden. Im Feld „Neue Scans landen in:“ steht der
-Ordner, in den das Scanprogramm speichert. Erscheint danach der neue Scan, wird er gleich
-ausgewählt und angezeigt.
+Ordner, in den das Scanprogramm speichert. Ist er leer, fragt PDFSM beim ersten „Jetzt scannen“
+danach. Ist links ein anderer Ordner geöffnet, fragt PDFSM, ob es in den Scan-Ordner wechseln soll;
+mit „Künftig immer automatisch wechseln“ entfällt die Frage. Erscheint dort der neue Scan, wird er
+gleich ausgewählt und angezeigt.
 
 Gescannt wird im Scanprogramm selbst. Jedes Programm, das PDFs in einen Ordner speichert, geht.
 
@@ -49,6 +105,12 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
   Zielordner und darunter; ein Ordner darüber wie `Archiv 2015` bleibt, wie er ist. Ist der
   Zielordner selbst ein Jahresordner wie `Steuer 2025`, kommt beim Anlegen von
   `Steuer 2026/Belege` auch `Steuer 2026` gleich zu den Zielordnern.
+- **Vorschläge von Anfang an:** Hat PDFSM für ein Dokument noch nichts gelernt, etwa gleich nach
+  dem Einrichten mit einer schon gefüllten Ablage, schlägt es bis zu zwei Ordner vor, in denen
+  ähnliche Dokumente schon liegen („Ähnliche Dokumente liegen dort (…)“). Das geht auch ohne KI.
+  Gehört das Dokument in ein anderes Jahr, nimmt PDFSM den passenden Jahresordner, wenn es ihn
+  gibt. Diese Vorschläge stehen unter den gelernten und denen der KI. Gibt es gar keinen
+  Vorschlag, steht dort „Noch keine Vorschläge. Sie entstehen, sobald Sie Dokumente ablegen.“
 - **Unterordner eines Vorschlags:** Rechtsklick auf eine Vorschlagskachel › „Unterordner“ zeigt
   die Unterordner dieses Ziels. Ein Klick auf einen davon verschiebt die gewählte Datei direkt
   dorthin. Ganz unten legt „Neuer Unterordner…“ einen Ordner an und legt die gewählte Datei
@@ -62,12 +124,20 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Ordner suchen:** Im Feld „Ordner suchen (z. B. Zeugn*) oder Pfad eingeben“ über dem
   Ordnerbaum tippst du einen Teil des Ordnernamens. Ein ganzer Pfad geht auch, ebenso ein
   Netzwerkpfad wie `\\server\freigabe\…`. Darunter lassen sich seine Unterordner durchklicken;
-  liegt er noch nicht unter deinen Zielordnern, nimmt ihn die Zeile mit ➕ auf.
+  liegt er noch nicht unter deinen Zielordnern, nimmt ihn die Zeile mit ➕ auf. Einen
+  Netzwerkpfad prüft PDFSM nach einer Sekunde Tipp-Pause im Hintergrund; so lange steht dort
+  „Prüfe Netzwerkpfad …“, und das Fenster bleibt bedienbar. Ein NAS, das erst aufwachen muss, hat
+  bis zu 15 Sekunden Zeit. Antwortet es nicht, steht dort „Netzlaufwerk nicht erreichbar“.
 - **Netzlaufwerke:** Scan-Ordner und Zielordner dürfen auf einem Netzlaufwerk (`Z:\`) oder einer
   Freigabe (`\\server\freigabe`) liegen; du trägst sie ein wie jeden anderen Ordner. Antwortet
   das Laufwerk gerade nicht, wartet PDFSM nur kurz, statt stehen zu bleiben. Der Zielordner
   bleibt eingetragen und steht grau mit „⚠ … (nicht erreichbar)“ am Ende des Ordnerbaums.
   Sobald das Laufwerk wieder antwortet, lädt PDFSM ihn von selbst nach.
+- **Papierkorb und Systemordner:** Ordner wie `$RECYCLE.BIN` oder `System Volume Information`,
+  unter macOS `.Trash`, sowie versteckte Ordner zeigt PDFSM nirgends: nicht bei den
+  Vorschlägen, im Ordnerbaum, bei den Unterordnern über den Kacheln und in der Ordnersuche. Die
+  Suche nimmt Dateien von dort nicht auf. Das gilt auch, wenn ein ganzes Laufwerk als Zielordner
+  eingetragen ist.
 
 ## Zuletzt verschoben nach
 
@@ -94,7 +164,11 @@ gelb auf, wenn er sich ändert.
   siehe [Stapeln, Trennen und
   Seiten](04-stapeln-trennen.md)), dann die Texterkennung („OCR neu durchführen“, „OCR
   wiederholen mit …“, „Handschrift mit KI entziffern (Bilderkennung)“) und ganz unten das
-  Löschen.
+  Löschen. Sind mehrere Dateien markiert, stehen bei der Datei zusätzlich „Ausgewählte (N)
+  auto-umbenennen (LLM)“ und „Feld für alle setzen (N)…“ (siehe [Sortieren und
+  Benennen](03-sortieren.md)). Bei einer PDF mit Passwortschutz steht ganz oben
+  „Passwortschutz entfernen…“: PDFSM fragt das Passwort ab und speichert eine Kopie ohne Schutz
+  neben dem Original.
 - **Rückgängig:** `Strg+Z` nimmt die letzte Aktion zurück, z. B. Verschieben, Umbenennen oder
   Stapeln.
 
@@ -120,6 +194,13 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
   vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
   findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der
   Cloud liegen, lädt PDFSM dafür nicht herunter.
+- **Zweiter Scan desselben Blatts:** Im Fenster für die ganze Ablage folgt auf die gleichen
+  Dateien der Abschnitt „Wahrscheinlich doppelt (zweiter Scan)“. Dort stehen PDFs, die nicht
+  genau gleich sind, deren Text im Suchindex aber zu mindestens 90 % übereinstimmt, je Gruppe
+  mit der Prozentzahl. Verglichen werden nur PDFs mit gleicher Seitenzahl und genug Text; neu
+  gelesen wird dafür nichts. Diese Dateien markiert „Je Gruppe alle außer der ältesten markieren“
+  nicht: Sieh sie dir vorher an (ein Doppelklick zeigt die Datei im Dateimanager) und setze die
+  Haken selbst.
 - In beiden Fenstern setzt du Haken bei den Dateien, die in den Papierkorb sollen; „Je Gruppe
   alle außer der ältesten markieren“ erledigt das auf einmal. Von jeder Gruppe bleibt mindestens
   eine Datei. Vor dem Löschen prüft PDFSM jede markierte Datei noch einmal; `Strg+Z` holt sie
