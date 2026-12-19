@@ -230,6 +230,10 @@ msgstr "Note: The mail is deeply nested; not all parts are shown."
 msgid "(kein Text)"
 msgstr "(no text)"
 
+#: src/core/eml_ansicht.py
+msgid "Die Mail-Datei ist zu groß (über {mb} MB)."
+msgstr "The mail file is too large (over {mb} MB)."
+
 #: src/core/entzerren.py
 msgid "Farbe aufgehellt"
 msgstr "Brightened color"
@@ -1555,6 +1559,18 @@ msgid "Legt daneben ein durchsuchbares PDF an (mit Texterkennung); das Bild blei
 msgstr "Creates a searchable PDF next to it (with text recognition); the image is kept."
 
 #: src/gui/detail_panel.py
+#: src/gui/main_window.py
+#: src/gui/office_thumbnail.py
+#: src/gui/search_view.py
+msgid "PDF-Anhänge in den Scan-Ordner legen"
+msgstr "Put PDF attachments into the scan folder"
+
+#: src/gui/detail_panel.py
+#: src/gui/office_thumbnail.py
+msgid "Legt die PDF-Anhänge unverändert neben die Mail. Gleiche Namen bekommen eine Nummer; die Mail-Datei bleibt erhalten."
+msgstr "Places the PDF attachments unchanged next to the mail. Identical names get a number; the mail file is kept."
+
+#: src/gui/detail_panel.py
 msgid "<b>Neuer Dateiname</b>"
 msgstr "<b>New file name</b>"
 
@@ -1775,6 +1791,14 @@ msgstr "No text found – convert to PDF (with text recognition)?"
 #: src/gui/detail_panel.py
 msgid "Kein Text gefunden – die KI wurde nicht gefragt, Vorschläge nur aus Dateiname und Datum."
 msgstr "No text found – the AI was not asked, suggestions only from file name and date."
+
+#: src/gui/detail_panel.py
+msgid "📎 1 PDF-Anhang"
+msgstr "📎 1 PDF attachment"
+
+#: src/gui/detail_panel.py
+msgid "📎 {anzahl} PDF-Anhänge"
+msgstr "📎 {anzahl} PDF attachments"
 
 #: src/gui/detail_panel.py
 msgid "Texterkennung dauerte zu lange, Vorschläge ohne Seite {seite}"
@@ -3725,6 +3749,26 @@ msgstr "this file"
 #: src/gui/main_window.py
 msgid "Datei konnte nicht geöffnet werden:\n{pfad}"
 msgstr "The file could not be opened:\n{pfad}"
+
+#: src/gui/main_window.py
+#: src/gui/search_view.py
+msgid "Die Anhänge konnten nicht abgelegt werden: {e}"
+msgstr "The attachments could not be saved: {e}"
+
+#: src/gui/main_window.py
+#: src/gui/search_view.py
+msgid "Die Mail enthält keine PDF-Anhänge."
+msgstr "The mail has no PDF attachments."
+
+#: src/gui/main_window.py
+#: src/gui/search_view.py
+msgid "1 Anhang in den Scan-Ordner gelegt: {name}"
+msgstr "1 attachment put into the scan folder: {name}"
+
+#: src/gui/main_window.py
+#: src/gui/search_view.py
+msgid "{anzahl} Anhänge in den Scan-Ordner gelegt"
+msgstr "{anzahl} attachments put into the scan folder"
 
 #: src/gui/main_window.py
 msgid "Wandle in PDF um: {name}…"
@@ -7086,10 +7130,6 @@ msgid "Treffer auswählen – PDFs erscheinen hier auf der Trefferseite, Office-
 msgstr "Select a result – PDFs appear here on the matching page, Office files, Markdown and mails as text."
 
 #: src/gui/search_view.py
-msgid "PDF-Anhänge in den Scan-Ordner legen"
-msgstr "Put PDF attachments into the scan folder"
-
-#: src/gui/search_view.py
 msgid "Die PDF-Anhänge dieser Mail in den Scan-Ordner kopieren; Bilder und andere Anhänge bleiben in der Mail"
 msgstr "Copy this mail's PDF attachments into the scan folder; pictures and other attachments stay in the mail"
 
@@ -7201,22 +7241,6 @@ msgstr "The scan folder is on a network drive that is currently unreachable."
 #: src/gui/search_view.py
 msgid "Kein Scan-Ordner eingestellt oder der Ordner fehlt."
 msgstr "No scan folder is set, or the folder is missing."
-
-#: src/gui/search_view.py
-msgid "Die Anhänge konnten nicht abgelegt werden: {e}"
-msgstr "The attachments could not be saved: {e}"
-
-#: src/gui/search_view.py
-msgid "Die Mail enthält keine PDF-Anhänge."
-msgstr "The mail has no PDF attachments."
-
-#: src/gui/search_view.py
-msgid "1 Anhang in den Scan-Ordner gelegt: {name}"
-msgstr "1 attachment put into the scan folder: {name}"
-
-#: src/gui/search_view.py
-msgid "{anzahl} Anhänge in den Scan-Ordner gelegt"
-msgstr "{anzahl} attachments put into the scan folder"
 
 #: src/gui/search_view.py
 #: src/search/static/index.html

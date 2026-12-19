@@ -488,6 +488,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.detail_panel.enlarge_preview_requested.connect(self.show_preview_window)
         self.detail_panel.edit_pattern_requested.connect(self.open_filename_settings)
         self.detail_panel.bild_umwandeln_requested.connect(self.on_bild_convert)  # Issue #632
+        self.detail_panel.anhaenge_herauslegen_requested.connect(self.on_mail_anhaenge_herauslegen)  # Issue #642
         self.detail_panel.korrespondent_dokumente_requested.connect(self.show_korrespondent)
         # Aufteilung Details/Vorschau aus der letzten Sitzung wiederherstellen
         saved_sizes = self.config.get("detail_splitter_sizes") or []
@@ -1707,6 +1708,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             widget.bild_entzerren_requested.connect(self.on_bild_entzerren)  # Issue #205
             widget.rotate_requested.connect(self.on_bild_rotate)  # Issue #252
             widget.mehrere_umwandeln_requested.connect(self.on_mehrere_umwandeln)
+            widget.anhaenge_herauslegen_requested.connect(self.on_mail_anhaenge_herauslegen)  # Issue #642
             widget.selected = pfad == self.selected_pdf or pfad in self.selected_pdfs
             i = start_index + j
             self.pdf_layout.addWidget(widget, i // self._grid_cols, i % self._grid_cols)
@@ -1767,6 +1769,32 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.on_bild_convert(pfad)
             return
         self._office_umwandeln([pfad], pdfa)
+
+    def on_mail_anhaenge_herauslegen(self, pfad: Path):
+        """PDF-Anhaenge einer .eml neben die Mail legen; sie erscheinen als neue Kacheln (Issue #642)."""
+        from src.core import eml_ansicht
+
+        try:
+            abgelegt = eml_ansicht.pdf_anhaenge_herauslegen(pfad)
+        except (eml_ansicht.MailFehler, OSError) as e:
+            QMessageBox.warning(self, tr("PDF-Anhänge in den Scan-Ordner legen"),
+                                tr("Die Anhänge konnten nicht abgelegt werden: {e}").format(e=e))
+            return
+        if not abgelegt:
+            self.statusbar.showMessage(tr("Die Mail enthält keine PDF-Anhänge."), 6000)
+            return
+        for neu in abgelegt:
+            index_melden("datei_aufnehmen", str(neu))
+        if len(abgelegt) == 1:
+            self.statusbar.showMessage(
+                tr("1 Anhang in den Scan-Ordner gelegt: {name}").format(name=abgelegt[0].name), 6000)
+        else:
+            self.statusbar.showMessage(
+                tr("{anzahl} Anhänge in den Scan-Ordner gelegt").format(anzahl=len(abgelegt)), 6000)
+        self.load_pdfs()
+        if self._pdf_widget_for(abgelegt[0]) is not None:
+            self.on_pdf_clicked(abgelegt[0])
+            self.zur_kachel_scrollen(abgelegt[0])
 
     def on_mehrere_umwandeln(self, pfade: list, pdfa: bool):
         """Kontextmenue der Mehrfachauswahl: jede markierte Datei ein eigenes PDF (Live-Test 08.11.2026)."""

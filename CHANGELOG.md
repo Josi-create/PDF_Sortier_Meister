@@ -8,6 +8,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **PDF-Anhänge aus einer Mail ablegen:** Hat eine `.eml`-Mail im Scan-Ordner PDF-Anhänge, legt
+  der Rechtsklick „PDF-Anhänge in den Scan-Ordner legen“ sie unverändert neben die Mail (#642).
+  Derselbe Knopf steht rechts in der Ansicht der Mail, nur wenn sie PDF-Anhänge hat. Die PDFs
+  erscheinen sofort als neue Kacheln und lassen sich wie jedes andere Dokument benennen und
+  wegsortieren; der erste ist gleich ausgewählt. Gleiche Namen bekommen eine Nummer, nichts wird
+  überschrieben, die Mail selbst bleibt unverändert liegen. Andere Anhänge (Bilder, Office, ZIP)
+  bleiben in der Mail; Anhänge werden nie geöffnet oder ausgeführt.
 - **Chat übergibt an Claude oder Hermes:** Bittet man den Chat um etwas, das er selbst nicht
   kann, etwa „bitte an die Krankenkasse schicken“ oder „Formular ausfüllen“, oder sagt seine
   Antwort, dass er es nicht abschicken kann, steht darunter jetzt ein kurzer Hinweis und der

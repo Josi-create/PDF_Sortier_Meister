@@ -15,7 +15,7 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QImage, QImageReader, QPainter, QPixmap
 from PyQt6.QtWidgets import QLabel, QMenu
 
-from src.core import office_vorschau
+from src.core import eml_ansicht, office_vorschau
 from src.core.bild_convert import erste_seite_png, ist_bild_datei
 from src.core.bild_drehen import ist_drehbares_bild
 from src.core.office_convert import MAIL_ENDUNGEN, TEXT_ENDUNGEN, WORD_ENDUNGEN, XRECHNUNG_ENDUNGEN, ist_office_datei
@@ -173,6 +173,8 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
     bild_entzerren_requested = pyqtSignal(Path, str, str)
     # Markierte Dateien je einzeln in PDF: (Dateien, als PDF/A) - Live-Test 08.11.2026
     mehrere_umwandeln_requested = pyqtSignal(list, bool)
+    # PDF-Anhaenge einer .eml neben die Mail legen (Issue #642)
+    anhaenge_herauslegen_requested = pyqtSignal(Path)
 
     _OFFICE_TOOLTIP = (
         tr("Word-/Excel-Datei. Anklicken wählt sie aus (Strg/Umschalt für Mehrfachauswahl).\n"
@@ -364,6 +366,11 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
             convert.setToolTip(tr("Erzeugt neben der Mail ein PDF mit Kopf, Text und Liste der Anhänge. "
                                   "Die Anhänge selbst sind darin nicht enthalten; die Mail-Datei bleibt erhalten."))
             convert.triggered.connect(lambda: self.convert_requested.emit(self.pdf_path, False))
+            if eml_ansicht.pdf_anhang_anzahl(self.pdf_path):  # Issue #642
+                anhaenge = menu.addAction(tr("PDF-Anhänge in den Scan-Ordner legen"))
+                anhaenge.setToolTip(tr("Legt die PDF-Anhänge unverändert neben die Mail. "
+                                       "Gleiche Namen bekommen eine Nummer; die Mail-Datei bleibt erhalten."))
+                anhaenge.triggered.connect(lambda: self.anhaenge_herauslegen_requested.emit(self.pdf_path))
         elif self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
             convert = menu.addAction(tr("Ansicht als PDF speichern"))
             convert.setToolTip(tr("Erzeugt neben der Rechnung ein PDF zum Lesen. Das Original ist und bleibt die XML-Datei."))
