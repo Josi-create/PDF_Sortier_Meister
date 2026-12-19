@@ -77,7 +77,6 @@ from src.gui.setup_wizard import SetupWizard
 from src.gui.korrespondenten_view import KorrespondentenView, dokument_pfad
 from src.core.backup_reminder import is_question_due, macrium_last_backup, parse_date
 from src.core.file_manager import FileManager, FolderManager, PapierkorbNichtVerfuegbar
-from src.core.folder_naming import coerce_date
 from src.gui.hierhin_kopieren import HierhinKopierenMixin
 from src.gui.sichere_ablage import SichereAblageMixin
 from src.gui.stapel_ablage import StapelAblageMixin, erkanntes_datum
@@ -7282,7 +7281,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._open_settings_dialog(tab=tr("Dateinamen"))
 
     def _open_settings_dialog(self, tab: str | None = None, zeigen: tuple[str, str, str] | None = None):
-        dialog = SettingsDialog(self, example_values_provider=self._settings_example_values)
+        dialog = SettingsDialog(self, example_values_provider=self.detail_panel.vorschau_werte)
         dialog.settings_changed.connect(self._on_settings_changed)
         if tab:
             dialog.show_tab(tab)
@@ -7309,20 +7308,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             finally:
                 dialog.deleteLater()
         return self._einstellungs_orte_liste
-
-    def _settings_example_values(self):
-        """Platzhalter-Werte der ausgewaehlten PDF fuer die Muster-Vorschau
-        in den Einstellungen ("Mit aktueller PDF"). None = keine PDF gewaehlt."""
-        if not self.detail_panel.get_current_pdf():
-            return None
-        from src.core.filename_placeholders import placeholder_values_from_metadata
-        doc_date = coerce_date(self.selected_pdf_dates[0]) if self.selected_pdf_dates else None
-        values = placeholder_values_from_metadata(
-            self.detail_panel.get_metadata(),
-            doc_date.isoformat() if doc_date else None,
-            auszug=kontoauszug.erkennen(self.selected_pdf_text),
-        )
-        return values or None
 
     def _on_settings_changed(self):
         """Wird aufgerufen wenn Einstellungen geändert wurden."""

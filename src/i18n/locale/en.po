@@ -1575,12 +1575,8 @@ msgid "<b>Neuer Dateiname</b>"
 msgstr "<b>New file name</b>"
 
 #: src/gui/detail_panel.py
-msgid "Wird beim Klick auf einen Zielordner übernommen. Der oberste Vorschlag\nsteht automatisch im Feld; weitere Vorschläge über den Pfeil rechts."
-msgstr "Applied when you click a target folder. The top suggestion\nis entered automatically; more suggestions via the arrow on the right."
-
-#: src/gui/detail_panel.py
-msgid "Alle Vorschläge für den Dateinamen ein- oder ausklappen.\nDer Zustand bleibt für die nächsten Dokumente erhalten."
-msgstr "Expand or collapse all file name suggestions.\nThe state is kept for the next documents."
+msgid "Neuer Dateiname für die PDF - wird beim Klick auf einen Zielordner übernommen."
+msgstr "New file name for the PDF - applied when you click a target folder."
 
 #: src/gui/detail_panel.py
 msgid "Muster bearbeiten…"
@@ -1591,17 +1587,9 @@ msgid "Öffnet Einstellungen > Dateinamen (Muster und Vorlagen)"
 msgstr "Opens Settings > File names (patterns and templates)"
 
 #: src/gui/detail_panel.py
-msgid "Vorschlag anklicken, um Namen und Metadaten in die Felder unten zu übernehmen.\nDie zuletzt gewählte Art von Vorschlag steht beim nächsten Dokument ganz oben\nund wird automatisch als Dateiname vorgeschlagen."
-msgstr "Click a suggestion to copy the name and metadata into the fields below.\nThe kind of suggestion chosen last is at the top for the next document\nand is suggested automatically as the file name."
-
-#: src/gui/detail_panel.py
 #: src/gui/rename_dialog.py
 msgid "Neuen Dateinamen eingeben..."
 msgstr "Enter new file name..."
-
-#: src/gui/detail_panel.py
-msgid "Neuer Dateiname für die PDF - wird beim Klick auf einen Zielordner übernommen."
-msgstr "New file name for the PDF - applied when you click a target folder."
 
 #: src/gui/detail_panel.py
 #: src/gui/rename_dialog.py
@@ -1939,10 +1927,6 @@ msgstr "Show all documents of “{name}”"
 #: src/gui/detail_panel.py
 msgid "Alle Dokumente des Korrespondenten anzeigen"
 msgstr "Show all documents of the correspondent"
-
-#: src/gui/detail_panel.py
-msgid "Vorschläge ({count})"
-msgstr "Suggestions ({count})"
 
 #: src/gui/detail_panel.py
 #: src/gui/rename_dialog.py
@@ -7661,10 +7645,6 @@ msgid "Platzhalter in geschweiften Klammern, dazwischen beliebige Trennzeichen.\
 msgstr "Placeholders in curly braces, with any separators in between.\nClicking a placeholder below inserts it at the cursor position."
 
 #: src/gui/settings_dialog.py
-msgid "Muster:"
-msgstr "Pattern:"
-
-#: src/gui/settings_dialog.py
 msgid "Leerzeichen"
 msgstr "Space"
 
@@ -7697,16 +7677,12 @@ msgid "Letzten Baustein vor dem Cursor entfernen (ganzer Platzhalter oder ein Tr
 msgstr "Remove the last element before the cursor (a whole placeholder or one separator)"
 
 #: src/gui/settings_dialog.py
-msgid "Mit aktueller PDF"
-msgstr "With current PDF"
-
-#: src/gui/settings_dialog.py
-msgid "Vorschau mit den KI-Metadaten der gerade ausgewählten PDF.\nSolange der Knopf gedrückt ist, folgt die Vorschau jeder Änderung am Muster."
-msgstr "Preview with the AI metadata of the currently selected PDF.\nWhile the button is pressed, the preview follows every change to the pattern."
-
-#: src/gui/settings_dialog.py
 msgid "Vorschau:"
 msgstr "Preview:"
+
+#: src/gui/settings_dialog.py
+msgid "Beispiel:"
+msgstr "Example:"
 
 #: src/gui/settings_dialog.py
 msgid "Beim Ablegen in „{ordner}“:"
@@ -7757,16 +7733,24 @@ msgid "Im Dateinamen nicht erlaubt: {0} – wird durch _ ersetzt"
 msgstr "Not allowed in file names: {0} – replaced by _"
 
 #: src/gui/settings_dialog.py
+msgid "Nicht erkannt: {felder}"
+msgstr "Not detected: {felder}"
+
+#: src/gui/settings_dialog.py
 msgid "(leer)"
 msgstr "(empty)"
+
+#: src/gui/settings_dialog.py
+msgid "KI-Vorschlag noch nicht verfügbar"
+msgstr "AI suggestion not available yet"
 
 #: src/gui/settings_dialog.py
 msgid "KI entscheidet selbst, z.B. {ki_preview_name}"
 msgstr "The AI decides, e.g. {ki_preview_name}"
 
 #: src/gui/settings_dialog.py
-msgid "Keine PDF ausgewählt oder noch keine KI-Metadaten vorhanden."
-msgstr "No PDF selected or no AI metadata available yet."
+msgid "Ordnerangaben werden beim Ablegen ergänzt."
+msgstr "Folder details will be added when filing."
 
 #: src/gui/settings_dialog.py
 msgid "Damit das System Sie nicht als Korrespondent erkennt, geben Sie hier\nIhren Namen ein. Der Korrespondent ist immer die andere Partei\n(Firma, Behörde, Person) — nicht Sie selbst."
