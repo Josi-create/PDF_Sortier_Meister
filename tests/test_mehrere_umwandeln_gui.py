@@ -65,7 +65,8 @@ def test_mehrere_bilder_werden_je_ein_pdf(qtbot, main_window, scan, monkeypatch)
     main_window.undo_last_action()  # ein Strg+Z holt alle Originale zurueck
     assert all(b.exists() for b in bilder)
     main_window.undo_last_action()
-    assert all(b.exists() and not b.with_suffix(".pdf").exists() for b in bilder)
+    qtbot.waitUntil(lambda: all(not b.with_suffix(".pdf").exists() for b in bilder))
+    assert all(b.exists() for b in bilder)
 
 
 def test_ein_fehler_haelt_die_anderen_nicht_auf(qtbot, main_window, scan, monkeypatch):  # noqa: F811

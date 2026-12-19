@@ -199,7 +199,8 @@ def test_ja_verschiebt_in_papierkorb_und_strg_z_holt_zurueck(qtbot, main_window,
     assert bild.exists() and (scan / "a.pdf").exists()  # das PDF bleibt
     assert any(w.pdf_path == bild for w in main_window.pdf_widgets)
     main_window.undo_last_action()
-    assert bild.exists() and not (scan / "a.pdf").exists()
+    qtbot.waitUntil(lambda: not (scan / "a.pdf").exists())
+    assert bild.exists()
     assert not main_window._undo_stack
 
 
@@ -225,7 +226,8 @@ def test_haekchen_merkt_nein_und_behaelt_kuenftig(qtbot, main_window, scan, monk
     assert len(gestellt) == 1 and a.exists() and b.exists() and (scan / "b.pdf").exists()
     assert [e["type"] for e in main_window._undo_stack] == ["bild_pdf", "bild_pdf"]
     main_window.undo_last_action()
-    assert a.exists() and b.exists() and not (scan / "b.pdf").exists()
+    qtbot.waitUntil(lambda: not (scan / "b.pdf").exists())
+    assert a.exists() and b.exists()
     assert (scan / "a.pdf").exists()
 
 
@@ -317,7 +319,8 @@ def test_zusammenfuegen_mehrerer_bilder(qtbot, main_window, scan, monkeypatch): 
     main_window.undo_last_action()  # ein Strg+Z holt beide zurueck
     assert vorn.exists() and hinten.exists() and pdf.exists()
     main_window.undo_last_action()
-    assert vorn.exists() and hinten.exists() and not pdf.exists()
+    qtbot.waitUntil(lambda: not pdf.exists())
+    assert vorn.exists() and hinten.exists()
 
 
 # --- docx nutzt denselben Dialog -----------------------------------------------------------
@@ -643,7 +646,8 @@ def test_bild_aus_zip_neben_archiv(qtbot, main_window, scan, monkeypatch, tmp_pa
     assert archiv.read_bytes() == vorher and not gestellt
 
     main_window.undo_last_action()
-    assert not (scan / "foto.pdf").exists() and archiv.read_bytes() == vorher
+    qtbot.waitUntil(lambda: not (scan / "foto.pdf").exists())
+    assert archiv.read_bytes() == vorher
 
 
 def test_strg_z_schuetzt_bearbeitete_pdf(qtbot, main_window, scan, monkeypatch):

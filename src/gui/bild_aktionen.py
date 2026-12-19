@@ -300,7 +300,10 @@ class BildAktionenMixin:
         """Nur unveränderte Ergebnisse in den Papierkorb legen, nie endgültig löschen."""
         self._undo_stack.pop()
         self._update_undo_ui()
-        probleme = []
+        self._bild_pdf_entfernen(entry, [], 0)
+
+    def _bild_pdf_entfernen(self, entry, probleme, versuch):
+        gesperrt = {}
         for pdf, stand in entry["dateien"].items():
             if not stand or _dateistand(pdf) != stand:
                 probleme.append(tr("PDF geändert oder nicht mehr vorhanden: {name}").format(name=pdf.name))
@@ -312,11 +315,25 @@ class BildAktionenMixin:
             try:
                 self.file_manager.delete_file(pdf)
             except Exception as exc:
+                # Windows sperrt die gerade analysierte Datei kurzzeitig. Beim
+                # nächsten Versuch Dateistand und Quellen erneut prüfen.
+                if (getattr(exc, "winerror", None) in (32, 33)
+                        or self.pdf_cache.is_analyzing(pdf)) and versuch < 40:
+                    gesperrt[pdf] = stand
+                    continue
                 probleme.append(f"{pdf.name}: {exc}")
                 continue
             if self.selected_pdf == pdf:
                 self._end_analysis_wait()
             self.original_entfernt(pdf)
+        if gesperrt:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(timer.deleteLater)
+            timer.timeout.connect(lambda: self._bild_pdf_entfernen(
+                dict(entry, dateien=gesperrt), probleme, versuch + 1))
+            timer.start(150)
+            return
         if probleme:
             QMessageBox.warning(self, tr("Rückgängig nicht (ganz) möglich"), "\n".join(probleme))
         else:
