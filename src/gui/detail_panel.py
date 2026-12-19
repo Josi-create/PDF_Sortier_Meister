@@ -451,6 +451,7 @@ class DetailPanel(QWidget):
         # Interne Liste fuer die bestehende Auswahl- und Sortierlogik.
         self.suggestions_list = QListWidget(self)
         self.suggestions_list.hide()
+        self.suggestions_list.itemClicked.connect(self._on_suggestion_clicked)
 
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText(tr("Neuen Dateinamen eingeben..."))

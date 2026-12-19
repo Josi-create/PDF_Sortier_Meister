@@ -409,8 +409,10 @@ def test_neuen_baustein_mit_maus_ziehen(qtbot, monkeypatch, tmp_path):
     zeile = dlg.pattern_bausteine
     datum = next(b for b in dlg.pattern_chip_buttons if b.property("baustein") == "datum")
     ziel = datum.mapFromGlobal(zeile.mapToGlobal(QPoint(2, 6)))
+    start_x = zeile.chips()[0].x()
     QTest.mousePress(datum, Qt.MouseButton.LeftButton)
     QTest.mouseMove(datum, ziel)
+    assert zeile.chips()[0].x() > start_x
     assert datum._kopie.isVisible() and zeile._marke.isVisible()
     QTest.mouseRelease(datum, Qt.MouseButton.LeftButton, pos=ziel)
     assert dlg.pattern_input.text() == "{datum}_{betreff}"

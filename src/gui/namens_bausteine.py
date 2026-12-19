@@ -176,7 +176,7 @@ class _Ziehbar:
         self._kopie.deleteLater()
         self._kopie = None
         punkt = self._zeile.mapFromGlobal(event.globalPosition().toPoint())
-        self._zeile._marke.hide()
+        self._zeile.markierung_entfernen()
         if self._zeile.rect().contains(punkt):
             self._zeile.einfuegen(self, self._zeile._position(punkt)[0])
 
@@ -241,6 +241,19 @@ class BausteinKnopf(_Ziehbar, QPushButton):
         self._zeile = zeile
 
 
+class _BausteinLayout(UmbruchLayout):
+    """Die Einfügelücke auch bei einem erneuten Layout während des Ziehens behalten."""
+
+    luecke = None
+
+    def setGeometry(self, rect):
+        super().setGeometry(rect)
+        if self.luecke:
+            chips, abstand = self.luecke
+            for chip in chips:
+                chip.move(chip.x() + abstand, chip.y())
+
+
 class BausteinZeile(QWidget):
     """Die Namensvorlage als Zeile farbiger Bausteine."""
 
@@ -254,7 +267,7 @@ class BausteinZeile(QWidget):
         self._marke.setStyleSheet("background: palette(highlight);")
         self._marke.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._marke.hide()
-        self._layout = UmbruchLayout(self, abstand=3)
+        self._layout = _BausteinLayout(self, abstand=3)
         # volle Breite der Formularzeile; die Hoehe folgt dem Umbruch
         politik = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         politik.setHeightForWidth(True)
@@ -283,7 +296,7 @@ class BausteinZeile(QWidget):
         self._aufbauen()
 
     def _aufbauen(self) -> None:
-        self._marke.hide()
+        self.markierung_entfernen()
         for chip in self._chips:
             self._layout.removeWidget(chip)
             chip.hide()
@@ -335,11 +348,23 @@ class BausteinZeile(QWidget):
         r = self._chips[-1].geometry()
         return len(self._chips), r.right() + 2, r.top(), r.height()
 
+    def markierung_entfernen(self):
+        self._layout.luecke = None
+        self._marke.hide()
+        self._layout.setGeometry(self.rect())
+
     def markieren(self, punkt):
+        self.markierung_entfernen()
         if not self.rect().contains(punkt):
-            self._marke.hide()
             return
-        _, x, y, h = self._position(punkt)
+        index, x, y, h = self._position(punkt)
+        # Nur die betroffene Zeile auseinanderrücken, ohne einen Umbruch auszulösen.
+        rechts = [chip for chip in self._chips[index:] if chip.y() == y]
+        if rechts:
+            abstand = min(12, max(0, self.width() - rechts[-1].geometry().right() - 1))
+            self._layout.luecke = rechts, abstand
+            self._layout.setGeometry(self.rect())
+            x += abstand // 2
         self._marke.setGeometry(max(0, min(self.width() - 3, x - 2)), y, 3, h)
         self._marke.raise_()
         self._marke.show()
