@@ -1115,6 +1115,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.ordner_suche_links = OrdnerSuchfeld(
             self._ordnersuche_wurzeln, schwebend=True,
             ordnerdialog_start=lambda: str(self.config.get_scan_folder() or ""),
+            pfad_oeffnen=True,  # getippter Pfad + Enter oeffnet den Ordner (Issue #650)
         )
         self.ordner_suche_links.setFixedHeight(20)
         self.ordner_suche_links.eingabe.setFixedHeight(20)
@@ -5980,10 +5981,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
     def _on_favorit_geoeffnet(self, folder_path: Path):
         """Klick auf einen Favoriten: Ordner ueber die zentrale Navigation oeffnen."""
-        if Path(self.config.get_scan_folder()) == folder_path:
+        if self.config.get_scan_folder() == folder_path:
             return
         self._navigate_to_folder(folder_path)
-        self.statusbar.showMessage(tr("Ordner geöffnet: {name}").format(name=folder_path.name), 3000)
+        self.statusbar.showMessage(tr("Ordner geöffnet: {name}").format(name=anzeigename(folder_path)), 3000)
 
     def _breadcrumb_menue(self, pos):
         """Rechtsklick auf die Pfadzeile: aktuellen Ordner als Favorit merken."""
