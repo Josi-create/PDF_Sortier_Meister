@@ -8,6 +8,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Chat übergibt an Claude oder Hermes:** Bittet man den Chat um etwas, das er selbst nicht
+  kann, etwa „bitte an die Krankenkasse schicken“ oder „Formular ausfüllen“, oder sagt seine
+  Antwort, dass er es nicht abschicken kann, steht darunter jetzt ein kurzer Hinweis und der
+  Knopf „Weiter in Claude“ bzw. „Weiter in Hermes“ (je nachdem, was auf dem Rechner eingerichtet
+  ist; sonst „Für einen KI-Agenten kopieren“) (#634). Der Knopf legt einen fertigen Auftrag in die
+  Zwischenablage: Ihre Bitte, den bisherigen Chatverlauf samt Entwurf, die Pfade der
+  Bezugsdokumente und den Hinweis, dass der Agent Ihre Dokumente mit der PDF-Suche durchsuchen
+  kann. Im Agenten nur noch einfügen. Der Auftrag bittet den Agenten ausdrücklich, nichts selbst
+  abzuschicken, sondern Entwürfe anzulegen; Schlüssel und Passwörter, die versehentlich im
+  Verlauf stehen, werden vorher unkenntlich gemacht.
 - **Pfad eintippen und Ordner öffnen:** Im Ordner-Eingabefeld über den Kacheln führt jetzt auch
   ein getippter Pfad zum Ziel, wie in der Adresszeile des Explorers (#650): `F:\` oder `F:`,
   `F:\Scans\2026`, ein Netzpfad wie `\\NAS\Dokumente`, auf dem Mac `/Volumes/…` oder
