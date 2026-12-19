@@ -8,6 +8,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [Unreleased]
 
 ### Neu
+- **Ordner über den Ordnerdialog wählen:** Im Ordner-Eingabefeld über den Kacheln (Klick auf
+  die Pfadzeile oder die Lupe) steht ganz rechts ein Ordner-Symbol (#635). Ein Klick öffnet die
+  gewohnte Ordnerauswahl von Windows bzw. macOS, beginnend im gerade angezeigten Ordner; dort
+  lässt sich auch ein Laufwerk wie `F:\` oder ein Netzlaufwerk wählen. Der gewählte Ordner wird
+  sofort angezeigt. Abbrechen ändert nichts; die Suche per Tippen bleibt wie bisher.
 - **Scan-Ordner als Favorit:** Der unter „Neue Scans landen in:“ festgelegte Ordner steht jetzt
   von selbst ganz vorne in der Favoritenleiste, ein Klick führt hin (#636). Wird der Scan-Ordner
   geändert, ersetzt der neue den alten Eintrag; selbst gemerkte oder umbenannte Favoriten bleiben

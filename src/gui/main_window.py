@@ -1111,7 +1111,11 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         zeile_layout.addWidget(self.breadcrumb_widget, stretch=1)
         zeile_layout.addWidget(self.breadcrumb_suche_btn)
         navi_layout.addWidget(self.breadcrumb_zeile)
-        self.ordner_suche_links = OrdnerSuchfeld(self._ordnersuche_wurzeln, schwebend=True)
+        # Ordner-Symbol im Feld oeffnet den Ordnerdialog des Systems (Issue #635)
+        self.ordner_suche_links = OrdnerSuchfeld(
+            self._ordnersuche_wurzeln, schwebend=True,
+            ordnerdialog_start=lambda: str(self.config.get_scan_folder() or ""),
+        )
         self.ordner_suche_links.setFixedHeight(20)
         self.ordner_suche_links.eingabe.setFixedHeight(20)
         self.ordner_suche_links.eingabe.setStyleSheet("font-size: 11px;")
