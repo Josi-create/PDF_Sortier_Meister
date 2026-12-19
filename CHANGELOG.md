@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-19
+
 ### Geändert
 
 - #662: „Muster bearbeiten“ öffnet direkt die Dateinamenvorschau der ausgewählten PDF. Bausteine lassen sich aus der Auswahl ins Muster ziehen. Fehlende Angaben werden kenntlich gemacht.
