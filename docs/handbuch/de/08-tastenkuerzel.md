@@ -16,6 +16,13 @@ Auf dem Mac steht `Cmd` statt `Strg`.
 | `Alt+←` | Zurück |
 | `Strg+F` | Cursor ins Feld „Suche:“ oben (führt in den Reiter „Suche“) |
 | `Strg+Umschalt+F` | Reiter „Suche“ öffnen |
+| `Strg+J` | Reiter „Chat“ öffnen, Cursor ins Eingabefeld |
 | `Strg+Q` | Beenden |
+
+In anderen Fenstern gilt außerdem:
+
+- **Einstellungen:** `Strg+F` setzt den Cursor ins Feld „Einstellung suchen …“.
+- **„Seiten bearbeiten…“:** `Entf` merkt die markierten Seiten zum Löschen vor, `Strg+←` und
+  `Strg+→` schieben sie nach vorn oder hinten.
 
 Weiter: [Häufige Fragen und Fehler](09-fragen.md)

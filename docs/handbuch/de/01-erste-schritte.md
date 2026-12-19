@@ -16,6 +16,12 @@ ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
 - Die Texterkennung (OCR, Tesseract) ist in beiden Fassungen enthalten.
 - **Update:** Die neue Version einfach über die alte installieren. Einstellungen und Lerndaten
   bleiben erhalten. **Hilfe › Nach Updates suchen...** prüft, ob es eine neuere Version gibt.
+- **Was ist neu:** Beim ersten Start nach einem Update steht unten in der Statusleiste einmal
+  „Neu in v…“ mit der neuen Versionsnummer. Ein Klick darauf zeigt, was seit der zuvor
+  benutzten Version dazugekommen ist oder sich geändert hat, auch über übersprungene Versionen
+  hinweg und ohne Internet. Das ✕ daneben blendet den Hinweis aus. Dieselbe Liste zeigt
+  jederzeit **Hilfe › Was ist neu**. In der englischen Oberfläche öffnen Hinweis und Menüpunkt
+  stattdessen die Release-Seite im Browser.
 
 ## Der Einrichtungs-Assistent
 
@@ -35,11 +41,12 @@ Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent...
 
 ## Das Hauptfenster
 
-Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsuche, siehe
-[Suche, Mails und Chat](05-suche-chat.md)). Der Reiter „Sortieren“ hat drei Spalten:
+Oben stehen drei Reiter: **„Sortieren“**, **„Suche“** (die Volltextsuche) und **„Chat“**
+(Fragen an die KI; beide siehe [Suche, Mails und Chat](05-suche-chat.md)). Der Reiter
+„Sortieren“ hat drei Spalten:
 
-- **Links** die Dateien des Scan-Ordners als Kacheln. Darüber die Reiter **„PDFs“**, **„Chat“**
-  und **„Korrespondenten“**.
+- **Links** die Dateien des Scan-Ordners als Kacheln. Darüber die Reiter **„PDFs“** und
+  **„Korrespondenten“**.
 - **In der Mitte** die gewählte PDF: oben ihr Name und der Ordner, in dem sie liegt, dazu der
   vorgeschlagene Dateiname, die Metadaten und die Vorschau.
 - **Rechts** die Zielordner: oben „Vorgeschlagene Ziele“ als grüne Kacheln, darunter der
@@ -48,13 +55,16 @@ Oben stehen zwei Reiter: **„Sortieren“** und **„Suche“** (die Volltextsu
 **Hilfe › Erste Schritte** zeigt die Kurzanleitung zu diesem Ablauf noch einmal. **Hilfe ›
 Handbuch** (`F1`) öffnet dieses Handbuch. Mit **Hilfe › Frage zum Programm…** beantwortet der Chat
 Fragen zur Bedienung aus dem Handbuch (siehe [Suche, Mails und Chat](05-suche-chat.md)).
+**Hilfe › Über PDF Sortier Meister** zeigt auch das Vorschaubild des Musikvideos „Sort It,
+Meister“; ein Klick darauf öffnet das Video bei YouTube im Browser.
 
 ## Der Ablauf in drei Schritten
 
 1. Links eine PDF anklicken. Die Mitte zeigt die Vorschau und schlägt einen Dateinamen vor.
 2. Den Namen bei Bedarf anpassen.
-3. Rechts auf den Zielordner klicken. Die PDF wird verschoben und umbenannt, und die Metadaten
-   werden am Dokument notiert, alles in einem Schritt. `Strg+Z` macht es rückgängig.
+3. Rechts auf den Zielordner klicken und die Rückfrage bestätigen. Die PDF wird verschoben und
+   umbenannt, und die Metadaten werden am Dokument notiert, alles in einem Schritt. `Strg+Z`
+   macht es rückgängig.
 
 Tipp für den Anfang: Erst mit einer Kopie eines Scan-Ordners üben. Das Programm verschiebt und
 benennt Dateien wirklich um.

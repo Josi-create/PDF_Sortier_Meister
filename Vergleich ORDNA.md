@@ -1,8 +1,12 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 17. Dezember 2026 (PDFSM v0.35.0 und `main` 79dbac0; ORDNA 0.53.2 vom 05.12.2026)**
+**Stand: 18. Dezember 2026 (PDFSM v0.35.0 und `main` 33b722a; ORDNA 0.53.4 vom 17.12.2026)**
+
+Am 18.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt jetzt **0.53.4 vom 17.12.2026** (0.53.3 ist nicht erschienen). Nur Fehlerbehebungen: Die Abschlusszeile eines Laufs nennt den Grund, wenn Dateien nicht fertig wurden, und zählt alle Dateien mit; ein gescheiterter Download des Erkennungsmodells wird begründet; Mails, deren Anhänge sich nicht umwandeln lassen, bleiben im Postfach; Umlaute in Meldungen der Texterkennung stimmen. Weiter kein Preis und kein Datum für 1.0.0. An den Tabellen ändert das nichts; die Spalte „ORDNA 0.53.2“ bleibt, weil das die ausprobierte Fassung ist. Bei PDFSM seit gestern Mittag nichts Neues auf `main`.
 
 Am 17.12.2026 geprüft: ORDNA weiter 0.53.2, ohne Preis und Datum für 1.0.0. Bei PDFSM neu auf `main`: ZIP-Dateien wie einen Ordner öffnen (#629), .eml-Mails im Scan-Ordner als Kachel mit Vorschau (#630), die Einwilligung für Cloud-KI zählt alles auf, was gesendet wird (#623).
+
+Nachtrag 17.12.2026, mittags (ORDNA nicht erneut geprüft): Bei PDFSM neu auf `main`: das Namensmuster entscheidet allein (#638), mehrere XRechnungen auf einmal umbenennen (#624); „Kontoauszüge so benennen“ ist bei einer Neuinstallation jetzt an.
 
 Am 16.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt weiter 0.53.2 als neueste Version, ohne Preis und ohne Datum für 1.0.0. Bei PDFSM ist #597 (Kontoauszüge nach Monat und Kontoendung) jetzt auf `main`, dazu „Was ist neu“ nach einem Update (#585) und das Umbenennen mehrerer Dateien per KI ohne Anhalten des Fensters (#579).
 
@@ -32,7 +36,7 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.2 (05.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.4 (17.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
@@ -44,8 +48,8 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
 | Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
-| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
-| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (zunächst aus), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
+| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen; das Muster allein entscheidet, auch beim Ablegen (#638) | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
+| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (bei Neuinstallation an, bei bestehender Einrichtung aus, #638), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
 | Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
@@ -92,6 +96,6 @@ Bewusst **nicht** übernommen:
 ## 5. Beobachten
 
 ORDNA erscheint in kurzen Abständen (0.41 bis 0.53 in neun Wochen, seit 0.53.0 vom 04.11. nur noch
-Fehlerbehebungen). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
+Fehlerbehebungen, zuletzt 0.53.4 vom 17.12.2026). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
 Übergang zu 1.0.0, weil ORDNA dann kostenpflichtig wird; dann steht „kostenlos und quelloffen“ als
 Unterschied für PDFSM.

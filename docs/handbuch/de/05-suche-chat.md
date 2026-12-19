@@ -12,6 +12,8 @@ Durchsucht werden:
 - PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
   einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
+- XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
+  Sie zählen zum Typ „Office“.
 - **Mails:** Thunderbird, auf dem Mac auch Apple Mail, dazu gespeicherte `.eml`- und
   `.msg`-Dateien (z. B. aus Outlook).
 
@@ -25,9 +27,11 @@ sofort ein, „Kompletten Lauf starten“ alle eingerichteten Ordner, Laufwerke 
 `Strg+Umschalt+F` öffnet den Reiter **„Suche“** neben „Sortieren“. Die Treffer zeigen die
 Fundstelle hervorgehoben und mit Seite; die Vorschau springt auf die Trefferseite. Filter gibt es
 nach Typ, Ordner, Zeitraum und den PDFSM-Metadaten (Steuerjahr, Kategorie, Korrespondent,
-Schlagwort, Betrag). Die Auswahl „Sortierung:“ ordnet nach Relevanz, Datum oder dem Datum im
-Dateinamen. Ist die Fristen-Erkennung eingeschaltet, gibt es dazu den Filter „Frist in den
-nächsten 30 Tagen“ (siehe [Sortieren und Benennen](03-sortieren.md)).
+Schlagwort, Betrag). Trägt mindestens ein Dokument einen Ort im Feld „Original“, gibt es auch
+den Filter „Original:“, und die Trefferzeile nennt den Ort. Die Auswahl „Sortierung:“ ordnet
+nach Relevanz, Datum oder dem Datum im Dateinamen. Ist die Fristen-Erkennung eingeschaltet,
+gibt es dazu den Filter „Frist in den nächsten 30 Tagen“ (siehe
+[Sortieren und Benennen](03-sortieren.md)).
 
 Suchsyntax:
 
@@ -37,11 +41,14 @@ Suchsyntax:
 | `"genaue Wortfolge"` | genau diese Wortfolge |
 | `Rechnung*` | Wörter, die so beginnen |
 | `Strom ODER Gas` | eines der Wörter |
+| `(Strom ODER Gas) Abschlag` | Abschlag und eines der Wörter in der Klammer |
 | `Rechnung NICHT Mahnung` | das erste ohne das zweite |
 | `NEAR(Kündigung Frist, 10)` | beide Wörter, höchstens 10 Wörter auseinander |
 | `Heizkosten steuerjahr:2025 kategorie:Nebenkosten` | Heizkosten, nur Steuerjahr 2025 und Kategorie Nebenkosten |
 
-Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht.
+Umlaute sind dabei egal. Auch Dateinamen, Ordner und die Betreffs von Mails werden durchsucht,
+bei E-Rechnungen außerdem Rechnungsnummer, Empfänger, IBAN und Positionen aus den
+Rechnungsdaten.
 Das „?“ neben dem Suchfeld zeigt diese Hilfe im Programm.
 
 **Felder im Suchtext:** Statt die Filter aufzuklappen, lässt sich die Suche gleich beim Tippen
@@ -64,6 +71,13 @@ Dasselbe bietet der Rechtsklick auf einen Treffer. „Im Ordner anzeigen“ öff
 Treffers links im Programm und wählt die Datei aus. Bei Mails gibt es den Knopf
 nicht; bei Dateien, die sich nicht sortieren lassen (z. B. Markdown), ist er grau.
 
+**Mehrere Treffer markieren:** Ein `Strg`-Klick nimmt einen Treffer dazu oder wieder heraus, ein
+`Umschalt`-Klick markiert alle vom gezeigten Treffer bis zum angeklickten. Die Ansicht bleibt
+beim gezeigten Treffer. Ein einfacher Klick oder die Pfeiltasten heben die Markierung auf. Ein
+Rechtsklick in die Markierung bietet „Feld für alle setzen (N)…“: Damit setzt du Steuerjahr,
+Kategorie, ein Schlagwort oder den Standort des Originals für alle markierten PDFs (siehe
+[Sortieren und Benennen](03-sortieren.md)).
+
 **Das Suchfeld oben:** In der Werkzeugleiste steht das Feld „Suche:“; `Strg+F`
 (**Ansicht › Dokumentensuche...**) setzt den Cursor hinein. Wer dort tippt, landet im Reiter
 „Suche“ und schreibt oben weiter. Das Feld oben und das große Suchfeld im Reiter zeigen immer
@@ -77,7 +91,8 @@ gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ## Mails und ihre Anhänge
 
-Auch Mails stehen in der Trefferliste des Reiters „Suche“.
+Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`-Datei im
+Scan-Ordner liegt, zeigt PDFSM dort als Kachel (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 - **„Mail öffnen“** öffnet die Mail im Mailprogramm. **„Als .eml speichern…“** legt sie als
   Datei ab, z. B. zu den Belegen.
@@ -90,15 +105,17 @@ Auch Mails stehen in der Trefferliste des Reiters „Suche“.
 
 ## Chat über die eigenen Dokumente
 
-Der Reiter **„Chat“** links beantwortet Fragen mit der eingerichteten KI. Frag in normalen
-Worten, z. B. „Was habe ich 2025 für Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit
-Seitenangabe, und die Quellen sind anklickbar.
+Der Reiter **„Chat“** oben neben „Sortieren“ und „Suche“ beantwortet Fragen mit der
+eingerichteten KI: links das Gespräch, rechts die Vorschau des Dokuments, um das es geht.
+`Strg+J` (**Ansicht › Chat (Reiter „Chat“)**) öffnet ihn von überall und setzt den Cursor ins
+Eingabefeld. Kommst du aus „Sortieren“, wird die ausgewählte PDF zum Bezug, aus „Suche“ der
+markierte Treffer, wenn er eine PDF ist. Frag in normalen Worten, z. B. „Was habe ich 2025 für
+Strom gezahlt?“. Der Chat sucht im selben Index, zitiert mit Seitenangabe, und die Quellen sind
+anklickbar: Die Vorschau rechts springt auf die Fundstelle.
 
 - Die gewählte PDF ist der Bezug: Vertrags-, Zähler- und Kundennummern daraus holen verknüpfte
   Unterlagen (Abrechnung, Vertrag, Mails) dazu.
 - Oben im Chat steht, welches Dokument die Vorschau gerade zeigt und in welchem Ordner es liegt.
-- Zeigt die Vorschau in der Mitte die Quelle einer Antwort, steht darüber deren Ordner
-  („Liegt in: …“). „Zurück zur ausgewählten PDF“ zeigt wieder die links gewählte PDF.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.

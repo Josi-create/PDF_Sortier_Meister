@@ -35,8 +35,10 @@ Ablauf fuer einen neuen Release von PDF Sortier Meister (`vX.Y.Z`).
 - [ ] Annotierten Tag `vX.Y.Z` auf dem main-Merge-Commit setzen und pushen
       (`git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`).
 - [ ] `.github/workflows/release.yml` baut automatisch bei Tag-Push:
-      Windows-Setup.exe, win64-Zip, macOS-DMGs (arm64 + x86_64) - als
-      Draft-Release. Build in GitHub Actions abwarten.
+      Windows-Setup.exe, win64-Zip, macOS-DMGs (arm64 + x86_64) und das
+      Linux-AppImage (x86_64, #421) - als Draft-Release. Build in GitHub
+      Actions abwarten. Scheitert nur der Linux-Bau, entsteht der Draft ohne
+      AppImage: dann entscheiden, ob ohne Linux veroeffentlicht wird.
 
 ## 4. Release veroeffentlichen
 

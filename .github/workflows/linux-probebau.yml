@@ -1,16 +1,20 @@
 name: Linux-Probebau
 
-# Probebau fuer Linux (Issue #421), NUR ZUM TESTEN: kein Release, kein Tag.
-# Baut den PyInstaller-Ordner und ein AppImage auf Ubuntu, prueft beide mit den
-# Rauchtests (Dienst und Oberflaeche, unsichtbar) und legt sie als Actions-Artifact ab.
-# Laeuft nur von Hand oder wenn sich seine eigenen Dateien aendern, damit die
-# normale CI (test.yml) nicht langsamer wird.
+# Linux-Bau (Issue #421): baut den PyInstaller-Ordner und ein AppImage auf Ubuntu,
+# prueft beide mit den Rauchtests (Dienst und Oberflaeche, unsichtbar) und legt sie
+# als Actions-Artifact ab. Dieser Workflow selbst veroeffentlicht nie etwas.
+# Laeuft von Hand, wenn sich seine eigenen Dateien aendern (damit die normale CI,
+# test.yml, nicht langsamer wird), und als Baustein des Release-Laufs (release.yml
+# ruft ihn per workflow_call auf; nur dort wird das AppImage bei einem Tag v* an
+# das Draft-Release gehaengt).
 
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:
       - .github/workflows/linux-probebau.yml
+      - .github/workflows/release.yml
       - build_linux.sh
       - packaging/linux/**
       - scripts/rauchtest_oberflaeche.py

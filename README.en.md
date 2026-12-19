@@ -7,6 +7,8 @@ and this repository carry the German name.*
 
 **Sort, rename and find scanned PDFs — on your own PC (Windows & macOS), without a server, with local AI.**
 
+The order of a document management system, but your folders stay your folders.
+
 [![Release](https://img.shields.io/github/v/release/Josi-create/PDF_Sortier_Meister?label=Download&color=brightgreen)](https://github.com/Josi-create/PDF_Sortier_Meister/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?logo=windows)
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-black?logo=apple)
