@@ -135,6 +135,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   ist die Zeile „Bausteine“: jeder Teil des Musters als farbiger Baustein mit Klartext („Datum“,
   „Korrespondent“, „Betreff“ …), mit der Maus umsortierbar und mit × zu entfernen; das Textfeld
   bleibt daneben bestehen. „+ Eigener Text“ fügt ein festes Wort ein.
+- **Linux-Paket (AppImage, neu und wenig erprobt)** (#421): Zu jeder neuen Version gibt es ab
+  jetzt auch eine Linux-Datei `PDF_Sortier_Meister-x86_64.AppImage` zum Herunterladen (ausführbar
+  machen und starten). Tesseract für die Texterkennung kommt über die Paketverwaltung, z. B.
+  `sudo apt install tesseract-ocr tesseract-ocr-deu`. Der Hinweis auf eine neue Version nennt
+  unter Linux diese Datei.
 
 ### Geändert
 - **Dateinamen: Das Muster allein entscheidet:** Unter „Einstellungen › Dateinamen“ ist der
