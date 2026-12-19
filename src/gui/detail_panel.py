@@ -432,35 +432,10 @@ class DetailPanel(QWidget):
         head_row.setSpacing(6)
         name_title = QLabel(tr("<b>Neuer Dateiname</b>"))
         name_title.setToolTip(
-            tr("Wird beim Klick auf einen Zielordner übernommen. Der oberste Vorschlag\n"
-            "steht automatisch im Feld; weitere Vorschläge über den Pfeil rechts.")
+            tr("Neuer Dateiname für die PDF - wird beim Klick auf einen Zielordner übernommen.")
         )
         head_row.addWidget(name_title)
         head_row.addStretch(1)
-        self.suggestions_toggle = QToolButton()
-        self.suggestions_toggle.setCheckable(True)
-        self.suggestions_toggle.setAutoRaise(True)
-        self.suggestions_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.suggestions_toggle.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.suggestions_toggle.setStyleSheet("QToolButton { font-size: 10px; padding: 0 2px; }")
-        self.suggestions_toggle.setToolTip(
-            tr("Alle Vorschläge für den Dateinamen ein- oder ausklappen.\n"
-            "Der Zustand bleibt für die nächsten Dokumente erhalten.")
-        )
-        head_row.addWidget(self.suggestions_toggle)
-        name_layout.addLayout(head_row)
-
-        # Aufgeklappter Teil: Schalter-Zeile + Liste (unter Name/Vorschau/Warnung)
-        self.suggestions_box = QWidget()
-        suggestions_layout = QVBoxLayout(self.suggestions_box)
-        suggestions_layout.setSpacing(2)
-        suggestions_layout.setContentsMargins(0, 2, 0, 0)
-
-        options_row = QHBoxLayout()
-        options_row.setSpacing(6)
-        # Issue #638: kein Schalter "Ordnerstruktur im Namen" mehr - ob Ordner-Bausteine
-        # beim Ablegen in den Namen kommen, entscheidet allein das Muster
-        options_row.addStretch(1)
         self.edit_pattern_btn = QPushButton(tr("Muster bearbeiten…"))
         self.edit_pattern_btn.setFlat(True)
         stil(self.edit_pattern_btn,
@@ -470,19 +445,13 @@ class DetailPanel(QWidget):
         self.edit_pattern_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.edit_pattern_btn.setToolTip(tr("Öffnet Einstellungen > Dateinamen (Muster und Vorlagen)"))
         self.edit_pattern_btn.clicked.connect(self.edit_pattern_requested)
-        options_row.addWidget(self.edit_pattern_btn)
-        suggestions_layout.addLayout(options_row)
+        head_row.addWidget(self.edit_pattern_btn)
+        name_layout.addLayout(head_row)
 
-        self.suggestions_list = QListWidget()
-        self.suggestions_list.setFixedHeight(28)  # wird an die Anzahl angepasst
-        self.suggestions_list.setToolTip(
-            tr("Vorschlag anklicken, um Namen und Metadaten in die Felder unten zu übernehmen.\n"
-            "Die zuletzt gewählte Art von Vorschlag steht beim nächsten Dokument ganz oben\n"
-            "und wird automatisch als Dateiname vorgeschlagen.")
-        )
+        # Interne Liste fuer die bestehende Auswahl- und Sortierlogik.
+        self.suggestions_list = QListWidget(self)
+        self.suggestions_list.hide()
         self.suggestions_list.itemClicked.connect(self._on_suggestion_clicked)
-        self.suggestions_list.installEventFilter(self)
-        suggestions_layout.addWidget(self.suggestions_list)
 
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText(tr("Neuen Dateinamen eingeben..."))
@@ -511,13 +480,7 @@ class DetailPanel(QWidget):
         self.warning_label.hide()
         name_layout.addWidget(self.warning_label)
 
-        name_layout.addWidget(self.suggestions_box)
         detail_layout.addWidget(name_group)
-
-        # Zustand aus der Config (Standard: eingeklappt), erst danach verbinden
-        self._set_suggestion_count(0)
-        self._apply_suggestions_expanded(self._config_suggestions_expanded())
-        self.suggestions_toggle.toggled.connect(self._on_suggestions_toggled)
 
         # Metadaten
         self.metadata_group = QGroupBox(tr("Metadaten (werden am Dokument notiert)"))
@@ -1112,7 +1075,6 @@ class DetailPanel(QWidget):
 
         self.name_input.clear()
         self.suggestions_list.clear()
-        self._set_suggestion_count(0)
         self.preview_label.clear()
         self.warning_label.hide()
         self.ocr_zeitgrenze_label.hide()
@@ -1790,8 +1752,6 @@ class DetailPanel(QWidget):
             item = QListWidgetItem(tr("Keine Vorschläge verfügbar"))
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
             self.suggestions_list.addItem(item)
-            self._set_suggestion_count(0)
-            self._fit_suggestions_height()
             return
 
         pattern_rows = {id(s) for s, _k in pattern_pairs}
@@ -1827,8 +1787,6 @@ class DetailPanel(QWidget):
 
             self.suggestions_list.addItem(item)
         # "Aktuellen Namen behalten" ist kein Vorschlag und zaehlt nicht mit
-        self._set_suggestion_count(len(displayed) - (1 if keep_row is not None else 0))
-        self._fit_suggestions_height()
 
     def _apply_top_suggestion(self):
         """Uebernimmt die oberste Zeile als (automatischen) Dateinamen."""
@@ -2079,10 +2037,8 @@ class DetailPanel(QWidget):
         if pattern == self._seen_config_pattern:
             return
         self._seen_config_pattern = pattern
-        if not pattern:
-            return
-        from src.core.suggestion_order import pattern_kind
-        self._remember_kind(pattern_kind(pattern))
+        from src.core.suggestion_order import KIND_KI, pattern_kind
+        self._remember_kind(pattern_kind(pattern) if pattern else KIND_KI)
         if self._current_pdf is not None:
             self._populate_suggestions()
             self._apply_top_suggestion()
@@ -2167,7 +2123,7 @@ class DetailPanel(QWidget):
     def _pattern_suggestions(self) -> list[tuple[RenameSuggestion, str]]:
         """Ein Vorschlag je Vorlage (und eigenem Einstellungs-Muster), mit Art.
 
-        Vorlagen, bei denen weniger als zwei Platzhalter einen Wert haben,
+        Andere Vorlagen, bei denen weniger als zwei Platzhalter einen Wert haben,
         fallen weg - „Rechnung.pdf“ oder ein blosses Datum sind als
         Dateiname unbrauchbar.
         """
@@ -2178,10 +2134,11 @@ class DetailPanel(QWidget):
             return []
         values = self._pattern_values()
         result: list[tuple[RenameSuggestion, str]] = []
-        for label, pattern in pattern_choices(self._config_pattern(), self._custom_patterns()):
+        configured = self._config_pattern()
+        for label, pattern in pattern_choices(configured, self._custom_patterns()):
             if not pattern:
                 continue  # "Standard" = kein Muster
-            name = render_with_values(pattern, values, min_values=2)
+            name = render_with_values(pattern, values, min_values=1 if pattern == configured else 2)
             if not name:
                 continue
             short = label.split(" (")[0]
@@ -2191,78 +2148,21 @@ class DetailPanel(QWidget):
             ))
         return result
 
-    # -- Vorschlaege einklappen (Issue #146) ------------------------------ #
+    def vorschau_werte(self):
+        if not self._current_pdf:
+            return None
+        values = self._pattern_values()
+        values.pop("initialen", None)  # kommt live aus dem Einstellungsdialog
+        values["_ki_name"] = self.ki_dateiname()
+        return values
 
-    SUGGESTIONS_EXPANDED_KEY = "suggestions_expanded"
-
-    def _config_suggestions_expanded(self) -> bool:
-        try:
-            from src.utils.config import get_config
-            return bool(get_config().get(self.SUGGESTIONS_EXPANDED_KEY, False))
-        except Exception:  # noqa: BLE001
-            return False
-
-    @property
-    def suggestions_expanded(self) -> bool:
-        """True, wenn die Vorschlagsliste unter dem Namensfeld aufgeklappt ist."""
-        return self.suggestions_toggle.isChecked()
-
-    def _apply_suggestions_expanded(self, expanded: bool):
-        """Setzt Pfeil, Knopf und Sichtbarkeit, ohne die Config zu schreiben."""
-        self.suggestions_toggle.blockSignals(True)
-        self.suggestions_toggle.setChecked(expanded)
-        self.suggestions_toggle.blockSignals(False)
-        self.suggestions_toggle.setArrowType(
-            Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow
-        )
-        self.suggestions_box.setVisible(expanded)
-        if expanded:
-            self._fit_suggestions_height()
-
-    def _on_suggestions_toggled(self, checked: bool):
-        """Pfeil angeklickt: auf-/zuklappen und den Zustand merken."""
-        self._apply_suggestions_expanded(checked)
-        try:
-            from src.utils.config import get_config
-            get_config().set(self.SUGGESTIONS_EXPANDED_KEY, bool(checked))
-        except Exception as e:  # noqa: BLE001
-            logger.warning(f"Zustand der Vorschlagsliste nicht gespeichert: {e}")
-
-    def _set_suggestion_count(self, count: int):
-        """Zaehler im Pfeil-Knopf (aendert sich auch, wenn KI-Vorschlaege eintreffen)."""
-        self._suggestion_count = count
-        self.suggestions_toggle.setText(tr("Vorschläge ({count})").format(count=count))
-
-    def _fit_suggestions_height(self):
-        """Liste nur so hoch wie noetig (max. ~8 Zeilen) - spart Platz fuer die Vorschau.
-
-        Ragen Zeilen ueber die Breite hinaus (lange Muster-Namen), blendet Qt
-        einen horizontalen Scrollbalken ein - der wird mitgerechnet, sonst
-        verdeckt er die letzte Zeile. Eingeklappt (Issue #146) wird nichts
-        gemessen; das Aufklappen holt es nach.
-        """
-        if not self.suggestions_toggle.isChecked():
-            return
-        lst = self.suggestions_list
-        count = max(1, lst.count())
-        row_h = lst.sizeHintForRow(0)
-        if row_h <= 0:
-            row_h = 22
-        frame = 2 * lst.frameWidth() + 4
-        extra = 0
-        if lst.count() and lst.viewport().width() > 0:
-            fm = lst.fontMetrics()
-            widest = max(fm.horizontalAdvance(lst.item(i).text()) for i in range(lst.count()))
-            if widest + 8 > lst.viewport().width():
-                extra = lst.horizontalScrollBar().sizeHint().height()
-        lst.setFixedHeight(min(8, count) * row_h + frame + extra)
+    def ki_dateiname(self) -> str:
+        """Bereits vorliegender KI-Vorschlag, ohne neue Anfrage."""
+        return next((v.name for v in self._suggestions if _von_ki(v) and v.name), "")
 
     def eventFilter(self, obj, event):
-        # Breite der Liste aendert sich (Fenster/Splitter): Scrollbalken-Bedarf neu pruefen
-        if obj is self.suggestions_list and event.type() == QEvent.Type.Resize:
-            QTimer.singleShot(0, self._fit_suggestions_height)
         # Feld "Notiz" verlassen: Notiz speichern, nicht beim Kontextmenue des Feldes selbst (Issue #382)
-        elif (event.type() == QEvent.Type.FocusOut
+        if (event.type() == QEvent.Type.FocusOut
                 and obj is getattr(self, "_metadata_inputs", {}).get("notiz")
                 and event.reason() != Qt.FocusReason.PopupFocusReason):
             self.notiz_sichern()

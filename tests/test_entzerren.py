@@ -320,3 +320,13 @@ def test_heic_foto_wird_gelesen_und_entzerrt(tmp_path):
 def test_blatt_hat_erwartetes_verhaeltnis():
     b = blatt()
     assert b.size[0] / b.size[1] == pytest.approx(210 / 297, rel=0.01)
+
+def test_buchfalz_oeffnet_korrektur_statt_blindem_zuschnitt():
+    bild = Image.new("RGB", (800, 900), "black")
+    stift = ImageDraw.Draw(bild)
+    stift.rectangle((60, 60, 740, 840), fill="white")
+    assert ez.blatt_finden(bild).sicher
+    stift.rectangle((115, 64, 124, 837), fill="gray")
+    erkannt = ez.blatt_finden(bild)
+    assert not erkannt.sicher
+    assert "möglicher Buchfalz" in erkannt.gruende

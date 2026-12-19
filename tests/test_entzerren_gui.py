@@ -22,6 +22,7 @@ from tests.test_bild_gui import (  # noqa: F401 - Fixtures
     fresh_config_dialog,
     fresh_singletons,
     main_window,
+    office_window,
     scan,
 )
 
@@ -99,14 +100,12 @@ def test_menue_eines_bildes_hat_beide_entzerren_eintraege(main_window, scan):  #
                                   "In PDF umwandeln und von Hand entzerren"]
 
 
-def test_menue_der_mehrfachauswahl_hat_untermenue(main_window, scan):  # noqa: F811
+def test_mehrfachauswahl_zeigt_entzerren_direkt(main_window, scan):  # noqa: F811
     a, b, c = (_bild(scan / n) for n in ("a.jpg", "b.jpg", "c.jpg"))
     main_window._navigate_to_folder(scan)
     main_window.selected_pdfs = [a, b, c]
     menu = _menue(_kachel(main_window, b))
-    sub = next(x for x in menu.actions() if x.menu() is not None)
-    assert sub.text() == "Fotos entzerren (3 Bilder)"
-    assert [x.text() for x in sub.menu().actions()] == [
+    assert [x.text() for x in menu.actions() if "entzerren" in x.text()] == [
         "Einzeln in PDFs umwandeln und automatisch entzerren",
         "Einzeln in PDFs umwandeln und von Hand entzerren",
         "Zu einem PDF zusammenfügen und automatisch entzerren",
@@ -132,7 +131,7 @@ def test_automatisch_ohne_dialog_bei_sicherer_erkennung(qtbot, main_window, scan
     _verboten(monkeypatch)
     gestellt = _fragen(monkeypatch, (True, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und automatisch entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._erkennung_worker is None
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and main_window._erkennung_worker is None
                     and (scan / "foto.pdf").exists(), timeout=20000)
     assert _seite(scan / "foto.pdf") == (595, 842, 1)  # A4 hoch, entzerrt
     assert len(gestellt) == 1 and not bild.exists()  # die Frage nach dem Original kam, Papierkorb
@@ -146,7 +145,7 @@ def test_unsicher_oeffnet_den_dialog_mit_bestem_versuch(qtbot, main_window, scan
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und automatisch entzerren").trigger()
     qtbot.waitUntil(lambda: bool(dlg.aufrufe), timeout=20000)
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "kein_blatt.pdf").exists(), timeout=20000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and (scan / "kein_blatt.pdf").exists(), timeout=20000)
     assert dlg.aufrufe[0]["bilder"] == ["kein_blatt.jpg"] and dlg.aufrufe[0]["unsicher"] == ["kein_blatt.jpg"]
     assert len(dlg.aufrufe[0]["ecken"][0]) == 4  # vorbelegt
     assert bild.exists()  # "Original behalten"
@@ -179,7 +178,7 @@ def test_von_hand_dialog_ist_vorbelegt_und_verschobene_ecken_gelten(qtbot, main_
     dlg = _Dialog(monkeypatch, skript=verschieben)
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und von Hand entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "foto.pdf").exists(), timeout=20000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and (scan / "foto.pdf").exists(), timeout=20000)
     assert dlg.aufrufe and _seite(scan / "foto.pdf") == (842, 595, 1)  # Seite: A4 quer (#348)
     with pymupdf.open(scan / "foto.pdf") as doc:
         rahmen = pymupdf.Rect(doc[0].get_image_info()[0]["bbox"])
@@ -193,7 +192,7 @@ def test_einstellung_tonwerte_gilt(qtbot, main_window, scan, monkeypatch):  # no
     _verboten(monkeypatch)
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und automatisch entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "foto.pdf").exists(), timeout=20000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and (scan / "foto.pdf").exists(), timeout=20000)
     with pymupdf.open(scan / "foto.pdf") as doc:
         assert doc.get_page_images(0)[0][4] == 1  # Schwarzweiss
 
@@ -205,7 +204,7 @@ def test_tonwahl_im_dialog_geht_vor(qtbot, main_window, scan, monkeypatch):  # n
     _Dialog(monkeypatch, skript=lambda d: d.tonwerte_combo.setCurrentIndex(d.tonwerte_combo.findData("grau")))
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, bild)), "In PDF umwandeln und von Hand entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "foto.pdf").exists(), timeout=20000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and (scan / "foto.pdf").exists(), timeout=20000)
     with pymupdf.open(scan / "foto.pdf") as doc:
         assert doc.extract_image(doc.get_page_images(0)[0][0])["colorspace"] == 1  # ein Kanal: Graustufen
 
@@ -220,7 +219,7 @@ def test_mehrfach_einzeln_automatisch_nur_unsichere_im_dialog(qtbot, main_window
     dlg = _Dialog(monkeypatch)
     gestellt = _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, b)), "Einzeln in PDFs umwandeln und automatisch entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None
                     and all((scan / f"{n}.pdf").exists() for n in "abc"), timeout=30000)
     assert len(dlg.aufrufe) == 1 and dlg.aufrufe[0]["bilder"] == ["c.jpg"]
     assert _seite(scan / "a.pdf") == (595, 842, 1) and _seite(scan / "b.pdf") == (595, 842, 1)
@@ -234,7 +233,7 @@ def test_mehrfach_zusammen_von_hand_ein_pdf_mit_allen_seiten(qtbot, main_window,
     dlg = _Dialog(monkeypatch)
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, a)), "Zu einem PDF zusammenfügen und von Hand entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None and (scan / "a.pdf").exists(), timeout=30000)
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None and (scan / "a.pdf").exists(), timeout=30000)
     assert dlg.aufrufe[0]["bilder"] == ["a.jpg", "b.jpg"]  # Reihenfolge der Ansicht
     assert _seite(scan / "a.pdf") == (595, 842, 2)
     assert not (scan / "b.pdf").exists()
@@ -247,7 +246,7 @@ def test_mehrfach_einzeln_von_hand_zeigt_alle_im_dialog(qtbot, main_window, scan
     dlg = _Dialog(monkeypatch)
     _fragen(monkeypatch, (False, False))
     _aktion(_menue(_kachel(main_window, a)), "Einzeln in PDFs umwandeln und von Hand entzerren").trigger()
-    qtbot.waitUntil(lambda: main_window._bild_worker is None
+    qtbot.waitUntil(lambda: main_window._bild_worker is None and main_window._bild_vorschau_timer is None
                     and (scan / "a.pdf").exists() and (scan / "b.pdf").exists(), timeout=30000)
     assert dlg.aufrufe[0]["bilder"] == ["a.jpg", "b.jpg"]
 

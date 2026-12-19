@@ -690,6 +690,24 @@ def _kandidat(maske: Optional[np.ndarray], groesse: tuple[int, int], grau: Optio
     return konfidenz, ecken, gruende
 
 
+def _moeglicher_buchfalz(grau, ecken):
+    """Durchgehender Schatten zwischen hellen Seiten. Nie automatisch abschneiden."""
+    links, rechts = np.asarray(ecken)[[0, 3]], np.asarray(ecken)[[1, 2]]
+    t = np.linspace(.08, .92, 40)[:, None]
+    a = links[0] + t * (links[1] - links[0])
+    b = rechts[0] + t * (rechts[1] - rechts[0])
+    punkte = a[:, None] + np.linspace(.02, .98, 193)[None, :, None] * (b - a)[:, None]
+    werte = ndimage.map_coordinates(grau, [punkte[:, :, 1], punkte[:, :, 0]], order=1, mode="nearest")
+    # Mindestens drei Prozent links und rechts muss wieder helles Papier liegen.
+    flanken = np.minimum(werte[:, :-12], werte[:, 12:])
+    schatten = (flanken > 145) & (flanken - werte[:, 6:-6] > 28)
+    # Gedruckte Rahmen haben beidseitig eine durchgehende Linie nahe dem Rand.
+    linien = schatten.mean(axis=0) >= .8
+    if linien[:12].any() and linien[-12:].any():
+        return bool(linien[12:-12].any())
+    return bool(linien.any())
+
+
 def blatt_finden(bild) -> Erkennung:
     """Sucht das fotografierte Blatt. Ecken in Pixeln von ``bild`` (PIL-Bild), Konfidenz 0..1."""
     t0 = time.perf_counter()
@@ -709,6 +727,9 @@ def blatt_finden(bild) -> Erkennung:
         return Erkennung(ecken, 0.0, False, "keine", ["kein Blatt gefunden"], time.perf_counter() - t0)
     # Der erste Weg (Helligkeit) gewinnt bei Gleichstand; max() nimmt das erste Maximum
     konfidenz, methode, ecken, gruende = max(kandidaten, key=lambda k: k[0])
+    if konfidenz >= KONFIDENZ_SICHER and _moeglicher_buchfalz(grau, ecken):
+        gruende.append("möglicher Buchfalz")
+        konfidenz = KONFIDENZ_SICHER - .01
     ecken = [(float(x * faktor), float(y * faktor)) for x, y in ecken]
     # Eine Blattecke darf knapp ausserhalb liegen (Schnitt zweier sichtbarer Kanten); weiter weg ist Unsinn
     ux, uy = RAND_UEBERSTAND * bild.width, RAND_UEBERSTAND * bild.height

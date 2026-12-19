@@ -11,9 +11,10 @@ GPL-3.0-or-later - Copyright (c) 2026
 from pathlib import Path
 from typing import Optional
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
+from src.core import zip_ansicht
 from src.core.bild_convert import ist_bild_datei, pdf_lesbar
 from src.core.entzerren import TONWERT_STANDARD, TONWERTE, Entzerrung
 from src.gui import original_wegraeumen as ow
@@ -21,6 +22,15 @@ from src.gui.bild_convert_worker import BildConvertWorker, BilderEinzelnWorker, 
 from src.gui.entzerren_dialog import EntzerrenDialog
 from src.search.meldungen import melden as index_melden
 from src.i18n import tr
+
+
+def _dateistand(pfad):
+    """Ersetzte oder nachbearbeitete PDFs beim Rückgängigmachen schützen."""
+    try:
+        st = pfad.stat()
+        return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+    except OSError:
+        return None
 
 
 def _seiten_summe(pdfs: list[Path]) -> int:
@@ -83,6 +93,7 @@ class BildAktionenMixin:
     """Mixin fuer ``MainWindow``; braucht ``statusbar``, ``config``, ``file_manager``, ``pdf_widgets`` usw."""
 
     _bild_worker: Optional[BildConvertWorker] = None
+    _bild_vorschau_timer = None
     _erkennung_worker: Optional[EntzerrErkennungWorker] = None  # Blatt suchen (Issue #205)
 
     # --- Bilder -> PDF -----------------------------------------------------------
@@ -101,7 +112,7 @@ class BildAktionenMixin:
         self._bilder_umwandeln(markiert)
 
     def _bild_beschaeftigt(self) -> bool:
-        return (self._bild_worker is not None or self._erkennung_worker is not None
+        return (self._bild_worker is not None or self._bild_vorschau_timer is not None or self._erkennung_worker is not None
                 or self._office_worker is not None)
 
     # --- Entzerren (Issue #205) ----------------------------------------------------
@@ -195,15 +206,11 @@ class BildAktionenMixin:
                 hinweise.append(erg.ocr_hinweis)
             if pdf_lesbar(erg.pdf, erg.seiten):
                 lesbar.append((quelle, erg.pdf))
-        if lesbar:
-            # Eine Frage fuer alle Originale, nicht eine je Bild
-            self.original_nach_umwandeln([q for q, _ in lesbar], [p for _, p in lesbar])
         if erzeugt:
-            self.neues_pdf_auswaehlen(erzeugt[0])
             meldung = tr("{anzahl} PDF(s) erstellt").format(anzahl=len(erzeugt))
             if hinweise:
                 meldung += f" - {hinweise[0]}"  # z. B. "ohne Texterkennung", gilt fuer alle
-            self.statusbar.showMessage(meldung, 10000 if hinweise else 6000)  # nach der Auswahl
+            self._bild_ergebnis_zeigen(erzeugt, lesbar, meldung)
         if fehler:
             QMessageBox.warning(self, tr("In PDF umwandeln"), "\n".join(fehler))
 
@@ -231,11 +238,106 @@ class BildAktionenMixin:
         meldung += f": {erg.pdf.name}"
         if erg.ocr_hinweis:
             meldung += f" - {erg.ocr_hinweis}"
-        # Nur wenn die PDF wirklich da und lesbar ist, wird das Original zur Wahl gestellt
-        if pdf_lesbar(erg.pdf, erg.seiten):
-            self.original_nach_umwandeln(quellen, erg.pdf)
-        self.neues_pdf_auswaehlen(erg.pdf)
-        self.statusbar.showMessage(meldung, 10000 if erg.ocr_hinweis else 6000)  # nach der Auswahl (sie meldet "Analysiere")
+        lesbar = [(q, erg.pdf) for q in quellen] if pdf_lesbar(erg.pdf, erg.seiten) else []
+        self._bild_ergebnis_zeigen([erg.pdf], lesbar, meldung)
+
+    def _bild_ergebnis_zeigen(self, erzeugt, lesbar, meldung):
+        """Erst Kachel und Vorschau laden. Bei Auswahlwechsel oder Fehler Originale behalten."""
+        # Vor dem Wegraeumen merken: Strg+Z stellt zuerst die Quellen wieder her.
+        dateien = {pfad: _dateistand(pfad) for _, pfad in lesbar}
+        quellen = {quelle: _dateistand(quelle) for quelle, _ in lesbar}
+        if dateien and all(dateien.values()):
+            self._push_undo({
+                "type": "bild_pdf", "dateien": dateien, "quellen": quellen,
+                "description": tr("PDF aus Bildern erstellt: {namen}").format(namen=_namen(list(dateien))),
+            })
+        pdf = lesbar[0][1] if lesbar else erzeugt[0]
+        self.neues_pdf_auswaehlen(pdf)
+        self.statusbar.showMessage(meldung, 8000)
+        if self.selected_pdf != pdf:
+            return
+        preview = self.detail_panel.preview
+        if preview.current_path != pdf:
+            self.detail_panel.clear()
+            self.detail_panel.header_label.setText(tr("Metadaten werden ermittelt…"))
+            preview.load_pdf(pdf)
+        # Entpackte Bilder sind Arbeitskopien. Das Archiv bleibt unangetastet.
+        paare = [(q, p) for q, p in lesbar if not zip_ansicht.herkunft(q.parent)]
+        if not paare:
+            return
+        timer = QTimer(self)
+        self._bild_vorschau_timer = timer
+        timer.setInterval(40)
+        versuche = 0
+        war_bereit = False
+
+        def pruefen():
+            nonlocal versuche, war_bereit
+            versuche += 1
+            widget = self._pdf_widget_for(pdf)
+            aktuell = self.selected_pdf == pdf and widget is not None and preview.current_path == pdf
+            bereit = (aktuell and preview.is_showing_document()
+                      and widget.thumbnail_label.pixmap() is not None
+                      and not widget.thumbnail_label.pixmap().isNull())
+            # Ein weiterer Ereignisdurchlauf, damit Qt auch zeichnen kann.
+            if aktuell and not (bereit and war_bereit) and versuche < 200:
+                war_bereit = bereit
+                return
+            timer.stop()
+            timer.deleteLater()
+            self._bild_vorschau_timer = None
+            if (bereit and all(stand and _dateistand(p) == stand for p, stand in dateien.items())
+                    and all(stand and _dateistand(q) == stand for q, stand in quellen.items())):
+                self.zur_kachel_scrollen(pdf)
+                self.original_nach_umwandeln([q for q, _ in paare], list(dict.fromkeys(p for _, p in paare)))
+            else:
+                self.statusbar.showMessage(tr("Vorschau nicht verfügbar. Originale wurden behalten."), 6000)
+
+        timer.timeout.connect(pruefen)
+        timer.start()
+
+    def _undo_bild_pdf(self, entry):
+        """Nur unveränderte Ergebnisse in den Papierkorb legen, nie endgültig löschen."""
+        self._undo_stack.pop()
+        self._update_undo_ui()
+        self._bild_pdf_entfernen(entry, [], 0)
+
+    def _bild_pdf_entfernen(self, entry, probleme, versuch):
+        gesperrt = {}
+        for pdf, stand in entry["dateien"].items():
+            if not stand or _dateistand(pdf) != stand:
+                probleme.append(tr("PDF geändert oder nicht mehr vorhanden: {name}").format(name=pdf.name))
+                continue
+            # Auch nach einem fehlgeschlagenen Wiederherstellen keine letzte Kopie entfernen.
+            if any(not q.is_file() for q in entry["quellen"]):
+                probleme.append(tr("Original fehlt. PDF bleibt erhalten: {name}").format(name=pdf.name))
+                continue
+            try:
+                self.file_manager.delete_file(pdf)
+            except Exception as exc:
+                # Windows sperrt die gerade analysierte Datei kurzzeitig. Beim
+                # nächsten Versuch Dateistand und Quellen erneut prüfen.
+                if (getattr(exc, "winerror", None) in (32, 33)
+                        or self.pdf_cache.is_analyzing(pdf)) and versuch < 40:
+                    gesperrt[pdf] = stand
+                    continue
+                probleme.append(f"{pdf.name}: {exc}")
+                continue
+            if self.selected_pdf == pdf:
+                self._end_analysis_wait()
+            self.original_entfernt(pdf)
+        if gesperrt:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(timer.deleteLater)
+            timer.timeout.connect(lambda: self._bild_pdf_entfernen(
+                dict(entry, dateien=gesperrt), probleme, versuch + 1))
+            timer.start(150)
+            return
+        if probleme:
+            QMessageBox.warning(self, tr("Rückgängig nicht (ganz) möglich"), "\n".join(probleme))
+        else:
+            self.statusbar.showMessage(tr("Rückgängig: {description}").format(description=entry["description"]), 3000)
 
     # --- Original wegraeumen -------------------------------------------------------
 
@@ -294,7 +396,10 @@ class BildAktionenMixin:
 
     def neues_pdf_auswaehlen(self, pdf: Path):
         """Kacheln neu laden und das neue PDF wie angeklickt auswaehlen."""
-        self.load_pdfs()
+        if Path(self.config.get_scan_folder() or "") != pdf.parent:
+            self._navigate_to_folder(pdf.parent, auswaehlen=False)
+        else:
+            self.load_pdfs()
         widget = self._pdf_widget_for(pdf)
         if widget is not None:
             self.on_pdf_clicked(pdf)
