@@ -594,6 +594,7 @@ class ChatView(QWidget):
         question = self.input_edit.toPlainText().strip()
         if not question:
             return
+        self._request_started = time.monotonic()
         self.input_edit.clear()
 
         self._add_bubble(question, "user")
@@ -620,7 +621,6 @@ class ChatView(QWidget):
         self.send_btn.setText(tr("Abbrechen"))
         self.reset_btn.setEnabled(False)
         self._status_base = tr("Suche läuft…")
-        self._request_started = time.monotonic()
         self._tick_status()
         self._status_timer.start()
 
@@ -631,6 +631,7 @@ class ChatView(QWidget):
         self._chat_worker = ChatWorker(
             controller, question, bezug=None if handbuch else self._bezug_fuer_frage()
         )
+        self._chat_worker.messung.start = self._request_started
         self._chat_worker.moveToThread(self._chat_thread)
 
         self._chat_thread.started.connect(self._chat_worker.run)
@@ -658,7 +659,7 @@ class ChatView(QWidget):
             return
         from src.core.llm_activity import KIND_CHAT, format_elapsed, get_llm_activity
         elapsed = time.monotonic() - self._request_started
-        text = f"{self._status_base} seit {format_elapsed(elapsed)}"
+        text = tr("{schritt} seit {zeit}").format(schritt=self._status_base, zeit=format_elapsed(elapsed))
         # Issue #343: beim ersten Aufruf eines lokalen Modells der Lade-Hinweis
         estimate = get_llm_activity().schaetzung_text(KIND_CHAT)
         if estimate:
@@ -673,9 +674,18 @@ class ChatView(QWidget):
         # ueberschreiben.
         if self._chat_worker is None or self.sender() is not self._chat_worker:
             return
+        messung = self._chat_worker.messung
         self._teardown_thread()
         self._reset_input_state()
         self._zeige_antwort(response)
+        self._laufzeit_anzeigen(messung.bilanz())
+
+    def _laufzeit_anzeigen(self, werte, status=""):
+        from src.gui.chat_laufzeit import LaufzeitZeile
+
+        zeile = LaufzeitZeile(werte, status)
+        self.history_layout.insertWidget(self.history_layout.count() - 1, zeile)
+        self._scroll_to_bottom()
 
     def _zeige_antwort(self, response) -> None:
         """Rendert eine ``RAGResponse``: Arbeitsschritte, Antwort-Bubble(s), Quellen.
@@ -1014,9 +1024,11 @@ class ChatView(QWidget):
         # Signal-Safety (M3-Hardening): Stale-Signal-Schutz (siehe finished).
         if self._chat_worker is None or self.sender() is not self._chat_worker:
             return
+        messung = self._chat_worker.messung
         self._teardown_thread()
         self._reset_input_state()
         self._add_bubble(tr("Fehler: {error}").format(error=error), "error")
+        self._laufzeit_anzeigen(messung.bilanz(), tr("Fehler"))
 
     def _cancel_current(self) -> None:
         """Bricht den laufenden Aufruf ab (verwirft das Ergebnis).
@@ -1037,6 +1049,7 @@ class ChatView(QWidget):
         """
         if self._chat_worker is not None:
             self._chat_worker.cancel()
+            self._laufzeit_anzeigen(self._chat_worker.messung.bilanz(), tr("Abgebrochen"))
         self.status_label.setText(tr("Abgebrochen."))
         # Cancel-Button sofort deaktivieren (Cooldown startet)
         self.send_btn.setEnabled(False)

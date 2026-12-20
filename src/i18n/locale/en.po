@@ -1274,6 +1274,38 @@ msgstr "{anzahl} PDFs were merged into '{name}'.\n\nMove the {anzahl} single PDF
 msgid "Einzel-PDFs nach dem Zusammenfügen weggeräumt: {0}"
 msgstr "Single PDFs cleared away after merging: {0}"
 
+#: src/gui/chat_laufzeit.py
+msgid "{ms} ms"
+msgstr "{ms} ms"
+
+#: src/gui/chat_laufzeit.py
+msgid "{s} s"
+msgstr "{s} s"
+
+#: src/gui/chat_laufzeit.py
+msgid "Aus dem Zwischenspeicher"
+msgstr "From cache"
+
+#: src/gui/chat_laufzeit.py
+msgid "KI-Aufrufe: {ki} · Dokumente: {docs} · {zeit}"
+msgstr "AI calls: {ki} · Documents: {docs} · {zeit}"
+
+#: src/gui/chat_laufzeit.py
+msgid "Details"
+msgstr "Details"
+
+#: src/gui/chat_laufzeit.py
+msgid "Lokale Suche: {suche} · Werkzeuge: {tools} · KI: {ki}"
+msgstr "Local search: {suche} · Tools: {tools} · AI: {ki}"
+
+#: src/gui/chat_laufzeit.py
+msgid "Wiederholungen: {neu} · Wechsel zur Antwort ohne Werkzeuge: {wechsel}"
+msgstr "Retries: {neu} · Fallbacks to an answer without tools: {wechsel}"
+
+#: src/gui/chat_laufzeit.py
+msgid "Jede Datei mit bereitgestelltem Text oder Auszug zählt einmal. Reine Treffer zählen nicht. Die Gesamtzeit umfasst auch Vorbereitung und Anzeige."
+msgstr "Each file with text or an excerpt provided counts once. Matches alone do not count. Total time includes preparation and display."
+
 #: src/gui/chat_seite.py
 msgid "Hier erscheint das Dokument, über das der Chat spricht: die PDF des Bezugs oder die Quelle einer Antwort."
 msgstr "This shows the document the chat is talking about: the referenced PDF or the source of an answer."
@@ -1379,6 +1411,10 @@ msgid "Suche läuft…"
 msgstr "Searching…"
 
 #: src/gui/chat_view.py
+msgid "{schritt} seit {zeit}"
+msgstr "{schritt} for {zeit}"
+
+#: src/gui/chat_view.py
 msgid "Meldung des Anbieters:\n{roh}"
 msgstr "Message from the provider:\n{roh}"
 
@@ -1446,6 +1482,28 @@ msgstr "Tool call"
 #: src/gui/chat_view.py
 msgid "Fehler: {error}"
 msgstr "Error: {error}"
+
+#: src/gui/chat_view.py
+#: src/gui/duplex_zusammensetzen.py
+#: src/gui/einheiten_dialog.py
+#: src/gui/folder_tree_widget.py
+#: src/gui/hierhin_kopieren.py
+#: src/gui/ki_trennen_dialog.py
+#: src/gui/main_window.py
+#: src/gui/pdf_extern.py
+#: src/gui/rename_dialog.py
+#: src/gui/search_view.py
+#: src/gui/seiten_bearbeiten.py
+#: src/gui/settings_dialog.py
+#: src/gui/stapel_ablage.py
+#: src/gui/steuerauswertung_dialog.py
+#: src/search/static/index.html
+msgid "Fehler"
+msgstr "Error"
+
+#: src/gui/chat_view.py
+msgid "Abgebrochen"
+msgstr "Cancelled"
 
 #: src/gui/chat_view.py
 msgid "Bezug: {name}"
@@ -2341,23 +2399,6 @@ msgstr "This does not work: {rueck} has more pages ({anzahl_r}) than {vorder} ({
 #: src/gui/duplex_zusammensetzen.py
 msgid "Bitte genau 2 PDFs mit Ctrl+Klick auswählen."
 msgstr "Please select exactly 2 PDFs with Ctrl+click."
-
-#: src/gui/duplex_zusammensetzen.py
-#: src/gui/einheiten_dialog.py
-#: src/gui/folder_tree_widget.py
-#: src/gui/hierhin_kopieren.py
-#: src/gui/ki_trennen_dialog.py
-#: src/gui/main_window.py
-#: src/gui/pdf_extern.py
-#: src/gui/rename_dialog.py
-#: src/gui/search_view.py
-#: src/gui/seiten_bearbeiten.py
-#: src/gui/settings_dialog.py
-#: src/gui/stapel_ablage.py
-#: src/gui/steuerauswertung_dialog.py
-#: src/search/static/index.html
-msgid "Fehler"
-msgstr "Error"
 
 #: src/gui/duplex_zusammensetzen.py
 #: src/gui/ki_trennen_dialog.py

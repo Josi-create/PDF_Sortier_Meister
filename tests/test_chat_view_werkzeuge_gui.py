@@ -21,6 +21,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QListWidgetItem, QToolButton, QWidget
 
+from src.gui.chat_laufzeit import LaufzeitZeile
 from src.gui.chat_view import _BUBBLE_STYLES, ChatView
 from src.gui.farben import css
 from src.rag.rag_controller import ABGEBROCHEN_TEXT, RAGResponse
@@ -167,7 +168,8 @@ def _bubbles(view: ChatView) -> list[QLabel]:
     """Alle Nachrichten-Bubbles (QLabel ohne Schritt-Markierung) in Reihenfolge."""
     labels = []
     for w in _wrappers(view):
-        labels += [lbl for lbl in w.findChildren(QLabel) if not lbl.property("schritt")]
+        if not isinstance(w, LaufzeitZeile):
+            labels += [lbl for lbl in w.findChildren(QLabel) if not lbl.property("schritt")]
     return labels
 
 
@@ -332,6 +334,8 @@ def test_antwort_ueber_den_worker_rendert_schritte_und_gruppen(qtbot, chat_view)
     assert len(_schritt_labels(chat_view)) == 2
     texte = [_klartext(b) for b in _bubbles(chat_view)]
     assert texte == ["Wo ist die Jahresabrechnung?", "Die Rechnung ist da."]
+    assert isinstance(_wrappers(chat_view)[-1], LaufzeitZeile)
+    assert len(chat_view.findChildren(LaufzeitZeile)) == 1
     eintraege = [chat_view.sources_list.item(i).text() for i in range(chat_view.sources_list.count())]
     assert eintraege == ["Zitiert", "D2: Jahresabrechnung.pdf", "Gefunden", "D1: bezug.pdf"]
 

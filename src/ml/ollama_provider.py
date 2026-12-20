@@ -36,6 +36,7 @@ from src.ml.llm_provider import (
     WerkzeugAufruf,
     WerkzeugAntwort,
 )
+from src.core import chat_messung
 from src.ml import ollama_kontext
 from src.ml.ollama_launcher import http_error_text
 from src.ml.llm_hinweis import ist_modellabsturz
@@ -320,6 +321,7 @@ class OllamaProvider(LLMProvider):
 
     def _post_chat_einmal(self, url: str, payload: dict) -> tuple[Optional[dict], Optional[str]]:
         """Ein einzelner POST an /api/chat; liefert (JSON-Antwort, Fehlertext)."""
+        chat_messung.modellversuch()
         body = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
             url,
@@ -503,6 +505,7 @@ class OllamaProvider(LLMProvider):
             if budget is None or len(context_docs) <= 1 or len(system_prompt) + len(user_prompt) <= budget:
                 break
             context_docs.pop()
+        chat_messung.kontext(context_docs)
 
         payload = {
             "model": self._get_model_id(),

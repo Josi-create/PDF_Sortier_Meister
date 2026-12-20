@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from src.core import chat_messung as messung
 from src.i18n import tr
 
 # Wie viele Abschnitte die KI als Grundlage bekommt bzw. ohne KI genannt werden
@@ -195,7 +196,7 @@ class HandbuchController:
     def ask(self, question: str, abbruch=None, fortschritt=None) -> HandbuchAntwort:
         if fortschritt is not None:
             fortschritt(tr("Handbuch wird durchsucht…"))
-        stellen = passende_stellen(question, self.ordner)
+        stellen = messung.gemessen("suche", passende_stellen, question, self.ordner)
         if not stellen or not self._llm_verfuegbar():
             return HandbuchAntwort(stellen=stellen)
 
@@ -215,7 +216,10 @@ class HandbuchController:
         ]
         max_tokens = getattr(self.chat_config, "max_tokens_answer", 0) or 1000
         try:
-            roh = self.llm_provider.answer_with_context(
+            for stelle in stellen:
+                messung.dokument(stelle.datei, stelle.text)
+            roh = messung.gemessen(
+                "ki", self.llm_provider.answer_with_context,
                 system_prompt=SYSTEM_PROMPT,
                 context_docs=kontext,
                 user_question=question,
