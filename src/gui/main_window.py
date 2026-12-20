@@ -2109,10 +2109,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             year = neuer_ordner.dokument_jahr(
                 detected_date, metas[0] if metas else None, self._vorschlag_text(pdf_path))
             neu = neuer_ordner.jahres_neuer_ordner(suggestions, year, roots)
+            # Ein sicherer bestehender Unterordner hat Vorrang vor einem
+            # neuen KI-Pfad. Die Jahresregel bleibt davon unberührt.
+            if neu is None and any(s.folder_path not in roots and s.confidence >= 0.85
+                                   for s in suggestions):
+                return list(suggestions)
             for meta in metas:
                 if neu is not None:
                     break
                 neu = neuer_ordner.ki_neuer_ordner(meta, roots)
+            if neu is None and metas:
+                neu = neuer_ordner.themenordner(metas[0], roots)
+                if neu and not neuer_ordner.ist_neu(neu):
+                    if any(s.folder_path == neu.folder_path for s in suggestions):
+                        return list(suggestions)
+                    return [neu, *(s for s in suggestions if s.folder_path not in roots)]
             if neu is None:
                 return list(suggestions)
             return neuer_ordner.hoechstens_einer_vorne([neu, *suggestions])

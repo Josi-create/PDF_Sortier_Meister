@@ -572,6 +572,10 @@ msgid "Die KI hat kein passendes Merkmal für die Namen gefunden."
 msgstr "The AI did not find a matching detail for the names."
 
 #: src/core/neuer_ordner.py
+msgid "Thema aus den KI-Metadaten"
+msgstr "Topic from AI metadata"
+
+#: src/core/neuer_ordner.py
 msgid "KI: neuer Ordner nach dem Muster der vorhandenen"
 msgstr "AI: new folder following the pattern of the existing ones"
 
