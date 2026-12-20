@@ -572,6 +572,10 @@ msgid "Die KI hat kein passendes Merkmal für die Namen gefunden."
 msgstr "The AI did not find a matching detail for the names."
 
 #: src/core/neuer_ordner.py
+msgid "Thema aus den KI-Metadaten"
+msgstr "Topic from AI metadata"
+
+#: src/core/neuer_ordner.py
 msgid "KI: neuer Ordner nach dem Muster der vorhandenen"
 msgstr "AI: new folder following the pattern of the existing ones"
 
@@ -3168,7 +3172,6 @@ msgstr "Select a file first to copy it"
 
 #: src/gui/hierhin_kopieren.py
 #: src/gui/main_window.py
-#: src/gui/ordner_beobachtung.py
 #: src/gui/ordner_verschieben_gui.py
 #: src/gui/stapel_ablage.py
 msgid "{anzahl} Dateien"
@@ -3710,6 +3713,15 @@ msgid "Netzlaufwerk wieder erreichbar: {name}"
 msgstr "Network drive reachable again: {name}"
 
 #: src/gui/main_window.py
+#: src/gui/ordner_verschieben_gui.py
+msgid "{anzahl} Datei"
+msgstr "{anzahl} file"
+
+#: src/gui/main_window.py
+msgid "PDFs: {anzahl}"
+msgstr "PDFs: {anzahl}"
+
+#: src/gui/main_window.py
 msgid "Der Scan-Ordner liegt auf einem Netzlaufwerk, das gerade nicht erreichbar ist.\n\nOrdner: {scan_folder}\n\nSobald das Laufwerk wieder antwortet: „Aktualisieren“ (F5)."
 msgstr "The scan folder is on a network drive that is currently unreachable.\n\nFolder: {scan_folder}\n\nOnce the drive responds again: click \"Refresh\" (F5)."
 
@@ -3728,17 +3740,6 @@ msgstr "No PDFs found in the scan folder.\n\nFolder: {scan_folder}"
 #: src/gui/main_window.py
 msgid "PDFs in: {name}"
 msgstr "PDFs in: {name}"
-
-#: src/gui/main_window.py
-#: src/gui/ordner_beobachtung.py
-#: src/gui/ordner_verschieben_gui.py
-msgid "{anzahl} Datei"
-msgstr "{anzahl} file"
-
-#: src/gui/main_window.py
-#: src/gui/ordner_beobachtung.py
-msgid "PDFs: {anzahl}"
-msgstr "PDFs: {anzahl}"
 
 #: src/gui/main_window.py
 msgid "{anzahl} PDFs geladen"
@@ -9217,6 +9218,14 @@ msgid "Keine Modelle gefunden. Läuft Strata unter {base_url} und stimmt der API
 msgstr "No models found. Is Strata running at {base_url} and is the API key correct?"
 
 #: src/gui/settings_dialog.py
+msgid "Keine passenden Modelle verfügbar. Die bisherige Liste bleibt erhalten."
+msgstr "No suitable models available. The previous list has been kept."
+
+#: src/gui/settings_dialog.py
+msgid "Lade..."
+msgstr "Loading..."
+
+#: src/gui/settings_dialog.py
 msgid "Hinweis"
 msgstr "Note"
 
@@ -9227,10 +9236,6 @@ msgstr "Please select an LLM provider first."
 #: src/gui/settings_dialog.py
 msgid "Bitte geben Sie einen API-Key ein, um die Modelle abzurufen."
 msgstr "Please enter an API key to fetch the models."
-
-#: src/gui/settings_dialog.py
-msgid "Lade..."
-msgstr "Loading..."
 
 #: src/gui/settings_dialog.py
 msgid "{anzahl} Modelle gefunden und aktualisiert."

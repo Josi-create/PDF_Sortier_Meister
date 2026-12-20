@@ -265,3 +265,22 @@ def test_dokument_jahr_bezugsjahr_im_text_vor_steuerjahr_und_datum():
     assert neuer_ordner.dokument_jahr("2022-03-14", {"steuerjahr": "2022"}, text) == 2020
     assert neuer_ordner.dokument_jahr("2022-03-14", None, text) == 2020
     assert neuer_ordner.dokument_jahr("2022-03-14", {"steuerjahr": "2021"}, "Brief ohne Jahr") == 2021
+
+
+def test_thema_kleine_archive_nur_mit_eindeutigem_ziel(tmp_path):
+    root = tmp_path / "Archiv"
+    root.mkdir()
+    assert "Mobilfunk" in neuer_ordner.ordnerliste_fuer_prompt([root])
+    meta = {"description": "Rechnung für Mobilfunk"}
+    assert neuer_ordner.themenordner(meta, [root]).folder_path == root / "Telekom"
+    assert neuer_ordner.themenordner(meta, [root, tmp_path]) is None
+    assert neuer_ordner.themenordner({"subject": "Rechnung"}, [root]) is None
+    assert neuer_ordner.ki_neuer_ordner({"zielordner": "UNBEKANNT"}, [root]) is None
+    (root / "Auto").mkdir()
+    neuer_ordner.invalidieren()
+    auto = neuer_ordner.themenordner({"description": "Kfz Reparatur"}, [root])
+    assert auto.folder_path == root / "Auto" and not neuer_ordner.ist_neu(auto)
+    for i in range(6):
+        (root / str(i)).mkdir()
+    neuer_ordner.invalidieren()
+    assert neuer_ordner.themenordner(meta, [root]) is None

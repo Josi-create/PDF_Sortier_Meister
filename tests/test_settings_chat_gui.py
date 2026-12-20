@@ -364,3 +364,33 @@ def test_modelle_aktualisieren_fuellt_chat_combo(qtbot, fresh_config, monkeypatc
     assert d.chat_refresh_models_button.text() == "Modelle aktualisieren"
     # Die Sortier-Combo bleibt unberuehrt
     assert "qwen3:8b" not in [d.model_combo.itemText(i) for i in range(d.model_combo.count())]
+
+
+def test_openai_modellliste_beide_auswahlen(qtbot, fresh_config, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    d = _dialog(qtbot)
+    ids = ["gpt-99", "gpt-99-mini", "o12", "gpt-image-1", "gpt-99-audio", "whisper-1"]
+    api = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(
+        data=[SimpleNamespace(id=i) for i in ids])))
+    # Das optionale SDK fehlt in der Basisinstallation der CI.
+    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=lambda **kwargs: api))
+    d.provider_combo.setCurrentIndex(d._index_for_provider("openai"))
+    d.api_key_input.setText("test")
+    d.chat_own_model_check.setChecked(True)
+    _select_chat(d, "openai")
+    for combo in (d.model_combo, d.chat_model_combo):
+        combo.setCurrentText("gpt-99")
+        combo.geoeffnet.emit()
+        qtbot.waitUntil(lambda: combo.count() == 3 and combo.findText("o12") >= 0)
+        assert combo.currentText() == "gpt-99"
+        assert sorted(combo.itemText(i) for i in range(3)) == ["gpt-99", "gpt-99-mini", "o12"]
+
+    vorher = fresh_config.get_cached_models("openai")
+    monkeypatch.setattr(d, "_fetch_openai_models", lambda key: [])
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: None)
+    d.refresh_models_button.click()
+    qtbot.waitUntil(d.refresh_models_button.isEnabled)
+    assert d.model_combo.currentText() == "gpt-99"
+    assert fresh_config.get_cached_models("openai") == vorher

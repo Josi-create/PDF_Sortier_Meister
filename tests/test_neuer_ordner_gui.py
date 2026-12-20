@@ -270,3 +270,21 @@ def test_neuer_jahres_zielordner_wird_zielordner(main_window, fresh_singletons, 
     assert tmp / "Steuer 2026" in main_window.config.get_target_folders()
     assert tmp / "Steuer 2026" in main_window.folder_manager.target_folders
     assert alt in main_window.config.get_target_folders()
+
+
+def test_kleines_archiv_thema_aus_ki_ohne_neuen_aufruf(main_window, fresh_singletons, monkeypatch):
+    tmp = fresh_singletons["tmp_path"]
+    ablage = _ablage(main_window, tmp, "Bank")
+    pdf = _select(main_window, _make_scan_folder(tmp, ["a.pdf"]), "a.pdf")
+    _ki_antwort(monkeypatch, main_window, SimpleNamespace(
+        metadata={"description": "Beitrag zur Hausratversicherung", "zielordner": "Ablage"}))
+    vorschlag = main_window._with_ki_folder(pdf, [])[0]
+    assert vorschlag.new_source == neuer_ordner.QUELLE_KI
+    assert vorschlag.folder_path == ablage / "Versicherung"
+    assert not vorschlag.folder_path.exists()
+    bekannt = _bestehend(ablage / "Bank", "Ablage/Bank", 0.95)
+    auswahl = main_window._with_ki_folder(pdf, [bekannt])
+    assert auswahl[0] == bekannt
+    assert not any(neuer_ordner.ist_neu(s) for s in auswahl)
+    main_window.config.set("suggest_new_folders", False, auto_save=False)
+    assert not any(neuer_ordner.ist_neu(s) for s in main_window._with_ki_folder(pdf, []))

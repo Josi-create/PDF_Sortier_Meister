@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import QEvent, QObject, QPoint, QSize, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QKeySequence, QShortcut
 
+import re
 import sys
 import threading
 from pathlib import Path
@@ -51,6 +52,19 @@ def _modellsuche_einrichten(combo: QComboBox) -> None:
     completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
     completer.setMaxVisibleItems(15)
     combo.setCompleter(completer)
+
+
+class _ModellAuswahl(QComboBox):
+    geoeffnet = pyqtSignal()
+    laedt = False
+    geladen = False
+
+    def verwerfen(self):
+        self.geladen = False
+
+    def showPopup(self):
+        super().showPopup()
+        self.geoeffnet.emit()
 
 
 class _Hintergrund(QObject):
@@ -384,7 +398,9 @@ class SettingsDialog(QDialog):
 
         # Modell-Auswahl mit Aktualisieren-Button
         model_row_layout = QHBoxLayout()
-        self.model_combo = QComboBox()
+        self._modellabruf = _Hintergrund(self)
+        self.model_combo = _ModellAuswahl()
+        self.model_combo.geoeffnet.connect(lambda: self._openai_laden(False))
         self.model_combo.setEditable(True)
         _modellsuche_einrichten(self.model_combo)
         model_row_layout.addWidget(self.model_combo, 1)
@@ -561,7 +577,12 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Provider:"), self.chat_provider_combo)
 
         model_row = QHBoxLayout()
-        self.chat_model_combo = QComboBox()
+        self.chat_model_combo = _ModellAuswahl()
+        self.chat_model_combo.geoeffnet.connect(lambda: self._openai_laden(True))
+        self.api_key_input.textChanged.connect(self.model_combo.verwerfen)
+        self.api_key_input.textChanged.connect(self.chat_model_combo.verwerfen)
+        self.provider_combo.currentIndexChanged.connect(self.model_combo.verwerfen)
+        self.chat_provider_combo.currentIndexChanged.connect(self.chat_model_combo.verwerfen)
         self.chat_model_combo.setEditable(True)
         _modellsuche_einrichten(self.chat_model_combo)
         model_row.addWidget(self.chat_model_combo, 1)
@@ -574,6 +595,7 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Modell:"), model_row)
 
         self.chat_api_key_input = QLineEdit()
+        self.chat_api_key_input.textChanged.connect(self.chat_model_combo.verwerfen)
         self.chat_api_key_input.setEchoMode(QLineEdit.EchoMode.Password)
         self.chat_api_key_label = QLabel(tr("API-Key:"))
         form.addRow(self.chat_api_key_label, self.chat_api_key_input)
@@ -4151,6 +4173,49 @@ class SettingsDialog(QDialog):
             return OllamaCloudProvider(LLMConfig(api_key=api_key, model="")).list_models()
         return []
 
+    def _openai_laden(self, chat: bool, manuell: bool = False):
+        """Beim ersten Öffnen je Auswahl im Hintergrund laden, ohne Dokumentdaten."""
+        combo = self.chat_model_combo if chat else self.model_combo
+        button = self.chat_refresh_models_button if chat else self.refresh_models_button
+
+        def schluessel():
+            if chat:
+                if self._chat_provider_id_at(self.chat_provider_combo.currentIndex()) != "openai":
+                    return ""
+                return self.chat_api_key_input.text().strip() or self._main_api_key_for("openai")
+            if self._provider_id_at(self.provider_combo.currentIndex()) != "openai":
+                return ""
+            return self.api_key_input.text().strip()
+
+        key = schluessel()
+        if not key or combo.laedt:
+            return
+        if not manuell and combo.geladen:
+            return
+
+        def fertig(modelle):
+            combo.laedt = False
+            button.setText(tr("Modelle aktualisieren"))
+            button.setEnabled(not chat or self.chat_own_model_check.isChecked())
+            if key != schluessel():
+                return
+            if isinstance(modelle, Exception) or not modelle:
+                if manuell:
+                    QMessageBox.warning(self, tr("Fehler"), tr("Keine passenden Modelle verfügbar. Die bisherige Liste bleibt erhalten."))
+                return
+            aktuell = combo.currentText().split(" ")[0]
+            combo.clear()
+            combo.addItems(modelle)
+            if aktuell:
+                combo.setCurrentText(aktuell)
+            combo.geladen = True
+            self.config.set_cached_models("openai", modelle)
+
+        combo.laedt = True
+        button.setEnabled(False)
+        button.setText(tr("Lade..."))
+        self._modellabruf.starten(lambda: self._fetch_openai_models(key), fertig)
+
     def _refresh_models_into(self, provider_id: str, api_key: str, base_url: str,
                              combo: QComboBox, button: QPushButton):
         """„Modelle aktualisieren“ fuer Sortier- und Chat-Modell (Issue #166/#167).
@@ -4171,6 +4236,10 @@ class SettingsDialog(QDialog):
                 self, tr("Fehler"),
                 tr("Bitte geben Sie einen API-Key ein, um die Modelle abzurufen.")
             )
+            return
+
+        if provider_id == "openai":
+            self._openai_laden(combo is self.chat_model_combo, manuell=True)
             return
 
         # Aktuell gewähltes Modell merken
@@ -4228,19 +4297,15 @@ class SettingsDialog(QDialog):
     def _fetch_openai_models(self, api_key: str) -> list[str]:
         """Ruft verfügbare OpenAI-Modelle von der API ab."""
         import openai
-        client = openai.OpenAI(api_key=api_key)
-
-        models_response = client.models.list()
-        models = []
-        chat_prefixes = ("gpt-4", "gpt-3.5", "o1", "o3", "o4", "chatgpt")
-        for model in models_response.data:
-            model_id = model.id
-            if not any(model_id.startswith(p) for p in chat_prefixes):
-                continue
-            models.append(model_id)
-
-        models.sort(reverse=True)
-        return models
+        client = openai.OpenAI(api_key=api_key, timeout=10, max_retries=0)
+        # Keine feste Generationsliste. Spezialisierte Endpunkte aussparen.
+        spezial = {"audio", "realtime", "transcribe", "tts", "image", "embedding",
+                   "moderation", "search", "instruct", "codex", "research", "computer"}
+        return sorted({
+            m.id for m in client.models.list().data
+            if re.match(r"^(?:gpt-|chatgpt-|o[0-9])", m.id)
+            and not spezial.intersection(m.id.lower().split("-"))
+        }, reverse=True)
 
     def _fetch_poe_models(self, api_key: str) -> list[str]:
         """Ruft verfügbare Modelle von der Poe API ab."""
