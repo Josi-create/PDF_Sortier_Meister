@@ -62,7 +62,8 @@ class AgentDialog(QDialog):
             layout.addWidget(label)
             return label
 
-        hinweis(tr("Auftrag, Chatverlauf und Dokumentverweise sind kopiert. Es wurde nichts versendet."))
+        hinweis(tr("Der Auftrag ist kopiert, einschließlich vorhandener Chatverläufe und Dokumentverweise. "
+                   "An die andere KI wurde noch nichts gesendet."))
         taste = "⌘V" if sys.platform == "darwin" else tr("Strg+V")
         anleitung = hinweis(tr("Fügen Sie den Auftrag mit {taste} im neuen Chat ein. Prüfen Sie ihn vor dem Absenden.")
                            .format(taste=taste))

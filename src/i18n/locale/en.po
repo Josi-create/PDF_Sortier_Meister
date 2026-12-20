@@ -15,8 +15,8 @@ msgid "PDF Sortier Meister"
 msgstr "PDF Sortmeister"
 
 #: src/core/agent_uebergabe.py
-msgid "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst erledigen kann. Bitte bring die Aufgabe zu Ende.\n\nFalls verfügbar, nutze für meine Dokumente den MCP-Server „pdfsuche“ (Werkzeuge „suche“ und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort unten noch aktuell sind. Ohne Zugriff frage mich nach fehlenden Angaben.\n\nWichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
-msgstr "I asked the chat of PDF Sortmeister for something that the chat cannot do itself. Please complete the task.\n\nIf available, search my documents with the MCP server “pdfsuche” (tools “suche” and “dokument_lesen”). Please look up missing details such as address, customer number or bank details there instead of making them up, and check whether the details in the answer below are still current. If you lack access, ask me for missing details.\n\nImportant: Do not send anything, do not transfer money and do not delete anything. Create letters or e-mails as drafts and tell me where to find them. I will send them myself."
+msgid "Bitte bearbeite meine Anfrage aus PDF Sortier Meister. Berücksichtige den bisherigen Chatverlauf, soweit vorhanden.\n\nFalls verfügbar, nutze für meine Dokumente den MCP-Server „pdfsuche“ (Werkzeuge „suche“ und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort unten noch aktuell sind. Ohne Zugriff frage mich nach fehlenden Angaben.\n\nWichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
+msgstr "Please handle my request from PDF Sortmeister. Take the previous conversation into account if provided.\n\nIf available, search my documents with the MCP server “pdfsuche” (tools “suche” and “dokument_lesen”). Please look up missing details such as address, customer number or bank details there instead of making them up, and check whether the details in the answer below are still current. If you lack access, ask me for missing details.\n\nImportant: Do not send anything, do not transfer money and do not delete anything. Create letters or e-mails as drafts and tell me where to find them. I will send them myself."
 
 #: src/core/agent_uebergabe.py
 msgid "Meine Bitte:"
@@ -1142,8 +1142,8 @@ msgid "Aufgabe fortführen"
 msgstr "Continue task"
 
 #: src/gui/agent_dialog.py
-msgid "Auftrag, Chatverlauf und Dokumentverweise sind kopiert. Es wurde nichts versendet."
-msgstr "The task, chat history and document references have been copied. Nothing has been sent."
+msgid "Der Auftrag ist kopiert, einschließlich vorhandener Chatverläufe und Dokumentverweise. An die andere KI wurde noch nichts gesendet."
+msgstr "The task has been copied along with any chat history and document references. Nothing has been sent to the other AI yet."
 
 #: src/gui/agent_dialog.py
 msgid "Strg+V"
@@ -1529,6 +1529,14 @@ msgstr "📁 Move to {anzeige}"
 #: src/gui/chat_view.py
 msgid "{name} nach {ordner} verschieben"
 msgstr "Move {name} to {ordner}"
+
+#: src/gui/chat_view.py
+msgid "Abbrechen und wechseln …"
+msgstr "Cancel and switch …"
+
+#: src/gui/chat_view.py
+msgid "Direkt an andere KI …"
+msgstr "Send directly to another AI …"
 
 #: src/gui/chat_view.py
 msgid "↗ In anderer KI fortführen …"

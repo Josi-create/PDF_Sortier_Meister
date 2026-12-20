@@ -117,15 +117,6 @@ def _rollen(nachrichten: list[dict]) -> list[str]:
 
 # --------------------------------------------------------------------------- (a) voller Lauf
 
-def test_agent_markierung_mit_werkzeugen(sammlung):
-    db, bezug = sammlung
-    llm = _WerkzeugLLM([WerkzeugAntwort(text="<agent_empfohlen/>\nDer Termin ist offen [1].")])
-    response = RAGController(db, llm, ChatConfig()).ask(FRAGE, bezug=bezug)
-    assert response.agent_empfohlen
-    assert response.answer_text == "Der Termin ist offen [1]."
-    assert response.citations[0].valid
-
-
 def test_schleife_suche_lesen_antwort(sammlung):
     db, bezug = sammlung
     llm = _WerkzeugLLM([
@@ -349,6 +340,22 @@ def test_abbruch_vor_dem_ersten_modellaufruf(sammlung):
     # Nicht gecacht: ohne Abbruch laeuft die Frage danach normal
     nochmal = ctrl.ask(FRAGE, bezug=bezug)
     assert nochmal.answer_text != ABGEBROCHEN_TEXT and len(llm.aufrufe) >= 1
+
+
+def test_wechsel_verhindert_wiederholung_und_verlauf(sammlung):
+    db, bezug = sammlung
+    abbruch = threading.Event()
+
+    def wechsel(nachrichten, werkzeuge):
+        abbruch.set()
+        return WerkzeugAntwort(text="Verspätet", abgeschnitten=True)
+
+    llm = _WerkzeugLLM([wechsel, WerkzeugAntwort(text="Neue Antwort")])
+    ctrl = RAGController(db, llm, ChatConfig())
+    assert ctrl.ask(FRAGE, bezug=bezug, abbruch=abbruch).answer_text == ABGEBROCHEN_TEXT
+    assert not ctrl.chat_session.get_recent(2)
+    assert len(llm.aufrufe) == 1
+    assert ctrl.ask(FRAGE, bezug=bezug).answer_text == "Neue Antwort"
 
 
 def test_abbruch_vor_dem_werkzeugaufruf(sammlung):

@@ -75,7 +75,7 @@ class ChatWorker(QObject):
         Schritten an; ``fortschritt`` speist die Statuszeile.
         """
         # Doppel-Start verhindern (z.B. wenn ``started`` zweimal emittiert wird)
-        if self._finished_emitted or self._failed_emitted:
+        if self._cancelled or self._finished_emitted or self._failed_emitted:
             return
         self.started.emit()
         try:

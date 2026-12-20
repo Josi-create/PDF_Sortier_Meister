@@ -2,8 +2,6 @@
 
 Die Client-Auswahl und das Oeffnen der App liegen im Uebergabedialog.
 
-* :func:`braucht_agent` erkennt solche Faelle an Woertern in der Frage oder an Saetzen der
-  Antwort (beides deutsch und englisch).
 * :func:`uebergabe_prompt` baut den Text; Schluessel und Passwoerter, die versehentlich im
   Verlauf stehen, werden unkenntlich gemacht.
 """
@@ -15,54 +13,6 @@ from dataclasses import dataclass
 from typing import Iterable
 
 from src.i18n import tr
-
-# Bitten, die ein Agent erledigen muss: abschicken, einreichen, ausfuellen, ueberweisen, mailen
-# Ganze Woerter (Grundform, Imperativ, 1. Person); „geschickt“ in „wann habe ich ... geschickt“
-# zaehlt nicht.
-_FRAGE_MUSTER = re.compile(
-    r"\b(?:"
-    r"(?:ab|ver|zu|weiter)?schick(?:e|en)?|"
-    r"(?:ab|ver|zu)?send(?:e|en)|"
-    r"einreich(?:e|en)|"
-    r"ausfüll(?:e|en)|füll(?:e|en)?\s+(?:\w+\s+){0,3}aus|"
-    r"überweis(?:e|en)|"
-    r"mail(?:e|en)|"
-    r"send|submit|fill\s+(?:in|out)|mail\s+it|e-?mail\s+(?:it|to)"
-    r")\b",
-    re.IGNORECASE,
-)
-
-# Datei und Aktion muessen im selben Satz stehen. „Was steht in der Tabelle?“
-# oder „Erstelle eine Zusammenfassung“ allein sind Aufgaben fuer den Chat.
-_DATEI = r"(?:\w*datei(?:en)?|\w*tabellen?|ordner|excel|word|pdf|xlsx|docx|file|spreadsheet|folder|table)\b"
-_ZWISCHEN = r"[^.!?;\n]{0,120}?"
-_DATEI_FRAGE = re.compile(
-    r"\b(?:"
-    rf"(?:(?:erstell|bearbeit|erzeug|exportier)(?:e|en)?|(?:speicher|änder)[en]?|create|save|edit|export)\b"
-    rf"(?!\s+(?:(?:eine|a|an)\s+)?(?:zusammenfassung|summary)\b){_ZWISCHEN}\b{_DATEI}|"
-    rf"leg(?:e)?\b{_ZWISCHEN}\b{_DATEI}{_ZWISCHEN}\ban\b|"
-    rf"{_DATEI}{_ZWISCHEN}\b(?:anlegen|erstellen|speichern|bearbeiten|ändern|erzeugen)\b|"
-    r"(?:als|as)\s+\.?(?:excel|xlsx|word|docx|pdf)\b|in\s+eine\s+Datei\b)",
-    re.IGNORECASE,
-)
-
-# Saetze, mit denen das Modell selbst sagt, dass es die Aufgabe nicht zu Ende bringen kann
-_ANTWORT_MUSTER = re.compile(
-    r"(?:"
-    r"(?:abschicken|absenden|versenden|einreichen|senden|verschicken|ausfüllen|überweisen)"
-    r"\s+kann\s+ich\s+(?:es|das|ihn|sie|den\s+\w+|die\s+\w+|das\s+\w+)?\s*(?:leider\s+)?nicht|"
-    r"kann\s+ich\s+(?:es|das|ihn|sie)?\s*(?:leider\s+)?nicht\s+"
-    r"(?:selbst\s+|für\s+dich\s+|für\s+sie\s+)?"
-    r"(?:abschicken|absenden|versenden|einreichen|senden|verschicken|ausfüllen|überweisen)|"
-    r"\b(?:ich\s+kann|kann\s+ich)\s+(?:leider\s+)?(?:kein(?:e[nmrs]?)?|nicht)\b"
-    rf"{_ZWISCHEN}\b(?:anlegen|erstellen|speichern|erzeugen|öffnen|bearbeiten|herunterladen|drucken)\b|"
-    r"(?:über|außerhalb)\s+meine(?:r)?\s+möglichkeiten|"
-    r"i\s+(?:can(?:no|['’])t|am\s+(?:not\s+able|unable)\s+to)\s+"
-    r"(?:send|submit|mail|file|fill\s+(?:in|out)|transfer|create|save|open|edit|download|print|generate)\b|"
-    r"beyond\s+(?:my|what\s+i\s+can)"
-    r")",
-    re.IGNORECASE,
-)
 
 # Schluessel und Passwoerter, die nie in den Uebergabe-Prompt gehoeren
 _GEHEIM_MUSTER = (
@@ -80,16 +30,6 @@ class Schritt:
 
     frage: str
     antwort: str
-
-
-def braucht_agent(frage: str, antwort: str = "") -> bool:
-    """True, wenn die Bitte ueber den Chat hinausgeht (abschicken, ausfuellen, ...) oder die
-    Antwort selbst sagt, dass der Chat es nicht kann."""
-    return bool(
-        _FRAGE_MUSTER.search(frage or "")
-        or _DATEI_FRAGE.search(frage or "")
-        or _ANTWORT_MUSTER.search(antwort or "")
-    )
 
 
 def ohne_geheimnisse(text: str) -> str:
@@ -114,8 +54,8 @@ def uebergabe_prompt(verlauf: Iterable[Schritt], dokumente: Iterable[str] = ()) 
             pfade.append(pfad)
 
     teile = [tr(
-        "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst "
-        "erledigen kann. Bitte bring die Aufgabe zu Ende.\n"
+        "Bitte bearbeite meine Anfrage aus PDF Sortier Meister. Berücksichtige den bisherigen "
+        "Chatverlauf, soweit vorhanden.\n"
         "\n"
         "Falls verfügbar, nutze für meine Dokumente den MCP-Server „pdfsuche“ (Werkzeuge „suche“ "
         "und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung "
@@ -128,12 +68,14 @@ def uebergabe_prompt(verlauf: Iterable[Schritt], dokumente: Iterable[str] = ()) 
     if runden:
         teile.append(tr("Meine Bitte:") + "\n" + runden[-1].frage.strip())
         abschnitt = [tr("Bisheriger Chatverlauf:")]
-        for schritt in runden:
-            if schritt.frage.strip():
+        for index, schritt in enumerate(runden):
+            # Die aktuelle Frage steht bereits unter „Meine Bitte“.
+            if index < len(runden) - 1 and schritt.frage.strip():
                 abschnitt.append(tr("Ich: {text}").format(text=schritt.frage.strip()))
             if schritt.antwort.strip():
                 abschnitt.append(tr("Chat: {text}").format(text=schritt.antwort.strip()))
-        teile.append("\n\n".join(abschnitt))
+        if len(abschnitt) > 1:
+            teile.append("\n\n".join(abschnitt))
     if pfade:
         teile.append(tr("Bezugsdokumente:") + "\n" + "\n".join(f"- {p}" for p in pfade))
     return ohne_geheimnisse("\n\n".join(teile))

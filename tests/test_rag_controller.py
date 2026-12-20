@@ -139,17 +139,6 @@ def test_ask_offline_with_sources_keeps_current_behavior(tmp_path):
     assert len(resp.retrieved_docs) > 0
 
 
-@pytest.mark.parametrize("text, erwartet", [
-    ("<agent_empfohlen/>\r\nDer Termin ist offen.", True),
-    ("Beispiel:\n<agent_empfohlen/>", False),
-])
-def test_agent_markierung_nur_als_kopfzeile(tmp_path, text, erwartet):
-    ctrl = RAGController(_make_db_with_docs(tmp_path), _FakeLLM(answer=text), ChatConfig())
-    resp = ctrl.ask("Was kostet die Telekom-Rechnung?")
-    assert resp.agent_empfohlen is erwartet
-    assert resp.answer_text == ("Der Termin ist offen." if erwartet else text)
-
-
 def test_ask_llm_available_calls_llm(tmp_path):
     """LLM verfuegbar + DB hat Docs -> LLM wird aufgerufen, used_llm=True."""
     db = _make_db_with_docs(tmp_path)

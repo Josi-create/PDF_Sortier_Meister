@@ -110,10 +110,18 @@ def test_neuer_controller_bekommt_abbruch_und_fortschritt():
     assert len(antworten) == 1 and antworten[0].answer_text == "Antwort"
 
 
-def test_cancel_setzt_das_event_das_der_controller_sieht():
+def test_abbruch_vor_start_spart_den_aufruf():
     ctrl = _NeuerController()
     w = _worker(ctrl)
     w.cancel()
+    w.run()
+    assert not ctrl.aufrufe and not w.is_finished
+
+
+def test_cancel_setzt_das_event_das_der_controller_sieht():
+    ctrl = _NeuerController()
+    w = _worker(ctrl)
+    w.progress.connect(lambda text: w.cancel() if text.startswith("Suche") else None)
     w.run()
     aufruf = ctrl.aufrufe[0]
     assert aufruf["abbruch"].is_set() and aufruf["bezug"] is None

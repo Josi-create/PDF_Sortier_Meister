@@ -14,15 +14,7 @@ Issue #166/#167 (Phase 2): :data:`SYSTEM_PROMPT_WERKZEUGE` bzw.
 GPL-3.0-or-later - Copyright (c) 2026
 """
 
-AGENT_MARKER = "<agent_empfohlen/>"
-_AGENT_REGEL = (
-    "\n8. Nur wenn der Nutzer eine Aktion verlangt, die du nicht selbst ausführen kannst "
-    "(z. B. eine Datei speichern), schreibe als erste eigene Zeile der Antwort "
-    f"{AGENT_MARKER} und erkläre anschließend kurz, was noch zu tun ist. "
-    "Bei fehlenden Informationen allein lasse die Markierung weg."
-)
-
-
+# System-Prompt - gleicher Wortlaut wie docs/ARCHITECTURE.md Section 4.
 # Issue #166/#167: Schlussfolgerungen ueber gemeinsame Kennungen sind
 # ausdruecklich erlaubt; der Nutzer wird nicht mehr zum Selbst-Suchen
 # aufgefordert (die Suche macht das Programm).
@@ -47,7 +39,7 @@ REGELN:
 4. Erfinde KEINE Quellen, Zahlen, Daten oder Fakten, die nicht in den Auszügen stehen.
 5. Zitiere jede konkrete Aussage mit [1], [2], ... (Index auf die bereitgestellten Dokumente).
 6. Am Ende der Antwort: "Quellen:" gefolgt von der nummerierten Liste.
-7. Antworte in der Sprache der Frage.""" + _AGENT_REGEL
+7. Antworte in der Sprache der Frage."""
 
 
 # Issue #166/#167, Phase 2: System-Prompt fuer die Werkzeug-Schleife. Die
@@ -117,7 +109,7 @@ REGELN FÜR DIE ANTWORT:
 6. Am Ende der Antwort: "Quellen:" gefolgt von der Liste der zitierten Dokumente
    mit denselben Nummern wie im Text, z.B. "[7] Zählerstände Dez 2012.xlsx" -
    nicht neu durchnummerieren.
-7. Antworte in der Sprache der Frage.""" + _AGENT_REGEL
+7. Antworte in der Sprache der Frage."""
 
 
 def build_system_prompt_werkzeuge(max_schritte: int) -> str:

@@ -54,7 +54,6 @@ from src.rag.bezug import (
 from src.rag.chat_session import ChatSession, ChatTurn
 from src.rag.citation import Citation, CitationParser
 from src.rag.prompts import (
-    AGENT_MARKER,
     SCAN_EINGANG_HINWEIS,
     SORTIERLOGIK_PRAEFIX,
     SYSTEM_PROMPT,
@@ -153,15 +152,6 @@ class RAGResponse:
     ki_hinweis: str = ""
     ki_fehler_roh: str = ""
     ohne_suche: bool = False
-    agent_empfohlen: bool = False
-
-
-def _agent_hinweis(text: str) -> tuple[str, bool]:
-    """Nur die vereinbarte Kopfzeile auswerten, keine Zitate im Antworttext."""
-    erste, _, rest = text.lstrip().partition("\n")
-    if erste.strip() == AGENT_MARKER:
-        return rest.lstrip(), True
-    return text, False
 
 
 class RAGController:
@@ -299,6 +289,8 @@ class RAGController:
                     question, bezug, kontext_docs, abbruch=abbruch, fortschritt=fortschritt,
                 )
             else:
+                if _abgebrochen(abbruch):
+                    return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=kontext_docs)
                 response = self._ask_llm(question, kontext_docs)
         elif not retrieved:
             # Offline-Modus UND keine Quellen gefunden: ehrliche
@@ -320,6 +312,12 @@ class RAGController:
                 used_llm=False,
                 hinweis=hinweis,
             )
+
+        # Beim Wechsel in eine andere KI darf eine spaete Antwort weder Verlauf
+        # noch Cache der naechsten PDFSM-Anfrage veraendern.
+        if _abgebrochen(abbruch):
+            return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=response.retrieved_docs,
+                               schritte=response.schritte, werkzeuge_benutzt=response.werkzeuge_benutzt)
 
         # 4b) Phase 3 / Baustein 2: Zielordner aus dem Verschiebe-Vorschlag des
         # Modells, sonst aus den zitierten Belegen (fuer "Nach … verschieben")
@@ -477,11 +475,9 @@ class RAGController:
                 ki_fehler_roh=str(e),
             )
 
-        raw_answer, empfohlen = _agent_hinweis(raw_answer)
         cleaned, valid, dropped = self.citation_parser.parse(raw_answer, retrieved)
         return RAGResponse(
             answer_text=cleaned,
-            agent_empfohlen=empfohlen,
             citations=valid,
             retrieved_docs=retrieved,
             used_llm=True,
@@ -597,6 +593,8 @@ class RAGController:
                 # zu antworten - ohne sie rufen Modelle wie gpt-oss weiter auf
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_HINWEIS})
             antwort = self._werkzeug_schritt(nachrichten, [] if letzter else werkzeuge, max_tokens)
+            if _abgebrochen(abbruch):
+                return self._antwort_abgebrochen(kasten)
 
             fehler = str(getattr(antwort, "fehler", "") or "")
             aufrufe = list(getattr(antwort, "aufrufe", None) or [])
@@ -611,6 +609,8 @@ class RAGController:
                 _melde(fortschritt, tr("KI formuliert die Antwort …"))
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_NACHDRUCK})
                 antwort = self._werkzeug_schritt(nachrichten, [], max_tokens)
+                if _abgebrochen(abbruch):
+                    return self._antwort_abgebrochen(kasten)
                 fehler = str(getattr(antwort, "fehler", "") or "")
                 text = str(getattr(antwort, "text", "") or "")
                 if not fehler and not text.strip():
@@ -697,13 +697,11 @@ class RAGController:
 
     def _antwort_mit_werkzeugen(self, text: str, kasten: Werkzeugkasten) -> RAGResponse:
         """Endtext der Schleife: Zitate gegen die D-Nummern pruefen, zitierte Dokumente markieren."""
-        text, empfohlen = _agent_hinweis(text)
         cleaned, valid, dropped = self.citation_parser.parse(text, kasten.dokumente())
         for c in valid:
             kasten.markiere(c.index, "zitiert")
         return RAGResponse(
             answer_text=cleaned,
-            agent_empfohlen=empfohlen,
             citations=valid,
             retrieved_docs=kasten.dokumente(),
             used_llm=True,
