@@ -257,9 +257,8 @@ class ChatView(QWidget):
         self.banner.setVisible(False)
         layout.addWidget(self.banner)
 
-        # Oben: Name und Ordner des Dokuments, das die Vorschau in der Mitte gerade zeigt
-        # (Auswahl oder Quelle einer Chat-Antwort). Wie links in "Sortieren" soll man auch
-        # hier sehen, wo das Dokument liegt.
+        # Im Hauptreiter setzt ChatSeite diese Leiste direkt ueber die rechte Vorschau.
+        # Bei separat verwendeter ChatView bleibt sie ueber dem Verlauf.
         self.angezeigt_leiste = QFrame()
         self.angezeigt_leiste.setObjectName("angezeigtLeiste")
         stil(self.angezeigt_leiste,
@@ -1355,6 +1354,12 @@ class ChatView(QWidget):
             return
         prompt = agent_uebergabe.uebergabe_prompt(self._uebergabe_verlauf, self._uebergabe_dokumente)
         knopf = QPushButton(tr("↗ In anderer KI fortführen …"))
+        stil(knopf,
+             "QPushButton { background-color: $knopf_gruen; color: $weiss_schrift; "
+             "font-weight: bold; padding: 7px 14px; border: 2px solid transparent; border-radius: 5px; }"
+             "QPushButton:hover { background-color: $knopf_gruen_hover; }"
+             "QPushButton:focus { border-color: $gruen_rand; }"
+             "QPushButton:pressed { background-color: $knopf_gruen; border-color: $weiss_schrift; }")
         knopf.setProperty("agent_uebergabe", True)
         knopf.clicked.connect(lambda: self._uebergabe_kopieren(prompt))
         self.history_layout.insertWidget(self.history_layout.count() - 1, knopf, 0, Qt.AlignmentFlag.AlignLeft)
