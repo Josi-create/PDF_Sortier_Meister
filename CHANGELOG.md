@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+
+- #671: In den Sucheinstellungen finden Sie den gemeinsamen Einrichtungs-Prompt für ChatGPT und andere KI-Assistenten direkt oben im Abschnitt „KI-Assistenten (MCP)“.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
