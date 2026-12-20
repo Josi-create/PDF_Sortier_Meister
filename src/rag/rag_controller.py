@@ -289,6 +289,8 @@ class RAGController:
                     question, bezug, kontext_docs, abbruch=abbruch, fortschritt=fortschritt,
                 )
             else:
+                if _abgebrochen(abbruch):
+                    return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=kontext_docs)
                 response = self._ask_llm(question, kontext_docs)
         elif not retrieved:
             # Offline-Modus UND keine Quellen gefunden: ehrliche
@@ -310,6 +312,12 @@ class RAGController:
                 used_llm=False,
                 hinweis=hinweis,
             )
+
+        # Beim Wechsel in eine andere KI darf eine spaete Antwort weder Verlauf
+        # noch Cache der naechsten PDFSM-Anfrage veraendern.
+        if _abgebrochen(abbruch):
+            return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=response.retrieved_docs,
+                               schritte=response.schritte, werkzeuge_benutzt=response.werkzeuge_benutzt)
 
         # 4b) Phase 3 / Baustein 2: Zielordner aus dem Verschiebe-Vorschlag des
         # Modells, sonst aus den zitierten Belegen (fuer "Nach … verschieben")
@@ -585,6 +593,8 @@ class RAGController:
                 # zu antworten - ohne sie rufen Modelle wie gpt-oss weiter auf
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_HINWEIS})
             antwort = self._werkzeug_schritt(nachrichten, [] if letzter else werkzeuge, max_tokens)
+            if _abgebrochen(abbruch):
+                return self._antwort_abgebrochen(kasten)
 
             fehler = str(getattr(antwort, "fehler", "") or "")
             aufrufe = list(getattr(antwort, "aufrufe", None) or [])
@@ -599,6 +609,8 @@ class RAGController:
                 _melde(fortschritt, tr("KI formuliert die Antwort …"))
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_NACHDRUCK})
                 antwort = self._werkzeug_schritt(nachrichten, [], max_tokens)
+                if _abgebrochen(abbruch):
+                    return self._antwort_abgebrochen(kasten)
                 fehler = str(getattr(antwort, "fehler", "") or "")
                 text = str(getattr(antwort, "text", "") or "")
                 if not fehler and not text.strip():
