@@ -337,7 +337,7 @@ class OrdnerBeobachtung(QObject):
             # zum Einsortieren wird die Platte nicht noch einmal gefragt
             staende = {n: (e.mtime_ns / 1e9, e.groesse) for n, e in self._liste.items()}
             fenster._sortiere_kacheln(staende)
-            self._zahlen_anzeigen()
+            self.fenster._dateizahlen_anzeigen()
             fenster.pdf_cache.pre_cache(angelegt)  # Analyse und KI-Vorschlag wie nach F5
             self._melden(angelegt)
             self._scan_auswaehlen(lauf, angelegt)
@@ -420,7 +420,7 @@ class OrdnerBeobachtung(QObject):
         fenster.folder_tiles = zeilen
         fenster._place_folder_rows()
         fenster._ordner_markierung_anwenden()  # Issue #196: markierter Ordner weg -> Markierung weg
-        self._zahlen_anzeigen()
+        self.fenster._dateizahlen_anzeigen()
         if neue:
             self._ordner_melden(neue)
 
@@ -440,7 +440,7 @@ class OrdnerBeobachtung(QObject):
             fenster._clear_selection()  # Details und Vorschlaege der verschwundenen Datei leeren
         elif mehrfach:
             fenster._update_selection_status()
-        self._zahlen_anzeigen()
+        self.fenster._dateizahlen_anzeigen()
         if len(entfernt) == 1:
             text = tr("Nicht mehr im Ordner: {name}").format(name=entfernt[0].name)
         else:
@@ -460,18 +460,6 @@ class OrdnerBeobachtung(QObject):
             widget.load_thumbnail()
             self._ladend.append(widget)
         self.fenster.pdf_cache.pre_cache([pfad])
-
-    def _zahlen_anzeigen(self):
-        """Dateizahl ueber dem Scan-Bereich und in der Statusleiste (Texte wie in ``load_pdfs``)."""
-        fenster = self.fenster
-        count = len(fenster.pdf_widgets)
-        text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
-        ordner = sum(1 for kachel in fenster.folder_tiles if not kachel.is_parent)
-        if ordner:
-            text += f" · {ordner} Ordner"
-        fenster.pdf_folder_count_label.setText(text)
-        pdfs = count - len(fenster.office_widgets)
-        fenster.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=pdfs))
 
     def _melden(self, neue: list[Path]):
         if len(neue) == 1:

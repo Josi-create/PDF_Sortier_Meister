@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+
+- Nach dem Verschieben stimmen Dateizahl im Kopf und PDF-Zahl in der Statusleiste wieder überein. Office-Dateien zählen nur im Kopf mit (#682).
+- Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

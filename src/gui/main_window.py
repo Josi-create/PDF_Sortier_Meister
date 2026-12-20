@@ -1397,7 +1397,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # load_pdfs zeigt dann den Hinweis, statt auf die Freigabe zu warten
         if scan_folder and (existiert(scan_folder) or not erreichbar(scan_folder)):
             self.file_manager.set_scan_folder(scan_folder)
-            self.load_pdfs()
+            self._lade_scan_in_portionen()
 
         # Zielordner laden
         target_folders = self.config.get_target_folders()
@@ -1460,12 +1460,26 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         staende, self._aufbau_staende = self._aufbau_staende, None
         self._add_office_widgets(office_files, len(self.pdf_widgets))
         self._sortiere_kacheln(staende)
+        self._sicher_zaehlen_spaeter()
         self._schedule_pre_caching(pdf_files)
         self._doppelte_im_ordner.neu_geladen()
         # Die gemerkte Datei des Ordners stand nicht in der ersten Portion (Issue #340);
         # hat der Nutzer inzwischen selbst etwas ausgewaehlt, bleibt es dabei
         if ordner is not None and self.selected_pdf is None and not self.selected_pdfs:
             self._auswahl_nach_ordnerwechsel(ordner)
+
+    def _dateizahlen_anzeigen(self):
+        """Beide Zaehler aus demselben Stand, auch waehrend des Kachelaufbaus."""
+        count = len(self.pdf_widgets) + len(self._kacheln_offen) + len(self._office_offen)
+        pdfs = count - len(self.office_widgets) - len(self._office_offen)
+        ordner = sum(not k.is_parent for k in self.folder_tiles)
+        text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
+        if ordner:
+            text += f" · {ordner} Ordner"
+        if self.zip_zeilen:
+            text += f" · {len(self.zip_zeilen)} ZIP"
+        self.pdf_folder_count_label.setText(text)
+        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=pdfs))
 
     def load_pdfs(self):
         """Lädt die PDFs aus dem Scan-Ordner.
@@ -1474,6 +1488,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Ordnerwechsel (``_laden_in_portionen``, Issue #435): In einem grossen Ordner entstehen
         dann nur die ersten Kacheln sofort, die uebrigen nach und nach (:meth:`_kacheln_portion`).
         """
+        self._sicher_abbrechen()
+        self._sicher_anzeigen(0)
         in_portionen = self._laden_in_portionen
         self._kachel_aufbau_abbrechen()
         # Alte Widgets aus beiden Rastern entfernen (Ordnerzeilen, PDFs)
@@ -1537,14 +1553,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         ordnername = self.file_manager.scan_folder.name
         self.pdf_header.setze_ordner(tr("PDFs in: {name}").format(name=ordnername), ordnername)
         self.pdf_header.setToolTip(str(self.file_manager.scan_folder))
-        count = len(pdf_files) + len(office_files)
-        count_text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
-        if subfolders:
-            count_text += f" · {len(subfolders)} {'Ordner' if len(subfolders) == 1 else 'Ordner'}"
-        if zip_dateien:
-            count_text += f" · {len(zip_dateien)} ZIP"
-        self.pdf_folder_count_label.setText(count_text)
-
         # Ordnerzeilen zuerst (".." und Unterordner, Issue #147), darunter die PDFs
         self._grid_cols = self._pdf_grid_columns()
         self._folder_cols = self._folder_grid_columns()
@@ -1563,7 +1571,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         if not pdf_files:
             self._add_office_widgets(office_files, 0)
-            self.pdf_count_label.setText(tr("PDFs: 0"))
+            self._dateizahlen_anzeigen()
             self._pending_thumbnails = 0
             self._thumbnails_signal_emitted = True
             self.thumbnails_loaded.emit()
@@ -1600,7 +1608,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._kacheln_offen = spaeter
             self._office_offen = list(office_files)
             self._aufbau_pdfs = list(pdf_files)
-            self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(pdf_files)))
+            self._dateizahlen_anzeigen()
             self.statusbar.showMessage(tr("{anzahl} PDFs geladen").format(anzahl=len(pdf_files)), 3000)
             self._kachel_aufbau_timer.start()
             return
@@ -1615,7 +1623,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._sortiere_kacheln()
 
         # Statusleiste aktualisieren
-        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(pdf_files)))
+        self._dateizahlen_anzeigen()
         self.statusbar.showMessage(tr("{anzahl} PDFs geladen").format(anzahl=len(pdf_files)), 3000)
 
         # Pre-Caching starten: PDFs im Hintergrund analysieren
@@ -2462,6 +2470,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 widget.cleanup() if hasattr(widget, 'cleanup') else None
                 widget.deleteLater()
                 self.pdf_widgets.remove(widget)
+                if pdf_path in self._aufbau_pdfs:
+                    self._aufbau_pdfs.remove(pdf_path)
                 break
 
         # Luecke im Raster schliessen: nachfolgende Kacheln ruecken auf
@@ -2470,7 +2480,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._doppelte_im_ordner.datei_betroffen(pdf_path)  # Issue #245: Hinweis der Zwillingsdatei
 
         # PDF-Zähler aktualisieren
-        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(self.pdf_widgets)))
+        self._dateizahlen_anzeigen()
         self._sicher_zaehlen_spaeter()  # Issue #591
 
         # Falls es die ausgewählte PDF war, Auswahl zurücksetzen
@@ -3302,6 +3312,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if self._umbenennen_lauf is not None:
             self._umbenennen_lauf.verwerfen()  # Issue #579
         self._ocr_schwer_lesbar.abbrechen()
+        self._sicher_abbrechen()
         self._ordner_beobachtung.stoppen()
         self._doppelte_im_ordner.stoppen()
         if self._office_worker is not None:
@@ -6918,12 +6929,19 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             tr("{msg}\n\nGesamt im Suchindex: {total_indexed} Dokumente").format(msg=msg, total_indexed=total_indexed)
         )
 
+    def _lade_scan_in_portionen(self):
+        self._laden_in_portionen = True
+        try:
+            self.load_pdfs()
+        finally:
+            self._laden_in_portionen = False
+
     def refresh_view(self):
         """Aktualisiert die Ansicht."""
         self.statusbar.showMessage(tr("Aktualisiere..."))
         QApplication.processEvents()
 
-        self.load_pdfs()
+        self._lade_scan_in_portionen()
         self.load_folders()
 
         self.statusbar.showMessage(tr("Ansicht aktualisiert"), 3000)

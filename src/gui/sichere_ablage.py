@@ -17,6 +17,7 @@ GPL-3.0-or-later - Copyright (c) 2026
 """
 
 import logging
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -70,9 +71,42 @@ class SichereAblageMixin:
             timer = QTimer(self)
             timer.setSingleShot(True)
             timer.setInterval(ZAEHLEN_VERZOEGERUNG_MS)
-            timer.timeout.connect(self._sicher_zaehlen)
+            timer.timeout.connect(self._sicher_start)
+            self._sicher_portion_timer = QTimer(self)
+            self._sicher_portion_timer.setSingleShot(True)
+            self._sicher_portion_timer.timeout.connect(self._sicher_portion)
             self._sicher_timer = timer
         timer.start()
+
+    def _sicher_start(self):
+        # Neue KI-Antworten waehrend eines Laufs nicht zum Anlass nehmen,
+        # immer wieder bei der ersten Kachel anzufangen.
+        if self._sicher_portion_timer.isActive():
+            self._sicher_timer.start()
+            return
+        self._sicher_rest = iter(self._kandidaten_pro_kachel())
+        self._sicher_summe = 0
+        self._sicher_portion()
+
+    def _sicher_portion(self):
+        """Zwischen kurzen Rechenschritten Klicks und Dialoge zulassen (#682, #683)."""
+        ende = time.monotonic() + 0.008
+        try:
+            for kandidat in self._sicher_rest:
+                self._sicher_summe += kandidat is not None
+                if time.monotonic() >= ende:
+                    self._sicher_portion_timer.start(5)
+                    return
+        except Exception as ex:
+            logger.debug("Sichere Vorschlaege nicht gezaehlt: %s", ex)
+            self._sicher_summe = 0
+        self._sicher_anzeigen(self._sicher_summe)
+
+    def _sicher_abbrechen(self):
+        if hasattr(self, "_sicher_portion_timer"):
+            self._sicher_portion_timer.stop()
+            self._sicher_timer.stop()
+            self._sicher_rest = iter(())
 
     def _sicher_zaehlen(self) -> int:
         """Setzt Text und Zustand des Knopfs; Rueckgabe: Zahl der sicheren Vorschlaege."""
@@ -81,6 +115,9 @@ class SichereAblageMixin:
         except Exception as ex:  # noqa: BLE001 - der Knopf darf das Programm nie stoeren
             logger.debug(f"Sichere Vorschlaege nicht gezaehlt: {ex}")
             anzahl = 0
+        return self._sicher_anzeigen(anzahl)
+
+    def _sicher_anzeigen(self, anzahl: int) -> int:
         action = getattr(self, "sicher_action", None)
         if action is not None:
             action.setText(tr("Sichere Vorschläge ablegen ({anzahl})").format(anzahl=anzahl))
@@ -89,11 +126,13 @@ class SichereAblageMixin:
 
     def _sichere_kandidaten(self) -> list[tuple[Path, object]]:
         """(Datei, sicherer Ordnervorschlag) fuer jede Kachel des Scan-Ordners, die einen hat."""
+        return [k for k in self._kandidaten_pro_kachel() if k is not None]
+
+    def _kandidaten_pro_kachel(self):
         if getattr(self, "_korr_aktiv", False):
-            return []  # Reiter "Korrespondenten": die Kacheln liegen schon irgendwo abgelegt
+            return  # Reiter "Korrespondenten": die Kacheln liegen schon irgendwo abgelegt
         if not self.classifier.is_model_ready():
-            return []
-        kandidaten = []
+            return
         for widget in list(self.pdf_widgets):
             try:
                 pfad = widget.pdf_path
@@ -102,9 +141,7 @@ class SichereAblageMixin:
             except RuntimeError:
                 continue  # Widget schon von Qt geloescht
             vorschlag = self._sicherer_vorschlag_fuer(pfad)
-            if vorschlag is not None:
-                kandidaten.append((pfad, vorschlag))
-        return kandidaten
+            yield (pfad, vorschlag) if vorschlag is not None else None
 
     def _sicherer_vorschlag_fuer(self, pfad: Path):
         """Sicherer Ordnervorschlag einer Datei; je Analyse-Stand nur einmal gerechnet.
