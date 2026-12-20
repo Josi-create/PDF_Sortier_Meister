@@ -57,7 +57,9 @@ Kaffee) baut der Entwickler das gern ein.
 
 Konfiguration, Lernhistorie, Suchindex und Protokolle liegen unter Windows in
 `%APPDATA%\PDF_Sortier_Meister`, unter macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`. Beim Deinstallieren bleiben sie absichtlich
+`~/Library/Application Support/PDF_Sortier_Meister`. Unter Linux ist es standardmäßig
+`~/.local/share/PDF_Sortier_Meister`. Ist `XDG_DATA_HOME` gesetzt, liegt der Ordner
+`PDF_Sortier_Meister` dort. Beim Deinstallieren bleiben sie absichtlich
 erhalten; wer alles entfernen möchte, löscht danach diesen Ordner.
 
 ## Einen Fehler melden

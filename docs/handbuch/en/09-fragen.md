@@ -58,7 +58,9 @@ gladly add it.
 
 Configuration, learning history, search index and logs are stored on Windows in
 `%APPDATA%\PDF_Sortier_Meister`, on macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`. They are deliberately kept when you
+`~/Library/Application Support/PDF_Sortier_Meister`. On Linux, the default is
+`~/.local/share/PDF_Sortier_Meister`. If you set `XDG_DATA_HOME`, look for the
+`PDF_Sortier_Meister` folder there. They are deliberately kept when you
 uninstall; to remove everything, delete this folder afterwards.
 
 ## Reporting a problem

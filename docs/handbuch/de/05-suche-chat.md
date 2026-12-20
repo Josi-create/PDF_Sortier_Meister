@@ -130,8 +130,8 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
   es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
 
-**In einem KI-Assistenten weiterarbeiten.** Wenn du etwa um das Ausfüllen eines Formulars
-bittest, kann unter der Antwort ein Knopf für Claude oder Hermes erscheinen. Er kopiert
+**In einem KI-Assistenten weiterarbeiten.** Für Aufgaben wie das Ausfüllen eines Formulars
+kannst du etwa Claude oder Hermes nutzen. Der Knopf unter der Chatantwort kopiert
 den Auftrag mit Gesprächsverlauf und Dateipfaden in die Zwischenablage. Prüfe den Inhalt,
 bevor du ihn beim Assistenten einfügst und abschickst. PDFSM versendet dabei keine Mail.
 
