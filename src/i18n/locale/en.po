@@ -6557,6 +6557,11 @@ msgstr "Show in Finder"
 msgid "Im {0} anzeigen"
 msgstr "Show in {0}"
 
+#: src/gui/pfad_aktionen.py
+#: src/search/web.py
+msgid "Der Dateimanager konnte diesen Pfad nicht anzeigen.\n{pfad}"
+msgstr "The file manager could not display this path.\n{pfad}"
+
 #: src/gui/rename_dialog.py
 msgid "PDF umbenennen"
 msgstr "Rename PDF"
@@ -12251,6 +12256,3 @@ msgstr "End"
 #: src/search/static/index.html
 msgid "Statistik"
 msgstr "Statistics"
-
-msgid "Der Dateimanager konnte diesen Pfad nicht anzeigen.\n{pfad}"
-msgstr "The file manager could not display this path.\n{pfad}"
