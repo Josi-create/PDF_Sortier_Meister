@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- #669: Der Chat bietet „Weiter in Claude/Hermes“ auch bei Datei- und Tabellenaufgaben an, etwa wenn er eine Excel-Datei nicht selbst anlegen kann.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

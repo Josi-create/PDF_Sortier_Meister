@@ -1481,8 +1481,8 @@ msgid "{name} nach {ordner} verschieben"
 msgstr "Move {name} to {ordner}"
 
 #: src/gui/chat_view.py
-msgid "Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, keine Formulare ausfüllen und keine Angaben außerhalb Ihrer Dokumente einsetzen. Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."
-msgstr "This goes beyond what the chat can do: it cannot send anything, fill in forms or use details that are not in your documents. An AI agent such as Claude or Hermes can complete the task."
+msgid "Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, keine Formulare ausfüllen und keine Dateien erstellen oder bearbeiten. Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."
+msgstr "This goes beyond what the chat can do: it cannot send anything, fill in forms or create or edit files. An AI agent such as Claude or Hermes can complete the task."
 
 #: src/gui/chat_view.py
 msgid "➜ Weiter in {agent}"

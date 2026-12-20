@@ -117,6 +117,15 @@ def _rollen(nachrichten: list[dict]) -> list[str]:
 
 # --------------------------------------------------------------------------- (a) voller Lauf
 
+def test_agent_markierung_mit_werkzeugen(sammlung):
+    db, bezug = sammlung
+    llm = _WerkzeugLLM([WerkzeugAntwort(text="<agent_empfohlen/>\nDer Termin ist offen [1].")])
+    response = RAGController(db, llm, ChatConfig()).ask(FRAGE, bezug=bezug)
+    assert response.agent_empfohlen
+    assert response.answer_text == "Der Termin ist offen [1]."
+    assert response.citations[0].valid
+
+
 def test_schleife_suche_lesen_antwort(sammlung):
     db, bezug = sammlung
     llm = _WerkzeugLLM([

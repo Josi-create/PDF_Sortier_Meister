@@ -39,6 +39,20 @@ _FRAGE_MUSTER = re.compile(
     re.IGNORECASE,
 )
 
+# Datei und Aktion muessen im selben Satz stehen. „Was steht in der Tabelle?“
+# oder „Erstelle eine Zusammenfassung“ allein sind Aufgaben fuer den Chat.
+_DATEI = r"(?:\w*datei(?:en)?|\w*tabellen?|ordner|excel|word|pdf|xlsx|docx|file|spreadsheet|folder|table)\b"
+_ZWISCHEN = r"[^.!?;\n]{0,120}?"
+_DATEI_FRAGE = re.compile(
+    r"\b(?:"
+    rf"(?:(?:erstell|bearbeit|erzeug|exportier)(?:e|en)?|(?:speicher|änder)[en]?|create|save|edit|export)\b"
+    rf"(?!\s+(?:(?:eine|a|an)\s+)?(?:zusammenfassung|summary)\b){_ZWISCHEN}\b{_DATEI}|"
+    rf"leg(?:e)?\b{_ZWISCHEN}\b{_DATEI}{_ZWISCHEN}\ban\b|"
+    rf"{_DATEI}{_ZWISCHEN}\b(?:anlegen|erstellen|speichern|bearbeiten|ändern|erzeugen)\b|"
+    r"(?:als|as)\s+\.?(?:excel|xlsx|word|docx|pdf)\b|in\s+eine\s+Datei\b)",
+    re.IGNORECASE,
+)
+
 # Saetze, mit denen das Modell selbst sagt, dass es die Aufgabe nicht zu Ende bringen kann
 _ANTWORT_MUSTER = re.compile(
     r"(?:"
@@ -47,9 +61,11 @@ _ANTWORT_MUSTER = re.compile(
     r"kann\s+ich\s+(?:es|das|ihn|sie)?\s*(?:leider\s+)?nicht\s+"
     r"(?:selbst\s+|für\s+dich\s+|für\s+sie\s+)?"
     r"(?:abschicken|absenden|versenden|einreichen|senden|verschicken|ausfüllen|überweisen)|"
+    r"\b(?:ich\s+kann|kann\s+ich)\s+(?:leider\s+)?(?:kein(?:e[nmrs]?)?|nicht)\b"
+    rf"{_ZWISCHEN}\b(?:anlegen|erstellen|speichern|erzeugen|öffnen|bearbeiten|herunterladen|drucken)\b|"
     r"(?:über|außerhalb)\s+meine(?:r)?\s+möglichkeiten|"
-    r"i\s+(?:can(?:no|')t|am\s+(?:not\s+able|unable)\s+to)\s+"
-    r"(?:send|submit|mail|file|fill\s+(?:in|out)|transfer)|"
+    r"i\s+(?:can(?:no|['’])t|am\s+(?:not\s+able|unable)\s+to)\s+"
+    r"(?:send|submit|mail|file|fill\s+(?:in|out)|transfer|create|save|open|edit|download|print|generate)\b|"
     r"beyond\s+(?:my|what\s+i\s+can)"
     r")",
     re.IGNORECASE,
@@ -79,7 +95,11 @@ class Schritt:
 def braucht_agent(frage: str, antwort: str = "") -> bool:
     """True, wenn die Bitte ueber den Chat hinausgeht (abschicken, ausfuellen, ...) oder die
     Antwort selbst sagt, dass der Chat es nicht kann."""
-    return bool(_FRAGE_MUSTER.search(frage or "") or _ANTWORT_MUSTER.search(antwort or ""))
+    return bool(
+        _FRAGE_MUSTER.search(frage or "")
+        or _DATEI_FRAGE.search(frage or "")
+        or _ANTWORT_MUSTER.search(antwort or "")
+    )
 
 
 def agenten() -> list[str]:

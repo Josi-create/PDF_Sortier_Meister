@@ -1353,12 +1353,12 @@ class ChatView(QWidget):
         for pfad in pfade:
             if pfad and pfad not in self._uebergabe_dokumente:
                 self._uebergabe_dokumente.append(pfad)
-        if not agent_uebergabe.braucht_agent(frage, antwort):
+        if not getattr(response, "agent_empfohlen", False) and not agent_uebergabe.braucht_agent(frage, antwort):
             return
         prompt = agent_uebergabe.uebergabe_prompt(self._uebergabe_verlauf, self._uebergabe_dokumente)
         self._add_bubble(
             tr("Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, "
-               "keine Formulare ausfüllen und keine Angaben außerhalb Ihrer Dokumente einsetzen. "
+               "keine Formulare ausfüllen und keine Dateien erstellen oder bearbeiten. "
                "Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."),
             "system",
         ).setProperty("agent_hinweis", True)

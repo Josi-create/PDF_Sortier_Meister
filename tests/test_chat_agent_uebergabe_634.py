@@ -21,6 +21,12 @@ from src.utils.config import ChatConfig
 
 
 @pytest.mark.parametrize("frage", [
+    "Lege einen neuen Ordner an",
+    "Speichere das als Datei",
+    "Erstelle eine Word-Datei",
+    "Bitte die Tabelle bearbeiten",
+    "Bitte als Excel", "Als .xlsx", "als docx", "Schreib das in eine Datei",
+    "Create an Excel spreadsheet", "Save this as PDF",
     "Bitte an die Krankenkasse schicken",
     "Kannst du das abschicken?",
     "Schick den Brief an Max Mustermann",
@@ -38,6 +44,11 @@ def test_bitten_ueber_den_chat_hinaus_werden_erkannt(frage):
 @pytest.mark.parametrize("frage", [
     "Wann habe ich die Rechnung geschickt?",
     "Welche Sendung kam zuletzt?",
+    "Was steht in der Excel-Datei?",
+    "Erstelle eine Zusammenfassung der PDF.",
+    "Create a summary of the spreadsheet.",
+    "Zeige mir die Tabelle im Chat.",
+    "What does this file contain?",
     "Wie hoch war die Stromrechnung 2024?",
     "Zeig mir alle Briefe der Versicherung",
     "",
@@ -50,6 +61,11 @@ def test_gewoehnliche_fragen_bleiben_im_chat(frage):
     "Hier ist der Entwurf. Abschicken kann ich ihn leider nicht.",
     "Das kann ich nicht selbst versenden.",
     "Das geht über meine Möglichkeiten hinaus.",
+    "Ich kann leider keine Datei erstellen.", "Ich kann nicht direkt speichern.",
+    "Ich kann kein PDF erzeugen.", "Ich kann keine Dateien öffnen.",
+    "Ich kann keine Tabelle bearbeiten.", "Ich kann nicht herunterladen.",
+    "Ich kann leider nicht drucken.", "I can't create files.", "I cannot save files.",
+    "I can’t open that file.",
     "I can't send emails, but here is a draft.",
 ])
 def test_antwort_die_es_selbst_sagt_wird_erkannt(antwort):
@@ -109,6 +125,25 @@ def _view(qtbot) -> ChatView:
 def _runde(view: ChatView, frage: str, antwort: str, citations=()) -> None:
     view._letzte_frage = frage
     view._zeige_antwort(RAGResponse(answer_text=antwort, used_llm=True, citations=list(citations)))
+
+
+def test_excel_beispiel_669(qtbot, monkeypatch):
+    frage = "Erstelle eine neue Tabelle mit den von Dir aktuell recherchierten aktualisierten Daten und Zählernummern"
+    antwort = "Ich kann keine Excel-Datei anlegen. Hier ist die Tabelle zum Kopieren, z. B. nach Excel …"
+    assert au.braucht_agent(frage)
+    assert au.braucht_agent("", antwort)
+    assert au.braucht_agent(frage, antwort)
+    monkeypatch.setattr(mcp_einrichtung, "claude_programm", lambda: "claude")
+    view = _view(qtbot)
+    _runde(view, frage, antwort)
+    assert [k.text() for k in view.uebergabe_knoepfe()] == ["➜ Weiter in Claude"]
+
+
+def test_modell_empfiehlt_agent_ohne_schluesselwort(qtbot):
+    view = _view(qtbot)
+    view._letzte_frage = "Trage den Termin ein"
+    view._zeige_antwort(RAGResponse(answer_text="Der Kalender fehlt.", used_llm=True, agent_empfohlen=True))
+    assert len(view.uebergabe_knoepfe()) == 1
 
 
 def test_gewoehnliche_antwort_ohne_knopf(qtbot):
