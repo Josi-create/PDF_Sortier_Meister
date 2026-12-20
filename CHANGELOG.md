@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
