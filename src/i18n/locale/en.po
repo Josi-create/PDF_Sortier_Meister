@@ -15,8 +15,8 @@ msgid "PDF Sortier Meister"
 msgstr "PDF Sortmeister"
 
 #: src/core/agent_uebergabe.py
-msgid "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst erledigen kann. Bitte bring die Aufgabe zu Ende.\n\nMeine Dokumente kannst du mit dem MCP-Server „pdfsuche“ durchsuchen (Werkzeuge „suche“ und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort unten noch aktuell sind.\n\nWichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
-msgstr "I asked the chat of PDF Sortmeister for something that the chat cannot do itself. Please complete the task.\n\nYou can search my documents with the MCP server “pdfsuche” (tools “suche” and “dokument_lesen”). Please look up missing details such as address, customer number or bank details there instead of making them up, and check whether the details in the answer below are still current.\n\nImportant: Do not send anything, do not transfer money and do not delete anything. Create letters or e-mails as drafts and tell me where to find them. I will send them myself."
+msgid "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst erledigen kann. Bitte bring die Aufgabe zu Ende.\n\nFalls verfügbar, nutze für meine Dokumente den MCP-Server „pdfsuche“ (Werkzeuge „suche“ und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort unten noch aktuell sind. Ohne Zugriff frage mich nach fehlenden Angaben.\n\nWichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
+msgstr "I asked the chat of PDF Sortmeister for something that the chat cannot do itself. Please complete the task.\n\nIf available, search my documents with the MCP server “pdfsuche” (tools “suche” and “dokument_lesen”). Please look up missing details such as address, customer number or bank details there instead of making them up, and check whether the details in the answer below are still current. If you lack access, ask me for missing details.\n\nImportant: Do not send anything, do not transfer money and do not delete anything. Create letters or e-mails as drafts and tell me where to find them. I will send them myself."
 
 #: src/core/agent_uebergabe.py
 msgid "Meine Bitte:"
@@ -1137,6 +1137,56 @@ msgstr "The content is unusually highly compressed."
 msgid "Nicht genug Platz auf dem Laufwerk zum Entpacken."
 msgstr "Not enough space on the drive to extract."
 
+#: src/gui/agent_dialog.py
+msgid "Aufgabe fortführen"
+msgstr "Continue task"
+
+#: src/gui/agent_dialog.py
+msgid "Auftrag, Chatverlauf und Dokumentverweise sind kopiert. Es wurde nichts versendet."
+msgstr "The task, chat history and document references have been copied. Nothing has been sent."
+
+#: src/gui/agent_dialog.py
+msgid "Strg+V"
+msgstr "Ctrl+V"
+
+#: src/gui/agent_dialog.py
+msgid "Fügen Sie den Auftrag mit {taste} im neuen Chat ein. Prüfen Sie ihn vor dem Absenden."
+msgstr "Paste the task into the new chat with {taste}. Review it before sending."
+
+#: src/gui/agent_dialog.py
+msgid "Ohne eingerichtete PDF-Suche kann die andere KI Ihre lokalen Dokumente nicht über PDFSM lesen."
+msgstr "Without PDF search configured, the other AI cannot read your local documents through PDFSM."
+
+#: src/gui/agent_dialog.py
+msgid "Wo möchten Sie fortfahren?"
+msgstr "Where would you like to continue?"
+
+#: src/gui/agent_dialog.py
+msgid "Meine Auswahl merken"
+msgstr "Remember my choice"
+
+#: src/gui/agent_dialog.py
+msgid "Anderen KI-Client verwenden"
+msgstr "Use another AI client"
+
+#: src/gui/agent_dialog.py
+msgid "{name} öffnen"
+msgstr "Open {name}"
+
+#: src/gui/agent_dialog.py
+#: src/gui/doppelte_aufraeumen.py
+#: src/gui/einheiten_dialog.py
+#: src/gui/ocr_schwer_lesbar.py
+#: src/gui/steuerauswertung_dialog.py
+#: src/gui/textebene_dialog.py
+#: src/search/static/index.html
+msgid "Schließen"
+msgstr "Close"
+
+#: src/gui/agent_dialog.py
+msgid "{name} ließ sich nicht öffnen. Öffnen Sie die App selbst oder wählen Sie eine andere. Der Auftrag bleibt kopiert."
+msgstr "Could not open {name}. Open the app yourself or choose another one. The task is still on the clipboard."
+
 #: src/gui/bild_aktionen.py
 msgid "'{name}' wurde in {anzahl} Dateien getrennt.\n\nOriginal in den Papierkorb verschieben?"
 msgstr "'{name}' was split into {anzahl} files.\n\nMove the original to the Recycle Bin?"
@@ -1481,28 +1531,8 @@ msgid "{name} nach {ordner} verschieben"
 msgstr "Move {name} to {ordner}"
 
 #: src/gui/chat_view.py
-msgid "Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, keine Formulare ausfüllen und keine Dateien erstellen oder bearbeiten. Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."
-msgstr "This goes beyond what the chat can do: it cannot send anything, fill in forms or create or edit files. An AI agent such as Claude or Hermes can complete the task."
-
-#: src/gui/chat_view.py
-msgid "➜ Weiter in {agent}"
-msgstr "➜ Continue in {agent}"
-
-#: src/gui/chat_view.py
-msgid "Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die Zwischenablage. In {agent} nur noch einfügen."
-msgstr "Puts the task together with the chat history and related documents on the clipboard. In {agent}, just paste it."
-
-#: src/gui/chat_view.py
-msgid "➜ Für einen KI-Agenten kopieren"
-msgstr "➜ Copy for an AI agent"
-
-#: src/gui/chat_view.py
-msgid "Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die Zwischenablage, zum Einfügen in Claude, Hermes oder einen anderen Agenten mit der PDF-Suche."
-msgstr "Puts the task together with the chat history and related documents on the clipboard, for pasting into Claude, Hermes or another agent with the PDF search."
-
-#: src/gui/chat_view.py
-msgid "Auftrag kopiert. In {agent} einfügen und abschicken."
-msgstr "Task copied. Paste it into {agent} and send it."
+msgid "↗ In anderer KI fortführen …"
+msgstr "↗ Continue in another AI app …"
 
 #: src/gui/chat_view.py
 msgid "Auftrag kopiert. Im KI-Agenten einfügen und abschicken."
@@ -2156,15 +2186,6 @@ msgstr "Untick all"
 #: src/gui/doppelte_aufraeumen.py
 msgid "In den Papierkorb …"
 msgstr "Move to Recycle Bin …"
-
-#: src/gui/doppelte_aufraeumen.py
-#: src/gui/einheiten_dialog.py
-#: src/gui/ocr_schwer_lesbar.py
-#: src/gui/steuerauswertung_dialog.py
-#: src/gui/textebene_dialog.py
-#: src/search/static/index.html
-msgid "Schließen"
-msgstr "Close"
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Dateien mit genau demselben Inhalt in „{ordner}“ und seinen Unterordnern."

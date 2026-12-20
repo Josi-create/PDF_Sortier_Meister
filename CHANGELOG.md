@@ -9,7 +9,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben
 
-- #669: Der Chat bietet „Weiter in Claude/Hermes“ auch bei Datei- und Tabellenaufgaben an, etwa wenn er eine Excel-Datei nicht selbst anlegen kann.
+- #669: Der Chat bietet „In anderer KI fortführen“ auch bei Datei- und Tabellenaufgaben an, etwa wenn er eine Excel-Datei nicht selbst anlegen kann. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes.
 
 ## [0.36.1] - 2026-12-19
 

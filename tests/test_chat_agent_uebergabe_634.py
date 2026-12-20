@@ -1,19 +1,21 @@
 """Issue #634: Der Chat gibt Aufgaben, die er nicht selbst erledigen kann, an einen Agenten weiter.
 
 Erkennung (Frage oder Antwort), Uebergabe-Prompt (Auftrag, Verlauf, Pfade, keine Schluessel)
-und die Knoepfe „Weiter in Claude/Hermes“ im Chat. Die Agenten-Suche ist in
-``tests/conftest.py`` abgeschaltet; die Tests setzen sie gezielt.
+und der Dialog zum Fortfuehren in einer anderen KI.
 """
 from __future__ import annotations
 
+import sys
+from unittest.mock import Mock
+
 import pytest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 
 from src.core import agent_uebergabe as au
+from src.gui import agent_dialog
 from src.gui.chat_view import ChatView
 from src.rag.citation import Citation
 from src.rag.rag_controller import RAGResponse
-from src.search import mcp_einrichtung
 from src.utils.config import ChatConfig
 
 
@@ -99,13 +101,6 @@ def test_prompt_ohne_schluessel_und_passwoerter():
     assert au.GEHEIM_ERSATZ in prompt
 
 
-def test_agenten_nach_gefundenen_programmen(monkeypatch, tmp_path):
-    assert au.agenten() == []   # conftest: weder Claude noch Hermes
-    monkeypatch.setattr(mcp_einrichtung, "claude_desktop_konfig", lambda *a, **k: tmp_path / "c.json")
-    monkeypatch.setattr(mcp_einrichtung, "hermes_programm", lambda: "hermes")
-    assert au.agenten() == [au.CLAUDE, au.HERMES]
-
-
 # --------------------------------------------------------------------------- Chat
 
 
@@ -127,16 +122,15 @@ def _runde(view: ChatView, frage: str, antwort: str, citations=()) -> None:
     view._zeige_antwort(RAGResponse(answer_text=antwort, used_llm=True, citations=list(citations)))
 
 
-def test_excel_beispiel_669(qtbot, monkeypatch):
+def test_excel_beispiel_669(qtbot):
     frage = "Erstelle eine neue Tabelle mit den von Dir aktuell recherchierten aktualisierten Daten und Zählernummern"
     antwort = "Ich kann keine Excel-Datei anlegen. Hier ist die Tabelle zum Kopieren, z. B. nach Excel …"
     assert au.braucht_agent(frage)
     assert au.braucht_agent("", antwort)
     assert au.braucht_agent(frage, antwort)
-    monkeypatch.setattr(mcp_einrichtung, "claude_programm", lambda: "claude")
     view = _view(qtbot)
     _runde(view, frage, antwort)
-    assert [k.text() for k in view.uebergabe_knoepfe()] == ["➜ Weiter in Claude"]
+    assert [k.text() for k in view.uebergabe_knoepfe()] == ["↗ In anderer KI fortführen …"]
 
 
 def test_modell_empfiehlt_agent_ohne_schluesselwort(qtbot):
@@ -152,9 +146,7 @@ def test_gewoehnliche_antwort_ohne_knopf(qtbot):
     assert view.uebergabe_knoepfe() == []
 
 
-def test_knoepfe_je_eingerichtetem_agenten_und_prompt_in_der_zwischenablage(qtbot, monkeypatch, tmp_path):
-    monkeypatch.setattr(mcp_einrichtung, "claude_programm", lambda: "claude")
-    monkeypatch.setattr(mcp_einrichtung, "hermes_programm", lambda: "hermes")
+def test_dialog_und_prompt_in_der_zwischenablage(qtbot, tmp_path):
     view = _view(qtbot)
     bezug = tmp_path / "Quittung.pdf"
     beleg = tmp_path / "Ablage" / "Kasse 2025.pdf"
@@ -164,13 +156,19 @@ def test_knoepfe_je_eingerichtetem_agenten_und_prompt_in_der_zwischenablage(qtbo
            [Citation(index=1, filename=beleg.name, file_path=str(beleg), valid=True)])
 
     knoepfe = view.uebergabe_knoepfe()
-    assert [k.text() for k in knoepfe] == ["➜ Weiter in Claude", "➜ Weiter in Hermes"]
-    knoepfe[1].click()
+    assert [k.text() for k in knoepfe] == ["↗ In anderer KI fortführen …"]
+    knoepfe[0].click()
     prompt = QApplication.clipboard().text()
     assert "Meine Bitte:\nBitte an die Krankenkasse schicken" in prompt
     assert "Ich: Was steht auf der Quittung?" in prompt
     assert str(bezug) in prompt and str(beleg) in prompt
-    assert "Hermes" in view.status_label.text()
+    dialog = view.findChild(agent_dialog.AgentDialog)
+    assert dialog.isVisible()
+    taste = "⌘V" if sys.platform == "darwin" else "Strg+V"
+    assert any(taste in label.text() for label in dialog.findChildren(QLabel))
+    assert [k.text() for k in dialog.findChildren(QPushButton)][:4] == [
+        "Claude öffnen", "ChatGPT öffnen", "Hermes öffnen", "Anderen KI-Client verwenden"]
+    dialog.reject()
 
 
 def test_ohne_agent_ein_knopf_zum_kopieren_und_zuruecksetzen_leert_den_verlauf(qtbot):
@@ -179,8 +177,55 @@ def test_ohne_agent_ein_knopf_zum_kopieren_und_zuruecksetzen_leert_den_verlauf(q
     view._on_reset()
     _runde(view, "Formular ausfüllen", "Hier der Entwurf.")
     knoepfe = view.uebergabe_knoepfe()
-    assert [k.text() for k in knoepfe] == ["➜ Für einen KI-Agenten kopieren"]
+    assert [k.text() for k in knoepfe] == ["↗ In anderer KI fortführen …"]
     knoepfe[0].click()
     prompt = QApplication.clipboard().text()
     assert "Formular ausfüllen" in prompt
     assert "Erste Frage" not in prompt
+
+@pytest.mark.parametrize("name", ["Claude", "ChatGPT", "Hermes", "andere"])
+def test_client_nur_auf_klick_und_auswahl_merken(qtbot, monkeypatch, tmp_path, name):
+    monkeypatch.setattr(agent_dialog, "get_app_data_dir", lambda: tmp_path)
+    starts = []
+    monkeypatch.setattr(agent_dialog, "client_oeffnen", lambda ziel: starts.append(ziel) is None)
+    view = _view(qtbot)
+    dialog = agent_dialog.AgentDialog(view)
+    dialog.open()
+    dialog.merken.setChecked(True)
+    pos = (*agent_dialog.CLIENTS, "andere").index(name)
+    assert not starts
+    dialog.findChildren(QPushButton)[pos].click()
+    assert not dialog.isVisible()
+    neu = agent_dialog.AgentDialog(view)
+    assert neu.merken.isChecked()
+    assert neu.findChildren(QPushButton)[pos].isDefault()
+    assert starts == ([] if name == "andere" else [name])
+    neu.merken.setChecked(False)
+    neu.findChildren(QPushButton)[3].click()
+    assert not agent_dialog.AgentDialog(view).merken.isChecked()
+
+
+def test_startfehler_laesst_auftrag_und_dialog_offen(qtbot, monkeypatch):
+    monkeypatch.setattr(agent_dialog, "client_oeffnen", lambda ziel: False)
+    view = _view(qtbot)
+    _runde(view, "Bitte als Excel", "Hier die Daten.")
+    view.uebergabe_knoepfe()[0].click()
+    dialog = view.findChild(agent_dialog.AgentDialog)
+    dialog.findChildren(QPushButton)[0].click()
+    assert dialog.fehler.isVisible()
+    assert "Bitte als Excel" in QApplication.clipboard().text()
+    dialog.reject()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows AppsFolder")
+def test_windows_oeffnet_nur_gewaehlte_app_ohne_argumente(monkeypatch):
+    shell = Mock()
+    apps = [Mock(Name=name) for name in ("Claude", "ChatGPT", "Hermes")]
+    shell.NameSpace.return_value.Items.return_value = apps
+    monkeypatch.setattr("win32com.client.Dispatch", lambda name: shell)
+    assert agent_dialog.client_oeffnen("ChatGPT")
+    apps[1].InvokeVerb.assert_called_once_with()
+    apps[0].InvokeVerb.assert_not_called()
+    apps[2].InvokeVerb.assert_not_called()
+    shell.NameSpace.return_value.Items.return_value = []
+    assert not agent_dialog.client_oeffnen("Claude")

@@ -1,16 +1,9 @@
 """Uebergabe einer Chat-Aufgabe an einen KI-Agenten (Issue #634, Qt-frei).
 
-Der Chat darf nichts abschicken, keine Dateien ausserhalb seiner Quellen anfassen und keine
-Programme bedienen. Bittet der Nutzer um so etwas (Brief an die Kasse schicken, Formular
-ausfuellen) oder sagt die Antwort selbst, dass sie es nicht kann, bietet der Chat unter der
-Antwort „Weiter in Claude“ / „Weiter in Hermes“ an. Der Knopf legt einen fertigen
-Uebergabe-Prompt in die Zwischenablage: Bitte, Antwort des Chats, Pfade der Bezugsdokumente
-und der Hinweis auf die PDF-Suche (MCP-Server ``pdfsuche``).
+Die Client-Auswahl und das Oeffnen der App liegen im Uebergabedialog.
 
 * :func:`braucht_agent` erkennt solche Faelle an Woertern in der Frage oder an Saetzen der
   Antwort (beides deutsch und englisch).
-* :func:`agenten` nennt die eingerichteten Agenten (nur ``shutil.which`` und Dateipruefung,
-  kein Programmstart).
 * :func:`uebergabe_prompt` baut den Text; Schluessel und Passwoerter, die versehentlich im
   Verlauf stehen, werden unkenntlich gemacht.
 """
@@ -80,9 +73,6 @@ _GEHEIM_MUSTER = (
 )
 GEHEIM_ERSATZ = "[entfernt]"
 
-CLAUDE = "claude"
-HERMES = "hermes"
-
 
 @dataclass(frozen=True)
 class Schritt:
@@ -100,30 +90,6 @@ def braucht_agent(frage: str, antwort: str = "") -> bool:
         or _DATEI_FRAGE.search(frage or "")
         or _ANTWORT_MUSTER.search(antwort or "")
     )
-
-
-def agenten() -> list[str]:
-    """Eingerichtete Agenten in fester Reihenfolge: ``claude`` (Claude Code oder Claude Desktop
-    gefunden), ``hermes`` (Befehl ``hermes`` gefunden). Startet kein Programm."""
-    from src.search import mcp_einrichtung
-
-    gefunden: list[str] = []
-    try:
-        if mcp_einrichtung.claude_programm() or mcp_einrichtung.claude_desktop_konfig():
-            gefunden.append(CLAUDE)
-    except Exception:  # noqa: BLE001 - nur ein Hinweis fuer die Knoepfe
-        pass
-    try:
-        if mcp_einrichtung.hermes_programm():
-            gefunden.append(HERMES)
-    except Exception:  # noqa: BLE001
-        pass
-    return gefunden
-
-
-def agent_name(agent: str) -> str:
-    """Anzeigename eines Agenten."""
-    return {CLAUDE: "Claude", HERMES: "Hermes"}.get(agent, agent)
 
 
 def ohne_geheimnisse(text: str) -> str:
@@ -151,10 +117,10 @@ def uebergabe_prompt(verlauf: Iterable[Schritt], dokumente: Iterable[str] = ()) 
         "Ich habe im Chat von PDF Sortier Meister um etwas gebeten, das der Chat nicht selbst "
         "erledigen kann. Bitte bring die Aufgabe zu Ende.\n"
         "\n"
-        "Meine Dokumente kannst du mit dem MCP-Server „pdfsuche“ durchsuchen (Werkzeuge „suche“ "
+        "Falls verfügbar, nutze für meine Dokumente den MCP-Server „pdfsuche“ (Werkzeuge „suche“ "
         "und „dokument_lesen“). Fehlende Angaben wie Anschrift, Kundennummer oder Bankverbindung "
         "suche bitte dort, statt sie zu erfinden, und prüfe, ob die Angaben aus der Antwort "
-        "unten noch aktuell sind.\n"
+        "unten noch aktuell sind. Ohne Zugriff frage mich nach fehlenden Angaben.\n"
         "\n"
         "Wichtig: Schicke nichts ab, überweise nichts und lösche nichts. Lege Briefe oder "
         "E-Mails als Entwurf an und sag mir, wo ich sie finde. Abschicken mache ich selbst."
