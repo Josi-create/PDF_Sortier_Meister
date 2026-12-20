@@ -367,14 +367,15 @@ def test_modelle_aktualisieren_fuellt_chat_combo(qtbot, fresh_config, monkeypatc
 
 
 def test_openai_modellliste_beide_auswahlen(qtbot, fresh_config, monkeypatch):
+    import sys
     from types import SimpleNamespace
-    import openai
 
     d = _dialog(qtbot)
     ids = ["gpt-99", "gpt-99-mini", "o12", "gpt-image-1", "gpt-99-audio", "whisper-1"]
     api = SimpleNamespace(models=SimpleNamespace(list=lambda: SimpleNamespace(
         data=[SimpleNamespace(id=i) for i in ids])))
-    monkeypatch.setattr(openai, "OpenAI", lambda **kwargs: api)
+    # Das optionale SDK fehlt in der Basisinstallation der CI.
+    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=lambda **kwargs: api))
     d.provider_combo.setCurrentIndex(d._index_for_provider("openai"))
     d.api_key_input.setText("test")
     d.chat_own_model_check.setChecked(True)
