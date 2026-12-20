@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

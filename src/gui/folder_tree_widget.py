@@ -1026,9 +1026,9 @@ class FolderTreeWidget(QWidget):
 
     def _open_in_explorer(self, folder_path: Path):
         """Öffnet den Ordner im Dateimanager des Systems."""
-        from src.utils.platform_paths import open_with_default_app
+        from src.gui.pfad_aktionen import im_dateimanager_zeigen
 
-        open_with_default_app(folder_path)
+        im_dateimanager_zeigen(folder_path)
 
     def _create_subfolder(self, parent_folder: Path):
         """Erstellt einen neuen Unterordner."""
