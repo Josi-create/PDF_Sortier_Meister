@@ -128,6 +128,11 @@ sources are clickable: the preview on the right jumps to the passage.
   models that use tool calls.
 - The chat can use a different model than sorting.
 
+**Continue in an AI assistant.** If you ask for help filling in a form, for example,
+a button for Claude or Hermes may appear below the reply. It copies your request, chat
+history and file paths to the clipboard. Review the content before pasting it into the
+assistant and submitting it. PDFSM does not send an email when you click the button.
+
 ## Question about the program
 
 The chat also answers questions about how to use the program, e.g. "How do I split a PDF?". The
