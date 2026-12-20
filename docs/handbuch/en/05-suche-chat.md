@@ -157,11 +157,11 @@ be reached from this computer and can start at sign-in.
 
 Programs such as Claude Code, Claude Desktop or Hermes Agent can search the index directly. Set it
 up under **Settings › Search › AI assistants (MCP)**: for Claude Code, Claude Desktop and Hermes
-Agent it shows whether they are installed and set up, with a button to set them up. For any other
-assistant that supports MCP (e.g. OpenClaw), "Copy setup prompt" at "Other assistants:" copies a
-ready-made text to the clipboard. Paste it into the assistant; it then adds the service itself
-and checks it with a search. The text only contains the start command on this computer, no
-personal details and no keys. Restart the assistant afterwards. All tools are
+Agent it shows whether they are installed and set up, with a button to set them up.
+“Copy setup prompt – ChatGPT and other AI apps” copies the same instructions for all
+assistants, including the local service path. Paste the text into a chat with your chosen
+assistant and send it. If the client cannot configure the service itself, it should explain
+the next steps. Check the connection with a search and restart the assistant if needed. All tools are
 read-only; none of them moves or changes anything. With a result, the assistant also sees the
 note you gave the document.
 

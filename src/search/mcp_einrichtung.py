@@ -558,6 +558,9 @@ def einrichtungs_prompt(aufruf: DienstAufruf | None = None, sql_erlaubt: bool = 
         "„suche“ eine Suche nach einem Wort aus, das ich dir nenne. Zeige mir das Ergebnis.\n"
         "\n"
         "Der Server bietet diese Werkzeuge: {werkzeuge}.\n"
+        "Wenn du lokale stdio-Dienste nicht unterstützt oder deine Konfiguration nicht selbst "
+        "ändern kannst, erkläre die Einschränkung und nenne mir passende nächste Schritte für "
+        "deinen Client. Melde Erfolg erst nach der Verbindungsprüfung.\n"
         "Klappt etwas nicht, nenne mir die Fehlermeldung im Wortlaut und ändere nichts weiter."
     ).format(name=SERVER_NAME, json=claude_desktop_eintrag_json(aufruf), befehl=zeile,
              werkzeuge=", ".join(werkzeug_namen(sql_erlaubt)))
