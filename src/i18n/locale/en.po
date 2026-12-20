@@ -12251,3 +12251,6 @@ msgstr "End"
 #: src/search/static/index.html
 msgid "Statistik"
 msgstr "Statistics"
+
+msgid "Der Dateimanager konnte diesen Pfad nicht anzeigen.\n{pfad}"
+msgstr "The file manager could not display this path.\n{pfad}"

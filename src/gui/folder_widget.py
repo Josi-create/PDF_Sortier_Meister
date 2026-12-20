@@ -345,9 +345,9 @@ class FolderWidget(QFrame):
 
     def _open_in_explorer(self):
         """Öffnet den Ordner im Dateimanager des Systems."""
-        from src.utils.platform_paths import open_with_default_app
+        from src.gui.pfad_aktionen import im_dateimanager_zeigen
 
-        open_with_default_app(self.folder_path)
+        im_dateimanager_zeigen(self.folder_path)
 
     def _copy_path(self):
         """Legt den Ordnerpfad in die Zwischenablage (Issue #154)."""

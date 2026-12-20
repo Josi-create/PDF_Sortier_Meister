@@ -175,11 +175,11 @@ class TextebeneProtokollDialog(QDialog):
     # ------------------------------------------------------------------ Aktionen
 
     def _zeigen(self) -> None:
-        from src.search import plattform
+        from src.gui.pfad_aktionen import im_dateimanager_zeigen
 
         e = self.ausgewaehlt()
         if e:
-            plattform.im_dateimanager_zeigen(e.get("aktueller_pfad") or e["pfad"])
+            im_dateimanager_zeigen(e.get("aktueller_pfad") or e["pfad"])
 
     def _rueckgaengig(self, erzwingen: bool = False) -> None:
         e = self.ausgewaehlt()
