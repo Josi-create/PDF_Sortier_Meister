@@ -146,7 +146,7 @@ Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
   beim Trennen.
 - **XRechnung als XML-Datei:** Hier heißt der Eintrag „Ansicht als PDF speichern“. Die XML-Datei
   bleibt als Original liegen, ohne Frage (siehe [Sortieren und Benennen](03-sortieren.md)).
-- **Mails (`.eml`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
+- **Mails (`.eml`, `.msg`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
   bleibt ohne Frage liegen (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)

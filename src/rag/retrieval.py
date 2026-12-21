@@ -411,7 +411,8 @@ class RetrievalService:
             pfad = (r.get("file_path") or "").replace("\\", "/").casefold()
             name = (r.get("filename") or "").casefold()
             if (r.get("typ") or "") == "mail":
-                merkmal = r.get("datum")
+                # Zwei Exporte mit gleichem Betreff und Datum koennen verschiedene Nachrichten sein.
+                merkmal = pfad if pfad.endswith((".eml", ".msg")) else r.get("datum")
             else:
                 merkmal = r.get("groesse")
             schluessel_kopie = (name, merkmal) if name and merkmal else (name, (r.get("text_snippet") or "")[:120])

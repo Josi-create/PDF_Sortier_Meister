@@ -91,11 +91,11 @@ gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ## Mails und ihre Anhänge
 
-Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`-Datei im
+Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`- oder `.msg`-Datei im
 Scan-Ordner liegt, zeigt PDFSM dort als Kachel (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
-- **„Mail öffnen“** öffnet die Mail im Mailprogramm. **„Als .eml speichern…“** legt sie als
-  Datei ab, z. B. zu den Belegen.
+- **„Mail öffnen“** öffnet die Mail im Mailprogramm. Je nach Format speicherst du sie mit
+  **„Als .eml speichern…“** oder **„Als .msg speichern…“** bei deinen Belegen.
 - Hat eine Mail einen PDF-Anhang, trägt sie in der Trefferliste das Zeichen **„📎 PDF“**.
 - Unter der Ansicht der Mail steht eine Zeile mit Anzahl und Namen aller Anhänge.
 - **„PDF-Anhänge in den Scan-Ordner legen“:** Hat die Mail PDF-Anhänge, steht dieser Knopf in

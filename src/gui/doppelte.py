@@ -65,6 +65,7 @@ class DoppelteImOrdner(QObject):
         self._gestoppt = False
         self._lauf: Optional[dict] = None      # laufende Pruefung: Ordner, Pfade, Ergebnis
         self._nochmal = False                  # waehrend der Pruefung kam ein neuer Anstoss
+        self._mailhinweise: set[Path] = set()
         self._markiert: dict[Path, list[Path]] = {}   # Kachel -> die anderen Dateien gleichen Inhalts
         self._gemeldet: set[frozenset] = set()        # schon in der Statusleiste gemeldete Gruppen
         self._ordner: Optional[Path] = None           # ... dieses Ordners
@@ -107,18 +108,20 @@ class DoppelteImOrdner(QObject):
         self._start.stop()
         self._nochmal = False  # eine laufende Pruefung zeigt ihr Ergebnis nicht mehr an
         self._lauf_abbrechen()
+        self._mailhinweise_anzeigen({})
         self.anzeigen([])
         self.anderswo_anzeigen({})
 
     def neu_geladen(self):
         """Der Scan-Bereich wurde neu aufgebaut: Die Kacheln sind neu und tragen noch keinen Hinweis."""
+        self._mailhinweise.clear()
         self._markiert = {}
         self._lauf_abbrechen()
         self.anstossen()
 
     def datei_betroffen(self, pfad: Path):
         """Eine Kachel wurde entfernt oder umbenannt; neu pruefen, wenn sie einen Hinweis trug."""
-        if pfad in self._markiert:
+        if pfad in self._markiert or pfad in self._mailhinweise:
             self.anstossen()
 
     def pruefen(self):
@@ -135,6 +138,7 @@ class DoppelteImOrdner(QObject):
             "ergebnis": None,
             # Issue #429: je Kachel die Dateien gleichen Inhalts in anderen Ordnern (Suchindex)
             "index": getattr(getattr(getattr(fenster, "db", None), "suchindex", None), "gleiche_groesse", None),
+            "mailindex": getattr(getattr(getattr(fenster, "db", None), "suchindex", None), "mail_kandidaten", None),
             "anderswo": None,
             "gezeigt": False,
             "abbruch": False,
@@ -166,6 +170,11 @@ class DoppelteImOrdner(QObject):
                         anderswo[pfad] = orte
         except Exception:  # noqa: BLE001 - ohne Zeichen weiter
             logger.exception("Doppelte Dateien: Suche in anderen Ordnern fehlgeschlagen")
+        try:
+            lauf["mailhinweise"] = duplikate.moegliche_mailkopien(
+                lauf["pfade"], lauf.get("mailindex"), lambda: lauf["abbruch"])
+        except Exception:
+            logger.exception("Vergleich der Maildateien fehlgeschlagen")
         lauf["anderswo"] = anderswo
 
     def _ergebnis_holen(self):
@@ -187,9 +196,27 @@ class DoppelteImOrdner(QObject):
         self._lauf = None
         if gilt and not lauf["abbruch"]:
             self.anderswo_anzeigen(lauf["anderswo"], lauf["pfade"])
+            self._mailhinweise_anzeigen(lauf.get("mailhinweise", {}), lauf["anderswo"])
         if self._nochmal:
             self._nochmal = False
             self.anstossen()
+
+    def _mailhinweise_anzeigen(self, hinweise, identisch=None):
+        """Exakte Treffer haben Vorrang. Kein Papierkorb fuer vermutete Kopien."""
+        neu = set()
+        for widget in self.fenster.pdf_widgets:
+            pfad = widget.pdf_path
+            if pfad in self._markiert:
+                continue
+            andere = sorted(hinweise.get(pfad, set()).difference((identisch or {}).get(pfad, [])))
+            if andere:
+                widget.set_kopie_hinweis(tr("Mögliche Mailkopie: {name}").format(name=andere[0].name),
+                                         "\n".join(map(str, andere)), tr("Mail prüfen"))
+                neu.add(pfad)
+            elif pfad in self._mailhinweise:
+                widget.set_kopie_hinweis("")
+                self.fenster._kopie_hinweis_anwenden(widget)
+        self._mailhinweise = neu
 
     def anderswo_anzeigen(self, anderswo: dict[Path, list[Path]], geprueft: Optional[list[Path]] = None):
         """Zeichen „gibt es schon in einem anderen Ordner“ (Issue #429) auf den Kacheln nachfuehren.
