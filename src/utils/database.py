@@ -569,9 +569,16 @@ class Database:
             conn = sqlite3.connect(str(self.db_path))
             try:
                 cursor = conn.cursor()
+                # Der Index kann denselben Pfad parallel aufnehmen. Erst nach
+                # dem Erwerb der Schreibsperre beide Zuordnungen lesen.
+                cursor.execute("BEGIN IMMEDIATE")
                 pdfs_row = self._get_pdf_row_by_path(cursor, old_path)
                 ziel_row = self._get_pdf_row_by_path(cursor, new_path) if new_path != old_path else None
                 if ziel_row is not None:
+                    # Existieren beide Dateien noch, ist das Ziel kein veralteter
+                    # Eintrag. Keines der beiden Dokumente umhaengen (#677).
+                    if Path(old_path).exists() and Path(new_path).exists() and not Path(old_path).samefile(new_path):
+                        return False
                     if pdfs_row is None:
                         pdfs_row = ziel_row  # schon unter dem neuen Pfad bekannt
                     elif ziel_row[0] != pdfs_row[0]:
@@ -675,9 +682,12 @@ class Database:
             now_iso = datetime.utcnow().isoformat()
             cursor.execute(
                 "INSERT INTO pdfs (pdf_id, file_path, filename, indexed_at, last_seen_at) "
-                "VALUES (?, ?, ?, ?, ?)",
+                "VALUES (?, ?, ?, ?, ?) ON CONFLICT(file_path) DO NOTHING",
                 (pdf_id, file_path, filename, now_iso, now_iso),
             )
+            if cursor.rowcount == 0:
+                # Ein anderer Zugriff hat die Datei seit dem SELECT angelegt.
+                return self._get_pdf_row_by_path(cursor, file_path)[0]
             conn.commit()
             return pdf_id
 

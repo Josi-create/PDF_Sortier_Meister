@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Wird dieselbe PDF gleichzeitig erfasst, behält sie eine einzige Kennung. Bei einem fehlgeschlagenen Verschieben bleiben getrennte Einträge für noch vorhandene Dateien erhalten. (#677)
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
