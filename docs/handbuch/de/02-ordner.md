@@ -59,23 +59,37 @@ Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
   große oder auffällig stark gepackte Inhalte brechen das Entpacken mit einer Meldung ab. Dauert
   das Entpacken länger, zeigt ein Fenster den Fortschritt; dort lässt es sich abbrechen.
 
-## Mails im Scan-Ordner
+## E-Mails mit PDF Sortier Meister archivieren
 
-Ziehst du eine Mail aus Thunderbird oder einem anderen Mailprogramm als `.eml`-Datei in den
-Scan-Ordner, etwa als Erinnerung, bekommt sie eine eigene Kachel mit dem Zeichen „✉ E-Mail“. Das
-Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
+1. **Nachricht ablegen.** Ziehe eine Mail aus Outlook oder Thunderbird in einen lokalen Ordner
+   oder speichere sie dort als `.eml` oder `.msg`. PDFSM braucht keinen Zugriff auf dein Postfach.
+   In einem synchronisierten Ordner wie `Archiv/00_Eingang` sollten die Dateien vollständig
+   heruntergeladen sein. Scans, Mails und Downloads können im selben Eingang liegen.
+2. **Eingang öffnen.** Wähle diesen Ordner als Scan-Ordner. Für getrennte Eingänge öffnest du
+   „Scanner-Eingang“ und „E-Mail-Eingang“ nacheinander und wählst jeweils **„★ Als Favorit merken“**.
+   Über die Favoritenleiste wechselst du zwischen den Ordnern.
+3. **Vorschlag prüfen.** Klicke auf die Kachel „✉ E-Mail“. Die Vorschau zeigt Absender,
+   Empfänger, Datum, Betreff, Text und Anhänge. Ein Doppelklick öffnet das Mailprogramm.
+   Prüfe den Dateinamen und den Zielordner. Korrigiere sie bei Bedarf oder lege einen neuen
+   Ordner an. Mit der bestätigten Ablage lernt PDFSM aus deiner Auswahl.
+4. **Wiederfinden.** Nimm den Archivordner in den Suchbereich auf. Nach dem Indexlauf findest
+   du die Nachricht über Wörter aus ihrem Text in der [Suche und im Chat](05-suche-chat.md).
 
-- **Lesen:** Ein Klick zeigt in der Vorschau die ganze Mail mit der Liste der Anhänge (Name, Typ,
-  Größe). Ein Doppelklick oder Rechtsklick › „Im Mailprogramm öffnen“ öffnet sie im
-  Mailprogramm.
-- **Sortieren:** Die Mail lässt sich umbenennen, ablegen und löschen wie andere Dateien. Betreff,
-  Absender und Datum der Mail fließen in die Vorschläge für Ordner und Namen ein.
-- **Ansicht als PDF:** Rechtsklick › „Ansicht als PDF speichern“ legt daneben eine PDF mit
-  demselben Namen an, mit Kopf, Text und der Liste der Anhänge. Die Anhänge selbst sind nicht
-  darin. Die Mail-Datei bleibt das Original; PDFSM bietet nicht an, sie danach wegzuräumen.
-- **Sicherheit:** PDFSM liest Mails nur als Text. HTML-Mails werden in Text umgewandelt, Bilder
-  aus dem Netz nicht geladen und Anhänge nie geöffnet. Die `.eml`-Datei selbst wird nie
-  verändert.
+Für lokale KI wählst du in den [KI-Einstellungen](06-ki.md) **Ollama** mit einem lokalen Modell
+auf deinem Rechner. Für Vorschläge nutzt PDFSM auch die Anhangsnamen und, soweit lesbar,
+bis zu 1.500 Zeichen der ersten Seite der ersten drei PDF-Anhänge bis jeweils 10 MB.
+Dabei gibt es keine Texterkennung für reine Bildscans. Bei einem Cloud-Anbieter können auch
+diese Auszüge an den gewählten Dienst gehen.
+
+**Original und Anhänge.** Beim Ablegen bleibt die Mail mit allen Anhängen unverändert.
+Über Rechtsklick › **„PDF-Anhänge in den Scan-Ordner legen“** erhältst du zusätzliche Dateien
+neben der Mail. Bei gleichen Namen hängt PDFSM eine Nummer an. **„Ansicht als PDF speichern“**
+speichert Kopf, Text und Anhangsliste, ohne die Anhänge einzubetten. HTML wird als Text angezeigt.
+
+**Doppelte Mails.** Bei eingeschalteten Dublettenhinweisen kennzeichnet PDFSM identische Dateien.
+„Mögliche Mailkopie“ weist auf ähnliche Exporte hin, etwa EML und MSG derselben Nachricht.
+Fahre mit der Maus über den Hinweis, um die Pfade zu sehen. Prüfe vor dem Löschen beide
+Nachrichten und ihre Anhänge. Der Hinweis allein löscht keine Datei.
 
 ## Jetzt scannen
 
@@ -188,8 +202,8 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
 - **Aufräumen:** **Extras › Doppelte Dateien suchen …** findet gleiche Dateien im geöffneten
   Ordner und seinen Unterordnern.
 - **In der ganzen Ablage:** **Extras › Doppelte in der ganzen Ablage suchen …** findet gleiche
-  Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Mails
-  zählen nicht mit, und ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
+  Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Einzelne
+  EML- und MSG-Dateien zählen mit. Postfächer bleiben außen vor. Ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
   Indexlauf geändert wurden, fehlen in der Liste. Die Prüfsummen, mit denen die Liste
   vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
   findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der

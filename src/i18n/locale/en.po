@@ -174,6 +174,10 @@ msgid "(ohne Namen)"
 msgstr "(no name)"
 
 #: src/core/eml_ansicht.py
+msgid "Die Mail-Datei ist beschädigt."
+msgstr "The mail file is damaged."
+
+#: src/core/eml_ansicht.py
 msgid "Die Mail-Datei lässt sich nicht lesen: {fehler}"
 msgstr "The mail file cannot be read: {fehler}"
 
@@ -184,10 +188,6 @@ msgstr "The mail file is too large for the preview (over {mb} MB)."
 #: src/core/eml_ansicht.py
 msgid "Die Mail-Datei ist leer."
 msgstr "The mail file is empty."
-
-#: src/core/eml_ansicht.py
-msgid "Die Mail-Datei ist beschädigt."
-msgstr "The mail file is damaged."
 
 #: src/core/eml_ansicht.py
 msgid "Von: {wert}"
@@ -1993,6 +1993,14 @@ msgid "KI arbeitet… {0}"
 msgstr "AI working… {0}"
 
 #: src/gui/doppelte.py
+msgid "Mögliche Mailkopie: {name}"
+msgstr "Possible email copy: {name}"
+
+#: src/gui/doppelte.py
+msgid "Mail prüfen"
+msgstr "Check email"
+
+#: src/gui/doppelte.py
 msgid "Doppelt: wie {name}"
 msgstr "Duplicate of {name}"
 
@@ -2235,8 +2243,8 @@ msgid "Doppelte Dateien in der ganzen Ablage"
 msgstr "Duplicate files across the entire archive"
 
 #: src/gui/doppelte_aufraeumen.py
-msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast gleichem Text, etwa ein zweiter Scan desselben Blatts."
-msgstr "Files with exactly the same content in all folders of the search index (without e-mails). The list comes from the last indexing run; before anything goes to the recycle bin, each ticked file is compared once more with the files that remain in its group. Below are PDFs with almost the same text, such as a second scan of the same sheet."
+msgid "Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (einschließlich EML- und MSG-Dateien). Die Liste stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast gleichem Text, etwa ein zweiter Scan desselben Blatts."
+msgstr "Files with exactly the same content in all folders of the search index (including EML and MSG files). The list comes from the last indexing run; before anything goes to the recycle bin, each ticked file is compared once more with the files that remain in its group. Below are PDFs with almost the same text, such as a second scan of the same sheet."
 
 #: src/gui/doppelte_aufraeumen.py
 msgid "Vergleiche den Text der PDFs: {gelesen} von {gesamt} …"
@@ -5606,8 +5614,8 @@ msgid "E-Rechnung (XRechnung, XML-Datei). Anklicken zeigt eine lesbare Ansicht u
 msgstr "E-invoice (XRechnung, XML file). Click to see a readable view and select it.\nDrag it onto a target folder to move it.\nThe XML file is the original and stays unchanged.\nRight-click: Save view as PDF (for reading; the XML file is kept)."
 
 #: src/gui/office_thumbnail.py
-msgid "E-Mail (.eml). Anklicken zeigt Absender, Betreff, Text und die Liste der Anhänge.\nZiehen verschiebt sie per Drag & Drop in einen Zielordner.\nDoppelklick öffnet sie im Mailprogramm. Anhänge werden nie von selbst geöffnet.\nRechtsklick: Ansicht als PDF speichern (die Mail-Datei bleibt erhalten)."
-msgstr "E-mail (.eml). Clicking shows sender, subject, text and the list of attachments.\nDragging moves it to a target folder via drag & drop.\nDouble-click opens it in the mail program. Attachments are never opened automatically.\nRight-click: Save view as PDF (the mail file is kept)."
+msgid "E-Mail (.eml). Anklicken zeigt Absender, Betreff, Text und die Liste der Anhänge.\nZiehen verschiebt sie per Drag & Drop in einen Zielordner.\nDoppelklick öffnet sie im Mailprogramm. Anhänge werden nicht ausgeführt.\nRechtsklick: Ansicht als PDF speichern (die Mail-Datei bleibt erhalten)."
+msgstr "E-mail (.eml). Clicking shows sender, subject, text and the list of attachments.\nDragging moves it to a target folder via drag & drop.\nDouble-click opens it in the mail program. Attachments are not executed.\nRight-click: Save view as PDF (the mail file is kept)."
 
 #: src/gui/office_thumbnail.py
 msgid "Bild"
@@ -7103,8 +7111,8 @@ msgid "Kein Treffer ausgewählt"
 msgstr "No result selected"
 
 #: src/gui/search_view.py
-msgid "PDFs wie in den Einstellungen gewählt, andere Dateien mit dem Standardprogramm, Mails als .eml mit dem Mailprogramm"
-msgstr "PDFs as chosen in the settings, other files with the default program, mails as .eml with the mail program"
+msgid "PDFs wie in den Einstellungen gewählt, andere Dateien mit dem Standardprogramm, Mails mit dem Mailprogramm"
+msgstr "PDFs as chosen in the settings, other files with the default program, mails with the mail program"
 
 #: src/gui/search_view.py
 msgid "Im Ordner anzeigen"
@@ -7211,6 +7219,10 @@ msgstr "<p>This document is no longer in the index.</p>"
 #: src/gui/search_view.py
 msgid "Mail öffnen"
 msgstr "Open mail"
+
+#: src/gui/search_view.py
+msgid "Als .msg speichern…"
+msgstr "Save as .msg…"
 
 #: src/gui/search_view.py
 msgid "Die Mail konnte nicht gelesen werden: {e}"

@@ -329,6 +329,12 @@ def ergaenze_schema(con) -> bool:
         if name not in spalten:
             con.execute(f"ALTER TABLE dokumente ADD COLUMN {name} {typ}")
             geaendert = True
+    for feld in ("mail_id", "mail_abdruck"):
+        if feld not in spalten:
+            con.execute(f"ALTER TABLE dokumente ADD COLUMN {feld} TEXT")
+            geaendert = True
+        con.execute(f"CREATE INDEX IF NOT EXISTS ix_dok_{feld} ON dokumente({feld}) "
+                    f"WHERE {feld} IS NOT NULL")
     # Issue #245: Dokumente gleicher Groesse schnell finden (nur sie koennen inhaltsgleich sein)
     con.execute("CREATE INDEX IF NOT EXISTS ix_dok_groesse ON dokumente(groesse)")
     con.execute("CREATE INDEX IF NOT EXISTS ix_dok_original_groesse ON dokumente(original_groesse)")
@@ -389,7 +395,7 @@ def lies_meta(con, schluessel: str, standard=None):
 DOK_FELDER = (
     "pfad", "datei", "name", "ordner", "typ", "format", "groesse", "mtime_ns", "datum", "seiten",
     "textstatus", "ocr_seiten", "prioritaet", "titel", "autor", "mail_von", "mail_an", "mail_datum",
-    "mail_betreff", "mail_anhaenge", "mbox_offset", "mbox_laenge", "fehler", "indiziert_am",
+    "mail_id", "mail_abdruck", "mail_betreff", "mail_anhaenge", "mbox_offset", "mbox_laenge", "fehler", "indiziert_am",
 )
 
 
@@ -457,7 +463,7 @@ def pruefsumme_fehlt(con) -> list[dict]:
 
     Nur diese koennen doppelt sein (``doppelte_kandidaten``); dazu zaehlen auch
     Dateien so gross wie das vermerkte Original einer anderen PDF (Issue #307).
-    Mails und Dateien, die nur mit Namen im Index stehen (Cloud, leer, zu gross),
+    Postfach-Eintraege und Dateien, die nur mit Namen im Index stehen (Cloud, leer, zu gross),
     fehlen. Je Datei ``{"id", "pfad", "groesse", "mtime_ns"}``, nach Vorrang und Pfad.
     """
     try:
@@ -465,7 +471,7 @@ def pruefsumme_fehlt(con) -> list[dict]:
             """
             WITH dateien AS (
                 SELECT id, pfad, groesse, mtime_ns, prioritaet, pruefsumme, pruefsumme_stand FROM dokumente
-                 WHERE typ != 'mail' AND format != 'mbox' AND groesse > 0 AND mtime_ns IS NOT NULL
+                 WHERE (typ != 'mail' OR format IN ('eml','msg')) AND format != 'mbox' AND groesse > 0 AND mtime_ns IS NOT NULL
                    AND textstatus NOT IN ('cloud', 'leer', 'zu_gross', 'ausstehend')
             ), geteilt AS (
                 SELECT groesse FROM dateien GROUP BY groesse HAVING COUNT(*) > 1
@@ -521,7 +527,7 @@ def doppelte_kandidaten(con) -> list[dict]:
     """Dateien, deren Pruefsumme (oder die ihres Originals, Issue #307) im Index mehrfach vorkommt (Issue #469).
 
     Je Datei ``{"pfad", "pruefsumme", "pruefsumme_stand", "original_groesse", "original_pruefsumme"}``.
-    Mails (auch einzelne ``.eml``/``.msg``) fehlen: Es geht um Dateien in den Ordnern.
+    Nur eigenstaendige Maildateien (EML und MSG), keine Postfach-Eintraege.
     Ob die Dateien noch so auf der Platte liegen, prueft ``src.core.duplikate.doppelte_im_index``.
     In einer Datenbank ohne die Spalten ist die Liste leer.
     """
@@ -530,7 +536,7 @@ def doppelte_kandidaten(con) -> list[dict]:
             """
             WITH schluessel AS (
                 SELECT id, pruefsumme AS summe FROM dokumente
-                 WHERE typ != 'mail' AND pruefsumme IS NOT NULL
+                 WHERE (typ != 'mail' OR format IN ('eml','msg')) AND pruefsumme IS NOT NULL
                 UNION
                 SELECT id, original_pruefsumme FROM dokumente
                  WHERE typ != 'mail' AND original_pruefsumme IS NOT NULL

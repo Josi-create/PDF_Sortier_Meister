@@ -1724,6 +1724,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
         worker = OfficeVorschauWorker(self._office_preview_pfad, self)
         worker.fertig.connect(self._on_office_vorschau)
+        worker.mail_anhaenge.connect(self.detail_panel.mail_anhaenge_zeigen)
         self._office_vorschau_worker = worker
         worker.start()
 
@@ -1770,7 +1771,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._office_umwandeln([pfad], pdfa)
 
     def on_mail_anhaenge_herauslegen(self, pfad: Path):
-        """PDF-Anhaenge einer .eml neben die Mail legen; sie erscheinen als neue Kacheln (Issue #642)."""
+        """PDF-Anhaenge einer Mail neben das Original legen; sie erscheinen als neue Kacheln (Issue #642)."""
         from src.core import eml_ansicht
 
         try:

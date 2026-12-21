@@ -111,7 +111,7 @@ def test_abgelegte_fassung_und_ihr_original_gelten_als_gleich(ablage):
                      ["Dachdecker Rechnung.pdf", "Rechnung Dachdecker.pdf"]]
 
 
-def test_mails_bleiben_aussen_vor(ablage):
+def test_einzelmails_zaehlen_mit(ablage):
     mail = h.mail_roh("Ihre Rechnung")
     (ablage["haus"] / "Mail.eml").write_bytes(mail)
     (ablage["steuer"] / "Mail Kopie.eml").write_bytes(mail)
@@ -121,8 +121,8 @@ def test_mails_bleiben_aussen_vor(ablage):
         mails = con.execute("SELECT COUNT(*) FROM dokumente WHERE typ = 'mail' AND pruefsumme IS NOT NULL").fetchone()[0]
     finally:
         con.close()
-    assert mails == 2  # sie stehen samt Pruefsumme im Index ...
-    assert all(not z["pfad"].lower().endswith(".eml") for z in index.doppelte_kandidaten())  # ... zaehlen aber nicht
+    assert mails == 2
+    assert sum(z["pfad"].lower().endswith(".eml") for z in index.doppelte_kandidaten()) == 2
 
 
 def test_dieselbe_datei_ueber_zwei_pfade_ist_nicht_doppelt(tmp_path):

@@ -143,7 +143,7 @@ turns them into a PDF; it is created next to the file.
   remembered as with splitting.
 - **XRechnung as an XML file:** Here the entry is called "Save view as PDF". The XML file stays
   as the original, without a question (see [Sorting and naming](03-sortieren.md)).
-- **Mails (`.eml`):** Here, too, the entry is called "Save view as PDF", and the mail file stays
+- **Mails (`.eml`, `.msg`):** Here, too, the entry is called "Save view as PDF", and the mail file stays
   where it is without a question (see [Scan folder and target folders](02-ordner.md)).
 
 Next: [Search, mails and chat](05-suche-chat.md)

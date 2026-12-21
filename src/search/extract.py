@@ -798,6 +798,24 @@ def mail_datum(date_kopf: str, received: list[str] | None = None, jetzt: float |
     return None
 
 
+def _mail_merkmale(kennung, von, ts, betreff, text, anhaenge):
+    """Hinweis auf denselben Export, nie Grundlage fuer ein Loeschen."""
+    from email.utils import parseaddr
+
+    try:
+        adresse = parseaddr(von or "")[1].casefold()
+    except (ValueError, IndexError):
+        adresse = ""
+    inhalt = " ".join((text or "").split())
+    namen = sorted(str(a or "").casefold() for a in anhaenge)
+    # Ohne belastbare Absenderadresse, Zeit und Inhalt kein Aehnlichkeitstreffer.
+    schluessel = ""
+    if "@" in adresse and ts and inhalt:
+        daten = (adresse, int(ts), " ".join(betreff.split()), inhalt, namen)
+        schluessel = hashlib.sha256(repr(daten).encode("utf-8", "replace")).hexdigest()
+    return {"mail_id": str(kennung or "").strip().strip("<>")[:998], "mail_abdruck": schluessel}
+
+
 def _mail_aus_message(msg) -> dict:
     def kopf(name):
         try:
@@ -848,6 +866,7 @@ def _mail_aus_message(msg) -> dict:
         ("Anhänge: " + ", ".join(anhaenge)) if anhaenge else "", "", text or "",
     ])
     return {
+        **_mail_merkmale(kopf("Message-ID"), von, ts, betreff, text, anhaenge),
         "betreff": betreff, "von": von, "an": an, "datum_iso": datum_iso, "datum_ts": ts,
         "anhaenge": " | ".join(anhaenge) or None, "text": _saeubern(voll),
     }
@@ -980,6 +999,27 @@ def mbox_stapel(stapel: list[tuple[int, int, bytes]]) -> list[tuple[int, int, di
     return [(off, laenge, mail_aus_bytes(roh)) for off, laenge, roh in stapel]
 
 
+def outlook_daten(pfad: str) -> dict:
+    """Gemeinsamer Leser fuer Outlook-Container, ohne offene Datei als Rueckgabe."""
+    import extract_msg
+
+    m = extract_msg.openMsg(pfad)
+    try:
+        body = m.body or ""
+        if not body.strip() and getattr(m, "htmlBody", None):
+            hb = m.htmlBody
+            body = _HtmlZuText.wandle(hb.decode("utf-8", "replace") if isinstance(hb, bytes) else hb)
+        datum = m.date
+        if datum and _in_zukunft(datum, time.time()):
+            datum = None
+        teile = [(str(a.getFilename() or ""), str(getattr(a, "mimetype", "") or ""))
+                 for a in m.attachments if hasattr(a, "getFilename")]
+        return {"body": body, "datum": datum, "teile": teile, "kennung": getattr(m, "messageId", ""),
+                "betreff": m.subject or "", "von": m.sender or "", "empfaenger": m.to or "", "cc": m.cc or ""}
+    finally:
+        m.close()
+
+
 def msg_text(pfad: str) -> dict:
     """``.msg`` lesen: Outlook-Container ueber extract-msg; eine als Text gespeicherte
     Mail wie ``.eml``; alles andere (leer, fremdes Format) ist keine Mail -> ``leer``."""
@@ -996,27 +1036,17 @@ def msg_text(pfad: str) -> dict:
     if art == "unbekannt":
         return _mail_leer("kein Outlook-Format (keine OLE2-Datei, keine Mail-Kopfzeilen)")
     try:
-        import extract_msg
-        m = extract_msg.openMsg(pfad)
-        try:
-            body = m.body or ""
-            if not body.strip() and getattr(m, "htmlBody", None):
-                hb = m.htmlBody
-                body = _HtmlZuText.wandle(hb.decode("utf-8", "replace") if isinstance(hb, bytes) else hb)
-            anh = [a.getFilename() for a in m.attachments if hasattr(a, "getFilename")]
-            ts, iso = None, None
-            if m.date and not _in_zukunft(m.date, time.time()):   # Issue #389: kein Datum aus der Zukunft
-                try:
-                    iso, ts = m.date.isoformat(), m.date.timestamp()
-                except Exception:
-                    pass
-            betreff, von = m.subject or "", m.sender or ""
-            an = ", ".join(x for x in (m.to or "", m.cc or "") if x)
-        finally:
-            m.close()
+        daten = outlook_daten(pfad)
+        body, betreff, von = daten["body"], daten["betreff"], daten["von"]
+        an = ", ".join(x for x in (daten["empfaenger"], daten["cc"]) if x)
+        anh = [name for name, _ in daten["teile"] if name]
+        kennung = daten["kennung"]
+        datum = daten["datum"]
+        ts, iso = (datum.timestamp(), datum.isoformat()) if datum else (None, None)
         voll = "\n".join([f"Betreff: {betreff}", f"Von: {von}", f"An: {an}", f"Datum: {iso or ''}",
                           ("Anhänge: " + ", ".join(anh)) if anh else "", "", body])
-        return {"status": "text", "fehler": None, "betreff": betreff, "von": von, "an": an,
+        return {**_mail_merkmale(kennung, von, ts, betreff, body, anh),
+                "status": "text", "fehler": None, "betreff": betreff, "von": von, "an": an,
                 "datum_iso": iso, "datum_ts": ts, "anhaenge": " | ".join(anh) or None, "text": _saeubern(voll)}
     except Exception as e:
         return _mail_fehler(fehlertext(e, pfad))

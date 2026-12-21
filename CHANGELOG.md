@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- E-Mails aus Outlook und anderen Mailprogrammen als MSG oder EML zusammen mit Scans ablegen.
+  PDFSM berücksichtigt für seine Vorschläge auch Text aus PDF-Anhängen. Das Original bleibt
+  mit allen Anhängen erhalten. Mögliche weitere Exporte derselben Mail erhalten einen Hinweis (#658).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

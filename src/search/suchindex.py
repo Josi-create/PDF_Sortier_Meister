@@ -360,6 +360,21 @@ class Suchindex:
         finally:
             con.close()
 
+    def mail_kandidaten(self, kennung: str, abdruck: str) -> list[dict]:
+        """Nur Hinweise, keine Freigabe zum Loeschen. Alte Indexe liefern keine Treffer."""
+        con = self._lesen()
+        if con is None:
+            return []
+        try:
+            return [dict(r) for r in con.execute(
+                "SELECT pfad, groesse, mtime_ns, mail_id, mail_abdruck FROM dokumente "
+                "WHERE format IN ('eml','msg') AND (mail_id = ? OR mail_abdruck = ?)",
+                (kennung or None, abdruck or None))]
+        except sqlite3.OperationalError:
+            return []
+        finally:
+            con.close()
+
     def doppelte_kandidaten(self) -> list[dict]:
         """Dateien, deren Pruefsumme im Index mehrfach vorkommt (Issue #469); ohne Datenbank leer."""
         con = self._lesen()

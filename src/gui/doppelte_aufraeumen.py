@@ -413,7 +413,8 @@ class DoppelteImIndexDialog(DoppelteAufraeumenDialog):
         self.setWindowTitle(tr("Doppelte Dateien in der ganzen Ablage"))
 
     def _kopf_text(self) -> str:
-        return tr("Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex (ohne Mails). Die Liste "
+        return tr("Dateien mit genau demselben Inhalt in allen Ordnern des Suchindex "
+                  "(einschließlich EML- und MSG-Dateien). Die Liste "
                   "stammt aus dem letzten Indexlauf; vor dem Papierkorb wird jede markierte Datei noch einmal "
                   "mit den Dateien verglichen, die von ihrer Gruppe bleiben. Darunter stehen PDFs mit fast "
                   "gleichem Text, etwa ein zweiter Scan desselben Blatts.")

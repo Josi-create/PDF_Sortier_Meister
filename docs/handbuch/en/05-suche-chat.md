@@ -91,10 +91,10 @@ the search apply to the whole collection, not to a PDF that happens to be select
 ## Mails and their attachments
 
 Mails appear in the result list of the "Search" tab as well. A mail that lies in the scan folder
-as an `.eml` file is shown there as a tile (see [Scan folder and target folders](02-ordner.md)).
+as an `.eml` or `.msg` file is shown there as a tile (see [Scan folder and target folders](02-ordner.md)).
 
-- **"Open mail"** opens the mail in your mail program. **"Save as .eml…"** stores it as a file,
-  e.g. with your receipts.
+- **"Open mail"** opens the mail in your mail program. Depending on the format, choose
+  **"Save as .eml…"** or **"Save as .msg…"** to keep a copy with your receipts.
 - If a mail has a PDF attachment, it carries the sign **"📎 PDF"** in the result list.
 - Below the view of the mail there is a line with the number and names of all attachments.
 - **"Put PDF attachments into the scan folder":** If the mail has PDF attachments, this button is

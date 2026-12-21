@@ -57,23 +57,37 @@ files". PDFSM never changes the ZIP file itself.
   suspiciously highly compressed contents stop the extraction with a message. If extracting takes
   longer, a window shows the progress; you can cancel it there.
 
-## Mails in the scan folder
+## Archiving email with PDF Sortier Meister
 
-If you drag a mail from Thunderbird or another mail program into the scan folder as an `.eml`
-file, e.g. as a reminder, it gets a tile of its own with the label "✉ E-mail". The tile image
-shows sender, subject, date and the beginning of the text.
+1. **Save a message.** Drag a message from Outlook or Thunderbird into a local folder or save
+   it there as an `.eml` or `.msg` file. PDFSM needs no mailbox access. In a synced folder such
+   as `Archive/00_Inbox`, make sure the files have finished downloading. Scans, messages and
+   downloads can share the same inbox.
+2. **Open the inbox.** Select the folder as your scan folder. If you prefer separate inboxes,
+   open “Scanner inbox” and “Email inbox” in turn and choose **“★ Add to favorites”** for each.
+   Use the favorites bar to switch between them.
+3. **Review the suggestion.** Click the “✉ E-mail” tile to preview the sender, recipients,
+   date, subject, text and attachments. Double-click to open your mail app. Check the file name
+   and target folder. Change either if needed or create a new folder. PDFSM learns from your
+   choice when you confirm the filing operation.
+4. **Find the message again.** Include the archive folder in the search scope. Once indexed,
+   words from the message body can find it in [search and chat](05-suche-chat.md).
 
-- **Read:** A click shows the whole mail in the preview, with the list of attachments (name, type,
-  size). A double-click or right-click › "Open in mail program" opens it in your mail program.
-- **Sort:** The mail can be renamed, filed and deleted like other files. The subject, sender and
-  date of the mail feed into the suggestions for folder and name.
-- **View as PDF:** Right-click › "Save view as PDF" creates a PDF with the same name next to it,
-  with the header, the text and the list of attachments. The attachments themselves are not
-  included. The mail file stays the original; PDFSM therefore does not offer to clear it away
-  afterwards.
-- **Safety:** PDFSM reads mails as text only. HTML mails are converted to text, images from the
-  internet are not loaded and attachments are never opened. The `.eml` file itself is never
-  changed.
+For local AI, choose **Ollama** with a local model running on your computer in
+[AI settings](06-ki.md). Suggestions can also use attachment names and up to 1,500 characters
+of readable text from the first page of each of the first three PDF attachments, up to 10 MB
+each. This step does not run OCR on image scans. If you use a cloud provider, these excerpts
+may also be sent to that service.
+
+**Original and attachments.** Filing keeps the message and all attachments intact. Right-click
+and select **“Put PDF attachments into the scan folder”** to save extra copies beside the message.
+PDFSM adds a number if a name is taken. **“Save view as PDF”** saves the header, text and
+attachment list without embedding the attachments. PDFSM displays HTML as plain text.
+
+**Duplicates.** With duplicate warnings enabled, PDFSM marks identical files. “Possible email
+copy” flags similar exports such as EML and MSG versions of the same message. Hover over the
+notice to see the paths. Check both messages and their attachments before deleting anything.
+The notice itself never deletes files.
 
 ## Scan now
 
@@ -183,7 +197,8 @@ PDFSM recognises files with exactly the same content, even if their names differ
   and its subfolders.
 - **Across the whole archive:** **Tools › Find duplicates across the entire archive …** finds
   identical files in all folders of the search index, e.g. copies in two different target
-  folders. Mails are not included, and without document search the entry is greyed out. Files
+  folders. Individual EML and MSG files are included. Mailboxes are excluded.
+  Without document search the entry is greyed out. Files
   changed since the last index run are missing from the list. The checksums the list compares
   are added by every full index run in the step "Completing checksums"; an older index therefore
   finds all duplicate PDFs only after a full run. Files that are only online in the cloud are

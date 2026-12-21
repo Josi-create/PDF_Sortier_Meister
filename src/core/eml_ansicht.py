@@ -1,17 +1,16 @@
-"""E-Mails als Datei (.eml) im Scan-Bereich (Issue #630) - Qt-frei.
+"""E-Mails als Datei (.eml und .msg) im Scan-Bereich (Issue #630) - Qt-frei.
 
 Eine aus dem Mailprogramm gezogene ``.eml`` bekommt eine Kachel wie eine
 Office-Datei: Das Kachelbild zeigt Absender, Betreff, Datum und den Anfang des
 Textes (``erste_zeilen``), die Vorschau rechts eine lesbare Fassung samt Liste
 der Anhaenge (``ansicht_pdf``, ueber ``office_convert.umwandeln``).
 
-Sicherheit: gelesen wird nur mit dem Bordmittel ``email`` (``BytesParser``,
-``policy.default``). Bevorzugt wird der reine Textteil, HTML wird zu Text
+Gelesen wird mit email und fuer Outlook-Container mit extract-msg. Bevorzugt wird der reine Textteil, HTML wird zu Text
 umgewandelt (keine Web-Engine, keine Bilder oder Verweise aus dem Netz).
-Anhaenge werden nur aufgelistet, nie ausgefuehrt oder geoeffnet; PDF-Anhaenge lassen
+Die Ansicht listet Anhaenge auf, ohne sie auszufuehren; PDF-Anhaenge lassen
 sich unveraendert neben die Mail legen (``pdf_anhaenge_herauslegen``, Issue #642). Grenzen gegen
 riesige oder kaputte Dateien: Dateigroesse, Zahl der Teile, Verschachtelung.
-Die ``.eml`` selbst wird nie veraendert.
+Die Originaldatei wird nie veraendert.
 
 GPL-3.0-or-later - Copyright (c) 2026
 """
@@ -28,7 +27,7 @@ from typing import Optional
 
 from src.i18n import tr
 
-MAIL_ENDUNGEN = (".eml",)
+MAIL_ENDUNGEN = (".eml", ".msg")
 MAX_BYTES = 50 * 1024 * 1024   # groessere Mail-Dateien werden nicht gelesen
 MAX_TEILE = 500                # MIME-Teile, die hoechstens angesehen werden
 MAX_TIEFE = 20                 # Verschachtelung von multipart-Teilen
@@ -44,7 +43,7 @@ class MailFehler(Exception):
 class Anhang:
     name: str
     typ: str
-    groesse: int
+    groesse: Optional[int]
 
 
 @dataclass
@@ -141,8 +140,24 @@ def _durchgehen(msg: EmailMessage, mail: Mail) -> tuple[Optional[EmailMessage], 
     return plain, html
 
 
+def _outlook(pfad: Path) -> Mail:
+    from src.search.extract import outlook_daten
+
+    try:
+        daten = outlook_daten(str(pfad))
+        teile = daten["teile"]
+        return Mail(von=daten["von"], an=daten["empfaenger"], cc=daten["cc"],
+                    betreff=daten["betreff"], datum=daten["datum"],
+                    text=daten["body"].strip()[:MAX_TEXT],
+                    anhaenge=[Anhang(name or tr("(ohne Namen)"), typ, None)
+                              for name, typ in teile[:MAX_TEILE]],
+                    unvollstaendig=len(teile) > MAX_TEILE)
+    except Exception as e:
+        raise MailFehler(tr("Die Mail-Datei ist beschädigt.")) from e
+
+
 def lesen(pfad: Path | str) -> Mail:
-    """Liest Kopf, Text und Anhangsliste einer ``.eml``.
+    """Liest Kopf, Text und Anhangsliste einer EML- oder MSG-Datei.
 
     Raises:
         MailFehler: Datei fehlt, ist zu gross oder leer
@@ -158,6 +173,15 @@ def lesen(pfad: Path | str) -> Mail:
         raise MailFehler(tr("Die Mail-Datei ist zu groß für die Vorschau (über {mb} MB).").format(
             mb=MAX_BYTES // (1024 * 1024)))
     try:
+        if pfad.suffix.lower() == ".msg":
+            from src.search.extract import mail_format
+
+            with pfad.open("rb") as stream:
+                art = mail_format(stream.read(8192))
+            if art == "ole":
+                return _outlook(pfad)
+            if art != "rfc822":
+                raise MailFehler(tr("Die Mail-Datei ist beschädigt."))
         roh = pfad.read_bytes()
     except OSError as e:
         raise MailFehler(tr("Die Mail-Datei lässt sich nicht lesen: {fehler}").format(fehler=e)) from e
@@ -233,7 +257,9 @@ def ansicht_text(mail: Mail) -> str:
     if mail.anhaenge:
         zeilen.append(tr("Anhänge:"))
         for a in mail.anhaenge:
-            zeilen.append(f"  - {a.name} ({a.typ}, {_groesse_text(a.groesse)})")
+            details = [a.typ, _groesse_text(a.groesse) if a.groesse is not None else ""]
+            info = ", ".join(filter(None, details))
+            zeilen.append(f"  - {a.name}" + (f" ({info})" if info else ""))
     if mail.unvollstaendig:
         zeilen.append(tr("Hinweis: Die Mail ist sehr verschachtelt; nicht alle Teile werden gezeigt."))
     zeilen.append("-" * 80)
@@ -252,17 +278,22 @@ def ansicht_pdf(quelle: Path | str, ziel: Path | str) -> None:
     zeilen_in_pdf(txt_zeilen(ansicht_text(lesen(quelle))), Path(ziel))
 
 
-def _pdf_anhaenge(pfad: Path) -> list[tuple[str, bytes]]:
+def pdf_anhaenge(pfad: Path) -> list[tuple[str, bytes]]:
     """PDF-Anhaenge als (Name, Inhalt), gleiche Regel wie in der Suche (Issue #327).
 
     Raises:
         MailFehler
     """
-    from src.search.extract import pdf_anhaenge_aus_bytes
+    from src.search.extract import msg_pdf_anhaenge, pdf_anhaenge_aus_bytes
 
     try:
         if pfad.stat().st_size > MAX_BYTES:
             raise MailFehler(tr("Die Mail-Datei ist zu groß (über {mb} MB).").format(mb=MAX_BYTES // (1024 * 1024)))
+        if pfad.suffix.lower() == ".msg":
+            try:
+                return msg_pdf_anhaenge(str(pfad))
+            except Exception as e:
+                raise MailFehler(tr("Die Mail-Datei ist beschädigt.")) from e
         roh = pfad.read_bytes()
     except OSError as e:
         raise MailFehler(tr("Die Mail-Datei lässt sich nicht lesen: {fehler}").format(fehler=e)) from e
@@ -275,7 +306,7 @@ def _pdf_anhaenge(pfad: Path) -> list[tuple[str, bytes]]:
 def pdf_anhang_anzahl(pfad: Path | str) -> int:
     """Wie viele PDF-Anhaenge die Mail hat (0 auch bei unlesbarer Datei) - fuer Menue und Knopf."""
     try:
-        return len(_pdf_anhaenge(Path(pfad)))
+        return len(pdf_anhaenge(Path(pfad)))
     except MailFehler:
         return 0
 
@@ -293,4 +324,4 @@ def pdf_anhaenge_herauslegen(pfad: Path | str) -> list[Path]:
     from src.search.suchindex import anhaenge_ablegen
 
     pfad = Path(pfad)
-    return anhaenge_ablegen(_pdf_anhaenge(pfad), pfad.parent)
+    return anhaenge_ablegen(pdf_anhaenge(pfad), pfad.parent)
