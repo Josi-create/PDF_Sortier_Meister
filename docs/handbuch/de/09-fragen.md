@@ -14,8 +14,11 @@ Starts gehen schneller. Den Hinweis gibt es nur unter Windows.
 
 ## Ein Scan hat keinen Text
 
-Gescannte PDFs enthalten oft nur ein Bild. PDFSM erkennt den Text selbst (OCR). Beim Anklicken
-werden die ersten fünf Seiten sofort gelesen, die übrigen im Hintergrund von der Dokumentensuche.
+Beim Anklicken eines Scans liest PDFSM bis zu fünf Seiten, auf denen noch Text fehlt.
+Die Dokumentensuche kann die übrigen Bildseiten im Hintergrund lesen. Prüfe dafür in den
+Einstellungen, ob die Texterkennung eingeschaltet ist und welcher Wert bei „Höchstens
+Bildseiten je PDF:“ steht. Sind noch mehr Bildseiten offen, überspringt die automatische
+Texterkennung das Dokument. Die Voreinstellung ist 1.000, mit 0 entfällt die Grenze.
 
 Die Texterkennung beim Anklicken hat eine Zeitgrenze von drei Minuten je Datei. Dauert sie
 länger, arbeitet PDFSM mit dem bis dahin erkannten Text weiter, und in der Mitte steht z. B.

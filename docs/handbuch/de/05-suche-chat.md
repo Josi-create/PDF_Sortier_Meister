@@ -9,8 +9,9 @@ Suche**. Dort wählst du auch die Ordner und Laufwerke aus, die durchsucht werde
 
 Durchsucht werden:
 
-- PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
-  einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
+- PDFs, auch gescannte. Die Dokumentensuche kann Bildseiten im Hintergrund lesen.
+  Bereits erkannten Text verwendet sie weiter, wenn du die Datei verschiebst oder umbenennst.
+  Fehlt Text in einem langen Scan? Prüfe die [Einstellungen zur Texterkennung](09-fragen.md).
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
 - XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
   Sie zählen zum Typ „Office“.

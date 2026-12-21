@@ -9,8 +9,9 @@ adds further folders.
 
 Searched are:
 
-- PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
-  recognised only once, even if the file is later moved or renamed.
+- PDFs, including scans. Document search can recognise text on image pages in the background.
+  It reuses the text when you move or rename the file. If text is missing from a long scan,
+  check the [text recognition settings](09-fragen.md).
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
 - XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
   as type "Office".

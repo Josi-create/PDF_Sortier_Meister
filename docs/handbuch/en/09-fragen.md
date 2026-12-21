@@ -14,9 +14,11 @@ faster. The hint only appears on Windows.
 
 ## A scan has no text
 
-Scanned PDFs often contain only an image. PDFSM recognises the text itself (OCR). When you click a
-scan, the first five pages are read immediately, the rest in the background by the document
-search.
+When you click a scan, PDFSM reads up to five pages that still lack text. Document search
+can process the remaining image pages in the background. In Settings, check that text
+recognition is enabled and look at "Max. image pages per PDF:". If the number of remaining
+image pages exceeds that limit, automatic text recognition skips the document. The default
+is 1,000. Set it to 0 to remove the limit.
 
 Text recognition on clicking has a time limit of three minutes per file. If it takes longer,
 PDFSM carries on with the text recognised so far, and the middle column says e.g. "Text
