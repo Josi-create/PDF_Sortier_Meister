@@ -102,7 +102,7 @@ a folder moves the selected PDF there.
 - **Add:** **File › Add target folder...**, the "+ Target folder" button in the toolbar or
   "+ Add" above the folder tree.
 - **Suggestions:** PDFSM reads the content of the PDF and shows matching folders above the folder
-  tree under "Suggested targets" as green tiles. Clicking a tile moves the PDF there. PDFSM
+  tree under "Suggested targets" as tiles. Existing folders have a green border, new ones a dashed blue border. Clicking a tile moves the PDF there. PDFSM
   learns from each of your decisions. If it finds a year in the document, it offers e.g.
   `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`. If this folder does not exist yet, it is
   shown as "➕ new:" and only created after a confirmation (can be switched off with "Suggest

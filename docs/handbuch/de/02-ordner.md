@@ -104,7 +104,7 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Hinzufügen:** **Datei › Zielordner hinzufügen...**, der Knopf „+ Zielordner“ in der
   Werkzeugleiste oder „+ Hinzufügen“ über dem Ordnerbaum.
 - **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
-  unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
+  unter „Vorgeschlagene Ziele“ als Kacheln. Vorhandene Ordner sind grün umrandet, neue blau gestrichelt. Ein Klick auf eine Kachel verschiebt die PDF
   dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
   es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an. Gibt es diesen Ordner noch
   nicht, steht er als „➕ neu:“ da und wird erst nach einer Rückfrage angelegt (abschaltbar mit
