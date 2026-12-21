@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

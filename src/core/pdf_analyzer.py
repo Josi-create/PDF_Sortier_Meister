@@ -671,7 +671,7 @@ class PDFAnalyzer:
             match = re.match(r'(\d{4}-\d{2}-\d{2})', self.filename)
             if match:
                 parts.append(match.group(1))
-            parts.append("Dokument")
+            parts.append(tr("Dokument"))
 
         # Zusammenfügen
         suggested = " ".join(parts)

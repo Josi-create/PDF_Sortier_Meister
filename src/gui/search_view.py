@@ -246,7 +246,7 @@ def metadaten_zeile(d: dict) -> str:
 
 def stellen_beschriftung(d: dict, seite) -> str:
     if d.get("typ") == "pdf":
-        return f"S. {seite}"
+        return tr("S. {0}").format(seite)
     if ist_tabelle(d):
         return tr("Blatt {seite}").format(seite=seite)
     return ""

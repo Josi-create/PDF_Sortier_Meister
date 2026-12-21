@@ -734,6 +734,10 @@ msgstr "Language data missing: {0}"
 msgid "Die PDF enthält keine gescannten Seiten."
 msgstr "The PDF contains no scanned pages."
 
+#: src/core/pdf_analyzer.py
+msgid "Dokument"
+msgstr "Document"
+
 #: src/core/pdf_cache.py
 #: src/gui/detail_panel.py
 msgid "KI hat keinen Vorschlag geliefert."
@@ -1555,6 +1559,12 @@ msgstr "{0}\n(done)"
 #: src/gui/chat_view.py
 msgid "Quellen ({anzahl})"
 msgstr "Sources ({anzahl})"
+
+#: src/gui/chat_view.py
+#: src/gui/search_view.py
+#: src/search/static/index.html
+msgid "S. {0}"
+msgstr "p. {0}"
 
 #: src/gui/chat_view.py
 #: src/gui/main_window.py
@@ -12095,10 +12105,6 @@ msgstr "{0} p."
 #: src/search/static/index.html
 msgid "{0} S. per OCR"
 msgstr "{0} p. by OCR"
-
-#: src/search/static/index.html
-msgid "S. {0}"
-msgstr "p. {0}"
 
 #: src/search/static/index.html
 msgid "Text ansehen"

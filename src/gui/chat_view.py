@@ -1607,7 +1607,7 @@ class ChatView(QWidget):
         label = f"D{doc.index}: {doc.filename}"
         seite = int(getattr(doc, "seite", 0) or 0)
         if seite > 0:
-            label += f"  (S. {seite})"
+            label += "  (" + tr("S. {0}").format(seite) + ")"
         if meta_parts:
             label += f"  ({' | '.join(meta_parts)})"
         # Phase 3 (Issue #25): gekuerzte pdf_id im Label, sofern vorhanden.
