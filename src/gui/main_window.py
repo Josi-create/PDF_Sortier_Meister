@@ -1999,7 +1999,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Returns:
             True, wenn das Panel aktualisiert wurde.
         """
-        if self.selected_pdf != pdf_path or self.selected_pdfs:
+        if self.selected_pdf != pdf_path or len(self.selected_pdfs) > 1:
             return False
         panel = getattr(self, "detail_panel", None)
         if panel is None or panel.get_current_pdf() != pdf_path:
@@ -3784,6 +3784,17 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if widget is not None and not isinstance(widget, OfficeThumbnailWidget):
             widget.ocr_schlecht = self.pdf_cache.ocr_schlecht(pdf_path)  # Issue #47
 
+        # Auch eine erneute Hintergrundanalyse ohne Klick-Callback kann
+        # neue Vorschläge liefern. Niemals eine weitere Analyse anfordern.
+        if self.selected_pdf != pdf_path or len(self.selected_pdfs) > 1:
+            return
+        panel = self.detail_panel
+        if panel.get_current_pdf() != pdf_path or panel.has_user_edits():
+            return
+        result = self.pdf_cache.get(pdf_path)
+        if result is not None and result is not getattr(self, "_angezeigte_analyse", None):
+            self._apply_analysis_result(pdf_path, result)
+
     def _apply_analysis_result(self, pdf_path: Path, result: PDFAnalysisResult):
         """Wendet ein Analyse-Ergebnis an und zeigt Vorschläge."""
         if not self.classifier.is_model_ready():
@@ -3824,6 +3835,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
             # Detail-Panel befüllen (3-Spalten-Layout)
             self._populate_detail_panel(pdf_path, result, detected_date)
+            # Der Cache meldet dasselbe Ergebnis nach dem Klick-Callback noch per Signal.
+            self._angezeigte_analyse = result
             timer.step("detail")
 
             if suggestions:
