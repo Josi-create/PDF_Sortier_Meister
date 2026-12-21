@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Neue Vorschläge für die ausgewählte PDF erscheinen auch nach einer Hintergrundanalyse und nach dem Abwählen weiterer Dateien ohne erneuten Klick. (#678)
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
