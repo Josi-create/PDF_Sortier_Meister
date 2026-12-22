@@ -3857,6 +3857,15 @@ msgid "bereit ({provider})"
 msgstr "ready ({provider})"
 
 #: src/gui/main_window.py
+#: src/search/migration.py
+msgid "aus"
+msgstr "off"
+
+#: src/gui/main_window.py
+msgid "an"
+msgstr "on"
+
+#: src/gui/main_window.py
 msgid "PDFs im Ordner: {total}"
 msgstr "PDFs in folder: {total}"
 
@@ -3867,6 +3876,10 @@ msgstr "Analyzed (text/date): {analyzed}/{total}"
 #: src/gui/main_window.py
 msgid "KI-Vorschläge vorhanden: {llm_done}/{total}"
 msgstr "AI suggestions available: {llm_done}/{total}"
+
+#: src/gui/main_window.py
+msgid "KI-Assistent: {llm_state}"
+msgstr "AI assistant: {llm_state}"
 
 #: src/gui/main_window.py
 msgid "KI-Vorabfrage im Hintergrund: {precache}"
@@ -7831,18 +7844,6 @@ msgid "Eigene Firma:"
 msgstr "Own company:"
 
 #: src/gui/settings_dialog.py
-msgid "z.B. Musterstraße 12, 12345 Berlin (optional)"
-msgstr "e.g. 12 Sample Street, Springfield (optional)"
-
-#: src/gui/settings_dialog.py
-msgid "Ihre Adresse (hilft bei der Erkennung auf Briefen)"
-msgstr "Your address (helps to recognize it on letters)"
-
-#: src/gui/settings_dialog.py
-msgid "Adresse:"
-msgstr "Address:"
-
-#: src/gui/settings_dialog.py
 msgid "z.B. ich@example.com, privat@example.com (kommagetrennt)"
 msgstr "e.g. me@example.com, private@example.com (comma-separated)"
 
@@ -7907,8 +7908,8 @@ msgid "Farbschema:"
 msgstr "Color scheme:"
 
 #: src/gui/settings_dialog.py
-msgid "Die Größe der Kacheln (Klein / Mittel / Groß) stellen Sie direkt über dem Scan-Bereich unter „Ansicht“ ein."
-msgstr "You set the size of the tiles (Small / Medium / Large) directly above the scan area under “View”."
+msgid "Die Größe der Kacheln stellen Sie im Auswahlfeld „Klein / Mittel / Groß“ direkt über dem Scan-Bereich ein."
+msgstr "Choose the tile size from the “Small / Medium / Large” drop-down directly above the scan area."
 
 #: src/gui/settings_dialog.py
 msgid "Max. Vorschläge:"
@@ -11519,10 +11520,6 @@ msgstr "Text recognition: {0} ({ocr_sprachen}){1}"
 #: src/search/migration.py
 msgid "ein"
 msgstr "on"
-
-#: src/search/migration.py
-msgid "aus"
-msgstr "off"
 
 #: src/search/migration.py
 msgid "Ausschlüsse: {anzahl} Ordnernamen, {anzahl2} Pfade; Endungen: {0}"

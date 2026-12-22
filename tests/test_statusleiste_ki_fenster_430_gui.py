@@ -48,3 +48,23 @@ def test_x_und_esc_schliessen_das_fenster_wie_ok(fenster, monkeypatch):  # noqa:
     win = fenster()
     win._show_precache_details()
     assert gezeigt[-1]["escape"] == QMessageBox.StandardButton.Ok
+
+
+def test_status_englisch(fenster, monkeypatch):  # noqa: F811
+    from src import i18n
+
+    win = fenster()
+    monkeypatch.setattr(win, "_llm_health", lambda: ("aus", None))
+    monkeypatch.setattr(win, "_ollama_lage_fuer_dialog", lambda *_: None)
+    texte = []
+    monkeypatch.setattr(QMessageBox, "exec", lambda box: texte.append(box.text()))
+    i18n.set_language("en")
+    try:
+        for aktiv in (True, False):
+            win.config.set("llm_precache_enabled", aktiv)
+            win._show_precache_details()
+    finally:
+        i18n.set_language("de")
+    assert "AI assistant: off" in texte[0]
+    assert "AI pre-query in the background: on" in texte[0]
+    assert "AI pre-query in the background: off" in texte[1]

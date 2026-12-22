@@ -148,3 +148,19 @@ def test_ordner_index(qtbot, config, monkeypatch, tmp_path, provider, aktiv, ant
         assert all(w in text for w in ("2 PDFs", "Cloud-Test", "Textauszug", "Kosten"))
     assert win._index_pdfs_batch.called == (aktiv and antwort is not False)
     assert win._index_folder_im_dienst.called == (not aktiv)
+
+
+def test_adresse_entfernt_und_kachelhinweis(qtbot, config):
+    import json
+
+    from PyQt6.QtWidgets import QLabel
+
+    config.set("owner_address", "Musterweg 1")
+    config.set("owner_name", "Muster")
+    config.save()
+    config.load()
+    assert "owner_address" not in json.loads(config.config_path.read_text(encoding="utf-8"))
+    assert config.get("owner_name") == "Muster"
+    d = _dialog(qtbot)
+    assert not hasattr(d, "owner_address_input")
+    assert any("Auswahlfeld „Klein / Mittel / Groß“" in label.text() for label in d.findChildren(QLabel))

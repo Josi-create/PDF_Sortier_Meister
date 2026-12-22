@@ -2233,13 +2233,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         elif health == "bereit":
             llm_state = tr("bereit ({provider})").format(provider=provider)
         else:
-            llm_state = "aus"
-        precache = "an" if self.config.get("llm_precache_enabled", True) else "aus"
+            llm_state = tr("aus")
+        precache = tr("an") if self.config.get("llm_precache_enabled", True) else tr("aus")
         lines = [
             tr("PDFs im Ordner: {total}").format(total=total),
             tr("Analysiert (Text/Datum): {analyzed}/{total}").format(analyzed=analyzed, total=total),
             tr("KI-Vorschläge vorhanden: {llm_done}/{total}").format(llm_done=llm_done, total=total),
-            f"KI-Assistent: {llm_state}",
+            tr("KI-Assistent: {llm_state}").format(llm_state=llm_state),
             tr("KI-Vorabfrage im Hintergrund: {precache}").format(precache=precache),
         ]
         if ollama is not None:
