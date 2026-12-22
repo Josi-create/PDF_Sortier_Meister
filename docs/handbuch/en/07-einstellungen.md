@@ -116,11 +116,20 @@ Rarely used settings. The groups are collapsed at first; click a heading to expa
 
 The **Tools** menu also offers:
 
-- **Back up data (ZIP)...**: save settings, database, search index and AI cache to a ZIP file.
+- **Back up data (ZIP)...**: saves settings, history, correspondents, rules, the local
+  classification model and the AI cache in a ZIP file.
 - **Restore data from backup...**: load such a ZIP file at the next start.
 - **Check backup status**.
 
-The data is stored on Windows in `%APPDATA%\PDF_Sortier_Meister`, on macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`.
+**Keep the ZIP file secure.** It also contains your saved API keys. If you only want to
+share a file name pattern, do not send the ZIP file. Back up your documents separately.
+The ZIP file also excludes the separate document search index (`suche.db`).
+
+These are the default folders for application data.
+
+- Windows – `%APPDATA%\PDF_Sortier_Meister`
+- macOS – `~/Library/Application Support/PDF_Sortier_Meister`
+- Linux – `~/.local/share/PDF_Sortier_Meister` or, if `XDG_DATA_HOME` is set,
+  `$XDG_DATA_HOME/PDF_Sortier_Meister`
 
 Next: [Keyboard shortcuts](08-tastenkuerzel.md)
