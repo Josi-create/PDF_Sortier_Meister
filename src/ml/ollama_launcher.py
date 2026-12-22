@@ -113,13 +113,21 @@ def quick_ping(base_url: str, timeout: float = 1.0) -> bool:
 
 def list_models(base_url: str, timeout: float = 5.0) -> list[str]:
     """Namen der lokal installierten Modelle (leer bei Fehler)."""
+    return _modellliste(base_url, timeout) or []
+
+
+def _modellliste(base_url: str, timeout: float) -> Optional[list[str]]:
+    """Nur eine gültige leere Liste bedeutet, dass Modelle fehlen."""
     url = f"{base_url.rstrip('/')}/api/tags"
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            models = json.loads(resp.read().decode("utf-8"))["models"]
+        if not isinstance(models, list):
+            return None
+        names = [m["name"] for m in models]
+        return names if all(isinstance(n, str) and n for n in names) else None
     except Exception:
-        return []
-    return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
+        return None
 
 
 def loaded_models(base_url: str, timeout: float = 1.0) -> Optional[list[str]]:
@@ -152,9 +160,8 @@ def ollama_lage(base_url: str) -> tuple[bool, list[str]]:
     Tests ersetzen diese Funktion (tests/conftest.py), damit kein Test das
     Ollama des Rechners fragt.
     """
-    if not quick_ping(base_url, timeout=1.0):
-        return False, []
-    return True, list_models(base_url, timeout=3.0)
+    models = _modellliste(base_url, timeout=3.0)
+    return models is not None, models or []
 
 
 def pull_model(

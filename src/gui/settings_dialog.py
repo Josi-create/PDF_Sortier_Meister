@@ -420,6 +420,7 @@ class SettingsDialog(QDialog):
         self.ollama_start_button.setToolTip(
             tr("Startet Ollama auf diesem Rechner und ruft danach die installierten Modelle ab."))
         self.ollama_start_button.clicked.connect(self._ollama_starten)
+        self.base_url_input.textChanged.connect(self._ollama_url_geaendert)
         self.ollama_start_button.setVisible(False)
         start_row_layout.addWidget(self.ollama_start_button)
         start_row_layout.addStretch()
@@ -2984,6 +2985,14 @@ class SettingsDialog(QDialog):
         "Die erste Analyse nach dem Start dauert ein bis zwei Minuten, weil Ollama das Modell "
         "erst in den Speicher lädt; danach geht es schneller.")
 
+    _OLLAMA_SERVER_FEHLER = tr("Ollama-Server nicht erreichbar. Bitte Server-URL und Verbindung prüfen.")
+    _OLLAMA_LEER = tr("Ollama läuft, aber es ist noch kein Modell installiert. Auf dem Server ein Modell installieren, z. B. mit ollama pull llama3.1.")
+
+    def _ollama_url_geaendert(self, _url: str) -> None:
+        if self._provider_id_at(self.provider_combo.currentIndex()) == "ollama":
+            self.ollama_start_button.hide()
+            self.ollama_status_label.setText(tr("Bitte „Modelle aktualisieren“ klicken, um den Server zu prüfen."))
+
     def _detect_ollama(self) -> list[str] | None:
         """Fragt Ollama nach den installierten Modellen (Issue #390).
 
@@ -2996,7 +3005,10 @@ class SettingsDialog(QDialog):
         """
         from src.ml import ollama_launcher
 
-        laeuft, modelle = ollama_launcher.ollama_lage(self._current_base_url("ollama"))
+        from src.ml.ollama_kontext import ist_lokal
+
+        url = self._current_base_url("ollama")
+        laeuft, modelle = ollama_launcher.ollama_lage(url)
         current = self.model_combo.currentText().strip()
         self.model_combo.clear()
         if laeuft and modelle:
@@ -3004,7 +3016,7 @@ class SettingsDialog(QDialog):
         else:
             self.model_combo.addItems(self._models_for_provider("ollama"))
         self._ollama_modelle = list(modelle) if laeuft else None
-        self._ollama_gefunden = not laeuft and bool(
+        self._ollama_gefunden = not laeuft and ist_lokal(url) and bool(
             ollama_launcher.find_ollama_app() or ollama_launcher.find_ollama_executable())
         if current:
             self.model_combo.setCurrentText(current)
@@ -3013,8 +3025,14 @@ class SettingsDialog(QDialog):
 
     def _ollama_status_zeigen(self, fehlt: str = "") -> None:
         """Statuszeile unter der Modellauswahl fuer Ollama (``fehlt``: gespeichertes Modell fehlt)."""
+        from src.ml.ollama_kontext import ist_lokal
+
+        lokal = ist_lokal(self._current_base_url("ollama"))
         modelle = self._ollama_modelle
-        if modelle is None and getattr(self, "_ollama_start_laeuft", False):
+        if modelle is None and not lokal:
+            text = self._OLLAMA_SERVER_FEHLER
+            color = "$rot_text_status"
+        elif modelle is None and getattr(self, "_ollama_start_laeuft", False):
             text = tr("Ollama wird gestartet … das kann bis zu einer halben Minute dauern.")
             color = "$orange_text"
         elif modelle is None and self._ollama_gefunden:
@@ -3034,12 +3052,12 @@ class SettingsDialog(QDialog):
             text = tr("Ollama läuft: {anzahl} Modell(e) installiert.").format(anzahl=len(modelle))
             color = "$gruen_status"
         else:
-            text = tr("Ollama läuft, aber es ist noch kein Modell installiert.")
+            text = self._OLLAMA_LEER
             color = "$orange_text"
         self.ollama_status_label.setText(f"{text}\n{self._OLLAMA_ERSTER_START}")
         stil(self.ollama_status_label, f"color: {color};")
         ist_ollama = self._provider_id_at(self.provider_combo.currentIndex()) == "ollama"
-        self.ollama_start_button.setVisible(ist_ollama and modelle is None and self._ollama_gefunden)
+        self.ollama_start_button.setVisible(ist_ollama and lokal and modelle is None and self._ollama_gefunden)
         self.ollama_start_button.setEnabled(not getattr(self, "_ollama_start_laeuft", False))
 
     def _ollama_starten(self) -> bool:
@@ -3055,7 +3073,11 @@ class SettingsDialog(QDialog):
             return False
         from src.ml import ollama_launcher
 
+        from src.ml.ollama_kontext import ist_lokal
+
         base_url = self._current_base_url("ollama")
+        if not ist_lokal(base_url):
+            return False
         self._ollama_start_laeuft = True
         self._ollama_status_zeigen()
         self._ollama_start_hintergrund.starten(
@@ -4101,14 +4123,15 @@ class SettingsDialog(QDialog):
             self._detect_lmstudio()
         gewaehlt = self.model_combo.currentText().split(" ")[0]
         if provider_id == "ollama":
-            self._detect_ollama()  # Statuszeile: laeuft Ollama jetzt? (Issue #390)
+            modelle = self._detect_ollama()
+            if modelle:
+                self.config.set_cached_models("ollama", modelle)
+            self._ollama_modell_markieren(gewaehlt)
+            return
         self._refresh_models_into(
             provider_id, api_key, self._current_base_url(provider_id),
             self.model_combo, self.refresh_models_button,
         )
-        if provider_id == "ollama":
-            # Ein fehlendes Modell bleibt sichtbar gewaehlt statt still ersetzt
-            self._ollama_modell_markieren(gewaehlt)
 
     def _fetch_models_for(self, provider_id: str, api_key: str, base_url: str) -> list[str]:
         """Modell-Liste eines Anbieters abrufen (wirft bei Fehlern; leer = unbekannter Anbieter)."""
@@ -4272,21 +4295,11 @@ class SettingsDialog(QDialog):
 
     def _fetch_ollama_models(self, base_url: str) -> list[str]:
         """Ruft die lokal installierten Modelle vom Ollama-Server ab."""
-        from src.ml.ollama_provider import OllamaProvider
-        from src.ml.llm_provider import LLMConfig
+        from src.ml import ollama_launcher
 
-        provider = OllamaProvider(LLMConfig(
-            api_key="",
-            model="",
-            base_url=base_url,
-        ))
-        models = provider.list_models()
+        laeuft, models = ollama_launcher.ollama_lage(base_url)
+        if not laeuft:
+            raise RuntimeError(self._OLLAMA_SERVER_FEHLER)
         if not models:
-            raise RuntimeError(
-                tr(
-                    "Keine Modelle gefunden. Läuft Ollama unter {base_url}?\n"
-                    "Modelle installieren mit: ollama pull llama3.1"
-                ).format(base_url=base_url)
-            )
-        models.sort()
-        return models
+            raise RuntimeError(self._OLLAMA_LEER)
+        return sorted(models)
