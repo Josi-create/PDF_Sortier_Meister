@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- #692: „Modelle aktualisieren“ bietet bei gestopptem lokalem Ollama den Start an. Ein Installationshinweis für Modelle erscheint nur bei einer leeren Modellliste.
+- #690: Bei ausgeschalteter Suche zeigen beide Startknöpfe den Weg zur Einrichtung. Start und Fehler eines Indexlaufs sind direkt im Reiter sichtbar.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

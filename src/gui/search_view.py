@@ -329,6 +329,8 @@ def status_zeile(st: dict, jetzt: datetime | None = None, start: datetime | None
     if st.get("fehler"):
         return tr("Indexstand nicht lesbar: {fehler}").format(fehler=st['fehler'])
     if not st.get("vorhanden"):
+        if st.get("laeuft"):
+            return _lauf_aktiv_text(st, jetzt, start)
         return (tr("Noch kein Index vorhanden – „Jetzt indizieren“ liest die Vorrang-Ordner ein, "
                 "„Kompletten Lauf starten“ alle Ordner."))
     pro_typ = dict(st.get("pro_typ") or {})
@@ -677,6 +679,7 @@ class SearchView(QWidget):
                                          "läuft im Hintergrund"))
         self.index_all_button.clicked.connect(lambda: self._lauf_starten(False))
         status.addWidget(self.index_all_button)
+        self._start_tipps = {b: b.toolTip() for b in (self.index_button, self.index_all_button)}
         self.web_button = QPushButton(tr("Im Browser öffnen"))
         self.web_button.setToolTip(tr("Browser-Oberfläche der Suche öffnen (nur auf diesem Rechner erreichbar); "
                                    "läuft sie noch nicht, wird sie gestartet"))
@@ -1008,8 +1011,15 @@ class SearchView(QWidget):
         aktiv = bool(self.konfig.aktiv)
         self.hinweis.setVisible(not aktiv)
         self.suchbereich.setEnabled(aktiv)
-        for b in (self.index_button, self.index_all_button, self.refresh_button):
-            b.setEnabled(aktiv)
+        self.refresh_button.setEnabled(aktiv)
+        for button, tipp in self._start_tipps.items():
+            button.setEnabled(aktiv)
+            button.setToolTip(tipp if aktiv else tr("Dokumentensuche ausgeschaltet (Einstellungen > Suche)."))
+            button.setStyleSheet("" if aktiv else "QPushButton:disabled { color: palette(mid); }")
+        self.anhalten_button.hide()
+        self._nachlauf_timer.stop()
+        self._lauf_geklickt = None
+        self.status = {}
         self.web_button.setVisible(aktiv and bool(self.konfig.web_aktiv))
         if not fristen.aktiv(self.config) and self.frist_check.isChecked():
             self.frist_check.blockSignals(True)
@@ -1762,6 +1772,14 @@ class SearchView(QWidget):
 
     def _status_da(self, st: dict) -> None:
         self._status_laeuft = False
+        # Beim Wechsel der Einstellungen kann die alte Abfrage noch unterwegs sein.
+        if not self.konfig.aktiv:
+            return
+        if isinstance(self.sender(), StatusAbfrage) and self.sender().index is not self.index:
+            self.refresh_status()
+            return
+        if self._nachlauf_timer.isActive() and not (st or {}).get("laeuft"):
+            return  # Startmeldung bis zur ersten Abfrage nach dem Anlaufen behalten
         self.status = dict(st or {})
         self._werte_fuellen(self.status.get("werte"))
         laeuft = bool(self.status.get("laeuft"))
@@ -1793,12 +1811,13 @@ class SearchView(QWidget):
 
     def _lauf_starten(self, nur_prioritaet: bool) -> None:
         """Indexlauf als eigenen Prozess starten (``pdfsm-dienst index --hintergrund``)."""
-        if self.index is None:
+        if self.index is None or not self.konfig.aktiv:
+            self.status_label.setText(tr("Dokumentensuche ausgeschaltet (Einstellungen > Suche)."))
             return
         try:
             prozess = self.index.lauf_starten(nur_prioritaet=nur_prioritaet)
         except OSError as e:
-            self._meldung(tr("Der Indexlauf konnte nicht gestartet werden: {e}").format(e=e))
+            self.status_label.setText(tr("Der Indexlauf konnte nicht gestartet werden: {e}").format(e=e))
             return
         if prozess is None:
             self.status_label.setText(tr("Ein Indexlauf läuft bereits."))

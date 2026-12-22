@@ -8984,6 +8984,18 @@ msgid "Die erste Analyse nach dem Start dauert ein bis zwei Minuten, weil Ollama
 msgstr "The first analysis after startup takes one to two minutes because Ollama first loads the model into memory; after that it is faster."
 
 #: src/gui/settings_dialog.py
+msgid "Ollama-Server nicht erreichbar. Bitte Server-URL und Verbindung prüfen."
+msgstr "Cannot reach the Ollama server. Check the server URL and connection."
+
+#: src/gui/settings_dialog.py
+msgid "Ollama läuft, aber es ist noch kein Modell installiert. Auf dem Server ein Modell installieren, z. B. mit ollama pull llama3.1."
+msgstr "Ollama is running, but no model is installed yet. Install a model on the server, for example with ollama pull llama3.1."
+
+#: src/gui/settings_dialog.py
+msgid "Bitte „Modelle aktualisieren“ klicken, um den Server zu prüfen."
+msgstr "Click “Refresh models” to check the server."
+
+#: src/gui/settings_dialog.py
 msgid "Ollama wird gestartet … das kann bis zu einer halben Minute dauern."
 msgstr "Starting Ollama … this can take up to half a minute."
 
@@ -9002,10 +9014,6 @@ msgstr "Ollama is running, but the saved model “{modell}” is not installed. 
 #: src/gui/settings_dialog.py
 msgid "Ollama läuft: {anzahl} Modell(e) installiert."
 msgstr "Ollama is running: {anzahl} model(s) installed."
-
-#: src/gui/settings_dialog.py
-msgid "Ollama läuft, aber es ist noch kein Modell installiert."
-msgstr "Ollama is running, but no model is installed yet."
 
 #: src/gui/settings_dialog.py
 msgid "{modell} (nicht installiert)"
@@ -9239,10 +9247,6 @@ msgstr "{anzahl} models found and updated."
 #: src/gui/settings_dialog.py
 msgid "Modelle konnten nicht abgerufen werden:\n{0}"
 msgstr "The models could not be fetched:\n{0}"
-
-#: src/gui/settings_dialog.py
-msgid "Keine Modelle gefunden. Läuft Ollama unter {base_url}?\nModelle installieren mit: ollama pull llama3.1"
-msgstr "No models found. Is Ollama running at {base_url}?\nInstall models with: ollama pull llama3.1"
 
 #: src/gui/setup_wizard.py
 msgid "LM Studio (läuft bereits auf diesem Rechner — kein API-Key nötig)"
