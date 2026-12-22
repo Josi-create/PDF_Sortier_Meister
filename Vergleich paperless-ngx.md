@@ -1,8 +1,10 @@
 # PDF Sortier Meister vs. paperless-ngx
 
-**Stand 20. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.2**
+**Stand 22. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.3**
 
-Am 20.12.2026 verweist die [aktuelle Veröffentlichung von paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/releases/latest) weiter auf [v3.6.2 vom 17.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.2). In [PDFSM v0.36.1 vom 19.12.2026](CHANGELOG.md) lassen sich das Namensmuster am geöffneten Dokument prüfen (#662) und Fotos vor der PDF-Erstellung entzerren (#663). Strg+Z holt zuerst weggeräumte Bilder zurück und nimmt im zweiten Schritt die PDF-Erstellung zurück (#664).
+[Version 3.6.3 vom 21.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.3) verlangt bei Suchbegriffen mit Trennzeichen alle Bestandteile. Sie behebt außerdem Probleme mit Sonderzeichen im Mailbetreff, fehlenden Mail-Kennungen und doppeltem Abschicken in Dialogen. Für den Vergleich bleibt die Ordnerablage unverändert. Geprüft wurde der Änderungsverlauf.
+
+Am 20.12.2026 verwies die [aktuelle Veröffentlichung von paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/releases/latest) weiter auf [v3.6.2 vom 17.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.2). In [PDFSM v0.36.1 vom 19.12.2026](CHANGELOG.md) lassen sich das Namensmuster am geöffneten Dokument prüfen (#662) und Fotos vor der PDF-Erstellung entzerren (#663). Strg+Z holt zuerst weggeräumte Bilder zurück und nimmt im zweiten Schritt die PDF-Erstellung zurück (#664).
 
 **Frühere Prüfungen**
 
