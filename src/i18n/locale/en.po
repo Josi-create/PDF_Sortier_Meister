@@ -301,6 +301,18 @@ msgid "Zielordner existiert nicht: {target_folder}"
 msgstr "Target folder does not exist: {target_folder}"
 
 #: src/core/file_manager.py
+msgid "Quelle {quelle} bleibt erhalten. Ziel {ziel} ist inzwischen belegt."
+msgstr "Source {quelle} remains in place. Destination {ziel} now exists."
+
+#: src/core/file_manager.py
+msgid "Die Quelldatei wurde beim Kopieren geändert."
+msgstr "The source file changed while it was being copied."
+
+#: src/core/file_manager.py
+msgid "Verschieben unvollständig. Bitte Quelle {quelle} und Ziel {ziel} prüfen."
+msgstr "Move incomplete. Please check the source {quelle} and destination {ziel}."
+
+#: src/core/file_manager.py
 msgid "Datei nicht gefunden: {source}"
 msgstr "File not found: {source}"
 
@@ -4383,6 +4395,14 @@ msgstr "Clicking moves the selected PDF here."
 #: src/gui/main_window.py
 msgid "Neuer Ordner: bitte nur eine Datei auswählen"
 msgstr "New folder: please select only one file"
+
+#: src/gui/main_window.py
+msgid "Datei in Verwendung"
+msgstr "File in use"
+
+#: src/gui/main_window.py
+msgid "Die Datei bleibt hier: {quelle}\nBitte schließen Sie sie im anderen Programm und versuchen Sie es erneut.\n\nStattdessen nur nach {ziel} kopieren?"
+msgstr "The file remains here: {quelle}\nPlease close it in the other application and try again.\n\nCopy it to {ziel} instead?"
 
 #: src/gui/main_window.py
 msgid "Ordner '{relative_path}' anlegen und Datei dorthin verschieben?"

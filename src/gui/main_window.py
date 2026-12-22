@@ -4040,6 +4040,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_manager.add_folder(oben)
         self.load_folders()
 
+    def _kopie_bei_sperre(self, fehler: Exception, quelle: Path, ziel: Path) -> bool:
+        if getattr(fehler, "winerror", None) != 32 or not quelle.is_file():
+            return False
+        antwort = QMessageBox.question(
+            self, tr("Datei in Verwendung"),
+            tr("Die Datei bleibt hier: {quelle}\nBitte schließen Sie sie im anderen Programm "
+               "und versuchen Sie es erneut.\n\nStattdessen nur nach {ziel} kopieren?")
+            .format(quelle=quelle, ziel=ziel),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if antwort == QMessageBox.StandardButton.Yes:
+            self._kopiere_dateien([quelle], ziel)
+        return True
+
     def _move_rename_and_learn(self, pdf_path: Path, folder_path: Path, create_folder: bool = False):
         """Verschiebt eine PDF mit optionaler Umbenennung und Metadaten (3-Spalten-Workflow).
 
@@ -4184,7 +4199,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 from src.core import neuer_ordner
                 neuer_ordner.leere_wegraeumen(created_dirs)
                 self._invalidate_folder_caches()
-            QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
+            if not self._kopie_bei_sperre(e, pdf_path, folder_path):
+                QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
 
     def move_pdf_to_folder_and_learn(self, pdf_path: Path, folder_path: Path):
         """Verschiebt eine PDF und lernt aus der Entscheidung."""
@@ -4260,7 +4276,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 self._auto_collect_korrespondenten()
 
             except Exception as e:
-                QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
+                if not self._kopie_bei_sperre(e, pdf_path, folder_path):
+                    QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
 
     def move_multiple_pdfs_to_folder(self, pdf_paths: list[Path], folder_path: Path,
                                      auswahl_behalten: bool = False):
