@@ -450,6 +450,9 @@ class SettingsDialog(QDialog):
                "Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge "
                "im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten "
                "Ordner von selbst."),
+            tr("<b>Ordner zum Suchindex hinzufügen:</b> Für KI-Metadaten werden die Angaben "
+               "unter „Vorschläge“ für jede PDF mit lesbarem Text gesendet, auf Wunsch auch "
+               "aus Unterordnern. Bei Cloud-Anbietern nur nach Rückfrage."),
             tr("<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, "
                "Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der "
                "Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im "
@@ -1179,11 +1182,6 @@ class SettingsDialog(QDialog):
         self.owner_company_input.setToolTip(tr("Ihre eigene Firma (falls vorhanden)"))
         user_layout.addRow(tr("Eigene Firma:"), self.owner_company_input)
 
-        self.owner_address_input = QLineEdit()
-        self.owner_address_input.setPlaceholderText(tr("z.B. Musterstraße 12, 12345 Berlin (optional)"))
-        self.owner_address_input.setToolTip(tr("Ihre Adresse (hilft bei der Erkennung auf Briefen)"))
-        user_layout.addRow(tr("Adresse:"), self.owner_address_input)
-
         self.owner_emails_input = QLineEdit()
         self.owner_emails_input.setPlaceholderText(
             tr("z.B. ich@example.com, privat@example.com (kommagetrennt)")
@@ -1255,8 +1253,8 @@ class SettingsDialog(QDialog):
         display_layout.addRow(tr("Farbschema:"), self.farbschema_combo)
 
         tile_hint = QLabel(
-            tr("Die Größe der Kacheln (Klein / Mittel / Groß) stellen Sie direkt "
-            "über dem Scan-Bereich unter „Ansicht“ ein.")
+            tr("Die Größe der Kacheln stellen Sie im Auswahlfeld „Klein / Mittel / Groß“ "
+               "direkt über dem Scan-Bereich ein.")
         )
         stil(tile_hint, "color: $grau_hinweis;")
         tile_hint.setWordWrap(True)
@@ -3380,7 +3378,6 @@ class SettingsDialog(QDialog):
         self.owner_name_input.setText(self.config.get("owner_name", ""))
         self.owner_variants_input.setText(self.config.get("owner_name_variants", ""))
         self.owner_company_input.setText(self.config.get("owner_company", ""))
-        self.owner_address_input.setText(self.config.get("owner_address", ""))
         self.owner_emails_input.setText(self.config.get("owner_emails", ""))
         self.owner_initials_input.setText(self.config.get("owner_initials", ""))
         self._on_owner_name_changed(self.owner_name_input.text())
@@ -3538,7 +3535,6 @@ class SettingsDialog(QDialog):
         self.config.set("owner_name", self.owner_name_input.text().strip())
         self.config.set("owner_name_variants", self.owner_variants_input.text().strip())
         self.config.set("owner_company", self.owner_company_input.text().strip())
-        self.config.set("owner_address", self.owner_address_input.text().strip())
         self.config.set("owner_emails", self.owner_emails_input.text().strip())
         self.config.set("owner_initials", self.owner_initials_input.text().strip().upper())
 

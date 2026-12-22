@@ -2233,13 +2233,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         elif health == "bereit":
             llm_state = tr("bereit ({provider})").format(provider=provider)
         else:
-            llm_state = "aus"
-        precache = "an" if self.config.get("llm_precache_enabled", True) else "aus"
+            llm_state = tr("aus")
+        precache = tr("an") if self.config.get("llm_precache_enabled", True) else tr("aus")
         lines = [
             tr("PDFs im Ordner: {total}").format(total=total),
             tr("Analysiert (Text/Datum): {analyzed}/{total}").format(analyzed=analyzed, total=total),
             tr("KI-Vorschläge vorhanden: {llm_done}/{total}").format(llm_done=llm_done, total=total),
-            f"KI-Assistent: {llm_state}",
+            tr("KI-Assistent: {llm_state}").format(llm_state=llm_state),
             tr("KI-Vorabfrage im Hintergrund: {precache}").format(precache=precache),
         ]
         if ollama is not None:
@@ -6745,9 +6745,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         use_llm = QCheckBox(tr("KI-Metadaten generieren (Zusammenfassung, Kategorie, ...)"))
         llm_available = bool(self.hybrid_classifier.is_llm_available())
-        use_llm.setChecked(llm_available)
+        from src.ml.llm_provider import is_cloud_provider
+        provider = (self.config.get("llm", {}) or {}).get("provider", "none")
+        cloud = is_cloud_provider(provider)
+        use_llm.setChecked(llm_available and not cloud)
         use_llm.setEnabled(llm_available)
-        if not self.hybrid_classifier.is_llm_available():
+        if not llm_available:
             use_llm.setToolTip(tr("Kein LLM konfiguriert - nur Textextraktion"))
         form.addRow(use_llm)
 
@@ -6778,6 +6781,22 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             # Metadaten aus den PDFs - die Oberflaeche bleibt frei
             self._index_folder_im_dienst(folder_path, len(pdf_files))
             return
+
+        if cloud:
+            name = self.hybrid_classifier.get_llm_provider_name() or provider
+            antwort = QMessageBox.question(
+                self, tr("Ordner zum Suchindex hinzufügen"),
+                tr(
+                    "{anzahl} PDFs gefunden.\n\n"
+                    "Für jede PDF mit lesbarem Text gehen ein Textauszug und die unter "
+                    "„Datenschutz“ bei „Vorschläge“ genannten Angaben an {name}. "
+                    "Das kann je nach Tarif Kosten verursachen.\n\nJetzt starten?"
+                ).format(anzahl=len(pdf_files), name=name),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if antwort != QMessageBox.StandardButton.Yes:
+                return
 
         # Batch-Indexierung starten
         self._index_pdfs_batch(pdf_files, use_llm=True)

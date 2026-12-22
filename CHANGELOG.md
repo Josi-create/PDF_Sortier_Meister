@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+
+- Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
+- Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

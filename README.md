@@ -249,6 +249,11 @@ Was ein Cloud-Anbieter bekommt, hängt davon ab, was du nutzt:
   Korrespondenten, deine Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name,
   Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ab Werk lädt das Programm die
   Vorschläge für alle PDFs im geöffneten Ordner von selbst vor (abschaltbar).
+- **Extras → Ordner zum Suchindex hinzufügen...** Für „KI-Metadaten generieren“ gehen die
+  unter „Vorschläge“ genannten Angaben für jede PDF mit lesbarem Text an den Anbieter.
+  Unterordner sind standardmäßig eingeschlossen. Bei Cloud-Anbietern ist die Option für
+  KI-Metadaten aus. Schaltest du sie ein, fragt PDFSM vor dem Start nach und nennt die
+  PDF-Anzahl, den Anbieter und mögliche Kosten. Ohne KI-Metadaten läuft der Suchindex lokal.
 - **Chat:** deine Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, Ablageort und
   Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der Chat dazu liest — auch
   deutlich längere Texte als oben und auch aus Office-Dateien und Mails im Suchindex.
