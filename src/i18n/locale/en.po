@@ -3426,6 +3426,7 @@ msgid "Korrespondent anklicken, um seine Dokumente zu sehen."
 msgstr "Click a correspondent to see its documents."
 
 #: src/gui/korrespondenten_view.py
+#: src/gui/papierkorb_verlauf.py
 msgid "Dateiname"
 msgstr "File name"
 
@@ -4056,6 +4057,11 @@ msgid "Markierte Dateien in den Papierkorb verschieben (Entf)"
 msgstr "Move the selected files to the Recycle Bin (Del)"
 
 #: src/gui/main_window.py
+#: src/gui/papierkorb_verlauf.py
+msgid "Papierkorb-Verlauf"
+msgstr "Trash history"
+
+#: src/gui/main_window.py
 msgid "Auswahl aufheben"
 msgstr "Clear selection"
 
@@ -4076,6 +4082,7 @@ msgid "Ansicht"
 msgstr "View"
 
 #: src/gui/main_window.py
+#: src/gui/papierkorb_verlauf.py
 #: src/gui/steuerauswertung_dialog.py
 msgid "Aktualisieren"
 msgstr "Refresh"
@@ -4949,6 +4956,7 @@ msgid "Steuerjahr:"
 msgstr "Tax year:"
 
 #: src/gui/main_window.py
+#: src/gui/papierkorb_verlauf.py
 #: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Alle"
@@ -6150,6 +6158,47 @@ msgstr "Do not ask again"
 #: src/gui/original_wegraeumen.py
 msgid "{name}: Papierkorb nicht verfügbar - das Original bleibt liegen."
 msgstr "{name}: Recycle Bin not available - the original stays where it is."
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Nur von PDFSM seit Einführung des Verlaufs entfernte Dateien. Der Filter ändert die Aufbewahrungsdauer im Systempapierkorb nicht."
+msgstr "Only files removed by PDFSM since history was introduced. The filter does not change how long files stay in the system trash."
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Letzte Tage (0 für alle)"
+msgstr "Past days (0 for all)"
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Entfernt am"
+msgstr "Removed at"
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Ursprünglicher Ordner"
+msgstr "Original folder"
+
+#: src/gui/papierkorb_verlauf.py
+#: src/search/static/index.html
+msgid "Status"
+msgstr "Status"
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Der Verlauf konnte nicht gelesen werden."
+msgstr "Could not read the history."
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Keine Einträge für diesen Zeitraum."
+msgstr "No entries for this period."
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Im Papierkorb"
+msgstr "In trash"
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Nicht mehr im Papierkorb"
+msgstr "No longer in trash"
+
+#: src/gui/papierkorb_verlauf.py
+msgid "Status unbekannt"
+msgstr "Status unknown"
 
 #: src/gui/pdf_extern.py
 msgid "PDF bearbeiten"
@@ -12055,10 +12104,6 @@ msgstr "Unusable version: {tag!r}"
 #: src/search/static/index.html
 msgid "Suchen in PDFs, Office-Dateien, Notizen und Mails …"
 msgstr "Search in PDFs, Office files, notes and mails …"
-
-#: src/search/static/index.html
-msgid "Status"
-msgstr "Status"
 
 #: src/search/static/index.html
 msgid "z. B. Steuer"

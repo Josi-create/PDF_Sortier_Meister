@@ -2859,6 +2859,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.papierkorb_action.triggered.connect(self.auswahl_loeschen)
         self.pdf_scroll_area.addAction(self.papierkorb_action)
         edit_menu.addAction(self.papierkorb_action)
+        from src.gui.papierkorb_verlauf import PapierkorbVerlauf
+        verlauf = edit_menu.addAction(tr("Papierkorb-Verlauf"))
+        verlauf.triggered.connect(lambda: PapierkorbVerlauf(self).exec())
 
         edit_menu.addSeparator()
 
