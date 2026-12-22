@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Geändert
+
+- #691: Die Pfeile für „Zurück“ und „Übergeordneter Ordner“ stehen links nebeneinander. Die Beschriftung folgt direkt auf den Aufwärtspfeil und „..“.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
