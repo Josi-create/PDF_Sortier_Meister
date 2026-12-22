@@ -173,7 +173,10 @@ class FolderTileWidget(QFrame):
             self.zurueck_btn.setAccessibleName(tr("Zurück"))
             self.zurueck_btn.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
             self.zurueck_btn.clicked.connect(self.zurueck_requested)
-            layout.addWidget(self.zurueck_btn)
+            # Links erst Zurück, dann Aufwärts mit ".." und Beschriftung (#691).
+            layout.insertWidget(0, self.zurueck_btn)
+            self.name_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+            layout.addStretch()
             self.setze_zurueck(None)
 
         self._update_name()
