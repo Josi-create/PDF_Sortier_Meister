@@ -10,6 +10,7 @@ from PyQt6.QtPrintSupport import QPrinter, QPrintDialog
 from PyQt6.QtWidgets import QMessageBox
 
 from src.i18n import tr
+from src.utils.platform_paths import neutraler_startordner
 
 
 def kachel_druckaktion(kachel, menu):
@@ -35,9 +36,9 @@ def drucken(parent, pfade: list[Path], vorschau=None):
                                         QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
                     return
                 if sys.platform == "win32":
-                    os.startfile(str(pfad), "print")
+                    os.startfile(str(pfad.absolute()), "print", cwd=neutraler_startordner())
                 else:
-                    subprocess.run(["lp", str(pfad.absolute())], check=True, timeout=30)
+                    subprocess.run(["lp", str(pfad.absolute())], cwd=neutraler_startordner(), check=True, timeout=30)
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             QMessageBox.warning(parent, tr("Drucken"), tr("Druck fehlgeschlagen für {name}: {fehler}").format(
                 name=pfad.name, fehler=exc))

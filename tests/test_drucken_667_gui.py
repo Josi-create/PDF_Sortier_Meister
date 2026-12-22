@@ -60,3 +60,14 @@ def test_systemdruck_nein(monkeypatch):
     monkeypatch.setattr(drucken.subprocess, "run", lambda *a, **k: pytest.fail())
     monkeypatch.setattr(drucken.os, "startfile", lambda *a: pytest.fail(), raising=False)
     drucken.drucken(None, [Path("beispiel.docx")])
+
+
+def test_systemdruck_windows_neutraler_startordner(monkeypatch, tmp_path):
+    aufrufe = []
+    monkeypatch.setattr(drucken.QMessageBox, "question", lambda *a: drucken.QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(drucken, "neutraler_startordner", lambda: str(tmp_path))
+    monkeypatch.setattr(drucken.sys, "platform", "win32")
+    monkeypatch.setattr(drucken.os, "startfile",
+                        lambda datei, aktion, cwd: aufrufe.append((datei, aktion, cwd)), raising=False)
+    drucken.drucken(None, [Path("Brief.docx")])
+    assert aufrufe == [(str(Path("Brief.docx").absolute()), "print", str(tmp_path))]
