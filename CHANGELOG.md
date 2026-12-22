@@ -7,6 +7,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

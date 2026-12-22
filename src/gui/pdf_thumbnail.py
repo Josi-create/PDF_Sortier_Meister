@@ -31,6 +31,7 @@ from src.gui.pfad_aktionen import (
 )
 from src.gui.tile_view import TileView, fit_text_lines, tile_view
 from src.i18n import tr
+from src.gui.drucken import kachel_druckaktion
 
 
 class ThumbnailLoaderThread(QThread):
@@ -853,6 +854,7 @@ class PDFThumbnailWidget(QFrame):
         show_action.triggered.connect(self._show_in_file_manager)
         copy_path_action = menu.addAction(PFAD_KOPIEREN_TEXT)
         copy_path_action.triggered.connect(self._copy_path)
+        kachel_druckaktion(self, menu)
 
         menu.addSeparator()
 

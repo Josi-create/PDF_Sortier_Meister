@@ -2278,6 +2278,36 @@ msgstr "Probably duplicates: one group of almost identical PDFs (second scan)."
 msgid "Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan)."
 msgstr "Probably duplicates: {anzahl} groups of almost identical PDFs (second scan)."
 
+#: src/gui/drucken.py
+msgid "Ausgewählte drucken ({n})…"
+msgstr "Print selected ({n})…"
+
+#: src/gui/drucken.py
+#: src/gui/pdf_preview_widget.py
+msgid "Drucken…"
+msgstr "Print…"
+
+#: src/gui/drucken.py
+msgid "„{name}“ zum Drucken an das System übergeben? Der Druck kann sofort starten."
+msgstr "Send “{name}” to the system for printing? Printing may start immediately."
+
+#: src/gui/drucken.py
+#: src/gui/pdf_preview_widget.py
+msgid "Drucken"
+msgstr "Print"
+
+#: src/gui/drucken.py
+msgid "Druck fehlgeschlagen für {name}: {fehler}"
+msgstr "Printing failed for {name}: {fehler}"
+
+#: src/gui/drucken.py
+msgid "PDF konnte nicht geladen werden."
+msgstr "Could not load PDF."
+
+#: src/gui/drucken.py
+msgid "Seite konnte nicht gedruckt werden."
+msgstr "Could not print page."
+
 #: src/gui/duplex_zusammensetzen.py
 msgid "_beidseitig"
 msgstr "_combined"
