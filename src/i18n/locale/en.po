@@ -5085,6 +5085,10 @@ msgid "Keine PDF-Dateien in '{name}' gefunden."
 msgstr "No PDF files found in '{name}'."
 
 #: src/gui/main_window.py
+msgid "{anzahl} PDFs gefunden.\n\nFür jede PDF mit lesbarem Text gehen ein Textauszug und die unter „Datenschutz“ bei „Vorschläge“ genannten Angaben an {name}. Das kann je nach Tarif Kosten verursachen.\n\nJetzt starten?"
+msgstr "{anzahl} PDFs found.\n\nFor each PDF with readable text, a text excerpt and the details listed under “Suggestions” in the privacy settings will be sent to {name}. Depending on your plan, this may incur charges.\n\nStart now?"
+
+#: src/gui/main_window.py
 msgid "Suchindex"
 msgstr "Search index"
 
@@ -7517,6 +7521,10 @@ msgstr "I consent to the contents of my documents and the\ndetails listed below 
 #: src/gui/settings_dialog.py
 msgid "<b>Vorschläge:</b> ein Textauszug der PDF (Länge: „Text-Limit“), Datei- und Ordnernamen, auch von ähnlichen Dokumenten, Namen von Korrespondenten, Ihre Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name, Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten Ordner von selbst."
 msgstr "<b>Suggestions:</b> a text excerpt of the PDF (length: “Text limit”), file and folder names, including those of similar documents, names of correspondents, your tags, known flats with their meter or contract number, and the name, name variants, company and email addresses from “Personal data”. If “Preload LLM suggestions in the background” is turned on, this happens by itself for all PDFs in the open folder."
+
+#: src/gui/settings_dialog.py
+msgid "<b>Ordner zum Suchindex hinzufügen:</b> Für KI-Metadaten werden die Angaben unter „Vorschläge“ für jede PDF mit lesbarem Text gesendet, auf Wunsch auch aus Unterordnern. Bei Cloud-Anbietern nur nach Rückfrage."
+msgstr "<b>Add folder to search index:</b> AI metadata generation sends the details listed under “Suggestions” for each PDF with readable text, optionally including subfolders. Cloud providers require confirmation."
 
 #: src/gui/settings_dialog.py
 msgid "<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im Suchindex."

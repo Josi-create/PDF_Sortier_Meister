@@ -47,7 +47,7 @@ def test_liste_nennt_was_gesendet_wird(qtbot, config):
     text = " ".join(label.text() for label in d.consent_detail_labels)
     for angabe in ("Textauszug", "Datei- und Ordnernamen", "ähnlichen Dokumenten", "Korrespondenten",
                    "Schlagwörter", "Zähler- oder Vertragsnummer", "Firma und E-Mail-Adressen",
-                   "<b>Chat:</b>", "lange Texte", "Trennen", "Bilder der Seiten, nur nach Rückfrage"):
+                   "Ordner zum Suchindex hinzufügen", "<b>Chat:</b>", "lange Texte", "Trennen", "Bilder der Seiten, nur nach Rückfrage"):
         assert angabe in text, angabe
     # Die genannten Einstellungen heissen wirklich so
     assert "LLM-Vorschläge im Hintergrund vorladen" in text
@@ -100,3 +100,51 @@ def test_schmales_fenster_bricht_um(qtbot, config, sprache):
     QApplication.processEvents()
     QApplication.processEvents()
     assert d.consent_detail_labels[0].width() > sichtbar.width() - 100  # wieder die volle Breite
+
+
+@pytest.mark.parametrize("provider,aktiv,antwort", [
+    ("openai", False, None), ("openai", True, False), ("openai", True, True),
+    ("ollama", True, None), ("none", False, None),
+])
+def test_ordner_index(qtbot, config, monkeypatch, tmp_path, provider, aktiv, antwort):
+    from unittest.mock import Mock
+
+    from PyQt6.QtWidgets import QCheckBox, QDialog, QFileDialog, QMessageBox, QWidget
+
+    from src.gui.main_window import MainWindow
+
+    win = QWidget()
+    qtbot.addWidget(win)
+    win.config = config
+    config.set("llm", {"provider": provider})
+    win.hybrid_classifier = Mock()
+    win.hybrid_classifier.is_llm_available.return_value = provider != "none"
+    win.hybrid_classifier.get_llm_provider_name.return_value = "Cloud-Test"
+    win._index_pdfs_batch = Mock()
+    win._index_folder_im_dienst = Mock()
+    (tmp_path / "a.pdf").touch()
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub/b.pdf").touch()
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args: str(tmp_path))
+
+    def auswaehlen(dialog):
+        ki = next(c for c in dialog.findChildren(QCheckBox) if "KI-Metadaten" in c.text())
+        assert ki.isChecked() == (provider == "ollama")
+        assert ki.isEnabled() == (provider != "none")
+        ki.setChecked(aktiv)
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(QDialog, "exec", auswaehlen)
+    btn = QMessageBox.StandardButton
+    frage = Mock(return_value=btn.Yes if antwort else btn.No)
+    monkeypatch.setattr(QMessageBox, "question", frage)
+    MainWindow._index_folder_dialog(win)
+    if antwort is None:
+        frage.assert_not_called()
+    else:
+        frage.assert_called_once()
+        _, _, text, _, default = frage.call_args.args
+        assert default == btn.No
+        assert all(w in text for w in ("2 PDFs", "Cloud-Test", "Textauszug", "Kosten"))
+    assert win._index_pdfs_batch.called == (aktiv and antwort is not False)
+    assert win._index_folder_im_dienst.called == (not aktiv)

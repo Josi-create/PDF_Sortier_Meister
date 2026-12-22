@@ -450,6 +450,9 @@ class SettingsDialog(QDialog):
                "Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge "
                "im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten "
                "Ordner von selbst."),
+            tr("<b>Ordner zum Suchindex hinzufügen:</b> Für KI-Metadaten werden die Angaben "
+               "unter „Vorschläge“ für jede PDF mit lesbarem Text gesendet, auf Wunsch auch "
+               "aus Unterordnern. Bei Cloud-Anbietern nur nach Rückfrage."),
             tr("<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, "
                "Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der "
                "Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im "
