@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+- Vier Symbole in der Werkzeugleiste drehen die Auswahl nach links oder rechts, wandeln Dateien in PDFs um oder entzerren Fotos vor dem Umwandeln (#668).
+- PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

@@ -1191,6 +1191,7 @@ msgid "{anzahl} PDF(s) erstellt"
 msgstr "{anzahl} PDF(s) created"
 
 #: src/gui/bild_aktionen.py
+#: src/gui/datei_werkzeuge.py
 #: src/gui/detail_panel.py
 #: src/gui/main_window.py
 #: src/gui/office_thumbnail.py
@@ -1567,6 +1568,39 @@ msgstr "Open"
 #: src/rag/handbuch_frage.py
 msgid "KI denkt…"
 msgstr "AI is thinking…"
+
+#: src/gui/datei_werkzeuge.py
+#: src/gui/main_window.py
+#: src/gui/office_thumbnail.py
+#: src/gui/pdf_thumbnail.py
+#: src/gui/seiten_bearbeiten.py
+msgid "90° nach links"
+msgstr "90° counterclockwise"
+
+#: src/gui/datei_werkzeuge.py
+#: src/gui/main_window.py
+#: src/gui/office_thumbnail.py
+#: src/gui/pdf_thumbnail.py
+#: src/gui/seiten_bearbeiten.py
+msgid "90° nach rechts"
+msgstr "90° clockwise"
+
+#: src/gui/datei_werkzeuge.py
+#: src/gui/office_thumbnail.py
+msgid "In PDF umwandeln und automatisch entzerren"
+msgstr "Convert to PDF and correct perspective automatically"
+
+#: src/gui/datei_werkzeuge.py
+msgid "Bitte zuerst eine Datei auswählen."
+msgstr "Select a file first."
+
+#: src/gui/datei_werkzeuge.py
+msgid "Für diese Auswahl nicht verfügbar."
+msgstr "Unavailable for this selection."
+
+#: src/gui/datei_werkzeuge.py
+msgid "{aktion} ({anzahl})"
+msgstr "{aktion} ({anzahl})"
 
 #: src/gui/detail_panel.py
 msgid "Metadaten (E-Rechnung: nur im Suchindex, Datei bleibt unverändert)"
@@ -2277,6 +2311,36 @@ msgstr "Probably duplicates: one group of almost identical PDFs (second scan)."
 #: src/gui/doppelte_aufraeumen.py
 msgid "Wahrscheinlich doppelt: {anzahl} Gruppen fast gleicher PDFs (zweiter Scan)."
 msgstr "Probably duplicates: {anzahl} groups of almost identical PDFs (second scan)."
+
+#: src/gui/drucken.py
+msgid "Ausgewählte drucken ({n})…"
+msgstr "Print selected ({n})…"
+
+#: src/gui/drucken.py
+#: src/gui/pdf_preview_widget.py
+msgid "Drucken…"
+msgstr "Print…"
+
+#: src/gui/drucken.py
+msgid "„{name}“ zum Drucken an das System übergeben? Der Druck kann sofort starten."
+msgstr "Send “{name}” to the system for printing? Printing may start immediately."
+
+#: src/gui/drucken.py
+#: src/gui/pdf_preview_widget.py
+msgid "Drucken"
+msgstr "Print"
+
+#: src/gui/drucken.py
+msgid "Druck fehlgeschlagen für {name}: {fehler}"
+msgstr "Printing failed for {name}: {fehler}"
+
+#: src/gui/drucken.py
+msgid "PDF konnte nicht geladen werden."
+msgstr "Could not load PDF."
+
+#: src/gui/drucken.py
+msgid "Seite konnte nicht gedruckt werden."
+msgstr "Could not print page."
 
 #: src/gui/duplex_zusammensetzen.py
 msgid "_beidseitig"
@@ -4672,20 +4736,6 @@ msgid "{name}: Die Datei ist geöffnet oder gesperrt."
 msgstr "{name}: The file is open or locked."
 
 #: src/gui/main_window.py
-#: src/gui/office_thumbnail.py
-#: src/gui/pdf_thumbnail.py
-#: src/gui/seiten_bearbeiten.py
-msgid "90° nach rechts"
-msgstr "90° clockwise"
-
-#: src/gui/main_window.py
-#: src/gui/office_thumbnail.py
-#: src/gui/pdf_thumbnail.py
-#: src/gui/seiten_bearbeiten.py
-msgid "90° nach links"
-msgstr "90° counterclockwise"
-
-#: src/gui/main_window.py
 msgid "{wer} {richtung} gedreht (Ctrl+Z macht es rückgängig)"
 msgstr "{wer} rotated {richtung} (Ctrl+Z undoes it)"
 
@@ -5661,10 +5711,6 @@ msgstr "One searchable PDF (text recognition) per image, next to the image"
 #: src/gui/office_thumbnail.py
 msgid "Erzeugt ein durchsuchbares PDF (Texterkennung) neben dem Bild"
 msgstr "Creates a searchable PDF (text recognition) next to the image"
-
-#: src/gui/office_thumbnail.py
-msgid "In PDF umwandeln und automatisch entzerren"
-msgstr "Convert to PDF and correct perspective automatically"
 
 #: src/gui/office_thumbnail.py
 msgid "Erkennt das Blatt im Foto, zieht es gerade und gleicht die Tonwerte an. Ist die Erkennung unsicher, öffnet sich das Entzerren-Fenster."
