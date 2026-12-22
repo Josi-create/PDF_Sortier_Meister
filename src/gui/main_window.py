@@ -617,6 +617,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._end_analysis_wait()
         self.selected_pdfs = pfade if len(pfade) > 1 else []
         self.selected_pdf = pfade[-1]  # wie unter "PDFs": die letzte ist die "aktive"
+        self.datei_werkzeuge.aktualisieren()
         self._auswahl_anzeigen()
         if len(pfade) > 1:
             self.statusbar.showMessage(tr("{anzahl} Dokumente ausgewählt").format(anzahl=len(pfade)))
@@ -643,6 +644,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._end_analysis_wait()
         self.selected_pdf = None
         self.selected_pdfs = []
+        self.datei_werkzeuge.aktualisieren()
         self.selected_pdf_text = None
         self.selected_pdf_keywords = None
         self.selected_pdf_dates = None
@@ -659,6 +661,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.korrespondenten_view.auswahl_aufheben()
         self.selected_pdf = Path(pdf) if pdf is not None and existiert(pdf) else None
         self.selected_pdfs = [Path(p) for p in pdfs if existiert(p)]
+        self.datei_werkzeuge.aktualisieren()
         self._detail_panel_zuruecksetzen()
 
     def _korr_auswahl_verwerfen(self) -> None:
@@ -680,6 +683,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._auswahl_anzeigen()
         else:
             self.selected_pdf = None
+            self.datei_werkzeuge.aktualisieren()
             self.selected_pdf_text = None
             self.selected_pdf_keywords = None
             self.clear_suggestions()
@@ -1802,9 +1806,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if pfade and all(ist_bild_datei(p) for p in pfade):
             self.bilder_einzeln_umwandeln(pfade)
         elif pfade:
-            self._office_umwandeln([p for p in pfade if not ist_bild_datei(p)], pdfa)
+            office = [p for p in pfade if not ist_bild_datei(p)]
+            bilder = [p for p in pfade if ist_bild_datei(p)]
+            if bilder:
+                self._office_umwandeln(office, pdfa, danach_bilder=bilder)
+            else:
+                self._office_umwandeln(office, pdfa)
 
-    def _office_umwandeln(self, pfade: list[Path], pdfa: bool):
+    def _office_umwandeln(self, pfade: list[Path], pdfa: bool, danach_bilder=None):
         if self._office_worker is not None or self._bild_beschaeftigt():
             self.statusbar.showMessage(tr("Eine Umwandlung läuft noch - bitte warten."), 4000)
             return
@@ -1815,6 +1824,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             worker.fortschritt.connect(
                 lambda i, n, p: self.statusbar.showMessage(tr("Wandle in PDF um ({i}/{n}): {name}…").format(i=i, n=n, name=p.name)))
         worker.fertig.connect(self._on_office_converted)
+        if danach_bilder:
+            # Erst nach der Office-Verarbeitung ist die Fortschrittsanzeige wieder frei.
+            worker.fertig.connect(lambda _: self.bilder_einzeln_umwandeln(danach_bilder))
         self._office_worker = worker
         worker.start()
 
@@ -2482,6 +2494,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Aus Mehrfachauswahl entfernen
         if pdf_path in self.selected_pdfs:
             self.selected_pdfs.remove(pdf_path)
+        self.datei_werkzeuge.aktualisieren()
 
         # War die PDF der Bezug des Chats (Phase 3, Issue #166): Bezug loeschen -
         # gleich, ob aus dem Chat, per Klick auf Zielordner oder Vorschlag verschoben wurde
@@ -3092,6 +3105,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         toolbar.addSeparator()
 
+        from src.gui.datei_werkzeuge import DateiWerkzeuge
+        self.datei_werkzeuge = DateiWerkzeuge(self, toolbar)
+        toolbar.addSeparator()
+
         # Issue #591: alle sicheren Vorschlaege auf einmal ablegen (Zahl folgt nach der Analyse)
         self.sicher_action = QAction(tr("Sichere Vorschläge ablegen ({anzahl})").format(anzahl=0), self)
         self.sicher_action.setToolTip(tr(
@@ -3514,6 +3531,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # Neue Auswahl setzen
         self.selected_pdf = pdf_path
+        self.datei_werkzeuge.aktualisieren()
         for widget in self.pdf_widgets:
             if widget.pdf_path == pdf_path:
                 widget.selected = True
@@ -3669,6 +3687,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.statusbar.showMessage(tr("{count} PDFs ausgewählt (Shift/Ctrl+Klick für weitere)").format(count=count))
             # Vorschläge für die letzte ausgewählte PDF anzeigen
             self.update_suggestions_for_pdf(self.selected_pdf)
+        self.datei_werkzeuge.aktualisieren()
 
     def _clear_selection(self):
         """Hebt die aktuelle Auswahl vollständig auf."""
@@ -3682,6 +3701,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             # Auswahl-Listen zurücksetzen
             self.selected_pdf = None
             self.selected_pdfs = []
+            self.datei_werkzeuge.aktualisieren()
             self.selected_pdf_text = None
             self.selected_pdf_keywords = None
 
@@ -5137,6 +5157,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         try:
             merged_path = self.file_manager.merge_pdfs(pdfs_to_merge, target_folder, new_name)
             self.selected_pdfs = []
+            self.datei_werkzeuge.aktualisieren()
             entfernt = self.originale_nach_zusammenfuegen(pdfs_to_merge, merged_path)
             self.load_pdfs()
             # Das neue PDF vor allen wartenden auswerten (wie beim Stapeln per Ziehen)
@@ -6285,6 +6306,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.selected_pdf_text = None
         self.selected_pdf_keywords = None
         self.selected_pdfs = []
+        self.datei_werkzeuge.aktualisieren()
         if self._korr_aktiv:
             self._korr_auswahl_leeren()  # Dokumente aus dem Reiter "Korrespondenten" sind abgelegt
 
