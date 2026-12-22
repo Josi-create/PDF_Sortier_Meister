@@ -71,3 +71,17 @@ def test_systemdruck_windows_neutraler_startordner(monkeypatch, tmp_path):
                         lambda datei, aktion, cwd: aufrufe.append((datei, aktion, cwd)), raising=False)
     drucken.drucken(None, [Path("Brief.docx")])
     assert aufrufe == [(str(Path("Brief.docx").absolute()), "print", str(tmp_path))]
+
+
+def test_vorschau_passt_in_schmales_fenster(qtbot):
+    from PyQt6.QtCore import Qt
+    w = PdfPreviewWidget(compact=False)
+    qtbot.addWidget(w)
+    w.resize(640, 720)
+    w.show()
+    assert w.width() == 640
+    for knopf in (w.print_btn, w.external_btn):
+        assert not knopf.icon().isNull()
+        assert knopf.accessibleName() and knopf.toolTip()
+    w.resize(1400, 720)
+    assert w.print_btn.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonTextBesideIcon

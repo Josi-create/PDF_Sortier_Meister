@@ -9,7 +9,7 @@ from src.core.office_convert import sortierbare_endungen
 from src.i18n import tr
 
 
-def _symbol(pfad, farbe):
+def werkzeug_symbol(pfad, farbe):
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24">'
            f'<path fill="none" stroke="{farbe}" stroke-width="1.8" stroke-linecap="round" '
            f'stroke-linejoin="round" d="{pfad}"/></svg>')
@@ -52,7 +52,7 @@ class DateiWerkzeuge:
         if farbe != getattr(self, "_farbe", None):
             self._farbe = farbe
             for aktion, symbol in zip(self.aktionen, self.symbole):
-                aktion.setIcon(_symbol(symbol, farbe))
+                aktion.setIcon(werkzeug_symbol(symbol, farbe))
         for aktion, erlaubt in zip(self.aktionen, (drehen, drehen, konvertieren, bilder)):
             aktion.setEnabled(bool(pfade) and erlaubt)
             if not pfade:

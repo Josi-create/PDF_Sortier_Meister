@@ -52,6 +52,7 @@ from PyQt6.QtWidgets import (
 from src.gui.farben import stil
 from src.i18n import tr
 from src.gui.drucken import drucken
+from src.gui.datei_werkzeuge import werkzeug_symbol
 
 # Groessere Dateien werden nicht komplett in den Speicher gelesen.
 MAX_PREVIEW_BYTES = 300 * 1024 * 1024
@@ -244,6 +245,13 @@ class PdfPreviewWidget(QWidget):
         self.external_btn.clicked.connect(self._emit_open_external)
         bar.addWidget(self.external_btn)
 
+        # Schmale Vorschau: beide Aktionen bleiben als Symbole erreichbar.
+        self._leiste = bar
+        self._druck_symbole()
+        for knopf in (self.print_btn, self.external_btn):
+            knopf.setAccessibleName(knopf.text())
+            knopf.setMinimumWidth(knopf.sizeHint().width())
+            knopf.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         layout.addLayout(bar)
 
         # Ansicht + Platzhalter/Fehler uebereinander
@@ -296,6 +304,31 @@ class PdfPreviewWidget(QWidget):
         btn.setToolTip(tooltip)
         btn.setAutoRaise(True)
         return btn
+
+    def _druck_symbole(self):
+        farbe = self.palette().buttonText().color().name()
+        self.print_btn.setIcon(werkzeug_symbol(
+            "M6 8V3h12v5 M6 17H3V8h18v9h-3 M6 14h12v7H6z M16 11h2", farbe))
+        self.external_btn.setIcon(werkzeug_symbol(
+            "M11 5H4v15h15v-7 M12 12l9-9 M14 3h7v7", farbe))
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange and hasattr(self, "_leiste"):
+            self._druck_symbole()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if not hasattr(self, "_leiste"):
+            return
+        platz = event.size().width() - self._leiste.minimumSize().width()
+        for knopf in (self.external_btn, self.print_btn):
+            breite = knopf.fontMetrics().horizontalAdvance(knopf.text()) + 12
+            if platz >= breite:
+                knopf.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+                platz -= breite
+            else:
+                knopf.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
 
     def _set_controls_enabled(self, enabled: bool):
         for btn in (self.prev_btn, self.next_btn, self.zoom_in_btn, self.zoom_out_btn,
