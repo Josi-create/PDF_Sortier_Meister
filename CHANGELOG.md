@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- Unter Bearbeiten zeigt der Papierkorb-Verlauf, welche Dateien PDFSM wann und aus welchem Ordner entfernt hat. Sie können 1 bis 365 Tage oder alle Einträge anzeigen. Bei fehlender Systemauskunft bleibt der Status unbekannt (#694).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
