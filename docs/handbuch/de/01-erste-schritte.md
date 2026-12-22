@@ -1,8 +1,9 @@
 # Erste Schritte
 
 PDF Sortier Meister (kurz PDFSM) sortiert gescannte PDFs in deine eigenen Ordner, benennt sie
-sinnvoll um und findet sie später wieder. Alles läuft auf deinem Rechner; die Dateien bleiben
-ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
+sinnvoll um und findet sie später wieder. Deine PDFs bleiben in normalen Ordnern, auch in OneDrive.
+Wenn du eine Cloud-KI nutzt, können Textauszüge an den Anbieter gehen. Was übertragen wird,
+erfährst du im [Kapitel zur KI](06-ki.md).
 
 ## Installation
 

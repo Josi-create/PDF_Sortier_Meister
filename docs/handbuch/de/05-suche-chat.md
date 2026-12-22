@@ -158,6 +158,19 @@ stützt sich dann auf dieses Handbuch und nicht auf deine Dokumente.
 - Die gewählte PDF spielt dabei keine Rolle. Sie gilt wieder als Bezug, sobald du mit ✕ beendet
   hast.
 
+## Ein Archiv auf mehreren Rechnern durchsuchen
+
+1. Synchronisiere den Archivordner mit Nextcloud auf jeden Rechner. Stelle sicher, dass
+   die gewünschten Dateien dort vollständig heruntergeladen sind.
+2. Wähle auf jedem Rechner unter **Einstellungen › Suche** den lokalen Archivordner aus.
+   Warte den Indexlauf ab und suche nach einem eindeutigen Wort aus einem Dokument.
+3. Wenn du Dokumente verschiebst, warte auf die Synchronisierung, bevor du sie am
+   anderen Rechner bearbeitest. Die Treffer können bis zum nächsten Indexlauf abweichen.
+
+Jeder Rechner führt seinen eigenen Suchindex. Lass die Datenbank und die Lerndaten auf
+dem jeweiligen Rechner. Wenn du den Dokumentordner synchronisierst, bleiben gelernte
+Zuordnungen und das Muster für Dateinamen auf jedem Rechner getrennt.
+
 ## Browser-Oberfläche
 
 Auf Wunsch gibt es dieselbe Suche im Browser unter `http://localhost:18425`. Sie ist nur auf
