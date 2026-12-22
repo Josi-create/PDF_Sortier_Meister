@@ -70,7 +70,6 @@ def test_split_pdf_invalid_page_raises(tmp_path: Path) -> None:
 
 
 def test_move_file_retries_on_transient_permission_error(tmp_path, monkeypatch):
-    import shutil
     from src.core import file_manager as fm_mod
 
     src = tmp_path / "a.pdf"
@@ -78,7 +77,7 @@ def test_move_file_retries_on_transient_permission_error(tmp_path, monkeypatch):
     target = tmp_path / "Ziel"
     target.mkdir()
 
-    real_move = shutil.move
+    real_move = FileManager._move_once
     calls = []
 
     def flaky_move(s, d):
@@ -87,7 +86,7 @@ def test_move_file_retries_on_transient_permission_error(tmp_path, monkeypatch):
             raise PermissionError(32, "being used by another process")
         return real_move(s, d)
 
-    monkeypatch.setattr(fm_mod.shutil, "move", flaky_move)
+    monkeypatch.setattr(FileManager, "_move_once", staticmethod(flaky_move))
     monkeypatch.setattr(fm_mod.time, "sleep", lambda s: None)
 
     result = FileManager._move_with_retry(src, target / "a.pdf")
@@ -107,7 +106,7 @@ def test_move_file_gives_up_after_retries(tmp_path, monkeypatch):
         calls.append(d)
         raise PermissionError(32, "being used by another process")
 
-    monkeypatch.setattr(fm_mod.shutil, "move", locked_move)
+    monkeypatch.setattr(FileManager, "_move_once", staticmethod(locked_move))
     monkeypatch.setattr(fm_mod.time, "sleep", lambda s: None)
 
     with pytest.raises(PermissionError):

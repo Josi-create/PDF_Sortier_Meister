@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- #693: Ist eine Datei unter Windows noch geöffnet, hinterlässt der Verschiebeversuch keine unbeabsichtigte Kopie. Bei der Einzelablage lässt sich stattdessen ausdrücklich eine Kopie anlegen.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

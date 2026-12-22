@@ -57,6 +57,7 @@ class FileManager:
             scan_folder: Der Ordner, der nach PDFs durchsucht wird
         """
         self._scan_folder: Optional[Path] = None
+        self._fehlversuche: set[tuple[Path, Path]] = set()
         if scan_folder:
             self.set_scan_folder(scan_folder)
 
@@ -178,11 +179,19 @@ class FileManager:
 
         target_path = target_folder / target_name
 
-        # Falls Datei bereits existiert, Nummer anhängen
+        # Beim erneuten Versuch keine zusätzliche nummerierte Kopie anlegen,
+        # wenn seit der Sperre das vorgesehene Ziel belegt wurde (#693).
+        versuch = (source, target_path)
+        if versuch in self._fehlversuche and target_path.exists():
+            raise FileExistsError(tr("Quelle {quelle} bleibt erhalten. Ziel {ziel} ist inzwischen belegt.")
+                                  .format(quelle=source, ziel=target_path))
         target_path = self._get_unique_path(target_path)
-
-        # Datei verschieben
-        self._move_with_retry(source, target_path)
+        try:
+            self._move_with_retry(source, target_path)
+        except OSError:
+            self._fehlversuche.add(versuch)
+            raise
+        self._fehlversuche.discard(versuch)
         index_melden("datei_verschoben", str(source), str(target_path))
 
         return target_path
@@ -192,16 +201,65 @@ class FileManager:
     # "Verschieben fehlgeschlagen" gemeldet wird.
     MOVE_RETRY_DELAYS = (0.1, 0.2, 0.3, 0.5, 0.8)
 
+    @staticmethod
+    def _move_once(source: Path, target_path: Path) -> None:
+        # shutil.move kopiert auch nach WinError 32 und scheitert erst beim
+        # Löschen. Windows-rename überschreibt kein vorhandenes Ziel.
+        if os.name != "nt" or source.is_symlink():
+            shutil.move(str(source), str(target_path))
+            return
+        try:
+            source.rename(target_path)
+            return
+        except OSError as e:
+            if e.errno != errno.EXDEV and getattr(e, "winerror", None) != 17:
+                raise
+
+        # Nur bei einem Laufwerkswechsel kopieren. Ein inzwischen von
+        # jemand anderem angelegtes Ziel darf nie überschrieben werden.
+        stand = None
+        try:
+            with source.open("rb") as src, target_path.open("xb") as dst:
+                original = os.fstat(src.fileno())
+                try:
+                    shutil.copyfileobj(src, dst)
+                    dst.flush()
+                finally:
+                    stand = os.fstat(dst.fileno())
+            shutil.copystat(source, target_path)
+            jetzt = target_path.stat()
+            if not os.path.samestat(jetzt, stand) or jetzt.st_size != original.st_size:
+                raise OSError
+            stand = jetzt
+            neu = source.stat()
+            if not os.path.samestat(neu, original) or neu.st_size != original.st_size or neu.st_mtime_ns != original.st_mtime_ns:
+                raise OSError(tr("Die Quelldatei wurde beim Kopieren geändert."))
+            source.unlink()
+        except OSError as fehler:
+            if stand is None:
+                raise
+            try:
+                if target_path.stat() != stand:
+                    raise OSError
+                target_path.unlink()
+            except FileNotFoundError:
+                pass
+            except OSError:
+                index_melden("datei_aufnehmen", str(target_path))
+                raise OSError(tr("Verschieben unvollständig. Bitte Quelle {quelle} und Ziel {ziel} prüfen.")
+                              .format(quelle=source, ziel=target_path)) from fehler
+            raise
+
     @classmethod
     def _move_with_retry(cls, source: Path, target_path: Path) -> None:
-        """``shutil.move`` mit Wiederholung bei ``PermissionError`` (Windows-Dateisperre)."""
+        """Bei kurzzeitigen Dateisperren erneut versuchen."""
         for delay in cls.MOVE_RETRY_DELAYS:
             try:
-                shutil.move(str(source), str(target_path))
+                cls._move_once(source, target_path)
                 return
             except PermissionError:
                 time.sleep(delay)
-        shutil.move(str(source), str(target_path))
+        cls._move_once(source, target_path)
 
     def copy_file(
         self,
