@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- In der Suche lassen sich markierte Dateien oder alle Treffer gemeinsam in einen Ordner verschieben. Die Bestätigung zeigt Anzahl und Ziel. Bei belegten Namen und gesperrten Dateien zeigt der Bericht, was noch aussteht (#695).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

@@ -57,8 +57,8 @@ def index_konfig(tmp_path):
 
 
 @pytest.fixture
-def view(qtbot, tmp_path, index_konfig):
-    cfg = Config(config_path=tmp_path / "config.json")
+def view(qtbot, index_konfig, fresh_config):
+    cfg = fresh_config
     cfg.set_search_config(index_konfig)
     v = SearchView(cfg)
     qtbot.addWidget(v)
@@ -427,3 +427,112 @@ def test_status_ohne_datenbank(qtbot, tmp_path):
     assert v.status_label.text().startswith("Noch kein Index") and v.index_button.isEnabled()
     assert _suchen(qtbot, v, "irgendwas") == [] and v.count_label.text().startswith("Keine Treffer")
     v.shutdown()
+
+# Issue #695
+def test_markierte_verschieben_abbruch(qtbot, view, monkeypatch, tmp_path):
+    from PyQt6.QtWidgets import QMessageBox
+
+    _suchen(qtbot, view, "Mietvertrag")
+    view._karte_angeklickt(_karte(view, "md"))
+    view._karte_mehrfach(_karte(view, "office"), False)
+    auswahl = [k.dok["datei"] for k in view.markierte_karten()]
+    assert len(auswahl) == 2
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a: str(tmp_path))
+    fragen = []
+
+    def nein(box):
+        fragen.append(box.text())
+        assert box.detailedText().splitlines() == auswahl
+        return QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(QMessageBox, "exec", nein)
+    view._markierte_verschieben()
+    assert len(fragen) == 1 and "2 Datei" in fragen[0] and str(tmp_path) in fragen[0]
+    assert all(Path(p).is_file() for p in auswahl)
+
+
+def test_alle_seiten_verschieben(qtbot, view, monkeypatch, tmp_path):
+    from PyQt6.QtWidgets import QMessageBox
+
+    view.seitengroesse = 1
+    assert len(_suchen(qtbot, view, "Mietvertrag")) == 1
+    ziel = tmp_path / "Ablage" / "Verträge"
+    ziel.mkdir()
+    (ziel / "Notiz.md").write_text("belegt")
+    ordnerwahl, dialoge = [], []
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *a: ordnerwahl.append(a) or str(ziel))
+
+    def ja(box):
+        dialoge.append((box.text(), box.detailedText()))
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox, "exec", ja)
+    with qtbot.waitSignal(view.suche_fertig, timeout=10000):
+        view.verschieben_button.menu().actions()[1].trigger()
+    assert len(ordnerwahl) == 1
+    assert len(dialoge) == 2
+    assert "3 Datei" in dialoge[0][0]
+    assert "Verschoben: 2" in dialoge[1][0] and "Ausstehend: 1" in dialoge[1][0]
+    assert "Notiz.md" in dialoge[1][1] and "belegt" in dialoge[1][1]
+    assert (ziel / "Notiz.md").read_text() == "belegt"
+    assert (ziel.parent / "Notiz.md").is_file()
+    view.seitengroesse = 50
+    karten = _suchen(qtbot, view, "Mietvertrag")
+    assert len(karten) == 4  # Auch die Mail ist noch da.
+    for typ in ("office", "pdf"):
+        pfad = Path(_karte(view, typ).dok["datei"])
+        assert pfad.is_file() and pfad.parent == ziel
+        assert view.index.dokument_nach_pfad(str(ziel.parent / pfad.name)) is None
+
+
+def test_gleiche_inhalte_verschiedene_pfade_und_sperre(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from src.gui import treffer_verschieben as tv
+
+    ziel = tmp_path / "Ziel"
+    ziel.mkdir()
+    a, b, c = [tmp_path / name for name in ("a.pdf", "b.pdf", "c.pdf")]
+    for p in (a, b, c):
+        p.write_bytes(b"identisch")
+    pfade = tv.dateipfade([{"datei": str(p)} for p in (a, b, c, a)])
+    assert pfade == [a, b, c]
+    move = tv.verschiebe
+
+    def sperre(alt, neu):
+        if alt == b:
+            raise PermissionError("gesperrt")
+        move(alt, neu)
+
+    monkeypatch.setattr(tv, "verschiebe", sperre)
+    lauf = tv.TrefferUmzug(Mock(), pfade, ziel)
+    lauf.run()
+    assert lauf.paare == [(a, ziel / a.name), (c, ziel / c.name)]
+    assert len(lauf.offen) == 1 and str(b) in lauf.offen[0] and b.is_file()
+    assert lauf.index.datei_verschoben.call_count == 2
+
+
+def test_laufwerkswechsel_loeschsperre_raeumt_kopie_weg(tmp_path, monkeypatch):
+    import errno
+    import os
+    from src.gui.treffer_verschieben import verschiebe
+
+    alt, neu = tmp_path / "quelle.pdf", tmp_path / "ziel.pdf"
+    alt.write_bytes(b"test")
+    unlink = Path.unlink
+
+    def anderes_laufwerk(*args):
+        raise OSError(errno.EXDEV, "Test")
+
+    def sperre(pfad, *args, **kwargs):
+        if pfad == alt:
+            raise PermissionError("Test")
+        return unlink(pfad, *args, **kwargs)
+
+    monkeypatch.setattr(os, "rename" if os.name == "nt" else "link", anderes_laufwerk)
+    monkeypatch.setattr(Path, "unlink", sperre)
+    with pytest.raises(PermissionError):
+        verschiebe(alt, neu)
+    assert not neu.exists() and alt.read_bytes() == b"test"
+    monkeypatch.setattr(Path, "unlink", unlink)
+    verschiebe(alt, neu)
+    assert not alt.exists() and neu.read_bytes() == b"test"

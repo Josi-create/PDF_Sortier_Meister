@@ -1370,6 +1370,7 @@ msgstr "Reset"
 #: src/gui/split_pdf_dialog.py
 #: src/gui/stapel_rueckfrage.py
 #: src/gui/stapel_umbenennen.py
+#: src/gui/treffer_verschieben.py
 #: src/gui/zip_zeile.py
 msgid "Abbrechen"
 msgstr "Cancel"
@@ -4583,6 +4584,7 @@ msgstr "Delete: {anzahl} files"
 
 #: src/gui/main_window.py
 #: src/gui/setup_wizard.py
+#: src/gui/treffer_verschieben.py
 msgid "Zielordner auswählen"
 msgstr "Choose target folder"
 
@@ -7078,6 +7080,26 @@ msgid "Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"
 msgstr "Only show documents whose paper original is kept at this place"
 
 #: src/gui/search_view.py
+msgid "Verschieben…"
+msgstr "Move…"
+
+#: src/gui/search_view.py
+msgid "Mit Strg oder Umschalt mehrere Treffer markieren."
+msgstr "Use Ctrl or Shift to select multiple results."
+
+#: src/gui/search_view.py
+msgid "Markierte Treffer…"
+msgstr "Selected results…"
+
+#: src/gui/search_view.py
+msgid "Alle Treffer der Suche…"
+msgstr "All search results…"
+
+#: src/gui/search_view.py
+msgid "Auch Treffer auf weiteren Seiten berücksichtigen."
+msgstr "Include results on subsequent pages."
+
+#: src/gui/search_view.py
 #: src/search/static/index.html
 msgid "Weitere Treffer laden"
 msgstr "Load more results"
@@ -7199,6 +7221,14 @@ msgstr "No documents with these filters"
 #: src/gui/search_view.py
 msgid "Suche fehlgeschlagen: {text}"
 msgstr "Search failed: {text}"
+
+#: src/gui/search_view.py
+msgid "Zu viele Treffer. Bitte die Suche eingrenzen."
+msgstr "Too many results. Please narrow your search."
+
+#: src/gui/search_view.py
+msgid "Bitte die Suche erneut ausführen."
+msgstr "Please run the search again."
 
 #: src/gui/search_view.py
 msgid "<p style='color:$grau_88'>Lade Text …</p>"
@@ -10110,6 +10140,54 @@ msgstr "Small"
 #: src/gui/tile_view.py
 msgid "Mittel"
 msgstr "Medium"
+
+#: src/gui/treffer_verschieben.py
+msgid "Bereits im Zielordner"
+msgstr "Already in the destination folder"
+
+#: src/gui/treffer_verschieben.py
+msgid "Keine reguläre Datei"
+msgstr "Not a regular file"
+
+#: src/gui/treffer_verschieben.py
+msgid "Name im Zielordner bereits belegt"
+msgstr "Name already taken in the destination folder"
+
+#: src/gui/treffer_verschieben.py
+msgid "Datei wurde inzwischen geändert"
+msgstr "The file has changed in the meantime"
+
+#: src/gui/treffer_verschieben.py
+msgid "Treffer verschieben"
+msgstr "Move search results"
+
+#: src/gui/treffer_verschieben.py
+msgid "Keine verschiebbaren Dateien ausgewählt."
+msgstr "No movable files selected."
+
+#: src/gui/treffer_verschieben.py
+msgid "{n} Datei(en) nach {ziel} verschieben?"
+msgstr "Move {n} file(s) to {ziel}?"
+
+#: src/gui/treffer_verschieben.py
+msgid "Mails bleiben im Postfach. Belegte Namen werden übersprungen."
+msgstr "Emails stay in their mailboxes. Existing names are skipped."
+
+#: src/gui/treffer_verschieben.py
+msgid "Verschoben: {ok} · Ausstehend: {offen} · Index prüfen: {fehler}"
+msgstr "Moved: {ok} · Pending: {offen} · Check index: {fehler}"
+
+#: src/gui/treffer_verschieben.py
+msgid "Verschoben"
+msgstr "Moved"
+
+#: src/gui/treffer_verschieben.py
+msgid "Ausstehend"
+msgstr "Pending"
+
+#: src/gui/treffer_verschieben.py
+msgid "Index prüfen"
+msgstr "Check index"
 
 #: src/gui/vorschlag_liste.py
 msgid "Ziehen ändert die Höhe der Vorschläge.\nDoppelklick: genau so hoch, dass alle Vorschläge Platz haben."

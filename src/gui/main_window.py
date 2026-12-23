@@ -534,6 +534,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.open_pdf_external_requested.connect(self.open_pdf_external)
         self.search_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         self.search_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
+        self.search_view.treffer_verschoben.connect(self._treffer_verschoben)
         self.search_view.suche_fertig.connect(self._on_search_view_result)
         self.search_view.chat_requested.connect(self._on_suche_zum_chat)  # Issue #351
         self.search_view.feld_fuer_alle_requested.connect(  # Issue #602
@@ -6648,6 +6649,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.search_input.blockSignals(True)
             self.search_input.setText(text)
             self.search_input.blockSignals(False)
+
+    def _treffer_verschoben(self, paare: list) -> None:
+        self.db.dateipfade_umziehen(paare)
+        self.pdf_cache.pfade_umziehen(paare)
+        self._refresh_after_move(paare[0][1].parent, *{alt.parent for alt, _ in paare})
+        self.load_pdfs()
 
     def _on_search_view_result(self, ergebnis: dict) -> None:
         """Trefferzahl des Reiters „Suche“ in der Werkzeugleiste anzeigen."""
