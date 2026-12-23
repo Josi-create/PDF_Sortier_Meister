@@ -181,6 +181,7 @@ class PDFThumbnailWidget(QFrame):
     move_requested = pyqtSignal(Path)  # Verschieben angefordert
     copy_requested = pyqtSignal(Path)  # Kopie erstellen angefordert
     batch_rename_requested = pyqtSignal()  # Batch-Umbenennung für ausgewählte PDFs
+    auswahl_ablegen_requested = pyqtSignal()
     feld_fuer_alle_requested = pyqtSignal()  # "Feld für alle setzen …" fuer die Auswahl (Issue #602)
     split_requested = pyqtSignal(Path)  # PDF trennen angefordert
     seiten_requested = pyqtSignal(Path)  # "Seiten bearbeiten…" (Issue #280)
@@ -867,6 +868,10 @@ class PDFThumbnailWidget(QFrame):
         # Issue #602: Steuerjahr, Kategorie, Schlagwort oder Standort fuer alle markierten PDFs
         if selection_count > 1 and self.selected:
             anzahl_pdf = self._get_pdf_selection_count()
+            if anzahl_pdf > 1:
+                ablegen = menu.addAction(tr("PDFs umbenennen und nach Vorschlag ablegen ({anzahl})…").format(
+                    anzahl=anzahl_pdf))
+                ablegen.triggered.connect(lambda: self.auswahl_ablegen_requested.emit())
             feld_action = menu.addAction(tr("Feld für alle setzen ({anzahl})…").format(anzahl=anzahl_pdf))
             feld_action.setToolTip(tr("Steuerjahr, Kategorie, Schlagwort oder Standort des Originals "
                                       "in alle markierten PDFs schreiben"))

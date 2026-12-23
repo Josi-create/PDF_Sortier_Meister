@@ -186,7 +186,7 @@ def test_bei_300_px_ist_die_kopfzeile_ganz_lesbar(windows_schrift, main_window, 
             i18n.set_language("de")
     else:
         win.pdf_folder_count_label.setText("27 Dateien · 12 Ordner")
-    assert win.sort_combo.count() == 8
+    assert win.sort_combo.count() == 12
 
     for ansicht in range(win.tile_view_combo.count()):
         for reihenfolge in range(win.sort_combo.count()):

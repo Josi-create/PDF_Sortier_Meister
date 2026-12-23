@@ -17,13 +17,15 @@ GPL-3.0-or-later - Copyright (c) 2026
 """
 
 import logging
+from collections import Counter
+from threading import Event
 from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QMessageBox
 
-from src.core import neuer_ordner
+from src.core import duplikate, neuer_ordner
 from src.gui import stapel_rueckfrage
 from src.gui.folder_widget import REGENBOGEN_SCHWELLE
 from src.gui.stapel_ablage import StapelEintrag, erkanntes_datum
@@ -124,20 +126,102 @@ class SichereAblageMixin:
         if alt is not None and alt[0] == schluessel:
             return alt[1]
         try:
-            detected_date = erkanntes_datum(result.dates)
-            basis = self.classifier.suggest_with_subfolders(
-                text=result.extracted_text,
-                keywords=result.keywords,
-                detected_date=detected_date,
-                root_folders=self.folder_manager.target_folders,
-                max_suggestions=self.config.get("max_suggestions", 5),
-            )
-            vorschlag = sicherer_vorschlag(self._with_ki_folder(pfad, basis, detected_date))
+            vorschlag = sicherer_vorschlag(self._stapel_ziele(pfad, result))
         except Exception as ex:  # noqa: BLE001 - ohne Vorschlag bleibt die Kachel liegen
             logger.debug(f"Kein sicherer Vorschlag fuer {pfad.name}: {ex}")
             vorschlag = None
         gemerkt[pfad] = (schluessel, vorschlag)
         return vorschlag
+
+    def _stapel_ziele(self, pfad, result):
+        datum = erkanntes_datum(result.dates)
+        basis = self.classifier.suggest_with_subfolders(
+            text=result.extracted_text, keywords=result.keywords, detected_date=datum,
+            root_folders=self.folder_manager.target_folders,
+            max_suggestions=self.config.get("max_suggestions", 5),
+        )
+        return self._with_ki_folder(pfad, basis, datum)
+
+    def auswahl_nach_vorschlag_ablegen(self) -> None:
+        """Nur die markierten PDFs prüfen. Bis zur Bestätigung bleibt jede Datei liegen."""
+        auswahl = set(self.selected_pdfs)
+        dateien = [w.pdf_path for w in self.pdf_widgets if w.pdf_path in auswahl]
+        if len(dateien) < 2:
+            return
+        geschuetzt = {w.pdf_path for w in self.pdf_widgets if w.geschuetzt}
+        self._stapel_vorbereiten([p for p in dateien if p not in geschuetzt])
+        eintraege, zeilen, hinweise = [], [], []
+        gesperrt = set()
+        ziele = {}
+        for i, pfad in enumerate(dateien):
+            result = self.pdf_cache.get(pfad)
+            vorschlaege = []
+            if pfad not in geschuetzt and pfad.is_file() and result and self.classifier.is_model_ready():
+                try:
+                    vorschlaege = self._stapel_ziele(pfad, result)
+                except Exception:
+                    logger.exception("Zielvorschlag fehlgeschlagen")
+            ziel = vorschlaege[0].folder_path if vorschlaege else None
+            ordner = Path(ziel) if ziel else None
+            relativ = self.folder_tree.get_relative_path(ordner) if ordner else ""
+            hinweis = ""
+            if not ordner or neuer_ordner.ist_neu(vorschlaege[0]) or not ordner.is_dir():
+                gesperrt.add(i)
+                hinweis = tr("Kein vorhandener Zielordner")
+            elif (sicherer_vorschlag(vorschlaege) is None
+                  or int(self.config.get("max_suggestions", 5) or 5) < 2):
+                hinweis = tr("Ziel unsicher – einzeln bestätigen")
+            eintrag = None
+            name = pfad.name
+            if pfad not in geschuetzt and pfad.is_file():
+                eintrag, = self._stapel_eintraege([pfad], ordner, relativ)
+                if eintrag.namen.new_name:
+                    name = self.file_manager._mit_endung(pfad, eintrag.namen.new_name)
+            if i not in gesperrt and eintrag:
+                if Path(name).name != name or Path(name).drive:
+                    gesperrt.add(i)
+                    hinweis = tr("Namenskonflikt")
+                else:
+                    ziele[i] = ordner / name
+            zeilen.append((pfad.name, name, str(ordner) if ordner else "–"))
+            eintraege.append((eintrag, ordner, relativ))
+            hinweise.append(hinweis)
+
+        # Auch gleichartige Scans innerhalb der Auswahl prüfen, unabhängig vom Ziel.
+        doppelt = set()
+        fertig = Event()
+        index = getattr(getattr(self.db, "suchindex", None), "gleiche_groesse", None)
+
+        def pruefen():
+            for gruppe in duplikate.gleiche_im_ordner(dateien):
+                doppelt.update(gruppe)
+            inhalte = {}
+            for i, ziel in ziele.items():
+                if ziel.parent not in inhalte:
+                    inhalte[ziel.parent] = duplikate.ordner_nach_groesse(ziel.parent)
+                if duplikate.gleiche_anderswo(dateien[i], inhalte[ziel.parent], index):
+                    doppelt.add(dateien[i])
+            fertig.set()
+
+        self._stapel_ki_warten(pruefen, tr("Prüfe auf doppelte Dateien …"))
+        if not fertig.is_set():
+            self.statusbar.showMessage(tr("Prüfung unvollständig – keine Dateien abgelegt"), 5000)
+            return
+        anzahl = Counter(ziele.values())
+        for i, pfad in enumerate(dateien):
+            if pfad in doppelt:
+                hinweise[i] = tr("Doppelte Datei")
+                gesperrt.add(i)
+            elif i in ziele and (anzahl[ziele[i]] > 1 or ziele[i].exists()):
+                hinweise[i] = tr("Namenskonflikt")
+                gesperrt.add(i)
+        gewaehlt = stapel_rueckfrage.auswahl(
+            self, tr("PDFs nach Vorschlag ablegen"),
+            tr("Nur angehakte PDFs werden umbenannt und abgelegt. Prüfen Sie unsichere Ziele einzeln."),
+            zeilen, tr("Ablegen"), hinweise=hinweise, gesperrt=gesperrt)
+        if gewaehlt:
+            bereit = [eintraege[i] for i in gewaehlt if i in ziele and i not in gesperrt]
+            self._vorschlaege_ausfuehren(bereit, len(dateien))
 
     # --- Ablegen --------------------------------------------------------------
 
@@ -182,12 +266,18 @@ class SichereAblageMixin:
         if not gewaehlt:
             return
 
+        self._vorschlaege_ausfuehren([eintraege[i] for i in gewaehlt])
+
+    def _vorschlaege_ausfuehren(self, eintraege, auswahlzahl=None):
         original_selected = self.selected_pdf
         paare: list[tuple[Path, Path]] = []
         fehler: list[str] = []
         ziele: set[Path] = set()
-        for i in gewaehlt:
-            e, ordner, relativ = eintraege[i]
+        for e, ordner, relativ in eintraege:
+            name = self.file_manager._mit_endung(e.pfad, e.namen.new_name) if e.namen.new_name else e.pfad.name
+            if auswahlzahl is not None and (ordner / name).exists():
+                fehler.append(f"{e.pfad.name}: " + tr("Namenskonflikt"))
+                continue
             try:
                 neu, _umbenannt = self._stapel_eintrag_ablegen(e, ordner, relativ, True)
             except Exception as ex:  # noqa: BLE001 - die uebrigen Dateien trotzdem ablegen
@@ -198,7 +288,8 @@ class SichereAblageMixin:
 
         self.training_label.setText(tr("Gelernt: {0}").format(self.classifier.get_training_count()))
         if paare:
-            desc = tr("{anzahl} sichere Vorschläge abgelegt").format(anzahl=len(paare))
+            desc = (tr("PDFs nach Vorschlag ablegen") if auswahlzahl is not None else
+                    tr("{anzahl} sichere Vorschläge abgelegt").format(anzahl=len(paare)))
             self._push_undo({"type": "move", "moves": paare, "description": desc})
         if fehler:
             QMessageBox.warning(
@@ -210,12 +301,21 @@ class SichereAblageMixin:
         for alt in verschoben:
             self.remove_pdf_widget(alt)
         if original_selected in verschoben:
-            self.selected_pdfs = []
+            if auswahlzahl is None:
+                self.selected_pdfs = []
             self.clear_suggestions()
         quellen = {p.parent for p in verschoben}
         for ordner in ziele:
             self.config.add_to_last_used(ordner)
             self._refresh_after_move(ordner, *quellen)
+
+        if auswahlzahl is not None:
+            self.statusbar.showMessage(tr("{erfolg} abgelegt, {rest} ausgelassen").format(
+                erfolg=len(paare), rest=auswahlzahl - len(paare)), 8000)
+            if paare:
+                self._auto_collect_korrespondenten()
+            self._sicher_zaehlen_spaeter()
+            return
 
         # Was liegen bleibt, braucht eine eigene Entscheidung
         bleiben = 0

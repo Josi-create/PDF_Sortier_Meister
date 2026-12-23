@@ -292,6 +292,28 @@ class Suchindex:
         finally:
             con.close()
 
+    def sortierfelder(self, pfade) -> dict[Path, dict]:
+        """Nur Korrespondent und Kategorie der sichtbaren Dateien, eine Leseverbindung."""
+        namen = [norm_pfad(p) for p in pfade]
+        if not namen:
+            return {}
+        con = self._lesen()
+        if con is None:
+            return {}
+        try:
+            ergebnis = {}
+            for start in range(0, len(namen), 500):
+                teil = namen[start:start + 500]
+                parameter = ",".join("?" for _ in teil)
+                for zeile in con.execute(
+                    "SELECT pfad, korrespondent, kategorie FROM dokumente "
+                    f"WHERE pfad IN ({parameter})", teil
+                ):
+                    ergebnis[Path(zeile["pfad"])] = dict(zeile)
+            return ergebnis
+        finally:
+            con.close()
+
     def dokument_nach_pfad(self, pfad: str) -> dict | None:
         con = self._lesen()
         if con is None:
