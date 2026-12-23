@@ -3463,7 +3463,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         try:
             index = self.db.suchindex.sortierfelder(pfade)
         except Exception as ex:
-            logging.getLogger(__name__).debug("Sortierung ohne Suchindex: %s", ex)
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug("Sortierung ohne Suchindex: %s", ex)
             index = {}
         gruppen = {}
         for pfad in pfade:
