@@ -1657,6 +1657,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.move_requested.connect(self.on_pdf_move)
         widget.copy_requested.connect(self.on_pdf_copy)
         widget.batch_rename_requested.connect(self.on_batch_rename)
+        widget.auswahl_ablegen_requested.connect(self.auswahl_nach_vorschlag_ablegen)
         widget.feld_fuer_alle_requested.connect(  # Issue #602
             lambda: feld_fuer_alle_gui.ausfuehren(self, list(self.selected_pdfs)))
         widget.split_requested.connect(self.on_pdf_split)

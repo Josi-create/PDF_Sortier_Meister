@@ -6426,6 +6426,10 @@ msgid "Ausgewählte ({selection_count}) auto-umbenennen (LLM)"
 msgstr "Auto-rename selected ({selection_count}) (LLM)"
 
 #: src/gui/pdf_thumbnail.py
+msgid "PDFs umbenennen und nach Vorschlag ablegen ({anzahl})…"
+msgstr "Rename PDFs and file as suggested ({anzahl})…"
+
+#: src/gui/pdf_thumbnail.py
 #: src/gui/search_view.py
 msgid "Feld für alle setzen ({anzahl})…"
 msgstr "Set field for all ({anzahl})…"
@@ -9217,6 +9221,7 @@ msgid "Keine Modelle gefunden. Läuft Strata unter {base_url} und stimmt der API
 msgstr "No models found. Is Strata running at {base_url} and is the API key correct?"
 
 #: src/gui/settings_dialog.py
+#: src/gui/stapel_rueckfrage.py
 msgid "Hinweis"
 msgstr "Note"
 
@@ -9617,6 +9622,42 @@ msgid "Die Dokumentensuche ist eingerichtet, aber der tägliche Lauf ließ sich 
 msgstr "The document search is set up, but the daily run could not be scheduled:\n\n{e}\n\nIt can be saved again under Settings > Search."
 
 #: src/gui/sichere_ablage.py
+msgid "Kein vorhandener Zielordner"
+msgstr "No existing destination folder"
+
+#: src/gui/sichere_ablage.py
+msgid "Ziel unsicher – einzeln bestätigen"
+msgstr "Uncertain destination – confirm individually"
+
+#: src/gui/sichere_ablage.py
+msgid "Namenskonflikt"
+msgstr "Name conflict"
+
+#: src/gui/sichere_ablage.py
+msgid "Prüfe auf doppelte Dateien …"
+msgstr "Checking for duplicate files …"
+
+#: src/gui/sichere_ablage.py
+msgid "Prüfung unvollständig – keine Dateien abgelegt"
+msgstr "Check incomplete – no files filed"
+
+#: src/gui/sichere_ablage.py
+msgid "Doppelte Datei"
+msgstr "Duplicate file"
+
+#: src/gui/sichere_ablage.py
+msgid "PDFs nach Vorschlag ablegen"
+msgstr "File PDFs as suggested"
+
+#: src/gui/sichere_ablage.py
+msgid "Nur angehakte PDFs werden umbenannt und abgelegt. Prüfen Sie unsichere Ziele einzeln."
+msgstr "Only checked PDFs will be renamed and filed. Review uncertain destinations individually."
+
+#: src/gui/sichere_ablage.py
+msgid "Ablegen"
+msgstr "File"
+
+#: src/gui/sichere_ablage.py
 msgid "Keine sicheren Vorschläge – bitte selbst entscheiden"
 msgstr "No confident suggestions – please decide yourself"
 
@@ -9629,12 +9670,12 @@ msgid "Diese {anzahl} Dateien haben einen eindeutigen Zielordner. Haken entferne
 msgstr "These {anzahl} files have an unambiguous target folder. Untick a file to leave it where it is. A single “Undo” (Ctrl+Z) brings them all back."
 
 #: src/gui/sichere_ablage.py
-msgid "Ablegen"
-msgstr "File"
-
-#: src/gui/sichere_ablage.py
 msgid "{anzahl} sichere Vorschläge abgelegt"
 msgstr "{anzahl} confident suggestions filed"
+
+#: src/gui/sichere_ablage.py
+msgid "{erfolg} abgelegt, {rest} ausgelassen"
+msgstr "{erfolg} filed, {rest} skipped"
 
 #: src/gui/sichere_ablage.py
 msgid "{anzahl} Dateien abgelegt, {bleiben} bleiben zum Selbst-Entscheiden liegen"

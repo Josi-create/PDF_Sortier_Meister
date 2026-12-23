@@ -151,7 +151,7 @@ class AuswahlDialog(QDialog):
     """
 
     def __init__(self, titel: str, text: str, zeilen: list[tuple[str, Optional[str], str]],
-                 ja_text: str, parent=None):
+                 ja_text: str, parent=None, *, hinweise=None, gesperrt=()):
         super().__init__(parent)
         self.setWindowTitle(titel)
         self.gewaehlt: Optional[list[int]] = None
@@ -162,14 +162,24 @@ class AuswahlDialog(QDialog):
         layout.addWidget(label)
 
         self.liste = QTreeWidget()
-        self.liste.setHeaderLabels([tr("Datei"), tr("Neuer Name"), tr("Zielordner")])
+        spalten = [tr("Datei"), tr("Neuer Name"), tr("Zielordner")]
+        if hinweise is not None:
+            spalten.append(tr("Hinweis"))
+        self.liste.setHeaderLabels(spalten)
         self.liste.setRootIsDecorated(False)
         self.liste.setUniformRowHeights(True)
         grau = self.palette().color(QPalette.ColorRole.PlaceholderText)
-        for alt, neu, ordner in zeilen:
+        for i, (alt, neu, ordner) in enumerate(zeilen):
+            hinweis = hinweise[i] if hinweise is not None else ""
             item = QTreeWidgetItem([alt, neu or NAME_BLEIBT, ordner])
-            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(0, Qt.CheckState.Checked)
+            if hinweise is not None:
+                item.setText(3, hinweis)
+                item.setToolTip(3, hinweis)
+            if i in gesperrt:
+                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
+            else:
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(0, Qt.CheckState.Unchecked if hinweis else Qt.CheckState.Checked)
             item.setToolTip(0, alt)
             item.setToolTip(1, neu or alt)
             item.setToolTip(2, ordner)
@@ -194,7 +204,10 @@ class AuswahlDialog(QDialog):
         layout.addWidget(knoepfe)
 
         zeilen_hoehe = max(self.liste.sizeHintForRow(0), 20) if zeilen else 20
-        self.resize(900, min(600, 170 + zeilen_hoehe * max(len(zeilen), 2)))
+        self._knopf_pruefen()
+        if hinweise is not None:
+            self.liste.setColumnWidth(2, 280)
+        self.resize(1100 if hinweise is not None else 900, min(600, 170 + zeilen_hoehe * max(len(zeilen), 2)))
 
     def angehakt(self) -> list[int]:
         return [i for i in range(self.liste.topLevelItemCount())
@@ -209,9 +222,9 @@ class AuswahlDialog(QDialog):
 
 
 def auswahl(parent, titel: str, text: str, zeilen: list[tuple[str, Optional[str], str]],
-            ja_text: str) -> Optional[list[int]]:
+            ja_text: str, **optionen) -> Optional[list[int]]:
     """Zeigt den :class:`AuswahlDialog` modal; Rueckgabe: angehakte Zeilen (None = Abbrechen)."""
-    dialog = AuswahlDialog(titel, text, zeilen, ja_text, parent)
+    dialog = AuswahlDialog(titel, text, zeilen, ja_text, parent, **optionen)
     dialog.exec()
     gewaehlt = dialog.gewaehlt
     dialog.deleteLater()
