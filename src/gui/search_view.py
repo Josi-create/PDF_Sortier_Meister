@@ -53,6 +53,7 @@ from src.gui.farben import css, farbe, stil
 from src.gui.pdf_preview_widget import PdfPreviewWidget
 from src.gui.umbruch_layout import UmbruchLayout
 from src.gui.search_worker import DokumentLaden, StatusAbfrage, SuchAbfrage
+from src.gui.treffer_verschieben import treffer_verschieben
 from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
 from src.search.plattform import im_dateimanager_zeigen
@@ -560,6 +561,7 @@ class SearchView(QWidget):
     im_ordner_anzeigen_requested = pyqtSignal(Path)
     einrichten_requested = pyqtSignal()
     suche_fertig = pyqtSignal(object)
+    treffer_verschoben = pyqtSignal(list)
     status_aktualisiert = pyqtSignal(object)
     vorschau_fertig = pyqtSignal(int)
     chat_requested = pyqtSignal(str, bool)  # Issue #351: (Text, sofort fragen)
@@ -838,7 +840,19 @@ class SearchView(QWidget):
         self.count_label = QLabel("")
         stil(self.count_label, "color: $grau_66;")
         self.count_label.setWordWrap(True)
-        lay.addWidget(self.count_label)
+        zeile = QHBoxLayout()
+        zeile.addWidget(self.count_label, 1)
+        self.verschieben_button = QPushButton(tr("Verschieben…"))
+        self.verschieben_button.setToolTip(tr("Mit Strg oder Umschalt mehrere Treffer markieren."))
+        menue = QMenu(self.verschieben_button)
+        auswahl = menue.addAction(tr("Markierte Treffer…"), self._markierte_verschieben)
+        alle = menue.addAction(tr("Alle Treffer der Suche…"), self._alle_verschieben)
+        menue.aboutToShow.connect(lambda: auswahl.setEnabled(bool(self.markierte_karten())))
+        alle.setToolTip(tr("Auch Treffer auf weiteren Seiten berücksichtigen."))
+        self.verschieben_button.setMenu(menue)
+        self.verschieben_button.hide()
+        zeile.addWidget(self.verschieben_button)
+        lay.addLayout(zeile)
 
         self.treffer_scroll = QScrollArea()
         self.treffer_scroll.setWidgetResizable(True)
@@ -1363,6 +1377,7 @@ class SearchView(QWidget):
         self._thread_starten(thread)
         self.count_label.setText(tr("Suche …") if not start else tr("Lade weitere Treffer …"))
         self.mehr_button.setEnabled(False)
+        self.verschieben_button.hide()
 
     def _mehr_laden(self) -> None:
         if self._ergebnis is not None:
@@ -1389,6 +1404,7 @@ class SearchView(QWidget):
             self.count_label.setText(tr("Keine Dokumente mit diesen Filtern"))
         geladen = start + len(ergebnis.get("treffer") or [])
         self.mehr_button.setVisible(geladen < gesamt)
+        self.verschieben_button.setVisible(bool(self._karten))
         self.mehr_button.setEnabled(True)
         # Bleibt das zuvor gewaehlte Dokument in der Liste, bleibt auch die Vorschau stehen
         if start == 0:
@@ -1419,6 +1435,7 @@ class SearchView(QWidget):
         self._ergebnis = None
         self._start = 0
         self.hilfe_label.setVisible(hilfe)
+        self.verschieben_button.hide()
         self.mehr_button.setVisible(False)
         if hilfe:
             self._vorschau_leeren()
@@ -1482,6 +1499,46 @@ class SearchView(QWidget):
             return []
         dabei = {id(self._aktuelle), *(id(k) for k in self._markiert)}
         return [k for k in self._karten if id(k) in dabei]
+
+    def _markierte_verschieben(self) -> None:
+        treffer_verschieben(self, [k.dok for k in self.markierte_karten()])
+
+    def _alle_verschieben(self) -> None:
+        # Gleiche Filter, aber alle Seiten ohne tausende zusätzliche Karten.
+        if self._ergebnis and self._ergebnis.get("mehr"):
+            self._meldung(tr("Zu viele Treffer. Bitte die Suche eingrenzen."))
+            return
+        if (not self._ergebnis or self._tipp_timer.isActive()
+                or self.angezeigte_abfrage != self.search_edit.text().strip()):
+            self._meldung(tr("Bitte die Suche erneut ausführen."))
+            return
+        gesamt = self._ergebnis["gesamt"]
+        if len(self._karten) == gesamt:
+            treffer_verschieben(self, [k.dok for k in self._karten])
+            return
+        args = self._filter_argumente()
+        thread = SuchAbfrage(self.index, self._generation, self.angezeigte_abfrage,
+                             dict(args, anzahl=gesamt), self)
+        thread.fertig.connect(self._alle_geladen)
+        thread.fehler.connect(self._alle_fehler)
+        self.verschieben_button.hide()
+        self._thread_starten(thread)
+
+    def _alle_fehler(self, generation: int, text: str) -> None:
+        if generation == self._generation:
+            self.verschieben_button.show()
+            self._meldung(tr("Suche fehlgeschlagen: {text}").format(text=text))
+
+    def _alle_geladen(self, generation: int, ergebnis: dict) -> None:
+        if generation != self._generation:
+            return
+        self.verschieben_button.show()
+        if (not self._ergebnis or self._tipp_timer.isActive() or ergebnis.get("mehr")
+                or len(ergebnis["treffer"]) != ergebnis["gesamt"]
+                or ergebnis["gesamt"] != self._ergebnis["gesamt"]):
+            self._meldung(tr("Bitte die Suche erneut ausführen."))
+            return
+        treffer_verschieben(self, ergebnis["treffer"])
 
     def metadaten_aktualisieren(self, pfad, felder: dict) -> None:
         """Neue Metadaten einer Datei in ihre Trefferkarte uebernehmen (nach „Feld für alle setzen“)."""
