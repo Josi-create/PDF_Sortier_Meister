@@ -25,13 +25,12 @@ PDFSM carries on with the text recognised so far, and the middle column says e.g
 recognition took too long, suggestions without pages 3 to 5". Waiting for the AI's answer does
 not count towards this limit.
 
-## The first analysis with Ollama takes long
+## The first analysis with Ollama takes a long time
 
-On the first call after start, Ollama loads the model into memory. This takes one to two minutes,
-afterwards it is faster. After five minutes without a request Ollama removes the model from
-memory again; the next call then takes that long once more. Without a suitable graphics card,
-each document takes half a minute to several minutes; a yellow bar at the top says so on the
-first analysis. See [AI providers](06-ki.md).
+PDFSM shows "Loading model, 1–2 min" while Ollama loads the model.
+If Ollama unloads it after a period of inactivity,
+it needs to load it again for the next request. Without a suitable graphics card, processing
+each document can also take longer. See [AI providers](06-ki.md).
 
 ## The model is missing or Ollama is not running
 

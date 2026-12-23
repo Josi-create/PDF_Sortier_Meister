@@ -27,11 +27,10 @@ der KI zählt nicht zu dieser Grenze.
 
 ## Die erste Analyse mit Ollama dauert lange
 
-Beim ersten Aufruf nach dem Start lädt Ollama das Modell in den Speicher. Das dauert ein bis zwei
-Minuten, danach geht es schneller. Nach fünf Minuten ohne Anfrage nimmt Ollama das Modell wieder
-aus dem Speicher; der nächste Aufruf dauert dann noch einmal so lange. Ohne passende
-Grafikkarte braucht jedes Dokument eine halbe bis mehrere Minuten; ein gelbes Band oben sagt das
-beim ersten Analysieren. Siehe [KI-Anbieter](06-ki.md).
+Beim Laden des Modells zeigt PDFSM „Modell wird geladen, 1–2 Min.“ an. Das Laden kann ein bis zwei
+Minuten dauern. Hat Ollama das Modell nach einer Pause aus dem Speicher entfernt, muss es
+das Modell erneut laden. Ohne passende Grafikkarte kann auch die Analyse jedes einzelnen
+Dokuments länger dauern. Siehe [KI-Anbieter](06-ki.md).
 
 ## Das Modell fehlt oder Ollama läuft nicht
 

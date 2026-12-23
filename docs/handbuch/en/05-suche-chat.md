@@ -118,6 +118,10 @@ sources are clickable: the preview on the right jumps to the passage.
 - The top of the chat says which document the preview is showing and which folder it is in.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
+- To search the entire collection again, click ✕ next to the reference document.
+- Check which file a suggestion below the answer refers to. "Rename to …" changes the file
+  name immediately. "Apply metadata" writes the details shown into the PDF. You can undo
+  the rename with Ctrl+Z.
 - **Appointments to the calendar:** If you ask about a deadline, an appointment or a reminder
   from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
   the answer. One click opens the appointment in the computer's calendar app, with a reminder the

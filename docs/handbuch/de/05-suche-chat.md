@@ -120,6 +120,10 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
+- Möchtest du wieder die ganze Sammlung durchsuchen? Klicke neben dem Bezugsdokument auf ✕.
+- Prüfe unter der Antwort, auf welche Datei sich ein Vorschlag bezieht. „Umbenennen in …“
+  ändert den Dateinamen sofort. Mit „Metadaten übernehmen“ schreibst du die angezeigten
+  Angaben in die PDF. Mit Strg+Z kannst du die Umbenennung rückgängig machen.
 - **Termine in den Kalender:** Fragst du nach einer Frist, einem Termin oder einer Erinnerung aus
   einem Schreiben, steht unter der Antwort je Termin ein Knopf „📅 In den Kalender: <Datum>
   <Titel>“. Ein Klick öffnet den Termin im Kalenderprogramm des Rechners, mit Erinnerung am
