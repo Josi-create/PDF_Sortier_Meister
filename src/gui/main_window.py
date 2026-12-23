@@ -1585,7 +1585,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 }
             except OSError:
                 self._aufbau_staende = None
-            pdf_files = sortiere_pfade(pdf_files, self._sortierung, self._aufbau_staende)
+            pdf_files = self._kachel_reihenfolge(pdf_files, self._aufbau_staende)
             spaeter = pdf_files[self.KACHELN_SOFORT:]
 
         # Widgets erstellen
@@ -1966,6 +1966,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._update_cache_status()
         self._mark_thumbnail_ai_suggestion(pdf_path)
         self._refresh_detail_panel_after_llm(pdf_path)
+        if self._sortierung.startswith(("korrespondent_", "kategorie_")):
+            # Neue Zuordnungen gebündelt zeigen, ohne die Kacheln neu anzulegen.
+            if not hasattr(self, "_sortier_timer"):
+                self._sortier_timer = QTimer(self)
+                self._sortier_timer.setSingleShot(True)
+                self._sortier_timer.timeout.connect(self._sortiere_kacheln)
+            self._sortier_timer.start(500)
 
     def _mark_thumbnail_ai_suggestion(self, pdf_path: Path):
         """Hinterlegt die Kachel der PDF gruen, sobald ein KI-Vorschlag da ist (Issue #81)."""
@@ -3449,6 +3456,27 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             combo.setCurrentIndex(combo.findData(view.id))
             combo.blockSignals(False)
 
+    def _kachel_reihenfolge(self, pfade, staende):
+        feld = self._sortierung.split("_", 1)[0]
+        if feld not in ("korrespondent", "kategorie"):
+            return sortiere_pfade(pfade, self._sortierung, staende)
+        try:
+            index = self.db.suchindex.sortierfelder(pfade)
+        except Exception as ex:
+            logging.getLogger(__name__).debug("Sortierung ohne Suchindex: %s", ex)
+            index = {}
+        gruppen = {}
+        for pfad in pfade:
+            # Gespeicherte Angaben haben Vorrang. Keine neue Analyse oder KI-Anfrage.
+            wert = _bezug_metadaten(index.get(pfad, {})).get(feld)
+            if not wert:
+                for v in self.pdf_cache.get_llm_suggestions(pfad) or []:
+                    wert = _bezug_metadaten(v.metadata or {}).get(feld)
+                    if wert:
+                        break
+            gruppen[pfad] = wert or ""
+        return sortiere_pfade(pfade, self._sortierung, staende, gruppen)
+
     def _sortiere_kacheln(self, staende=None):
         """Ordnet die vorhandenen Kacheln nach ``self._sortierung`` um (Issue #33).
 
@@ -3465,7 +3493,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             [self.office_widgets] if hasattr(self, "office_widgets") else []
         ):
             nach_pfad = {w.pdf_path: w for w in liste}
-            neu = [nach_pfad[p] for p in sortiere_pfade(nach_pfad, self._sortierung, staende)]
+            neu = [nach_pfad[p] for p in self._kachel_reihenfolge(nach_pfad, staende)]
             if neu != liste:
                 liste[:] = neu
                 geaendert = True

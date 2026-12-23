@@ -946,6 +946,22 @@ msgid "Name: Z–A"
 msgstr "Name: Z–A"
 
 #: src/core/sortierung.py
+msgid "Korrespondent: A–Z"
+msgstr "Correspondent: A–Z"
+
+#: src/core/sortierung.py
+msgid "Korrespondent: Z–A"
+msgstr "Correspondent: Z–A"
+
+#: src/core/sortierung.py
+msgid "Kategorie: A–Z"
+msgstr "Category: A–Z"
+
+#: src/core/sortierung.py
+msgid "Kategorie: Z–A"
+msgstr "Category: Z–A"
+
+#: src/core/sortierung.py
 msgid "Größe: größte zuerst"
 msgstr "Size: largest first"
 

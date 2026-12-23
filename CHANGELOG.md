@@ -9,6 +9,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Neu
 
+- Im Scaneingang können Sie nach Korrespondent oder Kategorie in beiden Richtungen sortieren. Dokumente ohne Zuordnung stehen am Ende. Die Auswahl bleibt erhalten (#698).
 - Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
 
 ## [0.36.1] - 2026-12-19

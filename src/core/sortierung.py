@@ -1,7 +1,7 @@
 """Sortierung der PDF-Kacheln (Issue #33) - Qt-frei.
 
-Acht Reihenfolgen: Name (natuerlich, ohne Gross-/Kleinschreibung), Datum
-(Aenderungsdatum der Datei), Datum im Dateinamen (Issue #296) und Groesse, jeweils
+Zwölf Reihenfolgen: Name (natuerlich, ohne Gross-/Kleinschreibung), Datum
+(Aenderungsdatum der Datei), Datum im Dateinamen (Issue #296), Groesse, Korrespondent und Kategorie, jeweils
 auf- und absteigend.
 """
 
@@ -22,6 +22,10 @@ SORT_OPTIONEN = (
     ("namensdatum_auf", tr("Datum im Namen: älteste zuerst"), "namensdatum", False),
     ("name_auf", tr("Name: A–Z"), "name", False),
     ("name_ab", tr("Name: Z–A"), "name", True),
+    ("korrespondent_auf", tr("Korrespondent: A–Z"), "korrespondent", False),
+    ("korrespondent_ab", tr("Korrespondent: Z–A"), "korrespondent", True),
+    ("kategorie_auf", tr("Kategorie: A–Z"), "kategorie", False),
+    ("kategorie_ab", tr("Kategorie: Z–A"), "kategorie", True),
     ("groesse_ab", tr("Größe: größte zuerst"), "groesse", True),
     ("groesse_auf", tr("Größe: kleinste zuerst"), "groesse", False),
 )
@@ -67,7 +71,8 @@ def _stat(pfad: Path):
 
 
 def sortiere_pfade(
-    pfade: Iterable[Path], sortierung: str, staende: Optional[Mapping[str, tuple[float, int]]] = None
+    pfade: Iterable[Path], sortierung: str, staende: Optional[Mapping[str, tuple[float, int]]] = None,
+    gruppen: Optional[Mapping[Path, str]] = None,
 ) -> list[Path]:
     """Gibt die Pfade in der gewaehlten Reihenfolge zurueck (stabil, Name als Zweitschluessel).
 
@@ -75,6 +80,7 @@ def sortiere_pfade(
         staende: schon bekannte (Aenderungszeit, Groesse) je Dateiname, wenn alle Pfade im
             selben Ordner liegen (Ordner-Beobachtung, Issue #232). Fuer diese Dateien wird
             die Platte nicht gefragt.
+        gruppen: Korrespondent bzw. Kategorie je Datei. Fehlende Werte stehen zuletzt.
     """
     _, _, kriterium, absteigend = next(
         o for o in SORT_OPTIONEN if o[0] == sortierung_id(sortierung)
@@ -85,6 +91,12 @@ def sortiere_pfade(
     if kriterium == "name":
         pfade.sort(key=lambda p: natuerlicher_schluessel(p.name), reverse=absteigend)
         return pfade
+
+    if kriterium in ("korrespondent", "kategorie"):
+        werte = {p: " ".join((gruppen or {}).get(p, "").split()).casefold() for p in pfade}
+        bekannt = [p for p in pfade if werte[p]]
+        bekannt.sort(key=werte.get, reverse=absteigend)
+        return bekannt + [p for p in pfade if not werte[p]]
 
     def wert(p: Path):
         if kriterium == "namensdatum":

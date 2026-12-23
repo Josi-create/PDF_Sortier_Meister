@@ -177,3 +177,29 @@ def test_auswahl_bietet_datum_im_namen(main_window, fresh_singletons):
     main_window.sort_combo.setCurrentIndex(main_window.sort_combo.findData("namensdatum_ab"))
     assert _kachelnamen(main_window) == ["2024-11-14_Neu.pdf", "2010-03-01_Alt.pdf"]
     assert _grid_namen(main_window) == _kachelnamen(main_window)
+
+
+def test_korrespondent_kategorie_aus_index_und_analyse(main_window, fresh_singletons, monkeypatch):
+    from src.core.pdf_cache import LLMSuggestion
+
+    win = main_window
+    scan = _scan(fresh_singletons["tmp_path"], {n + ".pdf": (10, 100) for n in "abcde"})
+    win._navigate_to_folder(scan)
+    a, b, c, d, e = (scan / (n + ".pdf") for n in "abcde")
+    win.db.suchindex.metadaten_setzen(str(c), {"korrespondent": "Alpha", "kategorie": "Rechnung"}, lesen=False)
+    daten = {a: ("Beta", "Brief"), b: (" alpha ", "Rechnung"), c: ("Beta", "Brief")}
+
+    def vorschlaege(pfad):
+        if pfad not in daten:
+            return []
+        name, art = daten[pfad]
+        return [LLMSuggestion(filename=pfad.name, confidence=0.9,
+                              metadata={"korrespondent": name, "subject": art})]
+
+    monkeypatch.setattr(win.pdf_cache, "get_llm_suggestions", vorschlaege)
+    win.selected_pdf, win.selected_pdfs = a, [a, c]
+    for sid, reihenfolge in (("korrespondent_auf", "bcade"), ("korrespondent_ab", "abcde"),
+                              ("kategorie_auf", "abcde"), ("kategorie_ab", "bcade")):
+        win.sort_combo.setCurrentIndex(win.sort_combo.findData(sid))
+        assert _grid_namen(win) == [n + ".pdf" for n in reihenfolge]
+        assert win.selected_pdf == a and win.selected_pdfs == [a, c]
