@@ -1,6 +1,6 @@
 # PDF Sortier Meister vs. paperless-ngx
 
-**Stand 22. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.3**
+**Stand 23. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.3**
 
 [Version 3.6.3 vom 21.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.3) verlangt bei Suchbegriffen mit Trennzeichen alle Bestandteile. Sie behebt außerdem Probleme mit Sonderzeichen im Mailbetreff, fehlenden Mail-Kennungen und doppeltem Abschicken in Dialogen. Für den Vergleich bleibt die Ordnerablage unverändert. Geprüft wurde der Änderungsverlauf.
 

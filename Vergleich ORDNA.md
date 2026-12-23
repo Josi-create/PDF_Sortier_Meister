@@ -1,8 +1,14 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand 20. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.53.4 vom 17.12.2026**
+**Stand 23. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.54.0 vom 23.12.2026**
 
-Der [Änderungsverlauf von ORDNA](https://zuentec.de/changelog.html) führt am 20.12. weiterhin 0.53.4 als jüngste Version. In PDFSM v0.36.1 lassen sich PDF-Anhänge direkt neben der EML-Datei ablegen (#642). Mit v0.36.1 kann man am geöffneten Dokument sehen, wie sich das Namensmuster auswirkt (#662), und Fotos vor der PDF-Erstellung entzerren und prüfen (#663). Quelle ist das [Änderungsprotokoll](CHANGELOG.md). Der frühere Praxistest wurde nicht wiederholt.
+Laut [Änderungsverlauf vom 23.12.](https://zuentec.de/changelog.html) nimmt ORDNA jetzt auch einzelne Dateien per Drag-and-drop an. Das Original bleibt am bisherigen Ort. Eine bereits identisch archivierte Datei meldet ORDNA, ohne eine weitere Kopie anzulegen. Fortschritt, Ergebnis und Abbruch für Ordner, Postfach und einzelne Dateien sind auf einer gemeinsamen Statuskarte zu finden.
+
+Ollama kann auf einem zweiten Rechner laufen. Dann sendet ORDNA laut Hersteller bis zu 3.500 Zeichen vom Anfang jedes erkannten Texts an diesen Rechner. Öffentliche Zieladressen sind gesperrt. Die Verbindung zu Ollama selbst nutzt unverschlüsseltes HTTP. Bei Grafikkartenproblemen kann die CPU übernehmen. Bricht das Modell bei drei Dokumenten in Folge ab, stoppt der Lauf und nennt die Zahl der noch ausstehenden Dokumente. Auch das Installationsprogramm und die Programmdateien sind jetzt signiert.
+
+Diese Angaben stammen aus dem Änderungsprotokoll. Die Praxistabellen beziehen sich weiterhin auf 0.53.2.
+
+In PDFSM v0.36.1 lassen sich PDF-Anhänge direkt neben der EML-Datei ablegen (#642). Mit v0.36.1 kann man am geöffneten Dokument sehen, wie sich das Namensmuster auswirkt (#662), und Fotos vor der PDF-Erstellung entzerren und prüfen (#663). Quelle ist das [Änderungsprotokoll](CHANGELOG.md). Der frühere Praxistest wurde nicht wiederholt.
 
 Am 18.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt jetzt **0.53.4 vom 17.12.2026** (0.53.3 ist nicht erschienen). Nur Fehlerbehebungen: Die Abschlusszeile eines Laufs nennt den Grund, wenn Dateien nicht fertig wurden, und zählt alle Dateien mit; ein gescheiterter Download des Erkennungsmodells wird begründet; Mails, deren Anhänge sich nicht umwandeln lassen, bleiben im Postfach; Umlaute in Meldungen der Texterkennung stimmen. Weiter kein Preis und kein Datum für 1.0.0. An den Tabellen ändert das nichts; die Spalte „ORDNA 0.53.2“ bleibt, weil das die ausprobierte Fassung ist. Bei PDFSM seit gestern Mittag nichts Neues auf `main`.
 
@@ -38,7 +44,7 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.4 (17.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.54.0 (23.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
@@ -97,7 +103,6 @@ Bewusst **nicht** übernommen:
 
 ## 5. Beobachten
 
-ORDNA erscheint in kurzen Abständen (0.41 bis 0.53 in neun Wochen, seit 0.53.0 vom 04.11. nur noch
-Fehlerbehebungen, zuletzt 0.53.4 vom 17.12.2026). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
+Bei neuen Versionen den Änderungsverlauf prüfen. Wichtig wird der
 Übergang zu 1.0.0, weil ORDNA dann kostenpflichtig wird; dann steht „kostenlos und quelloffen“ als
 Unterschied für PDFSM.
