@@ -61,6 +61,7 @@ from src.rag.prompts import (
     build_system_prompt_werkzeuge,
     build_user_prompt,
 )
+from src.rag.rechnungssumme import rechne, summenfrage
 from src.rag.retrieval import RetrievedDoc, RetrievalService
 from src.rag.werkzeug_kern import gleicher_ort
 from src.rag.werkzeuge import Werkzeugkasten
@@ -152,6 +153,7 @@ class RAGResponse:
     ki_hinweis: str = ""
     ki_fehler_roh: str = ""
     ohne_suche: bool = False
+    lokal_berechnet: bool = False
 
 
 class RAGController:
@@ -249,6 +251,26 @@ class RAGController:
                 used_llm=False,
             )
 
+        # Bei einer Summenfrage reicht der begrenzte Modellkontext nicht aus.
+        thema = summenfrage(question) if bezug is None else ""
+        if thema and getattr(self.db, "suchindex", None) is not None:
+            try:
+                ergebnis = rechne(self.db.suchindex, thema, abbruch)
+            except Exception as e:
+                return RAGResponse(answer_text=tr("Suche fehlgeschlagen: {e}").format(e=e),
+                                   lokal_berechnet=True)
+            if ergebnis is None or _abgebrochen(abbruch):
+                return RAGResponse(answer_text=ABGEBROCHEN_TEXT, werkzeuge_benutzt=True)
+            antwort, docs = ergebnis
+            response = RAGResponse(
+                answer_text=antwort, retrieved_docs=docs, lokal_berechnet=True,
+                citations=[Citation(index=d.index, filename=d.filename, file_path=d.file_path,
+                                    pdf_id=d.pdf_id, valid=True) for d in docs],
+            )
+            # Bei jeder Frage frisch rechnen, auch nach Aenderungen am Index.
+            self._protokolliere(question, response)
+            return response
+
         # 3) Retrieval (immer, auch ohne LLM fuer Offline-Fallback)
         k = getattr(self.chat_config, "max_context_docs", 8) or 8
         bezug_doc = self._bezug_dokument(bezug) if bezug is not None else None
@@ -321,13 +343,23 @@ class RAGController:
         abgebrochen = (not response.used_llm) and response.answer_text == ABGEBROCHEN_TEXT
         if abgebrochen:
             return response
+        self._protokolliere(question, response)
+
+        # 6) LRU-Cache schreiben - nicht bei Abbruch oder Werkzeugfehler
+        # (Issue #166/#167): die naechste gleiche Frage soll es neu versuchen
+        # Issue #356: auch nicht nach einem KI-Fehler (Rueckfall ohne Suche)
+        if (response.used_llm or not response.werkzeuge_benutzt) and not response.ki_hinweis:
+            self._cache_put(cache_key, response)
+        return response
+
+    def _protokolliere(self, question: str, response: RAGResponse) -> None:
         self.chat_session.add_turn(ChatTurn(
             role="user",
             content=question,
             citations=[],
             timestamp=datetime.now(),
         ))
-        if response.used_llm:
+        if response.used_llm or response.lokal_berechnet:
             self.chat_session.add_turn(ChatTurn(
                 role="assistant",
                 content=response.answer_text,
@@ -346,13 +378,6 @@ class RAGController:
                 ],
                 timestamp=datetime.now(),
             ))
-
-        # 6) LRU-Cache schreiben - nicht bei Abbruch oder Werkzeugfehler
-        # (Issue #166/#167): die naechste gleiche Frage soll es neu versuchen
-        # Issue #356: auch nicht nach einem KI-Fehler (Rueckfall ohne Suche)
-        if (response.used_llm or not response.werkzeuge_benutzt) and not response.ki_hinweis:
-            self._cache_put(cache_key, response)
-        return response
 
     def reset(self) -> None:
         """Leert Konversationshistorie UND LRU-Cache."""

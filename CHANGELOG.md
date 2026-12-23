@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Der Chat addiert bei direkten Fragen wie „Wie viel habe ich insgesamt für Kfz-Versicherung bezahlt?“ eindeutige Euro-Rechnungsbeträge lokal auf den Cent. Er zeigt Quellen, ausgelassene Belege, Kopien und Teilsummen an (#696).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

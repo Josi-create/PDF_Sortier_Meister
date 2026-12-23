@@ -703,7 +703,9 @@ class ChatView(QWidget):
             self._zeige_handbuch_antwort(response)
             return
 
-        if getattr(response, "used_llm", False):
+        if getattr(response, "lokal_berechnet", False):
+            self._add_bubble(response.answer_text, "assistant", citations=response.citations)
+        elif getattr(response, "used_llm", False):
             self._add_bubble(
                 response.answer_text,
                 "assistant",
