@@ -162,7 +162,9 @@ changes.
 - **Drag and drop:** PDFs can be dragged onto a target folder.
 - **Delete:** `Del` moves the selected files to the Recycle Bin.
 - **Right-click a PDF tile:** The menu has five groups, separated by lines. At the top, viewing
-  ("Open PDF", "Show in Explorer", "Copy path"), then the file ("Rename...", "Move to...",
+  options include "Open PDF", the file location and "Copy path". The location command
+  is "Show in Explorer" on Windows, "Show in Finder" on macOS and "Show in file manager"
+  on Linux. Next come the file actions ("Rename...", "Move to...",
   "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
   "Edit PDF (LibreOffice)…", "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
   ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at

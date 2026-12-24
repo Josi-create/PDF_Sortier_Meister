@@ -165,7 +165,9 @@ gelb auf, wenn er sich ändert.
 - **Ziehen und Ablegen:** PDFs lassen sich auf einen Zielordner ziehen.
 - **Löschen:** `Entf` legt die markierten Dateien in den Papierkorb.
 - **Rechtsklick auf eine PDF-Kachel:** Das Menü hat fünf Gruppen, durch Linien getrennt. Oben
-  das Ansehen („PDF öffnen“, „Im Explorer anzeigen“, „Pfad kopieren“), dann die Datei
+  stehen „PDF öffnen“, der Ablageort und „Pfad kopieren“. Der Eintrag für den Ablageort
+  heißt unter Windows „Im Explorer anzeigen“, unter macOS „Im Finder zeigen“ und unter
+  Linux „Im Dateimanager anzeigen“. Dann folgen die Aktionen für die Datei
   („Umbenennen...“, „Verschieben nach...“, „Kopie erstellen“), dann alles, was die Seiten ändert
   (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „PDF bearbeiten (LibreOffice)…“, „Drehen“;
   siehe [Stapeln, Trennen und
