@@ -44,7 +44,8 @@ def _lesen(dateien, ausgabe, stopp):
                     pdf_path=pfad, extracted_text=pdf.extract_text(),
                     keywords=pdf.extract_keywords(), dates=pdf.extract_dates(),
                 )
-            ausgabe.put((i, (stand, analyse, metadaten_lesen(pfad))))
+                firma = pdf._extract_company_name(analyse.extracted_text)
+            ausgabe.put((i, (stand, analyse, metadaten_lesen(pfad), firma)))
         except Exception as fehler:  # einzelne defekte PDF auslassen
             ausgabe.put((i, fehler))
 
@@ -159,7 +160,7 @@ class VerzeichnisDialog(QDialog):
         self.tabelle.setCellWidget(i, spalte, feld)
         return feld
 
-    def _zeile(self, i, stand, analyse, metadaten):
+    def _zeile(self, i, stand, analyse, metadaten, firma):
         pfad = self.dateien[i]
         r = self.rechner
         r.clear()
@@ -168,6 +169,11 @@ class VerzeichnisDialog(QDialog):
                   detected_date=erkanntes_datum(analyse.dates))
         r._on_pdf_metadata_read(pfad, *metadaten)
         werte = r._pattern_values()
+        # Dieselben lokalen Hilfswerte wie beim Einzelvorschlag (#632).
+        if analyse.keywords:
+            werte.setdefault("kategorie", analyse.keywords[0].capitalize())
+        if firma:
+            werte.setdefault("kontakt", firma)
         rueckfall = r.get_new_name() or pfad.name
         art = self._auswahl(i, 2, self.kategorien, werte.get("kategorie", ""))
         kontakt = self._auswahl(i, 3, self.kontakte, werte.get("kontakt", ""))
@@ -176,6 +182,8 @@ class VerzeichnisDialog(QDialog):
 
         def aktualisieren():
             werte.update(kategorie=art.currentText().strip(), kontakt=kontakt.currentText().strip())
+            if not werte.get("betreff"):
+                werte["text"] = " ".join((werte["kategorie"], werte["kontakt"])).strip()
             name.setText(render_with_values(self.muster, werte) or rueckfall)
             name.home(False)
 
@@ -189,7 +197,12 @@ class VerzeichnisDialog(QDialog):
 
     def uebernehmen(self):
         plan = []
-        belegt = set()
+        try:
+            belegt = {p.name.casefold() for p in self.dateien[0].parent.iterdir()}
+        except OSError as fehler:
+            QMessageBox.warning(self, self.windowTitle(), str(fehler))
+            return
+        zaehler = {}
         for i, pfad in enumerate(self.dateien):
             if self.tabelle.item(i, 0).checkState() != Qt.CheckState.Checked:
                 continue
@@ -205,14 +218,14 @@ class VerzeichnisDialog(QDialog):
             # Auch alte Namen reservieren, damit Strg+Z keine Umbenennungsketten auflösen muss.
             if name.casefold() == pfad.name.casefold():
                 continue
-            ziel = pfad.with_name(name)
-            zaehler = 1
-            while ziel.name.casefold() in belegt or ziel.exists() or ziel.is_symlink():
-                ziel = pfad.with_name(f"{Path(name).stem} ({zaehler}).pdf")
-                zaehler += 1
-            belegt.add(ziel.name.casefold())
-            feld.setText(ziel.name)
-            plan.append((pfad, ziel.name))
+            ziel = name
+            key = name.casefold()
+            while ziel.casefold() in belegt:
+                zaehler[key] = zaehler.get(key, 0) + 1
+                ziel = f"{Path(name).stem} ({zaehler[key]}).pdf"
+            belegt.add(ziel.casefold())
+            feld.setText(ziel)
+            plan.append((pfad, ziel))
 
         if not plan:
             QMessageBox.information(self, self.windowTitle(), tr("Keine Änderungen."))

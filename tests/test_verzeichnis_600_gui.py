@@ -102,3 +102,12 @@ def test_defekte_pdf_auslassen_leeren_namen_korrigieren(qtbot, main_window, ordn
     assert not main_window._undo_stack
     d.reject()
     assert d.stopp.is_set() and not d.timer.isActive()
+
+
+def test_freier_text_ohne_gespeicherten_betreff(qtbot, main_window, ordner):
+    main_window.config.set("filename_pattern", "Brief_{text}")
+    d = _dialog(qtbot, main_window, ordner)
+    d.tabelle.cellWidget(0, 2).setEditText("Vertrag")
+    d.tabelle.cellWidget(0, 3).setEditText("Werk")
+    assert d.tabelle.cellWidget(0, 4).text() == "Brief_Vertrag-Werk.pdf"
+    d.reject()
