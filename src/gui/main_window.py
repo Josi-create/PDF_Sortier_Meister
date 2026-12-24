@@ -1372,6 +1372,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._laden_wartet = False
         self.initial_load()
         self._erste_kachel_auswaehlen()
+        self.search_view.wiedervorlagen_pruefen(self._wiedervorlagen_hinweis)
+
+    def _wiedervorlagen_hinweis(self, _generation, ergebnis):
+        anzahl = ergebnis.get("gesamt", 0)
+        if anzahl:
+            self.statusbar.showMessage(
+                tr("Zur Wiedervorlage fällig: {anzahl} – siehe Suche").format(anzahl=anzahl), 15000)
 
     def _erste_kachel_auswaehlen(self):
         """Waehlt die erste Kachel im Scan-Bereich aus, wenn noch nichts ausgewaehlt ist.
@@ -4343,6 +4350,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     metadata.frist = str(dialog_metadata["frist"] or "").strip()
                 if "frist_text" in dialog_metadata:
                     metadata.frist_text = str(dialog_metadata["frist_text"] or "").strip()
+                if "wiedervorlage" in dialog_metadata:
+                    metadata.wiedervorlage = dialog_metadata["wiedervorlage"]
+                    metadata.wiedervorlage_notiz = dialog_metadata.get("wiedervorlage_notiz", "")
                 # Issue #593: Standort des Papier-Originals ebenso
                 if "standort" in dialog_metadata:
                     metadata.standort = " ".join(str(dialog_metadata["standort"] or "").split())
@@ -4409,11 +4419,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 "notiz": metadata.notiz,
                 "frist": metadata.frist,
                 "frist_text": metadata.frist_text,
+                "wiedervorlage": metadata.wiedervorlage,
+                "wiedervorlage_notiz": metadata.wiedervorlage_notiz,
                 "standort": metadata.standort,  # Issue #593
             }
             # Geleerte Schlagwoerter (Issue #231), eine entfernte Notiz (Issue #298) und eine
             # entfernte Frist (Issue #393) muessen auch im Index verschwinden
-            geleert = {k for k in ("frist", "frist_text", "standort") if getattr(metadata, k) == ""}
+            geleert = {k for k in ("frist", "frist_text", "standort", "wiedervorlage",
+                                  "wiedervorlage_notiz") if getattr(metadata, k) == ""}
             if metadata.schlagwoerter is not None and not metadata.keywords:
                 geleert.add("schlagwoerter")
             if metadata.notiz is not None and not metadata.notiz:

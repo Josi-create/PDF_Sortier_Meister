@@ -1676,6 +1676,14 @@ msgid "Original"
 msgstr "Original"
 
 #: src/gui/detail_panel.py
+msgid "Wiedervorlage"
+msgstr "Follow-up"
+
+#: src/gui/detail_panel.py
+msgid "Anlass"
+msgstr "Reason"
+
+#: src/gui/detail_panel.py
 msgid "Schlagwörter"
 msgstr "Tags"
 
@@ -1755,6 +1763,18 @@ msgstr "Your own note, e.g. “Original is with the tax advisor”"
 #: src/gui/detail_panel.py
 msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
+
+#: src/gui/detail_panel.py
+msgid "TT.MM.JJJJ"
+msgstr "DD.MM.YYYY"
+
+#: src/gui/detail_panel.py
+msgid "Am Dokument speichern und unter Suche nach Fälligkeit filtern."
+msgstr "Save with the document and filter by due date in Search."
+
+#: src/gui/detail_panel.py
+msgid "Optionale Notiz zur Wiedervorlage"
+msgstr "Optional follow-up note"
 
 #: src/gui/detail_panel.py
 #: src/gui/stapel_rueckfrage.py
@@ -1937,6 +1957,10 @@ msgstr "Source: detected automatically (not saved yet)"
 #: src/gui/detail_panel.py
 msgid "Quelle: editiert (noch nicht gespeichert)"
 msgstr "Source: edited (not saved yet)"
+
+#: src/gui/detail_panel.py
+msgid "Wiedervorlage: Bitte ein gültiges Datum eingeben."
+msgstr "Follow-up: Please enter a valid date."
 
 #: src/gui/detail_panel.py
 #: src/gui/rename_dialog.py
@@ -3704,6 +3728,10 @@ msgstr "Suggested targets:"
 #: src/gui/ordner_verschieben_gui.py
 msgid "Wählen Sie eine PDF aus für Vorschläge"
 msgstr "Select a PDF to get suggestions"
+
+#: src/gui/main_window.py
+msgid "Zur Wiedervorlage fällig: {anzahl} – siehe Suche"
+msgstr "Follow-ups due: {anzahl} – see Search"
 
 #: src/gui/main_window.py
 msgid "Netzlaufwerk wieder erreichbar: {name}"
@@ -6823,6 +6851,10 @@ msgid "Frist {frist}"
 msgstr "Deadline {frist}"
 
 #: src/gui/search_view.py
+msgid "Wiedervorlage {termin}"
+msgstr "Follow-up {termin}"
+
+#: src/gui/search_view.py
 msgid "Original: {standort}"
 msgstr "Original: {standort}"
 
@@ -7076,6 +7108,10 @@ msgstr "Original:"
 #: src/gui/search_view.py
 msgid "Nur Dokumente zeigen, deren Papier-Original an diesem Ort liegt"
 msgstr "Only show documents whose paper original is kept at this place"
+
+#: src/gui/search_view.py
+msgid "Wiedervorlage fällig bis"
+msgstr "Follow-up due by"
 
 #: src/gui/search_view.py
 #: src/search/static/index.html

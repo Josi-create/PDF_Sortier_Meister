@@ -451,6 +451,7 @@ _INDEX_FELDER = {
     "korrespondent": "korrespondent", "kategorie": "subject", "steuerjahr": "steuerjahr",
     "buchungsdatum": "buchungsdatum", "betrag": "betrag_brutto", "zusammenfassung": "description", "notiz": "notiz",
     "frist": "frist", "frist_text": "frist_text", "standort": "standort",
+    "wiedervorlage": "wiedervorlage", "wiedervorlage_notiz": "wiedervorlage_notiz",
 }
 
 

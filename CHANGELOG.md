@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- Wiedervorlage am Dokument mit Datum und optionaler Notiz. Die Suche findet alle bis zu einem gewählten Tag fälligen Dokumente. Beim Start weist die Statusleiste auf fällige Wiedervorlagen im aktiven Suchindex hin (#592).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

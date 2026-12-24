@@ -21,12 +21,13 @@ from html import escape
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtCore import QDate, QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
+    QDateEdit,
     QDoubleSpinBox,
     QFileDialog,
     QFrame,
@@ -239,6 +240,9 @@ def metadaten_zeile(d: dict) -> str:
     frist = fristen.anzeige(d.get("frist"), d.get("frist_text") or "")
     if frist:  # Issue #393
         teile.append(tr("Frist {frist}").format(frist=frist))
+    termin = fristen.anzeige(d.get("wiedervorlage"), d.get("wiedervorlage_notiz") or "")
+    if termin:
+        teile.append(tr("Wiedervorlage {termin}").format(termin=termin))
     if d.get("standort"):  # Issue #593: wo das Papier-Original liegt
         teile.append(tr("Original: {standort}").format(standort=d["standort"]))
     return " · ".join(str(x) for x in teile if x)
@@ -833,6 +837,20 @@ class SearchView(QWidget):
         filter4.addWidget(combo, 1)
         filter4.addStretch(1)
         lay.addLayout(filter4)
+
+        termine = QHBoxLayout()
+        self.wiedervorlage_check = QCheckBox(tr("Wiedervorlage fällig bis"))
+        self.wiedervorlage_bis = QDateEdit(QDate.currentDate())
+        self.wiedervorlage_bis.setCalendarPopup(True)
+        self.wiedervorlage_bis.setDisplayFormat("dd.MM.yyyy")
+        self.wiedervorlage_bis.setEnabled(False)
+        self.wiedervorlage_check.toggled.connect(self.wiedervorlage_bis.setEnabled)
+        self.wiedervorlage_check.toggled.connect(lambda _: self._filter_geaendert())
+        self.wiedervorlage_bis.dateChanged.connect(lambda _: self._filter_geaendert())
+        termine.addWidget(self.wiedervorlage_check)
+        termine.addWidget(self.wiedervorlage_bis)
+        termine.addStretch()
+        lay.addLayout(termine)
         self._standort_zeigen()
 
         self.count_label = QLabel("")
@@ -1055,6 +1073,16 @@ class SearchView(QWidget):
 
     # ------------------------------------------------------------------ Threads
 
+    def wiedervorlagen_pruefen(self, fertig):
+        """Beim Start nur die Anzahl aus dem aktiven Index abfragen."""
+        if self.index is not None and self.konfig.aktiv:
+            thread = SuchAbfrage(self.index, 0, "", {
+                "wiedervorlage_bis": QDate.currentDate().toString(Qt.DateFormat.ISODate),
+                "anzahl": 0,
+            }, self)
+            thread.fertig.connect(fertig)
+            self._thread_starten(thread)
+
     def _thread_starten(self, thread: QThread) -> None:
         thread.finished.connect(thread.deleteLater)
         thread.finished.connect(self._threads_aufraeumen)
@@ -1112,6 +1140,8 @@ class SearchView(QWidget):
             args["betrag_von"] = self.betrag_von_spin.value()
         if self.betrag_bis_spin.value() > 0:
             args["betrag_bis"] = self.betrag_bis_spin.value()
+        if self.wiedervorlage_check.isChecked():
+            args["wiedervorlage_bis"] = self.wiedervorlage_bis.date().toString(Qt.DateFormat.ISODate)
         if self.frist_check.isChecked():
             args["frist_tage"] = fristen.FILTER_TAGE  # Issue #393
         return args
@@ -1162,7 +1192,8 @@ class SearchView(QWidget):
         """Suchfeld, Filter und Trefferliste zuruecksetzen (Werkzeugleiste „Suche leeren“)."""
         self._tipp_timer.stop()
         felder = (self.search_edit, self.ordner_edit, self.zeitraum_edit, self.betrag_von_spin,
-                  self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
+                  self.betrag_bis_spin, self.frist_check, self.wiedervorlage_check,
+                  self.wiedervorlage_bis, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1174,6 +1205,7 @@ class SearchView(QWidget):
             for spin in (self.betrag_von_spin, self.betrag_bis_spin):
                 spin.setValue(0.0)
             self.frist_check.setChecked(False)
+            self._wiedervorlage_setzen(None)
             self._zeitraum_zuruecksetzen()
         finally:
             for w in felder:
@@ -1193,6 +1225,12 @@ class SearchView(QWidget):
             zustand["text"] = text
         return zustand
 
+    def _wiedervorlage_setzen(self, wert):
+        tag = QDate.fromString(str(wert or ""), Qt.DateFormat.ISODate)
+        self.wiedervorlage_check.setChecked(tag.isValid())
+        self.wiedervorlage_bis.setEnabled(tag.isValid())
+        self.wiedervorlage_bis.setDate(tag if tag.isValid() else QDate.currentDate())
+
     def suchzustand_setzen(self, zustand: dict) -> None:
         """Suchtext und alle Filter aus einem gespeicherten Zustand setzen (ohne zu suchen).
 
@@ -1200,7 +1238,8 @@ class SearchView(QWidget):
         Konfiguration) werden uebergangen.
         """
         felder = (self.search_edit, self.sort_combo, self.ordner_edit, self.zeitraum_edit,
-                  self.betrag_von_spin, self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
+                  self.betrag_von_spin, self.betrag_bis_spin, self.frist_check, self.wiedervorlage_check,
+                  self.wiedervorlage_bis, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1222,6 +1261,7 @@ class SearchView(QWidget):
                     spin.setValue(0.0)
             # Issue #393: ohne eingeschaltete Erkennung bleibt der (dann unsichtbare) Filter aus
             self.frist_check.setChecked(bool(zustand.get("frist_tage")) and fristen.aktiv(self.config))
+            self._wiedervorlage_setzen(zustand.get("wiedervorlage_bis"))
         finally:
             for w in felder:
                 w.blockSignals(False)
