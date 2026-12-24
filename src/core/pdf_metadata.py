@@ -57,6 +57,8 @@ class PDFMetadata:
     # Standort des Papier-Originals (Issue #593), z. B. "Ordner 7, Keller". Beim Schreiben:
     # None = der der Datei bleibt, "" = entfernen. Beim Lesen: None = keiner.
     standort: Optional[str] = None
+    wiedervorlage: Optional[str] = None
+    wiedervorlage_notiz: Optional[str] = None
 
     def has_any_data(self) -> bool:
         """Prüft ob mindestens ein Feld gesetzt ist."""
@@ -67,7 +69,8 @@ class PDFMetadata:
             self.iban, self.waehrung, self.mwst_satz,
             self.steuerlich_absetzbar, self.einheit,
         ]) or any(wert is not None for wert in (
-            self.schlagwoerter, self.notiz, self.frist, self.frist_text, self.standort))
+            self.schlagwoerter, self.notiz, self.frist, self.frist_text, self.standort,
+            self.wiedervorlage, self.wiedervorlage_notiz))
 
     def to_dict(self) -> dict:
         """Gibt alle gesetzten Felder als Dictionary zurück."""
@@ -77,7 +80,7 @@ class PDFMetadata:
             "korrespondent", "buchungsdatum", "steuerjahr",
             "betrag", "betrag_netto", "betrag_brutto", "iban",
             "waehrung", "mwst_satz", "steuerlich_absetzbar", "einheit", "notiz",
-            "frist", "frist_text", "standort",
+            "frist", "frist_text", "standort", "wiedervorlage", "wiedervorlage_notiz",
         ]:
             value = getattr(self, field_name)
             if value:
@@ -144,6 +147,8 @@ def write_metadata(pdf_path: Path, metadata: PDFMetadata) -> bool:
 
         with pikepdf.open(pdf_path, allow_overwriting_input=True) as pdf:
             with pdf.open_metadata() as meta:
+                from src.core import wiedervorlage
+                wiedervorlage.schreiben(meta, metadata.wiedervorlage, metadata.wiedervorlage_notiz)
                 # Standard XMP-Felder setzen
                 if metadata.title:
                     meta["dc:title"] = metadata.title
@@ -200,6 +205,9 @@ def read_metadata(pdf_path: Path) -> Optional[PDFMetadata]:
 
         with pikepdf.open(pdf_path) as pdf:
             with pdf.open_metadata() as meta:
+                from src.core import wiedervorlage
+                metadata.wiedervorlage = meta.get(wiedervorlage.DATUM)
+                metadata.wiedervorlage_notiz = meta.get(wiedervorlage.NOTIZ)
                 metadata.title = meta.get("dc:title", None)
                 # dc:subject ist ein XMP-Bag (pikepdf liefert dann ein set); alte
                 # Dateien tragen mitunter dessen Textform "{'Sonstiges'}"

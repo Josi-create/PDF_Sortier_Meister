@@ -519,6 +519,8 @@ class DetailPanel(QWidget):
             ("einheit", tr("Einheit")),  # Issue #257
             ("steuerlich_absetzbar", tr("Absetzbar")),  # Issue #511
             ("standort", tr("Original")),  # Issue #593: wo das Papier-Original liegt
+            ("wiedervorlage", tr("Wiedervorlage")),
+            ("wiedervorlage_notiz", tr("Anlass")),
             ("frist", tr("Frist")),  # Issue #393: eigene Zeile mit Text und Knopf, nur bei eingeschaltetem Schalter
             ("schlagwoerter", tr("Schlagwörter")),  # Issue #231
             ("description", tr("Zusammenfassung")),
@@ -625,6 +627,11 @@ class DetailPanel(QWidget):
                     input_field = QLineEdit()
                 input_field.setPlaceholderText(f"{field_label}...")
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
+                if field_key == "wiedervorlage":
+                    input_field.setPlaceholderText(tr("TT.MM.JJJJ"))
+                    input_field.setToolTip(tr("Am Dokument speichern und unter Suche nach Fälligkeit filtern."))
+                if field_key == "wiedervorlage_notiz":
+                    input_field.setPlaceholderText(tr("Optionale Notiz zur Wiedervorlage"))
                 if field_key == "standort":
                     input_field.setPlaceholderText(tr("z. B. Ordner 7, Keller"))
                     self._standort_completer = QCompleter([], input_field)
@@ -670,6 +677,10 @@ class DetailPanel(QWidget):
             elif field_key == "notiz":
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
+        anlass = self._metadata_inputs["wiedervorlage_notiz"]
+        anlass.setEnabled(False)
+        self._metadata_inputs["wiedervorlage"].textChanged.connect(
+            lambda text: anlass.setEnabled(bool(_datum_iso(text))))
         metadata_layout.addLayout(grid)
         self._load_standort_choices()
         self._frist_zeigen(fristen.aktiv())
@@ -837,6 +848,8 @@ class DetailPanel(QWidget):
             for s in self._suggestions:
                 if s.metadata:
                     self._metadata.update(s.metadata)
+                    if self._frist_aktiv and fristen.als_datum(s.metadata.get("frist")):
+                        self._metadata["wiedervorlage"] = s.metadata["frist"]
                     ki_beteiligt = _von_ki(s)
                     break
 
@@ -1107,7 +1120,7 @@ class DetailPanel(QWidget):
                 value = input_field.text().strip()
             if field_key in ("frist", "frist_text") and not self._frist_aktiv:
                 continue  # Issue #393: ausgeschaltet - die Frist der Datei bleibt unberuehrt
-            if field_key in ("buchungsdatum", "frist"):
+            if field_key in ("buchungsdatum", "frist", "wiedervorlage"):
                 # Nur ein lesbares Datum wird gespeichert - als JJJJ-MM-TT
                 value = _datum_iso(value) or ""
             elif field_key == "frist_text":
@@ -1121,6 +1134,8 @@ class DetailPanel(QWidget):
                     behalten=self._saved_metadata_snapshot.get("schlagwoerter")))
             if value:
                 metadata[field_key] = value
+        if "wiedervorlage" not in metadata:
+            metadata.pop("wiedervorlage_notiz", None)
         if "frist" not in metadata:
             metadata.pop("frist_text", None)  # ohne Frist kein Text zur Frist
         return metadata
@@ -1235,6 +1250,11 @@ class DetailPanel(QWidget):
         """Metadaten zum Speichern: eine geleerte Frist bzw. ihr geleerter Text als ``""`` (= entfernen),
         ebenso ein geleerter Standort des Originals (Issue #593)."""
         metadata = dict(metadata or {})
+        # Bei unlesbarer Eingabe den bisherigen Termin keinesfalls entfernen.
+        if not self._metadata_inputs["wiedervorlage"].text().strip() or "wiedervorlage" in metadata:
+            for feld in ("wiedervorlage", "wiedervorlage_notiz"):
+                if not metadata.get(feld) and self._saved_metadata_snapshot.get(feld):
+                    metadata[feld] = ""
         if "standort" not in metadata and self._saved_metadata_snapshot.get("standort"):
             metadata["standort"] = ""
         if not self._frist_aktiv:
@@ -1406,6 +1426,8 @@ class DetailPanel(QWidget):
             "description": pdf_meta.description,
             "schlagwoerter": pdf_meta.schlagwoerter,
             "notiz": pdf_meta.notiz,  # Issue #298
+            "wiedervorlage": pdf_meta.wiedervorlage,
+            "wiedervorlage_notiz": pdf_meta.wiedervorlage_notiz,
             "standort": pdf_meta.standort,  # Issue #593
         }
         if self._frist_aktiv:  # Issue #393
@@ -1452,6 +1474,12 @@ class DetailPanel(QWidget):
         """Markiert den aktuellen Zustand als gespeichert (nach erfolgreichem Schreiben)."""
         self._metadata_source = "pdf"
         self._saved_metadata_snapshot = self.get_metadata()
+        if "wiedervorlage" not in self._saved_metadata_snapshot:
+            # Beim Bearbeiten bleibt der Anlass stehen, bis der Termin wirklich entfernt wurde.
+            anlass = self._metadata_inputs["wiedervorlage_notiz"]
+            vorher = anlass.blockSignals(True)
+            anlass.clear()
+            anlass.blockSignals(vorher)
         self._pdf_field_keys = set(self._saved_metadata_snapshot.keys())
         self._show_saved_schlagwoerter()
         self._remember_category()
@@ -1650,6 +1678,12 @@ class DetailPanel(QWidget):
             self.metadata_status_label.show()
         else:
             self.metadata_status_label.hide()
+        if (self._metadata_inputs["wiedervorlage"].text().strip()
+                and "wiedervorlage" not in current):
+            self.metadata_status_label.setText(tr("Wiedervorlage: Bitte ein gültiges Datum eingeben."))
+            self.metadata_status_label.show()
+            self.save_metadata_btn.setEnabled(False)
+            self.rename_and_save_btn.setEnabled(False)
         self._highlight_new_fields()
 
     # Pastellgruen wie die Kacheln mit KI-Vorschlag (PDFThumbnailWidget.AI_BACKGROUND)
@@ -2420,6 +2454,10 @@ class DetailPanel(QWidget):
                             else:
                                 widget.setText(str(value))
 
+                    tag = self._metadata_inputs["wiedervorlage"]
+                    if (self._frist_aktiv and fristen.als_datum(s.metadata.get("frist"))
+                            and not tag.text().strip() and not tag.isModified()):
+                        tag.setText(s.metadata["frist"])
                     # Gelernte Korrekturen anwenden
                     korr = s.metadata.get("korrespondent", "")
                     if korr:
