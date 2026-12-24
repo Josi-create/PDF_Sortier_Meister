@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QStyle,
     QPushButton,
     QListWidget,
     QListWidgetItem,
@@ -324,6 +325,7 @@ class DetailPanel(QWidget):
         # das Panel bis dahin nicht selbst (der GUI-Thread wartete sonst bis zu 40 s).
         self._vorab_ausstehend = False
         self._top_kategorien: Optional[list[str]] = None
+        self.korrespondenten: list[str] = []
 
         # Feste Größenpolitik: Panel ändert seine Größe nicht beim Befüllen
         from PyQt6.QtWidgets import QSizePolicy
@@ -667,6 +669,14 @@ class DetailPanel(QWidget):
             if field_key == "korrespondent":
                 input_field.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 input_field.customContextMenuRequested.connect(self._korrespondent_menue_zeigen)
+                self._kontakte = QCompleter([], input_field)
+                self._kontakte.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+                input_field.setCompleter(self._kontakte)
+                pfeil = input_field.style().standardIcon(QStyle.StandardPixmap.SP_ArrowDown)
+                self._kontaktliste = input_field.addAction(pfeil, QLineEdit.ActionPosition.TrailingPosition)
+                self._kontaktliste.setToolTip(tr("Korrespondent"))
+                self._kontaktliste.triggered.connect(self._kontakte_zeigen)
+                self._kontaktliste.setVisible(False)
             elif field_key == "notiz":
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
@@ -1847,6 +1857,10 @@ class DetailPanel(QWidget):
                 if wort not in bekannt:
                     bekannt.append(wort)
             self._schlagwort_wahl = sorted(bekannt, key=str.casefold)
+        if "korrespondenten" in listen:
+            self.korrespondenten = list(listen["korrespondenten"])
+            self._kontakte.model().setStringList(self.korrespondenten)
+            self._kontaktliste.setVisible(bool(self.korrespondenten))
         kategorien = listen.get("kategorien")
         if kategorien is not None:
             self._top_kategorien = list(kategorien)
@@ -1953,6 +1967,11 @@ class DetailPanel(QWidget):
             return get_database().kanonischer_korrespondent(name) or name
         except Exception:  # noqa: BLE001 - ohne Datenbank bleibt der Name
             return name
+
+    def _kontakte_zeigen(self):
+        self._metadata_inputs["korrespondent"].setFocus()
+        self._kontakte.setCompletionPrefix("")
+        self._kontakte.complete()
 
     def korrespondent_menue(self) -> QMenu:
         """Kontextmenue des Felds Korrespondent: Standardaktionen und "Alle Dokumente von … anzeigen" (#160)."""
