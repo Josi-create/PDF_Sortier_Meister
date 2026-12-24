@@ -1,6 +1,10 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand 23. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.54.0 vom 23.12.2026**
+**Stand 24. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.54.1 vom 24.12.2026**
+
+Mit [0.54.1 vom 24.12.](https://zuentec.de/changelog.html#v0-54-1) hat ORDNA laut Hersteller die Ablage bei gesperrten Dateien und vollem Datenträger korrigiert. Eine E-Mail wandert erst in den Papierkorb, wenn alle Anhänge im Archiv sind. Fehlt ein früher archiviertes Dokument inzwischen, kann man es wieder einlesen. Manuelle Korrekturen bleiben beim Aktualisieren erhalten.
+
+Bei der Word-Konvertierung entfernt ORDNA externe Verknüpfungen aus DOCX-Dateien. Alte DOC-Dateien und DOCX mit eingebettetem HTML oder RTF bleiben im Quellordner. Für Anwender mit gemischten Eingängen lohnt sich deshalb nach dem Lauf ein Blick in diesen Ordner.
 
 Laut [Änderungsverlauf vom 23.12.](https://zuentec.de/changelog.html) nimmt ORDNA jetzt auch einzelne Dateien per Drag-and-drop an. Das Original bleibt am bisherigen Ort. Eine bereits identisch archivierte Datei meldet ORDNA, ohne eine weitere Kopie anzulegen. Fortschritt, Ergebnis und Abbruch für Ordner, Postfach und einzelne Dateien sind auf einer gemeinsamen Statuskarte zu finden.
 
@@ -44,7 +48,7 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.54.0 (23.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.54.1 (24.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
