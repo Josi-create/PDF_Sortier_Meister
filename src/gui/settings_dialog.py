@@ -925,9 +925,9 @@ class SettingsDialog(QDialog):
         text = self.pattern_input.text().strip()
         is_builtin = any(p == text for _n, p in PRESETS if p)
         self.pattern_save_btn.setEnabled(bool(text) and not is_builtin)
-        self.pattern_delete_btn.setEnabled(self._selected_custom_pattern() is not None)
-
-        self.pattern_export.setEnabled(self.pattern_delete_btn.isEnabled())
+        selected = self._selected_custom_pattern() is not None
+        self.pattern_delete_btn.setEnabled(selected)
+        self.pattern_export.setEnabled(selected)
 
     def _export_pattern(self):
         from src.gui.vorlagentausch import export_template
@@ -3411,6 +3411,9 @@ class SettingsDialog(QDialog):
         self.pattern_input.setText(
             migrate_legacy_pattern(self.config.get("filename_pattern", "") or "")
         )
+
+        # Bei leerem Muster löst setText kein textChanged aus.
+        self._update_custom_pattern_buttons()
 
         self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", True)))
         self.kontoauszug_vorschau_label.setVisible(self.kontoauszug_check.isChecked())

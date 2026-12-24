@@ -24,6 +24,7 @@ def _dialog(qtbot, monkeypatch, tmp_path, provider=None, **config_values):
 def test_default_state_is_standard_with_example_preview(qtbot, monkeypatch, tmp_path):
     dlg, _ = _dialog(qtbot, monkeypatch, tmp_path)
     assert dlg.pattern_preset_combo.currentIndex() == 0
+    assert not dlg.pattern_export.isEnabled()
     assert dlg.pattern_input.text() == ""
     assert dlg.pattern_preview_label.text().startswith("KI entscheidet selbst")
     assert dlg.pattern_warning_label.isHidden()
