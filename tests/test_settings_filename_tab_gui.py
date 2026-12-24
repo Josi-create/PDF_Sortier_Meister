@@ -419,3 +419,60 @@ def test_neuen_baustein_mit_maus_ziehen(qtbot, monkeypatch, tmp_path):
     QTest.mouseRelease(datum, Qt.MouseButton.LeftButton, pos=ziel)
     assert dlg.pattern_input.text() == "{datum}_{betreff}"
     assert datum._kopie is None and zeile._marke.isHidden()
+
+def test_exchange_template(qtbot, monkeypatch, tmp_path):
+    import json
+    from src.gui import vorlagentausch as share
+    from src.core.filename_placeholders import CUSTOM_PATTERNS_KEY
+    dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path, private="secret")
+    path = tmp_path / "Post.json"
+    monkeypatch.setattr(share.QFileDialog, "getSaveFileName", lambda *a: (str(path), ""))
+    monkeypatch.setattr(share.QFileDialog, "getOpenFileName", lambda *a: (str(path), ""))
+    previews = []
+    monkeypatch.setattr(share, "_confirm", lambda p, t, detail, a: not previews.append(detail))
+    dlg.pattern_input.setText("{jahr}")
+    assert not dlg.pattern_export.isEnabled()
+    share.export_template(dlg, ("Post", "{datum}_{kontakt}"))
+    assert json.loads(path.read_bytes()) == {"version": 1, "name": "Post", "pattern": "{datum}_{kontakt}"}
+    dlg._import_pattern()
+    assert len(previews) == 2 and "2024-03-12" in previews[-1]
+    assert dlg._custom_patterns() == [("Post", "{datum}_{kontakt}")]
+    assert cfg.get("private") == "secret"
+    assert dlg.pattern_input.text() == "{jahr}"
+    dlg.pattern_input.setText("{datum}_{kontakt}")
+    assert dlg.pattern_export.isEnabled()
+    monkeypatch.setattr(share.QMessageBox, "information", lambda *args: None)
+    dlg._import_pattern()
+    assert len(cfg.get(CUSTOM_PATTERNS_KEY)) == 1
+
+    share.export_template(dlg, ("post", "{monat}"))
+    before = cfg.config_path.read_bytes()
+    def choose(text):
+        def click(box):
+            next(b for b in box.buttons() if b.text() == text).click()
+        monkeypatch.setattr(share.QMessageBox, "exec", click)
+    monkeypatch.setattr(share.QMessageBox, "exec", lambda box: None)
+    dlg._import_pattern()
+    assert cfg.config_path.read_bytes() == before
+    choose("Anderen Namen wählen…")
+    monkeypatch.setattr(share.QInputDialog, "getText", lambda *a, **kw: ("Briefe", True))
+    assert share.import_template(dlg, dlg._custom_patterns())[-1] == ("Briefe", "{monat}")
+    choose("Lokale Vorlage ersetzen")
+    dlg._import_pattern()
+    assert dlg._custom_patterns() == [("Post", "{monat}")]
+    assert dlg.pattern_input.text() == "{datum}_{kontakt}"
+
+
+def test_reject_foreign_templates(tmp_path):
+    import pytest
+    from src.gui.vorlagentausch import read_template
+    path = tmp_path / "bad.json"
+    for raw in ['{"version":1,"name":"x","pattern":"{unbekannt}"}',
+                '{"version":1,"name":"x","pattern":"{datum}","key":"y"}',
+                '{"version":1,"name":"x","name":"y","pattern":"{jahr}"}',
+                '{"version":true,"name":"x","pattern":"{monat}"}',
+                '{"version":1,"name":"x","pattern":"../{jahr}"}',
+                ' ' * 17000, '[]', 'broken']:
+        path.write_text(raw, encoding="utf-8")
+        with pytest.raises(ValueError):
+            read_template(path)

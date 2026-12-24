@@ -7643,6 +7643,18 @@ msgid "Das gewählte gespeicherte Muster aus der Liste entfernen."
 msgstr "Remove the selected saved pattern from the list."
 
 #: src/gui/settings_dialog.py
+msgid "Vorlage exportieren…"
+msgstr "Export template…"
+
+#: src/gui/settings_dialog.py
+msgid "Vorlage importieren…"
+msgstr "Import template…"
+
+#: src/gui/settings_dialog.py
+msgid "Austausch"
+msgstr "Share"
+
+#: src/gui/settings_dialog.py
 msgid "Vorlage:"
 msgstr "Template:"
 
@@ -10110,6 +10122,62 @@ msgstr "Small"
 #: src/gui/tile_view.py
 msgid "Mittel"
 msgstr "Medium"
+
+#: src/gui/vorlagentausch.py
+msgid "Name: {name}\nMuster: {pattern}\nBeispiel: {example}"
+msgstr "Name: {name}\nPattern: {pattern}\nExample: {example}"
+
+#: src/gui/vorlagentausch.py
+msgid "Vorlage exportieren"
+msgstr "Export template"
+
+#: src/gui/vorlagentausch.py
+msgid "Bitte kurze Namen und gültige Bausteine verwenden."
+msgstr "Please use short names and valid placeholders."
+
+#: src/gui/vorlagentausch.py
+msgid "Name und Muster werden geteilt. Bitte auf persönliche Angaben prüfen."
+msgstr "The name and pattern will be shared. Check for personal details first."
+
+#: src/gui/vorlagentausch.py
+msgid "Speicherort wählen…"
+msgstr "Choose location…"
+
+#: src/gui/vorlagentausch.py
+msgid "Die Vorlagendatei konnte nicht gespeichert werden."
+msgstr "Could not save the template file."
+
+#: src/gui/vorlagentausch.py
+msgid "Vorlage importieren"
+msgstr "Import template"
+
+#: src/gui/vorlagentausch.py
+msgid "Vorlage nicht lesbar. Bitte Format, Version und Bausteine prüfen."
+msgstr "Cannot read template. Check the format, version and placeholders."
+
+#: src/gui/vorlagentausch.py
+msgid "Dieses Muster ist bereits vorhanden."
+msgstr "This pattern already exists."
+
+#: src/gui/vorlagentausch.py
+msgid "Als Vorlage hinzufügen"
+msgstr "Add as template"
+
+#: src/gui/vorlagentausch.py
+msgid "Lokales Muster: {old}"
+msgstr "Local pattern: {old}"
+
+#: src/gui/vorlagentausch.py
+msgid "Anderen Namen wählen…"
+msgstr "Choose another name…"
+
+#: src/gui/vorlagentausch.py
+msgid "Lokale Vorlage ersetzen"
+msgstr "Replace local template"
+
+#: src/gui/vorlagentausch.py
+msgid "Neuer, freier Vorlagenname:"
+msgstr "New, unused template name:"
 
 #: src/gui/vorschlag_liste.py
 msgid "Ziehen ändert die Höhe der Vorschläge.\nDoppelklick: genau so hoch, dass alle Vorschläge Platz haben."

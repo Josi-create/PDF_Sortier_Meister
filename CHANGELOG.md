@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- #700: Unter Einstellungen → Dateinamen → Austausch lässt sich eine gespeicherte Vorlage als JSON teilen. Die Vorschau zeigt das Muster vor der Übernahme. Bei Namenskonflikten kann man umbenennen, ersetzen oder abbrechen.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
