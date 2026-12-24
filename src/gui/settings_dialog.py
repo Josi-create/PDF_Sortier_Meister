@@ -710,6 +710,13 @@ class SettingsDialog(QDialog):
         self.pattern_delete_btn.setToolTip(tr("Das gewählte gespeicherte Muster aus der Liste entfernen."))
         self.pattern_delete_btn.clicked.connect(self._delete_custom_pattern)
         preset_row.addWidget(self.pattern_delete_btn)
+        menu = QMenu(self)
+        self.pattern_export = menu.addAction(tr("Vorlage exportieren…"))
+        self.pattern_export.triggered.connect(self._export_pattern)
+        menu.addAction(tr("Vorlage importieren…")).triggered.connect(self._import_pattern)
+        exchange = QPushButton(tr("Austausch"))
+        exchange.setMenu(menu)
+        preset_row.addWidget(exchange)
         form.addRow(tr("Vorlage:"), preset_row)
 
         # Issue #599: das Muster als farbige Bausteine - ziehen sortiert um, × entfernt.
@@ -918,7 +925,21 @@ class SettingsDialog(QDialog):
         text = self.pattern_input.text().strip()
         is_builtin = any(p == text for _n, p in PRESETS if p)
         self.pattern_save_btn.setEnabled(bool(text) and not is_builtin)
-        self.pattern_delete_btn.setEnabled(self._selected_custom_pattern() is not None)
+        selected = self._selected_custom_pattern() is not None
+        self.pattern_delete_btn.setEnabled(selected)
+        self.pattern_export.setEnabled(selected)
+
+    def _export_pattern(self):
+        from src.gui.vorlagentausch import export_template
+        export_template(self, self._selected_custom_pattern())
+
+    def _import_pattern(self):
+        from src.gui.vorlagentausch import import_template
+        patterns = import_template(self, self._custom_patterns())
+        if patterns is not None:
+            self._store_custom_patterns(patterns)
+            self._rebuild_pattern_presets()
+            self._sync_pattern_combo(self.pattern_input.text())
 
     def _save_custom_pattern(self):
         """"Muster speichern…": Namen erfragen, in die Config schreiben, Combo neu."""
@@ -3390,6 +3411,9 @@ class SettingsDialog(QDialog):
         self.pattern_input.setText(
             migrate_legacy_pattern(self.config.get("filename_pattern", "") or "")
         )
+
+        # Bei leerem Muster löst setText kein textChanged aus.
+        self._update_custom_pattern_buttons()
 
         self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", True)))
         self.kontoauszug_vorschau_label.setVisible(self.kontoauszug_check.isChecked())
