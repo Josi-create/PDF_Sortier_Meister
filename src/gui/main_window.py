@@ -2558,6 +2558,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             except Exception as e:  # noqa: BLE001
                 logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Kategorien nicht vorgeladen: {e}")
             timer.step("kategorien")
+            try:
+                listen["korrespondenten"] = [k["name"] for k in self.db.list_korrespondenten()]
+            except Exception as e:
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Korrespondenten nicht vorgeladen: {e}")
             timer.done()
             try:
                 self._vorab_listen_geladen.emit(listen)
@@ -2846,6 +2850,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         rename_action.setToolTip(tr("Ausgewählte PDF umbenennen (F2)"))
         rename_action.triggered.connect(self._rename_selected_pdf)
         edit_menu.addAction(rename_action)
+
+        from src.gui.verzeichnis_umbenennen import verzeichnis_umbenennen
+        edit_menu.addAction(tr("Verzeichnis umbenennen…")).triggered.connect(
+            lambda: verzeichnis_umbenennen(self))
 
         # Entf legt die markierten Kacheln in den Papierkorb (Issue #272). Das Kuerzel gilt nur,
         # solange der Fokus in der Kachelansicht liegt; in Textfeldern loescht Entf weiter Zeichen

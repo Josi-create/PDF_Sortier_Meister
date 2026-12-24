@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Neu
+
+- #600: Unter „Bearbeiten → Verzeichnis umbenennen“ die PDF-Namen eines Ordners in einer Tabelle prüfen, Kategorie und Korrespondent auswählen oder Namen direkt korrigieren. Strg+Z macht die Umbenennungen gemeinsam rückgängig. Das Detailfeld für Korrespondenten bietet bekannte Namen zur Auswahl.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
