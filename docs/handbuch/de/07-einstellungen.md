@@ -122,12 +122,20 @@ Selten gebrauchte Einstellungen. Die Gruppen sind anfangs eingeklappt; ein Klick
 
 Unter **Extras** gibt es außerdem:
 
-- **Daten sichern (ZIP)...**: Einstellungen, Datenbank, Suchindex und KI-Cache in eine ZIP-Datei
-  sichern.
+- **Daten sichern (ZIP)...**: speichert Einstellungen, Verlauf, Korrespondenten, Regeln,
+  das lokale Lernmodell und den KI-Cache in einer ZIP-Datei.
 - **Daten aus Sicherung wiederherstellen...**: eine solche ZIP-Datei beim nächsten Start einspielen.
 - **Backup-Status prüfen**.
 
-Die Daten liegen unter Windows in `%APPDATA%\PDF_Sortier_Meister`, unter macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`.
+**Bewahre die ZIP-Datei geschützt auf.** Sie enthält auch deine gespeicherten API-Schlüssel.
+Gib sie nicht weiter, wenn du nur ein Namensmuster teilen möchtest. Sichere deine Dokumente
+gesondert. Auch der separate Index der Dokumentensuche (`suche.db`) ist im ZIP nicht enthalten.
+
+Die Anwendungsdaten liegen standardmäßig in diesen Ordnern.
+
+- Windows – `%APPDATA%\PDF_Sortier_Meister`
+- macOS – `~/Library/Application Support/PDF_Sortier_Meister`
+- Linux – `~/.local/share/PDF_Sortier_Meister` oder, wenn `XDG_DATA_HOME` gesetzt ist,
+  `$XDG_DATA_HOME/PDF_Sortier_Meister`
 
 Weiter: [Tastenkürzel](08-tastenkuerzel.md)

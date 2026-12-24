@@ -14,6 +14,9 @@ like a file manager.
   right". The folder from "New scans are saved in:" (see "Scan now") is at the very front by
   itself. If you change it, the new one replaces the old entry; favorites you added or renamed
   yourself stay. If you remove it, it only comes back the next time this folder changes.
+- **Go straight to a folder:** Click the path bar, type a path such as `F:\Scans` or
+  `~/Documents` and press `Enter`. If the path is invalid, the current folder stays open.
+  Click the folder icon on the right to browse for a folder.
 - **Search folders:** Click the magnifying glass at the right of the path line, or an empty part of
   the line, to open a search field. Type part of a folder name; PDFSM searches below the open
   folder and the target folders. Clicking a result opens the folder on the left, `Esc` closes the
@@ -50,6 +53,7 @@ files". PDFSM never changes the ZIP file itself.
   you quit. Whatever you sort away is then in the target folder and still contained in the ZIP
   file as well. If you quit the program while a ZIP file is open, the next start begins in the
   folder of the ZIP file.
+- **Convert images:** PDFs created from images in the ZIP appear next to the ZIP file.
 - **Extract everything:** Right-click the row › "Extract all to …" creates a folder with the
   ZIP file's name next to it (with "(1)" appended if that already exists), extracts everything
   into it and opens it.
@@ -71,6 +75,9 @@ shows sender, subject, date and the beginning of the text.
   with the header, the text and the list of attachments. The attachments themselves are not
   included. The mail file stays the original; PDFSM therefore does not offer to clear it away
   afterwards.
+- **Save PDF attachments:** Choose “Put PDF attachments into the scan folder” from the
+  context menu or the message preview. Each PDF appears as a tile next to the message.
+  PDFSM adds a number to duplicate names. Other attachments stay in the message.
 - **Safety:** PDFSM reads mails as text only. HTML mails are converted to text, images from the
   internet are not loaded and attachments are never opened. The `.eml` file itself is never
   changed.
@@ -95,7 +102,7 @@ a folder moves the selected PDF there.
 - **Add:** **File › Add target folder...**, the "+ Target folder" button in the toolbar or
   "+ Add" above the folder tree.
 - **Suggestions:** PDFSM reads the content of the PDF and shows matching folders above the folder
-  tree under "Suggested targets" as green tiles. Clicking a tile moves the PDF there. PDFSM
+  tree under "Suggested targets" as tiles. Existing folders have a green border, new ones a dashed blue border. Clicking a tile moves the PDF there. PDFSM
   learns from each of your decisions. If it finds a year in the document, it offers e.g.
   `Taxes 2026/Receipts` next to `Taxes 2025/Receipts`. If this folder does not exist yet, it is
   shown as "➕ new:" and only created after a confirmation (can be switched off with "Suggest
@@ -155,7 +162,9 @@ changes.
 - **Drag and drop:** PDFs can be dragged onto a target folder.
 - **Delete:** `Del` moves the selected files to the Recycle Bin.
 - **Right-click a PDF tile:** The menu has five groups, separated by lines. At the top, viewing
-  ("Open PDF", "Show in Explorer", "Copy path"), then the file ("Rename...", "Move to...",
+  options include "Open PDF", the file location and "Copy path". The location command
+  is "Show in Explorer" on Windows, "Show in Finder" on macOS and "Show in file manager"
+  on Linux. Next come the file actions ("Rename...", "Move to...",
   "Create copy"), then everything that changes the pages (merging, splitting, "Edit pages…",
   "Edit PDF (LibreOffice)…", "Rotate"; see [Stacking, splitting and pages](04-stapeln-trennen.md)), then text recognition
   ("Redo OCR", "Repeat OCR with …", "Decipher handwriting with AI (image recognition)") and, at

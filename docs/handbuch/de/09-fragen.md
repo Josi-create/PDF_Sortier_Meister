@@ -14,8 +14,11 @@ Starts gehen schneller. Den Hinweis gibt es nur unter Windows.
 
 ## Ein Scan hat keinen Text
 
-Gescannte PDFs enthalten oft nur ein Bild. PDFSM erkennt den Text selbst (OCR). Beim Anklicken
-werden die ersten fünf Seiten sofort gelesen, die übrigen im Hintergrund von der Dokumentensuche.
+Beim Anklicken eines Scans liest PDFSM bis zu fünf Seiten, auf denen noch Text fehlt.
+Die Dokumentensuche kann die übrigen Bildseiten im Hintergrund lesen. Prüfe dafür in den
+Einstellungen, ob die Texterkennung eingeschaltet ist und welcher Wert bei „Höchstens
+Bildseiten je PDF:“ steht. Sind noch mehr Bildseiten offen, überspringt die automatische
+Texterkennung das Dokument. Die Voreinstellung ist 1.000, mit 0 entfällt die Grenze.
 
 Die Texterkennung beim Anklicken hat eine Zeitgrenze von drei Minuten je Datei. Dauert sie
 länger, arbeitet PDFSM mit dem bis dahin erkannten Text weiter, und in der Mitte steht z. B.
@@ -24,11 +27,10 @@ der KI zählt nicht zu dieser Grenze.
 
 ## Die erste Analyse mit Ollama dauert lange
 
-Beim ersten Aufruf nach dem Start lädt Ollama das Modell in den Speicher. Das dauert ein bis zwei
-Minuten, danach geht es schneller. Nach fünf Minuten ohne Anfrage nimmt Ollama das Modell wieder
-aus dem Speicher; der nächste Aufruf dauert dann noch einmal so lange. Ohne passende
-Grafikkarte braucht jedes Dokument eine halbe bis mehrere Minuten; ein gelbes Band oben sagt das
-beim ersten Analysieren. Siehe [KI-Anbieter](06-ki.md).
+Beim Laden des Modells zeigt PDFSM „Modell wird geladen, 1–2 Min.“ an. Das Laden kann ein bis zwei
+Minuten dauern. Hat Ollama das Modell nach einer Pause aus dem Speicher entfernt, muss es
+das Modell erneut laden. Ohne passende Grafikkarte kann auch die Analyse jedes einzelnen
+Dokuments länger dauern. Siehe [KI-Anbieter](06-ki.md).
 
 ## Das Modell fehlt oder Ollama läuft nicht
 
@@ -57,7 +59,9 @@ Kaffee) baut der Entwickler das gern ein.
 
 Konfiguration, Lernhistorie, Suchindex und Protokolle liegen unter Windows in
 `%APPDATA%\PDF_Sortier_Meister`, unter macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`. Beim Deinstallieren bleiben sie absichtlich
+`~/Library/Application Support/PDF_Sortier_Meister`. Unter Linux ist es standardmäßig
+`~/.local/share/PDF_Sortier_Meister`. Ist `XDG_DATA_HOME` gesetzt, liegt der Ordner
+`PDF_Sortier_Meister` dort. Beim Deinstallieren bleiben sie absichtlich
 erhalten; wer alles entfernen möchte, löscht danach diesen Ordner.
 
 ## Einen Fehler melden

@@ -15,6 +15,9 @@ einen Dateimanager.
   steht von selbst ganz vorne. Änderst du ihn, ersetzt der neue den alten Eintrag; selbst
   gemerkte oder umbenannte Favoriten bleiben. Entfernst du ihn, kommt er erst nach der nächsten
   Änderung dieses Ordners wieder.
+- **Direkt zum Ordner:** Klicke in die Pfadzeile und gib etwa `F:\Scans` oder
+  `~/Dokumente` ein. Mit `Enter` öffnest du den Ordner. Ist der Pfad ungültig, bleibt
+  der bisherige Ordner offen. Das Ordnersymbol rechts im Feld öffnet die Ordnerauswahl.
 - **Ordner suchen:** Ein Klick auf die Lupe rechts in der Pfadzeile oder auf deren freie Fläche
   öffnet ein Suchfeld. Tippe einen Teil des Ordnernamens; gesucht wird unter dem geöffneten Ordner
   und den Zielordnern. Ein Klick auf einen Treffer öffnet den Ordner links, `Esc` schließt das
@@ -52,6 +55,7 @@ Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
   wieder löscht. Was du wegsortierst, liegt danach im Zielordner und ist in der ZIP-Datei
   trotzdem weiter enthalten. Beendest du das Programm, während eine ZIP-Datei offen ist, beginnt
   der nächste Start im Ordner der ZIP-Datei.
+- **Bilder umwandeln:** Aus Bildern im ZIP erstellte PDFs liegen neben der ZIP-Datei.
 - **Alles entpacken:** Rechtsklick auf die Zeile › „Alles entpacken nach …“ legt neben der
   ZIP-Datei einen Ordner mit ihrem Namen an (gibt es den schon, mit „(1)“ dahinter), entpackt
   alles hinein und öffnet ihn.
@@ -73,6 +77,9 @@ Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
 - **Ansicht als PDF:** Rechtsklick › „Ansicht als PDF speichern“ legt daneben eine PDF mit
   demselben Namen an, mit Kopf, Text und der Liste der Anhänge. Die Anhänge selbst sind nicht
   darin. Die Mail-Datei bleibt das Original; PDFSM bietet nicht an, sie danach wegzuräumen.
+- **PDF-Anhänge ablegen:** Wähle im Rechtsklick-Menü oder in der Mailvorschau
+  „PDF-Anhänge in den Scan-Ordner legen“. Die PDFs erscheinen als eigene Kacheln neben
+  der Mail. Bei gleichen Namen ergänzt PDFSM eine Nummer. Andere Anhänge bleiben in der Mail.
 - **Sicherheit:** PDFSM liest Mails nur als Text. HTML-Mails werden in Text umgewandelt, Bilder
   aus dem Netz nicht geladen und Anhänge nie geöffnet. Die `.eml`-Datei selbst wird nie
   verändert.
@@ -97,7 +104,7 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Hinzufügen:** **Datei › Zielordner hinzufügen...**, der Knopf „+ Zielordner“ in der
   Werkzeugleiste oder „+ Hinzufügen“ über dem Ordnerbaum.
 - **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
-  unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
+  unter „Vorgeschlagene Ziele“ als Kacheln. Vorhandene Ordner sind grün umrandet, neue blau gestrichelt. Ein Klick auf eine Kachel verschiebt die PDF
   dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
   es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an. Gibt es diesen Ordner noch
   nicht, steht er als „➕ neu:“ da und wird erst nach einer Rückfrage angelegt (abschaltbar mit
@@ -158,7 +165,9 @@ gelb auf, wenn er sich ändert.
 - **Ziehen und Ablegen:** PDFs lassen sich auf einen Zielordner ziehen.
 - **Löschen:** `Entf` legt die markierten Dateien in den Papierkorb.
 - **Rechtsklick auf eine PDF-Kachel:** Das Menü hat fünf Gruppen, durch Linien getrennt. Oben
-  das Ansehen („PDF öffnen“, „Im Explorer anzeigen“, „Pfad kopieren“), dann die Datei
+  stehen „PDF öffnen“, der Ablageort und „Pfad kopieren“. Der Eintrag für den Ablageort
+  heißt unter Windows „Im Explorer anzeigen“, unter macOS „Im Finder zeigen“ und unter
+  Linux „Im Dateimanager anzeigen“. Dann folgen die Aktionen für die Datei
   („Umbenennen...“, „Verschieben nach...“, „Kopie erstellen“), dann alles, was die Seiten ändert
   (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „PDF bearbeiten (LibreOffice)…“, „Drehen“;
   siehe [Stapeln, Trennen und

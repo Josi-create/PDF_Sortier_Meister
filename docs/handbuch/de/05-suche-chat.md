@@ -9,8 +9,9 @@ Suche**. Dort wählst du auch die Ordner und Laufwerke aus, die durchsucht werde
 
 Durchsucht werden:
 
-- PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
-  einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
+- PDFs, auch gescannte. Die Dokumentensuche kann Bildseiten im Hintergrund lesen.
+  Bereits erkannten Text verwendet sie weiter, wenn du die Datei verschiebst oder umbenennst.
+  Fehlt Text in einem langen Scan? Prüfe die [Einstellungen zur Texterkennung](09-fragen.md).
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
 - XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
   Sie zählen zum Typ „Office“.
@@ -119,6 +120,10 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
+- Möchtest du wieder die ganze Sammlung durchsuchen? Klicke neben dem Bezugsdokument auf ✕.
+- Prüfe unter der Antwort, auf welche Datei sich ein Vorschlag bezieht. „Umbenennen in …“
+  ändert den Dateinamen sofort. Mit „Metadaten übernehmen“ schreibst du die angezeigten
+  Angaben in die PDF. Mit Strg+Z kannst du die Umbenennung rückgängig machen.
 - **Termine in den Kalender:** Fragst du nach einer Frist, einem Termin oder einer Erinnerung aus
   einem Schreiben, steht unter der Antwort je Termin ein Knopf „📅 In den Kalender: <Datum>
   <Titel>“. Ein Klick öffnet den Termin im Kalenderprogramm des Rechners, mit Erinnerung am
@@ -129,6 +134,11 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
   `.ics`-Datei an einem Ort deiner Wahl ab. Ohne Klick entsteht kein Termin. Solche Knöpfe gibt
   es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
+
+**In einem KI-Assistenten weiterarbeiten.** Für Aufgaben wie das Ausfüllen eines Formulars
+kannst du etwa Claude oder Hermes nutzen. Der Knopf unter der Chatantwort kopiert
+den Auftrag mit Gesprächsverlauf und Dateipfaden in die Zwischenablage. Prüfe den Inhalt,
+bevor du ihn beim Assistenten einfügst und abschickst. PDFSM versendet dabei keine Mail.
 
 ## Frage zum Programm
 
@@ -151,6 +161,19 @@ stützt sich dann auf dieses Handbuch und nicht auf deine Dokumente.
 - Jede Frage steht für sich; der Chat bezieht sich hier nicht auf die Fragen davor.
 - Die gewählte PDF spielt dabei keine Rolle. Sie gilt wieder als Bezug, sobald du mit ✕ beendet
   hast.
+
+## Ein Archiv auf mehreren Rechnern durchsuchen
+
+1. Synchronisiere den Archivordner mit Nextcloud auf jeden Rechner. Stelle sicher, dass
+   die gewünschten Dateien dort vollständig heruntergeladen sind.
+2. Wähle auf jedem Rechner unter **Einstellungen › Suche** den lokalen Archivordner aus.
+   Warte den Indexlauf ab und suche nach einem eindeutigen Wort aus einem Dokument.
+3. Wenn du Dokumente verschiebst, warte auf die Synchronisierung, bevor du sie am
+   anderen Rechner bearbeitest. Die Treffer können bis zum nächsten Indexlauf abweichen.
+
+Jeder Rechner führt seinen eigenen Suchindex. Lass die Datenbank und die Lerndaten auf
+dem jeweiligen Rechner. Wenn du den Dokumentordner synchronisierst, bleiben gelernte
+Zuordnungen und das Muster für Dateinamen auf jedem Rechner getrennt.
 
 ## Browser-Oberfläche
 

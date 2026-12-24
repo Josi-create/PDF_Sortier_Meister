@@ -9,8 +9,9 @@ adds further folders.
 
 Searched are:
 
-- PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
-  recognised only once, even if the file is later moved or renamed.
+- PDFs, including scans. Document search can recognise text on image pages in the background.
+  It reuses the text when you move or rename the file. If text is missing from a long scan,
+  check the [text recognition settings](09-fragen.md).
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
 - XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
   as type "Office".
@@ -117,6 +118,10 @@ sources are clickable: the preview on the right jumps to the passage.
 - The top of the chat says which document the preview is showing and which folder it is in.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
+- To search the entire collection again, click ✕ next to the reference document.
+- Check which file a suggestion below the answer refers to. "Rename to …" changes the file
+  name immediately. "Apply metadata" writes the details shown into the PDF. You can undo
+  the rename with Ctrl+Z.
 - **Appointments to the calendar:** If you ask about a deadline, an appointment or a reminder
   from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
   the answer. One click opens the appointment in the computer's calendar app, with a reminder the
@@ -127,6 +132,11 @@ sources are clickable: the preview on the right jumps to the passage.
   place of your choice. No appointment is created without a click. Such buttons only appear with
   models that use tool calls.
 - The chat can use a different model than sorting.
+
+**Continue in an AI assistant.** You can use Claude or Hermes for tasks such as
+filling in a form. The button below the chat reply copies your request, chat
+history and file paths to the clipboard. Review the content before pasting it into the
+assistant and submitting it. PDFSM does not send an email when you click the button.
 
 ## Question about the program
 
@@ -147,6 +157,19 @@ answer is then based on this manual and not on your documents.
   it. Clicking it opens the settings at the right tab and outlines the place in red.
 - Each question stands on its own; here the chat does not refer to earlier questions.
 - The selected PDF plays no part in this. It is the reference again once you have ended with ✕.
+
+## Searching one archive on several computers
+
+1. Sync your archive folder to each computer with Nextcloud. Make sure the files you
+   want to search have been downloaded in full.
+2. On each computer, select the local archive folder under **Settings › Search**.
+   Wait for indexing to finish and search for a distinctive word from a document.
+3. After moving documents, let them sync before editing them on another computer.
+   Search results may differ until the next indexing run.
+
+Each computer builds its own search index. Keep the database and training data on
+that computer. Syncing the document folder leaves learned assignments and the file
+naming pattern separate on each computer.
 
 ## Browser interface
 
