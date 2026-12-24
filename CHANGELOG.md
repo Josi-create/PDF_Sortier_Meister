@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Behoben
+
+- Beim Umbenennen mit F2 bleiben die Eingabefelder auf kleinen Bildschirmen lesbar. Der Inhalt lässt sich scrollen, während „Abbrechen“ und „Umbenennen“ sichtbar bleiben (#712).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

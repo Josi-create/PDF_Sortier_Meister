@@ -15,6 +15,8 @@ from PyQt6.QtCore import Qt, pyqtSignal, QThread
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QDialog,
+    QScrollArea,
+    QWidget,
     QVBoxLayout,
     QHBoxLayout,
     QLabel,
@@ -103,10 +105,21 @@ class RenameDialog(QDialog):
 
         self.setup_ui()
         self.populate_suggestions()
+        available = self.screen().availableGeometry()
+        self.resize(600, min(1050, int(available.height() * 0.9)))
 
     def setup_ui(self):
         """Initialisiert die UI-Komponenten."""
-        layout = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        # Bei wenig Platz nur den Inhalt scrollen, die Aktionen bleiben sichtbar.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        scroll.setWidget(content)
+        outer.addWidget(scroll)
         layout.setSpacing(15)
 
         # Originaldateiname
@@ -250,6 +263,7 @@ class RenameDialog(QDialog):
             keywords_text = ", ".join(self.keywords) if self.keywords else tr("Keine erkannt")
             keywords_label = QLabel(tr("Schlüsselwörter: {keywords_text}").format(keywords_text=keywords_text))
             stil(keywords_label, "color: $grau_66;")
+            keywords_label.setWordWrap(True)
             info_layout.addWidget(keywords_label)
 
             layout.addWidget(info_group)
@@ -273,7 +287,7 @@ class RenameDialog(QDialog):
         )
         button_layout.addWidget(self.rename_button)
 
-        layout.addLayout(button_layout)
+        outer.addLayout(button_layout)
 
         # Initial: Ersten Vorschlag in Input setzen
         if self.suggestions:
