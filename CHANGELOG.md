@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.
+
 - #723 Die drei Metadatenaktionen stehen neben den Feldern, bei wenig Breite darunter. Die Vorschau erhält mehr Platz.
 
 ## [0.36.1] - 2026-12-19

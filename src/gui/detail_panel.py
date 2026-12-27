@@ -640,7 +640,18 @@ class DetailPanel(QWidget):
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
                 row_idx = block_row  # unter den Paaren und der Frist
                 grid.addWidget(label, row_idx, 0)
-                grid.addWidget(input_field, row_idx, 1, 1, 3)
+                zeile = QHBoxLayout()
+                zeile.addWidget(input_field, 1)
+                self._themen = []
+                self.themen_btn = QToolButton()
+                self.themen_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+                self.themen_btn.setToolTip(tr("Lokale Vorschläge – zum Übernehmen auswählen"))
+                self.themen_btn.hide()
+                self.themen_btn.setMenu(QMenu(self.themen_btn))
+                self.themen_btn.menu().aboutToShow.connect(self._themen_menue)
+                input_field.textChanged.connect(self._themen_anzeigen)
+                zeile.addWidget(self.themen_btn)
+                grid.addLayout(zeile, row_idx, 1, 1, 3)
             else:
                 if field_key == "subject":
                     input_field = _CategoryCombo()  # Aufklappliste (Issue #110)
@@ -838,6 +849,8 @@ class DetailPanel(QWidget):
         self._current_pdf = pdf_path
         self._suggestions = suggestions or []
         self._text = extracted_text or ""
+        self._themen = schlagwort_regeln.lokale_vorschlaege(self._text, keywords)
+        self._themen_anzeigen()
         self._detected_date = detected_date
         self._has_learned_overrides = False
         jahr = bezugsjahr(extracted_text or "")
@@ -1098,6 +1111,8 @@ class DetailPanel(QWidget):
         self.notiz_sichern()  # Issue #382
         self._current_pdf = None
         self._text = ""
+        self._themen = []
+        self._themen_anzeigen()
         self._suggestions = []
         self._metadata = {}
         self._metadata_source = None
@@ -1857,6 +1872,28 @@ class DetailPanel(QWidget):
         widget = self._metadata_inputs.get("subject")
         if isinstance(widget, _CategoryCombo):
             widget.set_choices(category_choices(recent, top))
+
+    def _offene_themen(self):
+        feld = self._metadata_inputs["schlagwoerter"]
+        vorhanden = {s.casefold() for s in schlagwort_regeln.aus_eingabe(feld.text())}
+        return [s for s in self._themen if s.casefold() not in vorhanden]
+
+    def _themen_anzeigen(self):
+        offen = self._offene_themen()
+        self.themen_btn.setVisible(bool(offen))
+        if offen:
+            self.themen_btn.setText("+ " + offen[0])
+
+    def _themen_menue(self):
+        menu = self.themen_btn.menu()
+        menu.clear()
+        for thema in schlagwort_regeln.angleichen(self._offene_themen(), self._schlagwort_wahl or []):
+            menu.addAction(thema, lambda checked=False, wort=thema: self._thema_uebernehmen(wort))
+
+    def _thema_uebernehmen(self, wort):
+        feld = self._metadata_inputs["schlagwoerter"]
+        if wort.casefold() in {s.casefold() for s in self._offene_themen()}:
+            feld.setText(schlagwort_regeln.als_text(schlagwort_regeln.aus_eingabe(feld.text()) + [wort]))
 
     def _load_schlagwort_choices(self):
         """Vorschlagsliste der Schlagwoerter: die schon benutzten (einmal je Sitzung geladen)."""

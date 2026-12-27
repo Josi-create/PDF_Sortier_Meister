@@ -1757,6 +1757,10 @@ msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
 
 #: src/gui/detail_panel.py
+msgid "Lokale Vorschläge – zum Übernehmen auswählen"
+msgstr "Select a local suggestion to add it"
+
+#: src/gui/detail_panel.py
 #: src/gui/stapel_rueckfrage.py
 msgid "z. B. Ordner 7, Keller"
 msgstr "e.g. Binder 7, basement"
