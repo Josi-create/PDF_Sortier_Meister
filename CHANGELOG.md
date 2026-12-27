@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
+
 - #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
 
 ## [0.36.1] - 2026-12-19

@@ -145,3 +145,18 @@ def test_quellen_auswahl_nur_vorhandene_pdfs(qtbot, tmp_path):
     assert ergebnis == [[a, b]]
     view.sources_list.clearSelection()
     assert not view.quellen_aktion.isEnabled()
+
+
+def test_pfeil_hoch_nur_leere_eingabe(qtbot):
+    view = _view(qtbot, True)
+    edit = view.input_edit
+    edit.letzte_frage = "Welche Rechnungen?"
+    edit.setPlainText("Mein Entwurf")
+    qtbot.keyClick(edit, Qt.Key.Key_Up)
+    assert edit.toPlainText() == "Mein Entwurf"
+    edit.clear()
+    qtbot.keyClick(edit, Qt.Key.Key_Up)
+    assert edit.toPlainText() == "Welche Rechnungen?"
+    assert edit.textCursor().atEnd()
+    view._on_reset()
+    assert not edit.letzte_frage

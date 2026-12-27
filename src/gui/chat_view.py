@@ -127,8 +127,16 @@ class _ChatInput(QTextEdit):
     """
 
     submit = pyqtSignal()
+    letzte_frage = ""
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 (Qt-API)
+        if (event.key() == Qt.Key.Key_Up and not event.modifiers()
+                and self.document().isEmpty() and self.letzte_frage):
+            from PyQt6.QtGui import QTextCursor
+            self.setPlainText(self.letzte_frage)
+            self.moveCursor(QTextCursor.MoveOperation.End)
+            event.accept()
+            return
         is_return = event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
         shift_held = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         if is_return and not shift_held:
@@ -606,6 +614,7 @@ class ChatView(QWidget):
         question = self.input_edit.toPlainText().strip()
         if not question:
             return
+        self.input_edit.letzte_frage = question
         self.input_edit.clear()
 
         self._add_bubble(question, "user")
@@ -1800,6 +1809,7 @@ class ChatView(QWidget):
 
     def _on_reset(self) -> None:
         """Loescht Historie + Quellen und setzt die Session zurueck."""
+        self.input_edit.letzte_frage = ""
         # Alle Bubbles entfernen (der abschliessende Stretch bleibt)
         while self.history_layout.count() > 1:
             item = self.history_layout.takeAt(0)
