@@ -3792,8 +3792,7 @@ class SettingsDialog(QDialog):
             model_id = OpenAIProvider.MODELS.get(model, model)
 
             response = client.chat.completions.create(
-                model=model_id,
-                max_tokens=10,
+                **OpenAIProvider._werkzeug_body_anpassen({"model": model_id, "max_tokens": 64}),
                 messages=[
                     {"role": "user", "content": "Sage 'OK'"}
                 ]
