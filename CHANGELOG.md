@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

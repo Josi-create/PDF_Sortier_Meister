@@ -305,3 +305,21 @@ def test_suchtreffer_werden_beim_wechsel_neu_aufgebaut(qtbot, qapp, schema_zurue
     with qtbot.waitSignal(view.suche_fertig, timeout=15000):
         farben.anwenden(farben.DUNKEL, qapp)
     assert farben.FARBEN["blau_kraeftig"][1] in view.karten()[0].kopf_label.text()
+
+
+@pytest.mark.parametrize("wahl", [farben.HELL, farben.DUNKEL])
+def test_linux_dialogrand(qapp, qtbot, schema_zurueck, monkeypatch, wahl):
+    from PyQt6.QtWidgets import QDialog, QMessageBox, QWizard
+    rand = farben._Dialogrand(qapp)
+    farben.anwenden(wahl, qapp)
+    for typ in (QDialog, QMessageBox, QWizard):
+        dialog = typ()
+        qtbot.addWidget(dialog)
+        dialog.installEventFilter(rand)
+        dialog.show()
+        dialog.resize(400, 300)
+        bild = dialog.grab().toImage()
+        assert dialog._pdfsm_rand.geometry() == dialog.rect()
+        assert dialog._pdfsm_rand.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        assert bild.pixelColor(0, 0) == QColor(farben.farbe("grau_66"))
+        assert bild.pixelColor(0, 0) != dialog.palette().color(QPalette.ColorRole.Window)
