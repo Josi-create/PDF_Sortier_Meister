@@ -1598,6 +1598,16 @@ class SettingsDialog(QDialog):
         debug_layout.addWidget(self.learning_stats_label)
         self._update_learning_stats()
 
+        tausch = QGroupBox(tr("Zuordnungen zwischen Rechnern austauschen"))
+        tausch_layout = QVBoxLayout(tausch)
+        hinweis = QLabel(tr("Ordnernamen und gelernte Stichwörter können persönliche Angaben enthalten. Nur in vertrauenswürdigen Ordnern austauschen."))
+        hinweis.setWordWrap(True)
+        tausch_layout.addWidget(hinweis)
+        for text, aus in ((tr("Zuordnungen exportieren…"), True), (tr("Zuordnungen importieren…"), False)):
+            knopf = QPushButton(text)
+            knopf.clicked.connect(lambda _, export=aus: self._lerntransfer(export))
+            tausch_layout.addWidget(knopf)
+        layout.addWidget(EinklappGruppe(tausch))
         layout.addWidget(EinklappGruppe(debug_group))
 
         layout.addStretch()
@@ -1651,6 +1661,9 @@ class SettingsDialog(QDialog):
             lambda: self._search_list_add_folder(self.search_roots_list, tr("Ordner oder Laufwerk hinzufügen"))
         )
         roots_buttons.addWidget(self.search_roots_add)
+        netz = QPushButton(tr("Netzordner…"))
+        netz.clicked.connect(self._netzordner)
+        roots_buttons.addWidget(netz)
         self.search_roots_suggest = QToolButton()
         self.search_roots_suggest.setText(tr("Vorschläge"))
         self.search_roots_suggest.setToolTip(tr("Scan- und Zielordner, Laufwerke bzw. Benutzerordner und Volumes"))
@@ -2364,6 +2377,58 @@ class SettingsDialog(QDialog):
 
     # Listen-Helfer der Registerkarte „Suche“
 
+    def _netzordner(self):
+        from PyQt6.QtWidgets import QInputDialog
+
+        titel = tr("Netzordner…")
+        eingabe, ok = QInputDialog.getText(self, titel, tr(
+            "Absoluter Pfad zur Freigabe, zum eingebundenen Netzlaufwerk oder zum lokalen Nextcloud-Ordner. Der Index bleibt auf diesem Rechner."))
+        if not ok:
+            return
+        pfad = Path(eingabe.strip())
+        if not pfad.is_absolute() or "://" in eingabe:
+            QMessageBox.warning(self, titel, tr("Bitte einen absoluten Ordnerpfad statt einer Webadresse angeben."))
+            return
+        self._search_list_add(self.search_roots_list, str(pfad))
+
+    def _lerntransfer(self, export):
+        from PyQt6.QtWidgets import QFileDialog
+        from src.core import lerntransfer as lt
+        from src.utils.database import get_database
+
+        titel = tr("Zuordnungen zwischen Rechnern austauschen")
+        alt = self.config.get(lt.KEY, {})
+        try:
+            if export:
+                daten = lt.zusammen(alt, get_database().get_folder_name_to_keywords_mapping())
+                if not daten:
+                    QMessageBox.information(self, titel, tr("Noch keine gelernten Stichwörter vorhanden."))
+                    return
+            else:
+                datei, _ = QFileDialog.getOpenFileName(self, titel, "", "JSON (*.json)")
+                if not datei:
+                    return
+                daten = lt.importieren(datei)
+            frage = QMessageBox(self)
+            frage.setWindowTitle(titel)
+            frage.setText(tr("Diese Zuordnungen in eine neue Datei exportieren?") if export else
+                          tr("Diese Vorschläge sofort zu den lokalen Zuordnungen hinzufügen?"))
+            frage.setDetailedText("\n".join(f"{k} – {', '.join(v)}" for k, v in daten.items()))
+            frage.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            frage.setDefaultButton(QMessageBox.StandardButton.No)
+            if frage.exec() != QMessageBox.StandardButton.Yes:
+                return
+            if export:
+                datei, _ = QFileDialog.getSaveFileName(self, titel, "PDFSM.json", "JSON (*.json)")
+                if datei:
+                    lt.exportieren(datei, daten)
+            else:
+                self.config.set(lt.KEY, lt.zusammen(alt, daten))
+        except FileExistsError:
+            QMessageBox.warning(self, titel, tr("Datei bereits vorhanden. Bitte einen neuen Namen wählen."))
+        except (ValueError, OSError, RecursionError):
+            QMessageBox.warning(self, titel, tr("Zuordnungen konnten nicht übertragen werden. Datei und Format prüfen."))
+
     def _search_list_add_folder(self, liste, titel: str) -> None:
         from PyQt6.QtWidgets import QFileDialog
 
@@ -2671,6 +2736,9 @@ class SettingsDialog(QDialog):
                 session.query(TargetFolder).delete()
                 session.query(RenameHistory).delete()
                 session.commit()
+
+                from src.core.lerntransfer import KEY
+                self.config.set(KEY, {})
 
                 # Classifier-Modell auch löschen
                 from src.ml.classifier import get_classifier

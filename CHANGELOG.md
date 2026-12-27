@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
