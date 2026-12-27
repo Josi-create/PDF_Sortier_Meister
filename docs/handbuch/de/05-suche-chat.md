@@ -171,3 +171,14 @@ lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Ass
 Notiz, die du dem Dokument gegeben hast.
 
 Weiter: [KI-Anbieter](06-ki.md)
+
+
+## Ein Haus, viele Ordner
+
+Suche nach `"Lindenstraße 8"` mit Anführungszeichen. So findest du die Wortfolge auch quer durch die indizierten Ordner. In unserer Musterablage liefert die Anfrage 24 Dokumente, darunter drei noch unsortierte Scans. Die Trefferzahl hängt von deiner Ablage ab.
+
+Für einen über MCP angebundenen Assistenten eignet sich diese Frage.
+
+> Suche in PDFSM nach „Lindenstraße 8“. Gruppiere die Treffer nach Jahr und Thema. Nenne zu jedem Eintrag Datei und Seite. Kennzeichne mögliche Dubletten und unklare Zuordnungen. Verschiebe keine Dateien.
+
+Prüfe die Quellen in der Vorschau. Bei Cloud-Assistenten können Treffer und gelesene Texte an den Anbieter gehen.

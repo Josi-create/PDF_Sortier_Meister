@@ -166,3 +166,14 @@ read-only; none of them moves or changes anything. With a result, the assistant 
 note you gave the document.
 
 Next: [AI providers](06-ki.md)
+
+
+## One address, many folders
+
+Search for `"Lindenstraße 8"` in quotes to match the phrase across indexed folders. Our sample archive returns 24 documents, including three unsorted scans. Your results depend on the files you index.
+
+Try this request with an assistant connected through MCP.
+
+> Search PDFSM for “Lindenstraße 8”. Group the results by year and topic. Cite the file and page for each item. Flag possible duplicates and uncertain matches. Do not move files.
+
+Check the sources in the preview. Cloud assistants may send results and document text to their provider.

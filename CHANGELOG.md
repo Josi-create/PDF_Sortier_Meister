@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #631 README und Handbuch zeigen die ordnerübergreifende Suche mit einem geprüften MCP-Beispiel.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
