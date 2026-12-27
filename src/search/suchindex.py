@@ -739,6 +739,8 @@ class Suchindex:
         Windows ``pythonw.exe``, sonst oeffnete jeder Lauf ein Konsolenfenster.
         """
         if getattr(sys, "frozen", False):
+            if zeitplan and sys.platform.startswith("linux") and os.environ.get("APPIMAGE"):
+                return [os.environ["APPIMAGE"], "--pdfsm-dienst"]
             name = "pdfsm-dienstw.exe" if sys.platform == "win32" else "pdfsm-dienst"
             return [str(Path(sys.executable).with_name(name))]
         python = sys.executable

@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

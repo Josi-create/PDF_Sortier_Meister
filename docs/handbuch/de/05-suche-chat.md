@@ -1,5 +1,7 @@
 # Suche, Mails und Chat
 
+Unter Linux übernimmt systemd im Benutzerkonto den Zeitplan. Bei GNOME und KDE wird die Leerlaufzeit abgefragt, unter X11 hilft auch xprintidle. Meldet der Desktop keinen Wert, beginnt der Lauf zur geplanten Zeit. Das AppImage muss am selben Ort bleiben. Ohne systemd bitte manuell indizieren.
+
 ## Dokumentensuche einschalten
 
 Im Einrichtungs-Assistenten ist die Volltextsuche beim ersten Einrichten schon eingeschaltet,

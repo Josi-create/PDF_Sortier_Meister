@@ -271,6 +271,7 @@ def test_launchagent_fehler_wird_gemeldet(tmp_path):
 def test_nicht_unterstuetzt_und_tests_erreichen_das_system_nie(tmp_path, monkeypatch):
     monkeypatch.setattr(zeitplan, "_backend_fuer_tests", None)
     monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
     assert zeitplan.backend() is None
     assert zeitplan.abgleichen(_konfig(tmp_path, hintergrund_aktiv=False), DIENST_WIN) == []
     with pytest.raises(zeitplan.ZeitplanFehler, match="nicht unterstützt"):
@@ -371,3 +372,29 @@ def test_web_starten(tmp_path, monkeypatch):
     assert gestartet[0][0][-3:] == ["web", "--port", "18555"]
     assert gestartet[1][0][-6:] == ["--config", "x.json", "web", "--port", "18555", "--nicht-oeffnen"]
     assert gestartet[0][1]["stdout"] is subprocess.DEVNULL
+
+
+def test_systemd_timer_und_web(tmp_path, monkeypatch):
+    aufrufe = []
+    monkeypatch.setenv("PDFSM_DATA_DIR", "/home/demo/Test 1")
+    b = zeitplan.Systemd(tmp_path / "units", lambda a: aufrufe.append(a) or _ok(a))
+    cfg = _konfig(tmp_path, hintergrund_uhrzeit="04:12", web_aktiv=True, web_bei_anmeldung=True)
+    cmd = ["/Apps/100% Test.AppImage", "--pdfsm-dienst"]
+    assert len(zeitplan.abgleichen(cfg, cmd, b=b)) == 2
+    ist = b.abfragen("index")
+    assert "04:12:00" in ist["timer"] and "Persistent=true" in ist["timer"]
+    assert "100%% Test.AppImage" in ist["dienst"] and "--nur-leerlauf" in ist["dienst"]
+    assert "PDFSM_DATA_DIR=/home/demo/Test 1" in ist["dienst"]
+    assert zeitplan.abgleichen(cfg, cmd, b=b) == []
+    assert "--nicht-oeffnen" in b.abfragen("web")["dienst"]
+    assert len(zeitplan.entfernen(b)) == 2 and not list(b.ordner.iterdir())
+    assert all(a[:2] == ["systemctl", "--user"] for a in aufrufe)
+
+
+def test_linux_appimage_und_leerlauf(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setenv("APPIMAGE", "/tmp/PDF SM.AppImage")
+    assert Suchindex.dienst_kommando(zeitplan=True) == ["/tmp/PDF SM.AppImage", "--pdfsm-dienst"]
+    monkeypatch.setattr(subprocess, "run", lambda a, **kw: _ok(a, "t 712000"))
+    assert zeitplan.plattform.leerlauf_sekunden() == 712

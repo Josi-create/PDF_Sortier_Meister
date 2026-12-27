@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import os
 import plistlib
+import shutil
+import hashlib
 import re
 import subprocess
 import sys
@@ -410,14 +412,106 @@ class Speicher:
 _backend_fuer_tests = None
 
 
+class Systemd:
+    """Timer und Webdienst des angemeldeten Linux-Nutzers."""
+
+    titel = "systemd --user"
+    leerlauf_selbst = True
+
+    def __init__(self, ordner=None, ausfuehren=None):
+        self.ordner = Path(ordner) if ordner else Path.home() / ".config/systemd/user"
+        self.run = ausfuehren or _ausfuehren
+        self.profil = os.environ.get("PDFSM_DATA_DIR", "")
+
+    def name(self, art):
+        zusatz = "-" + hashlib.sha256(self.profil.encode()).hexdigest()[:12] if self.profil else ""
+        return "pdfsm-" + art + zusatz + (".timer" if art == "index" else ".service")
+
+    def _ctl(self, *args, pruefen=True):
+        r = self.run(["systemctl", "--user", *args])
+        if pruefen and r.returncode:
+            raise ZeitplanFehler(_text(r.stderr) or "systemctl --user")
+        return r.returncode == 0
+
+    @staticmethod
+    def _wert(text):
+        if any(ord(c) < 32 for c in text):
+            raise ZeitplanFehler("Ungültiger Pfad")
+        return text.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
+
+    def merkmale(self, e):
+        # ':' unterbindet Variablenersetzung durch systemd. Kein Shell-Aufruf.
+        befehl = " ".join('"' + self._wert(a) + '"' for a in (e.programm, *e.argumente))
+        dienst = "[Unit]\nDescription=PDFSM " + e.art + "\n[Service]\n"
+        if e.arbeitsordner and "--pdfsm-dienst" not in e.argumente:
+            dienst += "WorkingDirectory=" + self._wert(e.arbeitsordner) + "\n"
+        if self.profil:
+            dienst += 'Environment="PDFSM_DATA_DIR=' + self._wert(self.profil) + '"\n'
+        dienst += "ExecStart=:" + befehl + "\n"
+        timer = ""
+        if e.art == "index":
+            if not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", e.uhrzeit or ""):
+                raise ZeitplanFehler("HH:MM")
+            timer = ("[Unit]\nDescription=PDFSM Index\n[Timer]\nOnCalendar=*-*-* "
+                     + e.uhrzeit + ":00\nPersistent=true\n[Install]\nWantedBy=timers.target\n")
+        else:
+            dienst += "[Install]\nWantedBy=default.target\n"
+        return dict(dienst=dienst, timer=timer, uhrzeit=e.uhrzeit)
+
+    def _dateien(self, art):
+        yield "dienst", self.ordner / self.name(art).replace(".timer", ".service")
+        if art == "index":
+            yield "timer", self.ordner / self.name(art)
+
+    def abfragen(self, art):
+        daten = {k: p.read_text(encoding="utf-8") if p.is_file() else "" for k, p in self._dateien(art)}
+        if not any(daten.values()):
+            return None
+        timer = daten.setdefault("timer", "")
+        zeit = re.search(r"OnCalendar=.* (\d\d:\d\d):00", timer)
+        aktiv = self._ctl("is-enabled", self.name(art), pruefen=False)
+        return dict(daten, uhrzeit=zeit[1] if zeit else None,
+                    aktiviert=aktiv and self._ctl("is-active", self.name(art), pruefen=False))
+
+    def einrichten(self, e):
+        daten = self.merkmale(e)
+        self.ordner.mkdir(parents=True, exist_ok=True)
+        for k, p in self._dateien(e.art):
+            with tempfile.NamedTemporaryFile(dir=self.ordner, mode="w", encoding="utf-8", delete=False) as tmp:
+                tmp.write(daten[k])
+            os.replace(tmp.name, p)
+        self._ctl("daemon-reload")
+        self._ctl("enable", self.name(e.art))
+        if e.art == "index":
+            self.starten(e.art)
+
+    def starten(self, art):
+        self._ctl("restart", self.name(art))
+
+    def entfernen(self, art):
+        self._ctl("disable", "--now", self.name(art))
+        if art == "index":
+            self._ctl("stop", self.name(art).replace(".timer", ".service"))
+        for _, p in self._dateien(art):
+            p.unlink(missing_ok=True)
+        self._ctl("daemon-reload")
+
+    def aufraeumen(self):
+        pass
+
+
 def backend():
-    """Zustaendige Plattform: Aufgabenplanung (Windows), LaunchAgents (macOS), sonst None."""
+    """Zustaendige Plattform: Aufgabenplanung, LaunchAgents oder systemd im Benutzerkontext."""
     if _backend_fuer_tests is not None:
         return _backend_fuer_tests
     if sys.platform == "win32":
         return Aufgabenplanung()
     if sys.platform == "darwin":
         return LaunchAgents()
+    if sys.platform.startswith("linux") and shutil.which("systemctl"):
+        runtime = os.environ.get("XDG_RUNTIME_DIR")
+        if runtime and (Path(runtime) / "systemd/private").is_socket():
+            return Systemd()
     return None
 
 
