@@ -67,7 +67,7 @@ def test_mail_hilfe_nennt_apple_mail_und_outlook(qtbot, monkeypatch, tmp_path):
         assert wort in gezeigt[0]
 
 
-def test_speichern_schreibt_searchconfig_und_laedt_sie_wieder(qtbot, monkeypatch, tmp_path):
+def test_speichern_schreibt_searchconfig_und_laedt_sie_wieder(qtbot, monkeypatch, tmp_path, zeitplan_speicher):
     scan = tmp_path / "Scans"
     dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path, scan_folder=str(scan))
     dlg.search_active_check.setChecked(True)
@@ -139,3 +139,12 @@ def test_vorschlaege_menue_und_uebernahme_dialog(qtbot, monkeypatch, tmp_path):
     assert dlg.search_active_check.isChecked() and dlg.search_mails_check.isChecked()
     assert dlg.search_db_path_edit.text() == norm_pfad(str(tmp_path / "alt" / "x.db"))
     assert _items(dlg.search_roots_list) == [norm_pfad(str(tmp_path))]
+
+
+def test_kein_zeitplan_ohne_backend(qtbot, monkeypatch, tmp_path):
+    monkeypatch.setattr("src.search.zeitplan.backend", lambda: None)
+    dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path)
+    for feld in (dlg.search_background_check, dlg.search_web_login_check):
+        assert not feld.isEnabled()
+        assert not feld.isChecked()
+    assert not dlg.search_background_time_edit.isEnabled()
