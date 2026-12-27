@@ -8291,6 +8291,11 @@ msgid "Der Lauf beginnt erst, wenn der Rechner 10 Minuten nicht benutzt wurde, u
 msgstr "The run only starts when the computer has not been used for 10 minutes, and pauses as soon as you continue working; it resumes at the next idle time. If the computer was off at the set time, the run is made up after it is switched on – again only when idle, not right after startup. It is set up on saving via Task Scheduler (Windows) or a LaunchAgent (macOS); administrator rights are not needed."
 
 #: src/gui/settings_dialog.py
+#: src/gui/setup_wizard.py
+msgid "Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."
+msgstr "Scheduling is unavailable on this system. Please start indexing manually."
+
+#: src/gui/settings_dialog.py
 msgid "Browser-Oberfläche (nur auf diesem Rechner erreichbar)"
 msgstr "Browser interface (reachable only on this computer)"
 
@@ -9385,6 +9390,18 @@ msgid "Schritt 4: API-Key eingeben"
 msgstr "Step 4: Enter API key"
 
 #: src/gui/setup_wizard.py
+msgid "Link kopieren"
+msgstr "Copy link"
+
+#: src/gui/setup_wizard.py
+msgid "Für KI-Vorschläge und Chat können Dokumenttexte, Suchtreffer, Fragen und persönliche Angaben an den Cloud-Anbieter gehen. Bei Hintergrundvorschlägen betrifft das alle PDFs im geöffneten Ordner."
+msgstr "AI suggestions and chat may send document text, search results, questions and personal details to the cloud provider. Background suggestions apply to all PDFs in the open folder."
+
+#: src/gui/setup_wizard.py
+msgid "Ich willige in diese Übertragung ein."
+msgstr "I consent to this transfer."
+
+#: src/gui/setup_wizard.py
 msgid "Erneut prüfen"
 msgstr "Check again"
 
@@ -9503,6 +9520,14 @@ msgstr "Downloading {recommended_model} ..."
 #: src/gui/setup_wizard.py
 msgid "Download fehlgeschlagen: {msg}"
 msgstr "Download failed: {msg}"
+
+#: src/gui/setup_wizard.py
+msgid "Browser"
+msgstr "Browser"
+
+#: src/gui/setup_wizard.py
+msgid "Bitte kopieren Sie den Link und öffnen Sie ihn im Browser."
+msgstr "Please copy the link and open it in your browser."
 
 #: src/gui/setup_wizard.py
 msgid "Schritt 5: Dokumentensuche (optional)"
@@ -12251,21 +12276,3 @@ msgstr "End"
 #: src/search/static/index.html
 msgid "Statistik"
 msgstr "Statistics"
-
-msgid "Link kopieren"
-msgstr "Copy link"
-
-msgid "Browser"
-msgstr "Browser"
-
-msgid "Bitte kopieren Sie den Link und öffnen Sie ihn im Browser."
-msgstr "Please copy the link and open it in your browser."
-
-msgid "Für KI-Vorschläge und Chat können Dokumenttexte, Suchtreffer, Fragen und persönliche Angaben an den Cloud-Anbieter gehen. Bei Hintergrundvorschlägen betrifft das alle PDFs im geöffneten Ordner."
-msgstr "AI suggestions and chat may send document text, search results, questions and personal details to the cloud provider. Background suggestions apply to all PDFs in the open folder."
-
-msgid "Ich willige in diese Übertragung ein."
-msgstr "I consent to this transfer."
-
-msgid "Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."
-msgstr "Scheduling is unavailable on this system. Please start indexing manually."
