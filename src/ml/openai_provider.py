@@ -298,9 +298,8 @@ class OpenAIProvider(OpenAIWerkzeugMixin, LLMProvider):
 
     @classmethod
     def _werkzeug_body_anpassen(cls, body: dict) -> dict:
-        """Reasoning-Modelle (o1/o3/o4-mini, gpt-5) im urllib-Pfad: ``max_completion_tokens``
-        statt ``max_tokens``, keine ``temperature`` (die API lehnt beides mit 400 ab;
-        Review-Befund, gilt fuer answer_with_context und chat_mit_werkzeugen)."""
+        """Direkte Anfragen mit Reasoning-Modellen über SDK und HTTP: ``max_completion_tokens``
+        statt ``max_tokens``, keine ``temperature`` (sonst HTTP 400)."""
         model = str(body.get("model") or "")
         if not (cls._REASONING_MODEL_RE.match(model) or (
             cls.API_NAME == "OpenAI" and re.match(r"^gpt-(?:[6-9]|[1-9]\d+)(?:[.-]|$)", model, re.I)
