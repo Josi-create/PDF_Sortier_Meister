@@ -569,6 +569,11 @@ class ApiKeyPage(QWizardPage):
         self._hint_label = QLabel()
         stil(self._hint_label, "color: $grau_hinweis; font-size: 10px;")
         layout.addWidget(self._hint_label)
+        self.cloud_info = QLabel(tr("Für KI-Vorschläge und Chat können Dokumenttexte, Suchtreffer, Fragen und persönliche Angaben an den Cloud-Anbieter gehen. Bei Hintergrundvorschlägen betrifft das alle PDFs im geöffneten Ordner."))
+        self.cloud_info.setWordWrap(True)
+        self.consent = QCheckBox(tr("Ich willige in diese Übertragung ein."))
+        layout.addWidget(self.cloud_info)
+        layout.addWidget(self.consent)
 
         # --- Ollama-Bereich (nur bei lokalem Ollama sichtbar) ---------------
         self._ollama_box = QWidget()
@@ -640,13 +645,21 @@ class ApiKeyPage(QWizardPage):
         """Wird aufgerufen wenn die Seite betreten wird."""
         wizard = self.wizard()
         provider_page = wizard.page(PAGE_PROVIDER)
+        from src.ml.llm_provider import is_cloud_provider
+        vorher = self._provider_id
         self._provider_id = provider_page.get_provider_id()
+        cloud = is_cloud_provider(self._provider_id)
+        self.cloud_info.setVisible(cloud)
+        self.consent.setVisible(cloud)
         detection = provider_page.get_detection() or {}
         recommendation = provider_page.get_recommendation()
 
         # Vorhandenen Wert aus Config laden (Key bei Cloud-Providern, URL bei Ollama)
         config = get_config()
         llm_cfg = config.get_llm_config()
+        if vorher != self._provider_id:
+            self.consent.setChecked(bool(cloud and llm_cfg.get("provider") == self._provider_id
+                                         and llm_cfg.get("cloud_consent")))
         existing_value = ""
         if llm_cfg.get("provider") == self._provider_id:
             if self._provider_id == "ollama":
@@ -1367,6 +1380,14 @@ class SetupWizard(QWizard):
 
         # Provider und API-Key bzw. Server-URL speichern
         provider_id = self._provider_page.get_provider_id()
+        from src.ml.llm_provider import is_cloud_provider
+        if is_cloud_provider(provider_id):
+            llm_cfg = config.get_llm_config()
+            if accepted and self._api_key_page._provider_id == provider_id:
+                llm_cfg["cloud_consent"] = self._api_key_page.consent.isChecked()
+            elif llm_cfg.get("provider") != provider_id:
+                llm_cfg["cloud_consent"] = False
+            config.set("llm", llm_cfg)
         config.set_llm_provider(provider_id)
 
         if provider_id == "ollama":

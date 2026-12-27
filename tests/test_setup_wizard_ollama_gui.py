@@ -162,3 +162,17 @@ def test_ollama_cloud_page_saves_key_and_default_model(qtbot, fresh_config, monk
     assert llm["provider"] == "ollama_cloud"
     assert llm["api_key"] == "ol-secret"
     assert llm["model"] == "gpt-oss:120b"
+
+
+@pytest.mark.parametrize("aktiv,abschluss,erwartet", [(True, True, True), (False, True, False), (True, False, False)])
+def test_cloud_opt_in(qtbot, fresh_config, monkeypatch, aktiv, abschluss, erwartet):
+    _fake_env(monkeypatch, installed=False, running=False, rec=_rec_cloud())
+    w, page = _wizard_on_provider_page(qtbot)
+    page._radios[_PROVIDER_IDS.index("openai")].setChecked(True)
+    w.next()
+    api = w.page(PAGE_API_KEY)
+    assert api.consent.isVisible() and not api.consent.isChecked()
+    api.consent.setChecked(aktiv)
+    api.key_edit.setText("test")
+    w.accept() if abschluss else w.reject()
+    assert fresh_config.get_llm_config()["cloud_consent"] is erwartet
