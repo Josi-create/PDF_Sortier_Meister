@@ -12260,3 +12260,6 @@ msgstr "No available PDFs selected."
 
 msgid "Bitte wählen Sie einen anderen Zielordner."
 msgstr "Please choose a different destination folder."
+
+msgid "In Sortieren anzeigen"
+msgstr "Show in Sort"

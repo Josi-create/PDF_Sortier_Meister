@@ -160,3 +160,19 @@ def test_pfeil_hoch_nur_leere_eingabe(qtbot):
     assert edit.textCursor().atEnd()
     view._on_reset()
     assert not edit.letzte_frage
+
+
+def test_sortieren_zeigt_vorschau_statt_bezug(qtbot, tmp_path, monkeypatch):
+    from src.gui.chat_seite import ChatSeite
+    view = _view(qtbot, True)
+    seite = ChatSeite(view)
+    qtbot.addWidget(seite)
+    widget = seite.vorschau
+    pfad = tmp_path / "vorschau.pdf"
+    monkeypatch.setattr(widget, "_current_path", pfad)
+    monkeypatch.setattr(widget, "is_showing_document", lambda: True)
+    aufrufe = []
+    view.im_ordner_anzeigen_requested.connect(aufrufe.append)
+    menu = widget._build_selection_menu()
+    next(a for a in menu.actions() if "Sortieren" in a.text()).trigger()
+    assert aufrufe == [pfad]

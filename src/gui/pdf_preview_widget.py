@@ -551,7 +551,7 @@ class PdfPreviewWidget(QWidget):
             elif etype == QEvent.Type.MouseButtonPress:
                 if event.button() == Qt.MouseButton.LeftButton:
                     self._begin_selection(event.position().toPoint())
-                elif event.button() == Qt.MouseButton.RightButton and self.selected_text():
+                elif event.button() == Qt.MouseButton.RightButton and (self.selected_text() or (self.sortieren_aktion and self.is_showing_document())):
                     self._show_selection_menu(event.globalPosition().toPoint())
                     return True
             elif etype == QEvent.Type.MouseMove and self._selecting:
@@ -672,10 +672,17 @@ class PdfPreviewWidget(QWidget):
                 ]
         overlay.set_polygons(polygons)
 
+    sortieren_aktion = None
+
     def _build_selection_menu(self) -> QMenu:
         """Kontextmenue fuer den markierten Text (ohne exec, fuer Tests)."""
         text = self.selected_text()
         menu = QMenu(self)
+        if self.sortieren_aktion and self.is_showing_document() and self.current_path:
+            pfad = Path(self.current_path)
+            menu.addAction(tr("In Sortieren anzeigen"), lambda: self.sortieren_aktion(pfad))
+        if not text:
+            return menu
         short = text if len(text) <= 40 else text[:37] + "…"
         menu.addSection(f"„{short}“")
         for field_key, label in SELECTION_TARGETS:
