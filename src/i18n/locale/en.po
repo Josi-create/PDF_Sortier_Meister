@@ -12266,3 +12266,6 @@ msgstr "AI suggestions and chat may send document text, search results, question
 
 msgid "Ich willige in diese Übertragung ein."
 msgstr "I consent to this transfer."
+
+msgid "Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."
+msgstr "Scheduling is unavailable on this system. Please start indexing manually."

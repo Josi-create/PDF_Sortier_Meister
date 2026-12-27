@@ -1061,6 +1061,10 @@ class SearchPage(QWizardPage):
         self.background_check = QCheckBox(
             tr("Einmal täglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird")
         )
+        from src.search import zeitplan
+        self._planbar = zeitplan.backend() is not None
+        if not self._planbar:
+            self.background_check.setText(tr("Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."))
         layout.addWidget(self.background_check)
 
         privacy = QLabel(
@@ -1120,7 +1124,7 @@ class SearchPage(QWizardPage):
             # haben einen Haken). Wer sie schon eingerichtet oder ausgeschaltet hat, behaelt das.
             einschalten = cfg.aktiv or not suche_eingerichtet(config)
             self.enable_check.setChecked(einschalten)
-            self.background_check.setChecked(cfg.hintergrund_aktiv if cfg.aktiv else True)
+            self.background_check.setChecked(self._planbar and (cfg.hintergrund_aktiv if cfg.aktiv else True))
 
         self._mails_moeglich, quellen = plattform.mail_quellen_hinweis()
         self.mails_check.setChecked(cfg.mails_aktiv and self._mails_moeglich)
@@ -1188,8 +1192,9 @@ class SearchPage(QWizardPage):
             self._add_folder(folder, True)
 
     def _update_enabled(self, on: bool) -> None:
-        for w in (self.folders_label, self.folders_list, self.add_folder_button, self.background_check):
+        for w in (self.folders_label, self.folders_list, self.add_folder_button,):
             w.setEnabled(on)
+        self.background_check.setEnabled(on and self._planbar)
         self.mails_check.setEnabled(on and self._mails_moeglich)
         self.ocr_check.setEnabled(on and self._ocr_moeglich)
         self.textlayer_check.setEnabled(on and self._ocr_moeglich)
@@ -1215,7 +1220,9 @@ class SearchPage(QWizardPage):
         cfg.mails_aktiv = self.mails_check.isChecked() and self._mails_moeglich
         if self._ocr_moeglich:
             cfg.ocr_aktiv = self.ocr_check.isChecked()
-        cfg.hintergrund_aktiv = self.background_check.isChecked()
+        cfg.hintergrund_aktiv = self._planbar and self.background_check.isChecked()
+        if not self._planbar:
+            cfg.web_bei_anmeldung = False
         if not self.textlayer_check.isChecked():
             cfg.textebene = "aus"
         elif cfg.textebene == "aus":
