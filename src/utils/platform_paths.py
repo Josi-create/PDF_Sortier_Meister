@@ -102,6 +102,21 @@ def adresse_oeffnen(url: str) -> bool:
         except OSError:
             return False
         return True
+    if sys.platform.startswith("linux") and getattr(sys, "_MEIPASS", None):
+        # Externe Programme mit den Bibliotheken des Desktops starten.
+        env = os.environ.copy()
+        env.pop("LD_LIBRARY_PATH", None)
+        if env.get("LD_LIBRARY_PATH_ORIG"):
+            env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH_ORIG"]
+        for key in ("QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH", "QML2_IMPORT_PATH", "QML_IMPORT_PATH"):
+            env.pop(key, None)
+        for args in (["xdg-open", url], ["gio", "open", url]):
+            try:
+                subprocess.Popen(args, cwd=neutraler_startordner(), env=env)
+                return True
+            except OSError:
+                continue
+        return False
     import webbrowser
     return bool(webbrowser.open(url))
 

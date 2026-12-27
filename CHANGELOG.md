@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #717 Der Assistent öffnet Anbieterlinks unter Linux mit Systembibliotheken und bietet „Link kopieren“ an.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

@@ -548,7 +548,12 @@ class ApiKeyPage(QWizardPage):
         self._link_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         stil(self._link_btn, "color: $verweis; text-align: left;")
         self._link_btn.clicked.connect(self._open_link)
-        layout.addWidget(self._link_btn)
+        links = QHBoxLayout()
+        links.addWidget(self._link_btn, 1)
+        self._copy_link = QPushButton(tr("Link kopieren"))
+        self._copy_link.clicked.connect(self._copy_url)
+        links.addWidget(self._copy_link)
+        layout.addLayout(links)
 
         key_layout = QHBoxLayout()
         self.key_edit = QLineEdit()
@@ -700,6 +705,7 @@ class ApiKeyPage(QWizardPage):
             self._show_btn.setChecked(False)
 
         url = _PROVIDER_URLS.get(self._provider_id, "")
+        self._copy_link.setVisible(bool(url))
         if url:
             link_text = (
                 tr("  Hier klicken um Ollama herunterzuladen: {url}").format(url=url)
@@ -949,8 +955,15 @@ class ApiKeyPage(QWizardPage):
 
     def _open_link(self):
         url = _PROVIDER_URLS.get(self._provider_id, "")
+        if url and not adresse_oeffnen(url):
+            from PyQt6.QtWidgets import QMessageBox
+            QMessageBox.information(self, tr("Browser"), tr("Bitte kopieren Sie den Link und öffnen Sie ihn im Browser."))
+
+    def _copy_url(self):
+        from PyQt6.QtWidgets import QApplication
+        url = _PROVIDER_URLS.get(self._provider_id)
         if url:
-            adresse_oeffnen(url)
+            QApplication.clipboard().setText(url)
 
     def _toggle_visibility(self, checked: bool):
         if checked:

@@ -12251,3 +12251,12 @@ msgstr "End"
 #: src/search/static/index.html
 msgid "Statistik"
 msgstr "Statistics"
+
+msgid "Link kopieren"
+msgstr "Copy link"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Bitte kopieren Sie den Link und öffnen Sie ihn im Browser."
+msgstr "Please copy the link and open it in your browser."
