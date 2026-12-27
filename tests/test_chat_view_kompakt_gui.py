@@ -127,3 +127,21 @@ def test_kein_knopf_ohne_bezug_oder_ohne_ordner(qtbot, tmp_path):
     view.set_bezug(tmp_path / "Scan" / "Neu.pdf")
     view._zeige_antwort(_antwort(tmp_path, ""))  # kein belegter Ordner
     assert not [w for w in view.findChildren(QPushButton) if (w.property("ordner_pfad") or "")]
+
+
+def test_quellen_auswahl_nur_vorhandene_pdfs(qtbot, tmp_path):
+    view = _view(qtbot, True)
+    a, b = tmp_path / "a.pdf", tmp_path / "b.pdf"
+    a.touch()
+    b.touch()
+    for p in (a, a, b, tmp_path / "fehlt.pdf", tmp_path / "mail.mbox"):
+        doc = RetrievedDoc(index=1, file_path=str(p), filename=p.name, text_snippet="", rank=1)
+        view.sources_list.addItem(view._quellen_eintrag(doc))
+    ergebnis = []
+    view.quellen_verschieben.connect(ergebnis.append)
+    view.alle_quellen.click()
+    assert not view.sources_list.isHidden()
+    view.quellen_aktion.click()
+    assert ergebnis == [[a, b]]
+    view.sources_list.clearSelection()
+    assert not view.quellen_aktion.isEnabled()

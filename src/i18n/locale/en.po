@@ -12251,3 +12251,12 @@ msgstr "End"
 #: src/search/static/index.html
 msgid "Statistik"
 msgstr "Statistics"
+
+msgid "PDFs verschieben…"
+msgstr "Move PDFs…"
+
+msgid "Keine verfügbaren PDF-Dateien markiert."
+msgstr "No available PDFs selected."
+
+msgid "Bitte wählen Sie einen anderen Zielordner."
+msgstr "Please choose a different destination folder."

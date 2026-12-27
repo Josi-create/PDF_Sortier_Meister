@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert

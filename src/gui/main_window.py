@@ -450,6 +450,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #540: Termine aus dem Chat wie der Knopf „In den Kalender“ (#393)
         self.chat_view.termin_requested.connect(self._on_frist_in_kalender)
         self.chat_view.termin_speichern_requested.connect(self._termin_speichern_unter)
+        self.chat_view.quellen_verschieben.connect(self._chat_quellen_verschieben)
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         # Issue #297/#548: beste Quelle einer Antwort in der Vorschau des Reiters „Chat“
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
@@ -742,6 +743,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     # Felder eines Metadaten-Vorschlags (src.rag.werkzeug_kern.METADATEN_FELDER) -> Felder des Detail-Panels
     _CHAT_METADATEN = {"korrespondent": "korrespondent", "kategorie": "subject", "steuerjahr": "steuerjahr",
                        "betrag": "betrag_brutto", "datum": "buchungsdatum"}
+
+    def _chat_quellen_verschieben(self, pfade: list[Path]) -> None:
+        ziel = QFileDialog.getExistingDirectory(self, tr("Zielordner auswählen"), str(pfade[0].parent))
+        if not ziel:
+            return
+        ordner = Path(ziel)
+        if any(p.parent.resolve() == ordner.resolve() for p in pfade):
+            QMessageBox.information(self, tr("Quellen"), tr("Bitte wählen Sie einen anderen Zielordner."))
+            return
+        self.move_multiple_pdfs_to_folder(pfade, ordner, auswahl_behalten=True)
+        for pfad in pfade:
+            if not existiert(pfad):
+                self.chat_view.vorschlag_erledigt("verschieben", str(pfad))
+                if self.chat_view.bezug and Path(self.chat_view.bezug) == pfad:
+                    self.chat_view.set_bezug(None)
 
     def _chat_datei_verschieben(self, pfad: Path, ziel: Path) -> None:
         """Vorschlag „Nach … verschieben“ fuer ein anderes Dokument als den Bezug (Baustein 2).

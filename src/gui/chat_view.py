@@ -166,6 +166,7 @@ class ChatView(QWidget):
     termin_speichern_requested = pyqtSignal(dict)
     # „Im Ordner anzeigen“ fuer eine Quelle - wie im Reiter Suche
     im_ordner_anzeigen_requested = pyqtSignal(Path)
+    quellen_verschieben = pyqtSignal(list)
     # Issue #297: die Quelle, auf die sich die Antwort hauptsaechlich stuetzt
     # (Pfad, Seite 1-basiert oder 0) - das MainWindow zeigt sie in der Vorschau
     beste_quelle = pyqtSignal(str, int)
@@ -328,10 +329,21 @@ class ChatView(QWidget):
         self.toggle_sources_btn.clicked.connect(self._toggle_sources)
         sources_header.addWidget(self.sources_title)
         sources_header.addStretch(1)
+        self.alle_quellen = QPushButton(tr("Alle markieren"))
+        self.alle_quellen.clicked.connect(self._alle_quellen)
+        sources_header.addWidget(self.alle_quellen)
+        self.quellen_aktion = QPushButton(tr("PDFs verschieben…"))
+        self.quellen_aktion.setEnabled(False)
+        self.quellen_aktion.clicked.connect(self._markierte_verschieben)
+        sources_header.addWidget(self.quellen_aktion)
         sources_header.addWidget(self.toggle_sources_btn)
         sources_layout.addLayout(sources_header)
 
         self.sources_list = QListWidget()
+        self.sources_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        self.sources_list.itemSelectionChanged.connect(
+            lambda: self.quellen_aktion.setEnabled(bool(self.sources_list.selectedItems()))
+        )
         self.sources_list.itemClicked.connect(self._on_source_clicked)
         self.sources_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sources_list.customContextMenuRequested.connect(self._quellen_menue_zeigen)
@@ -1738,6 +1750,28 @@ class ChatView(QWidget):
             except Exception:  # noqa: BLE001 - defensiv
                 pass
         return file_path or ""
+
+    def _alle_quellen(self):
+        if self.sources_list.isHidden():
+            self._toggle_sources()
+        self.sources_list.selectAll()
+
+    def _markierte_verschieben(self):
+        from PyQt6.QtWidgets import QMessageBox
+        pfade = []
+        for item in self.sources_list.selectedItems():
+            if item.data(_ROLLE_KOPFZEILE):
+                continue
+            pfad = Path(self._resolve_file_path(item.data(Qt.ItemDataRole.UserRole) or "",
+                                                item.data(Qt.ItemDataRole.UserRole + 1) or ""))
+            if not (pfad.is_absolute() and pfad.suffix.lower() == ".pdf"
+                    and pfad.is_file() and not pfad.is_symlink()):
+                continue
+            pfade.append(pfad)
+        if not pfade:
+            QMessageBox.information(self, tr("Quellen"), tr("Keine verfügbaren PDF-Dateien markiert."))
+            return
+        self.quellen_verschieben.emit(list(dict.fromkeys(pfade)))
 
     def _toggle_sources(self) -> None:
         """Blendet die Quellen-Liste ein/aus (collapsible)."""
