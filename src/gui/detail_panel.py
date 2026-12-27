@@ -19,6 +19,8 @@ from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
+    QBoxLayout,
+    QStyle,
     QLabel,
     QLineEdit,
     QPushButton,
@@ -243,6 +245,32 @@ class _AbsetzbarCombo(QComboBox):
         pass  # leer bedeutet "nicht angegeben"
 
 
+class _MetadatenAktion(QPushButton):
+    """Kompakte Darstellung, vollständiger Text für Screenreader und Status."""
+
+    def kompakt(self, symbol):
+        self.setFixedSize(44, 32)
+        if isinstance(symbol, str):
+            self._kurz = symbol
+        else:
+            self.setIcon(self.style().standardIcon(symbol))
+        self._hilfe = self.toolTip()
+        self.setText(self.text())
+
+    def setText(self, text):
+        super().setText(text)
+        if hasattr(self, "_hilfe"):
+            self.setAccessibleName(text)
+            self.setToolTip(text + "\n" + self._hilfe)
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        if hasattr(self, "_kurz"):
+            option.text = self._kurz
+        elif not self.icon().isNull():
+            option.text = ""
+
+
 class DetailPanel(QWidget):
     """Mittleres Panel: Zeigt Rename-Vorschläge + Metadaten für ausgewählte PDF."""
 
@@ -462,7 +490,7 @@ class DetailPanel(QWidget):
         # textEdited feuert nur bei Nutzereingaben, nicht bei setText()
         self.name_input.textEdited.connect(self._on_name_typed)
         font = QFont()
-        font.setPointSize(11)
+        font.setPixelSize(12)
         self.name_input.setFont(font)
         name_layout.addWidget(self.name_input)
 
@@ -670,15 +698,16 @@ class DetailPanel(QWidget):
             elif field_key == "notiz":
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
-        metadata_layout.addLayout(grid)
+        self._felder = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._felder.addLayout(grid, 1)
+        metadata_layout.addLayout(self._felder)
         self._load_standort_choices()
         self._frist_zeigen(fristen.aktiv())
 
         # Buttons: KI + Speichern
-        btn_row = QHBoxLayout()
-        btn_row.addStretch()
+        btn_row = self._aktionen = QBoxLayout(QBoxLayout.Direction.TopToBottom)
 
-        self.save_metadata_btn = QPushButton(tr("Metadaten speichern"))
+        self.save_metadata_btn = _MetadatenAktion(tr("Metadaten speichern"))
         self.save_metadata_btn.setToolTip(
             tr("Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
@@ -691,7 +720,7 @@ class DetailPanel(QWidget):
         self.save_metadata_btn.clicked.connect(self.save_metadata_requested)
         btn_row.addWidget(self.save_metadata_btn)
 
-        self.rename_and_save_btn = QPushButton(tr("Umbenennen + Metadaten speichern"))
+        self.rename_and_save_btn = _MetadatenAktion(tr("Umbenennen + Metadaten speichern"))
         self.rename_and_save_btn.setToolTip(
             tr("Dateinamen aktualisieren UND Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
@@ -704,7 +733,7 @@ class DetailPanel(QWidget):
         self.rename_and_save_btn.clicked.connect(self.rename_and_save_metadata_requested)
         btn_row.addWidget(self.rename_and_save_btn)
 
-        self.llm_btn = QPushButton(tr("KI-Metadaten neu generieren"))
+        self.llm_btn = _MetadatenAktion(tr("KI-Metadaten neu generieren"))
         self.llm_btn.setToolTip(
             tr("Metadaten und Dateinamen per KI erneut aus dem PDF-Text vorschlagen lassen")
         )
@@ -716,7 +745,17 @@ class DetailPanel(QWidget):
         )
         self.llm_btn.clicked.connect(self._request_llm_metadata)
         btn_row.addWidget(self.llm_btn)
-        metadata_layout.addLayout(btn_row)
+        self.save_metadata_btn.kompakt(QStyle.StandardPixmap.SP_DialogSaveButton)
+        self.rename_and_save_btn.kompakt("A✓")
+        self.llm_btn.kompakt(tr("KI"))
+        btn_row.addStretch()
+        self._felder.addLayout(btn_row)
+        self._detail_viewport = scroll.viewport()
+        self._detail_viewport.installEventFilter(self)
+        self.ki_fortschritt = QLabel()
+        self.ki_fortschritt.setWordWrap(True)
+        self.ki_fortschritt.hide()
+        metadata_layout.addWidget(self.ki_fortschritt)
 
         detail_layout.addWidget(self.metadata_group)
 
@@ -774,7 +813,7 @@ class DetailPanel(QWidget):
         self.splitter.setStretchFactor(0, 1)
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setCollapsible(0, False)
-        self.splitter.setSizes([440, 400])
+        self.splitter.setSizes([410, 430])
 
         outer_layout = QVBoxLayout(self)
         outer_layout.setContentsMargins(0, 0, 0, 0)
@@ -2161,6 +2200,11 @@ class DetailPanel(QWidget):
         return next((v.name for v in self._suggestions if _von_ki(v) and v.name), "")
 
     def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Resize and obj is getattr(self, "_detail_viewport", None):
+            breit = event.size().width() >= max(540, self._felder.itemAt(0).minimumSize().width() + 85)
+            richtung = QBoxLayout.Direction
+            self._felder.setDirection(richtung.LeftToRight if breit else richtung.TopToBottom)
+            self._aktionen.setDirection(richtung.TopToBottom if breit else richtung.LeftToRight)
         # Feld "Notiz" verlassen: Notiz speichern, nicht beim Kontextmenue des Feldes selbst (Issue #382)
         if (event.type() == QEvent.Type.FocusOut
                 and obj is getattr(self, "_metadata_inputs", {}).get("notiz")
@@ -2376,6 +2420,8 @@ class DetailPanel(QWidget):
         if estimate:
             text += f" ({estimate})"
         self.llm_btn.setText(text)
+        self.ki_fortschritt.setText(text)
+        self.ki_fortschritt.show()
 
     def _couple_name_to_llm(self, filename: str):
         """KI-Name gilt als automatisch gesetzt und folgt Feld-Aenderungen (#113)."""
@@ -2391,6 +2437,7 @@ class DetailPanel(QWidget):
         self._llm_worker = None
         self.llm_btn.setEnabled(True)
         self.llm_btn.setText(self.LLM_BTN_TEXT)
+        self.ki_fortschritt.hide()
 
         if error:
             print(f"LLM-Metadaten Fehler: {error}")

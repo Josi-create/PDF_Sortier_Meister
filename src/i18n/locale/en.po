@@ -1792,6 +1792,10 @@ msgid "Metadaten und Dateinamen per KI erneut aus dem PDF-Text vorschlagen lasse
 msgstr "Have the AI suggest metadata and file names again from the PDF text"
 
 #: src/gui/detail_panel.py
+msgid "KI"
+msgstr "AI"
+
+#: src/gui/detail_panel.py
 msgid "Suchergebnisse"
 msgstr "Search results"
 
