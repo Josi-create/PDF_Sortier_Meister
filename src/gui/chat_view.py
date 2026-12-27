@@ -337,21 +337,23 @@ class ChatView(QWidget):
         self.toggle_sources_btn.clicked.connect(self._toggle_sources)
         sources_header.addWidget(self.sources_title)
         sources_header.addStretch(1)
-        self.alle_quellen = QPushButton(tr("Alle markieren"))
-        self.alle_quellen.clicked.connect(self._alle_quellen)
-        sources_header.addWidget(self.alle_quellen)
-        self.quellen_aktion = QPushButton(tr("PDFs verschieben…"))
-        self.quellen_aktion.setEnabled(False)
-        self.quellen_aktion.clicked.connect(self._markierte_verschieben)
-        sources_header.addWidget(self.quellen_aktion)
+        if self.kompakt:
+            self.alle_quellen = QPushButton(tr("Alle markieren"))
+            self.alle_quellen.clicked.connect(self._alle_quellen)
+            sources_header.addWidget(self.alle_quellen)
+            self.quellen_aktion = QPushButton(tr("PDFs verschieben…"))
+            self.quellen_aktion.setEnabled(False)
+            self.quellen_aktion.clicked.connect(self._markierte_verschieben)
+            sources_header.addWidget(self.quellen_aktion)
         sources_header.addWidget(self.toggle_sources_btn)
         sources_layout.addLayout(sources_header)
 
         self.sources_list = QListWidget()
         self.sources_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
-        self.sources_list.itemSelectionChanged.connect(
-            lambda: self.quellen_aktion.setEnabled(bool(self.sources_list.selectedItems()))
-        )
+        if self.kompakt:
+            self.sources_list.itemSelectionChanged.connect(
+                lambda: self.quellen_aktion.setEnabled(bool(self.sources_list.selectedItems()))
+            )
         self.sources_list.itemClicked.connect(self._on_source_clicked)
         self.sources_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sources_list.customContextMenuRequested.connect(self._quellen_menue_zeigen)
@@ -1677,7 +1679,12 @@ class ChatView(QWidget):
         return menue
 
     def _quellen_menue_zeigen(self, pos) -> None:
-        menue = self.quellen_menue(self.sources_list.itemAt(pos))
+        item = self.sources_list.itemAt(pos)
+        menue = self.quellen_menue(item)
+        if menue:
+            menue.addAction(tr("Alle markieren"), self._alle_quellen)
+        if menue and item.isSelected():
+            menue.addAction(tr("PDFs verschieben…"), self._markierte_verschieben)
         if menue is not None:
             menue.exec(self.sources_list.viewport().mapToGlobal(pos))
 
