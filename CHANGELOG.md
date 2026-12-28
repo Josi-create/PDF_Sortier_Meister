@@ -7,87 +7,44 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
-### Behoben
+### Neu
 
-- #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
+- #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.
+- Vier Symbole in der Werkzeugleiste drehen die Auswahl nach links oder rechts, wandeln Dateien in PDFs um oder entzerren Fotos vor dem Umwandeln (#668).
+- PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
+- Unter Bearbeiten zeigt der Papierkorb-Verlauf, welche Dateien PDFSM wann und aus welchem Ordner entfernt hat. Sie können 1 bis 365 Tage oder alle Einträge anzeigen. Bei fehlender Systemauskunft bleibt der Status unbekannt (#694).
+- In der Suche lassen sich markierte Dateien oder alle Treffer gemeinsam in einen Ordner verschieben. Die Bestätigung zeigt Anzahl und Ziel. Bei belegten Namen und gesperrten Dateien zeigt der Bericht, was noch aussteht (#695).
+- Im Scaneingang können Sie nach Korrespondent oder Kategorie in beiden Richtungen sortieren. Dokumente ohne Zuordnung stehen am Ende. Die Auswahl bleibt erhalten (#698).
+- Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
+- #700: Unter Einstellungen → Dateinamen → Austausch lässt sich eine gespeicherte Vorlage als JSON teilen. Die Vorschau zeigt das Muster vor der Übernahme. Bei Namenskonflikten kann man umbenennen, ersetzen oder abbrechen.
 
 ### Geändert
 
 - #671: In den Sucheinstellungen finden Sie den gemeinsamen Einrichtungs-Prompt für ChatGPT und andere KI-Assistenten direkt oben im Abschnitt „KI-Assistenten (MCP)“.
-
-### Neu
-
-- #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.
-
-### Behoben
-
-- Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
-
-### Geändert
-
 - Nach dem Verschieben stimmen Dateizahl im Kopf und PDF-Zahl in der Statusleiste wieder überein. Office-Dateien zählen nur im Kopf mit (#682).
 - Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
 - Die OpenAI-Modellauswahl lädt beim Öffnen für Sortierung und Chat auch neuere Modellreihen und behält bei Ausfällen die bisherige Liste (#684).
 - Bei wenigen Ordnern schlägt die KI passende Themenordner vor. Bereits analysierte Dokumente können dafür ihre KI-Metadaten nutzen. Neue Ordner entstehen erst nach Bestätigung (#685).
+- Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
+- Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
+- #691: Die Pfeile für „Zurück“ und „Übergeordneter Ordner“ stehen links nebeneinander. Die Beschriftung folgt direkt auf den Aufwärtspfeil und „..“.
 
 ### Behoben
 
+- #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
+- Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
 - In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
-
-### Behoben
-
 - Neue Vorschläge für die ausgewählte PDF erscheinen auch nach einer Hintergrundanalyse und nach dem Abwählen weiterer Dateien ohne erneuten Klick. (#678)
-
-### Behoben
-
 - Wird dieselbe PDF gleichzeitig erfasst, behält sie eine einzige Kennung. Bei einem fehlgeschlagenen Verschieben bleiben getrennte Einträge für noch vorhandene Dateien erhalten. (#677)
 
 - E-Mails aus Outlook und anderen Mailprogrammen als MSG oder EML zusammen mit Scans ablegen.
   PDFSM berücksichtigt für seine Vorschläge auch Text aus PDF-Anhängen. Das Original bleibt
   mit allen Anhängen erhalten. Mögliche weitere Exporte derselben Mail erhalten einen Hinweis (#658).
-
-### Geändert
-
-- Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
-- Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
-
-### Behoben
-
 - #692: „Modelle aktualisieren“ bietet bei gestopptem lokalem Ollama den Start an. Ein Installationshinweis für Modelle erscheint nur bei einer leeren Modellliste.
 - #690: Bei ausgeschalteter Suche zeigen beide Startknöpfe den Weg zur Einrichtung. Start und Fehler eines Indexlaufs sind direkt im Reiter sichtbar.
-
-### Neu
-- Vier Symbole in der Werkzeugleiste drehen die Auswahl nach links oder rechts, wandeln Dateien in PDFs um oder entzerren Fotos vor dem Umwandeln (#668).
-- PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
-
-### Geändert
-
-- #691: Die Pfeile für „Zurück“ und „Übergeordneter Ordner“ stehen links nebeneinander. Die Beschriftung folgt direkt auf den Aufwärtspfeil und „..“.
-
-### Neu
-
-- Unter Bearbeiten zeigt der Papierkorb-Verlauf, welche Dateien PDFSM wann und aus welchem Ordner entfernt hat. Sie können 1 bis 365 Tage oder alle Einträge anzeigen. Bei fehlender Systemauskunft bleibt der Status unbekannt (#694).
-
-### Behoben
-
 - #693: Ist eine Datei unter Windows noch geöffnet, hinterlässt der Verschiebeversuch keine unbeabsichtigte Kopie. Bei der Einzelablage lässt sich stattdessen ausdrücklich eine Kopie anlegen.
-
-### Neu
-
-- In der Suche lassen sich markierte Dateien oder alle Treffer gemeinsam in einen Ordner verschieben. Die Bestätigung zeigt Anzahl und Ziel. Bei belegten Namen und gesperrten Dateien zeigt der Bericht, was noch aussteht (#695).
-
-### Behoben
-
 - Der Chat addiert bei direkten Fragen wie „Wie viel habe ich insgesamt für Kfz-Versicherung bezahlt?“ eindeutige Euro-Rechnungsbeträge lokal auf den Cent. Er zeigt Quellen, ausgelassene Belege, Kopien und Teilsummen an (#696).
-
-### Neu
-
-- Im Scaneingang können Sie nach Korrespondent oder Kategorie in beiden Richtungen sortieren. Dokumente ohne Zuordnung stehen am Ende. Die Auswahl bleibt erhalten (#698).
-- Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
-
-### Neu
-
-- #700: Unter Einstellungen → Dateinamen → Austausch lässt sich eine gespeicherte Vorlage als JSON teilen. Die Vorschau zeigt das Muster vor der Übernahme. Bei Namenskonflikten kann man umbenennen, ersetzen oder abbrechen.
+- Beim Umbenennen mit F2 bleiben die Eingabefelder auf kleinen Bildschirmen lesbar. Der Inhalt lässt sich scrollen, während „Abbrechen“ und „Umbenennen“ sichtbar bleiben (#712).
 
 ## [0.36.1] - 2026-12-19
 
