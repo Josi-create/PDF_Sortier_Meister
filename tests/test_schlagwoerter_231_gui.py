@@ -256,3 +256,28 @@ def test_metadaten_speichern_schreibt_und_entfernt_schlagwoerter(qtbot, hauptfen
     assert gelesen.keywords == "rechnung" and gelesen.schlagwoerter is None
     assert meldungen.warten(10.0)
     assert win.db.suchindex.dokument_nach_pfad(str(pdf))["schlagwoerter"] == "rechnung"
+
+
+def test_lokale_themen_nur_auf_auswahl(qtbot, tmp_path, panel_ohne_threads):
+    panel = panel_ohne_threads()
+    qtbot.addWidget(panel)
+    pdf = h.pdf_mit_text(tmp_path / "demo.pdf", ["Stromrechnung"])
+    panel.set_pdf(pdf, [], extracted_text="Stromrechnung Januar IBAN Brutto")
+    feld = panel._metadata_inputs["schlagwoerter"]
+    assert not feld.text()
+    assert panel.themen_btn.text() == "+ Strom"
+    feld.setText("Haus, Rechnung")
+    panel._themen_menue()
+    aktionen = panel.themen_btn.menu().actions()
+    assert [a.text() for a in aktionen] == ["Strom"]
+    aktionen[0].trigger()
+    assert feld.text() == "Haus, Rechnung, Strom"
+    assert panel.themen_btn.isHidden()
+    panel.clear()
+    assert not panel._offene_themen()
+
+
+def test_internetrechnung_und_mietwagen():
+    assert "Internet" in sw.lokale_vorschlaege("Internetrechnung 01/2021")
+    assert sw.lokale_vorschlaege("Rechnung Fahrzeugmiete") == ["Auto", "Rechnung"]
+    assert not sw.lokale_vorschlaege("")

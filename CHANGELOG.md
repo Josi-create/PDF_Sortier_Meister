@@ -7,6 +7,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.
+
+- #723 Die drei Metadatenaktionen stehen neben den Feldern, bei wenig Breite darunter. Die Vorschau erhält mehr Platz.
+
 - #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
 
 - #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.

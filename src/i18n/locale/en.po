@@ -1955,6 +1955,10 @@ msgid "z. B. Steuer/Werbungskosten, Haus"
 msgstr "e.g. Tax/Work expenses, House"
 
 #: src/gui/detail_panel.py
+msgid "Lokale Vorschläge – zum Übernehmen auswählen"
+msgstr "Select a local suggestion to add it"
+
+#: src/gui/detail_panel.py
 msgid "TT.MM.JJJJ"
 msgstr "DD.MM.YYYY"
 
@@ -2000,6 +2004,10 @@ msgstr "Regenerate AI metadata"
 #: src/gui/detail_panel.py
 msgid "Metadaten und Dateinamen per KI erneut aus dem PDF-Text vorschlagen lassen"
 msgstr "Have the AI suggest metadata and file names again from the PDF text"
+
+#: src/gui/detail_panel.py
+msgid "KI"
+msgstr "AI"
 
 #: src/gui/detail_panel.py
 msgid "Suchergebnisse"
