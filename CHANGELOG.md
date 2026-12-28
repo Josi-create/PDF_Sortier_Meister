@@ -7,34 +7,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
-- #631 README und Handbuch zeigen die ordnerübergreifende Suche mit einem geprüften MCP-Beispiel.
-
-- #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
-
-- #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.
-
-- #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.
-
-- #723 Die drei Metadatenaktionen stehen neben den Feldern, bei wenig Breite darunter. Die Vorschau erhält mehr Platz.
-
-- #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
-
-- #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.
-
-- #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
-
-- #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
-
-- #421 Ohne unterstützten Zeitplan verweist die Suche auf den manuellen Indexlauf.
-
-- #718 Die Ersteinrichtung fragt vor Cloud-Nutzung ausdrücklich nach der Einwilligung.
-
-- #717 Der Assistent öffnet Anbieterlinks unter Linux mit Systembibliotheken und bietet „Link kopieren“ an.
-
-- #716 OpenAI nutzt für GPT-6 beim Verbindungstest und bei Dokumentanfragen das passende Tokenlimit.
+## [0.38.0] - 2026-12-28
 
 ### Neu
 
+- #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
+- #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.
+- #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.
+- #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.
+- #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
+- #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
 - #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.
 - Vier Symbole in der Werkzeugleiste drehen die Auswahl nach links oder rechts, wandeln Dateien in PDFs um oder entzerren Fotos vor dem Umwandeln (#668).
 - PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
@@ -48,6 +30,10 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Geändert
 
+- #631 README und Handbuch zeigen die ordnerübergreifende Suche mit einem geprüften MCP-Beispiel.
+- #723 Die drei Metadatenaktionen stehen neben den Feldern, bei wenig Breite darunter. Die Vorschau erhält mehr Platz.
+- #421 Ohne unterstützten Zeitplan verweist die Suche auf den manuellen Indexlauf.
+- #718 Die Ersteinrichtung fragt vor Cloud-Nutzung ausdrücklich nach der Einwilligung.
 - #671: In den Sucheinstellungen finden Sie den gemeinsamen Einrichtungs-Prompt für ChatGPT und andere KI-Assistenten direkt oben im Abschnitt „KI-Assistenten (MCP)“.
 - Nach dem Verschieben stimmen Dateizahl im Kopf und PDF-Zahl in der Statusleiste wieder überein. Office-Dateien zählen nur im Kopf mit (#682).
 - Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
@@ -59,6 +45,9 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Behoben
 
+- #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
+- #717 Der Assistent öffnet Anbieterlinks unter Linux mit Systembibliotheken und bietet „Link kopieren“ an.
+- #716 OpenAI nutzt für GPT-6 beim Verbindungstest und bei Dokumentanfragen das passende Tokenlimit.
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
 - Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
 - In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
