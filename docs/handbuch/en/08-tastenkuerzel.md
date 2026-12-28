@@ -7,6 +7,7 @@ On the Mac, use `Cmd` instead of `Ctrl`.
 | `F1` | Open the manual |
 | `F2` | Rename |
 | `F5` | Refresh view |
+| `Ctrl+P` | Print the PDF in the preview |
 | `Ctrl+O` | Open scan folder |
 | `Ctrl+Z` | Undo |
 | `Ctrl+A` | Select all |

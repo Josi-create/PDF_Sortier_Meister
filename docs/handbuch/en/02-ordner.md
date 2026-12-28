@@ -22,7 +22,7 @@ like a file manager.
   folder and the target folders. Clicking a result opens the folder on the left, `Esc` closes the
   field.
 - **Subfolders** are listed as rows above the tiles; a double-click opens them. The row
-  ".. parent folder" takes you one level up (`Alt+↑`). The ⬅ button at the right of this row
+  ".. parent folder" takes you one level up (`Alt+↑`). The back arrow on the left of this row
   goes back to the folder that was open before (`Alt+←`); without a previous folder it is greyed
   out.
 - **Delete an empty subfolder:** right-click the row › "🗑️ Delete folder (to the Recycle
@@ -36,6 +36,9 @@ like a file manager.
 - **New scans** appear as tiles by themselves. `F5` refreshes the view manually.
 - **Start from Explorer (Windows):** right-click a folder or a PDF › "Open PDF Sortmeister
   here".
+
+Sort incoming scans by correspondent or category in either direction. Files without a
+matching value come last. Your selection stays intact.
 
 ## Opening ZIP files
 
@@ -185,6 +188,10 @@ changes.
   the very top: PDFSM asks for the password and saves a copy without protection next to the
   original.
 - **Undo:** `Ctrl+Z` takes back the last action, e.g. moving, renaming or stacking.
+
+**Edit › Trash history** shows which files PDFSM removed, when and from which folder.
+Choose 1 to 365 days or all entries. The status stays unknown if the operating system
+cannot report it.
 
 ## Duplicate files
 

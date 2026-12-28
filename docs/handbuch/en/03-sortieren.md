@@ -34,6 +34,13 @@ an image shows "No text found – convert to PDF (with text recognition)?" with 
   an error twice in a row, the run stops and gives the reason. At the end you see how many files
   were renamed, skipped, failed or not processed. Word, Excel and image files stay as they are.
 
+### Review PDF names in a folder
+
+Choose **Edit › Rename files in folder…** and select a folder. PDFSM analyses the PDFs
+directly in that folder locally. Pick a category and correspondent per row or edit
+"New file name" directly. Leave only the PDFs you want checked. Click "Rename" and
+confirm the count. `Ctrl+Z` undoes the renames together.
+
 ## Moving
 
 - For a single PDF, check the "New file name" field and click the target folder.
@@ -73,6 +80,10 @@ no such suggestion, the button is greyed out.
 A single `Ctrl+Z` brings them all back. Whatever stays behind gets a yellow border: there you
 decide yourself.
 
+**File a selection.** Select at least two PDFs. Right-click a selected tile and choose
+"Rename PDFs and file as suggested (N)…". Check destinations, name conflicts and
+duplicates in the preview. Confirm uncertain destinations individually.
+
 ## Metadata kept with the document
 
 Below the file name, the middle column has the fields Date, Tax year, Category, Correspondent,
@@ -108,6 +119,18 @@ E-invoices are an exception (see below): for them the data is kept in the search
   a list: Unit, Meter / contract account, Folder and how often documents were filed there. If a
   row is wrong, "Delete" removes it after a confirmation; the folder is then no longer suggested
   for this unit. Documents and folders stay unchanged.
+
+Even in a new archive, PDFSM suggests local topics as tags. Click a suggestion to add it
+to the field.
+
+### Follow-up
+
+Enter a date such as `2027-01-15` under "Follow-up" and optionally add a note. PDFSM may
+suggest a deadline it detected. Click "Save metadata". To remove the follow-up and its
+note, clear the date and save again.
+
+In Search, tick "Follow-up due by" and select a date. Earlier dates are included.
+At startup, the status bar flags follow-ups due in the active search index.
 
 ## Setting one field for many documents
 

@@ -40,9 +40,8 @@ Here you set the pattern the AI follows when it suggests file names.
   block at the cursor, "+ Custom text" a fixed word. The tooltip of each button explains its
   block.
   `{datum}` gives `2024-03-12` everywhere, the short form `20240312` is `{datum_kompakt}`.
-- **Preview:** immediately shows an example name built from the pattern. "With current PDF"
-  works it out for the PDF that is selected right now. While the button is pressed, the preview
-  follows every change to the pattern.
+- **Preview:** As you change the pattern, the preview shows the name for the selected
+  PDF and flags missing details. With no PDF selected, PDFSM uses sample data.
 - **"When filing into …":** If "Folder numbers" or "Folder path" is in the pattern, a second
   line below the preview shows what the file is called after filing it into an example target
   folder. PDFSM fills these blocks only when filing; the name suggestion before that does not
@@ -68,6 +67,14 @@ Here you set the pattern the AI follows when it suggests file names.
 - **Block "Free name":** (`{text}`) here the AI words the name freely. It can be combined with
   other blocks: `{datum}_{text}` puts the date in front and the AI's name after it.
 
+### Share a custom template
+
+Select a template you saved yourself and choose **Share › Export template…**.
+Save the JSON file. On the other computer, open it under **Settings › File names
+› Share › Import template…**. Review the pattern in the preview. If the name is
+taken, choose another name, replace the local template or cancel. An existing
+pattern is never added twice.
+
 ## General
 
 - **Sprache / Language:** Automatic (system language), German or English. A different language
@@ -89,6 +96,9 @@ Here you set the pattern the AI follows when it suggests file names.
 - **Original after converting and splitting:** for each action "Ask every time", "Move to the
   Recycle Bin" or "Keep".
 
+If you have few folders, the AI can suggest folders by topic. PDFSM creates them only
+after you confirm.
+
 ## Search
 
 Document search: **Folders and drives**, **Mails**, **Text recognition (OCR)**, **Cloud files
@@ -105,6 +115,9 @@ Rarely used settings. The groups are collapsed at first; click a heading to expa
   suggestions are preloaded in the background; "Clear cache".
 - **Windows Explorer integration** (Windows only): the entry "Open PDF Sortmeister here" in
   Explorer's right-click menu.
+- **Share learned mappings between computers** transfers folder names and learned
+  keywords via JSON. Use a trusted folder. See [Search, mails and chat](05-suche-chat.md).
+
 - **Updates:** check for new versions at program start. Only the version number is fetched;
   nothing is downloaded or installed automatically.
 - **Backup reminder:** after how many days PDFSM asks whether a backup has been made (0 = off).

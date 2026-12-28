@@ -20,7 +20,7 @@ Searched are:
 - **Mails:** Thunderbird, on the Mac also Apple Mail, plus saved `.eml` and `.msg` files (e.g.
   from Outlook).
 
-The index is refreshed **once a day in the background**, as soon as the computer is idle. If the
+With scheduling enabled, the index is refreshed **once a day in the background**. If the
 computer was off at the scheduled time, PDFSM catches up later when idle. In the "Search" tab,
 "Index now" reads the priority folders (e.g. freshly scanned PDFs) immediately, "Start full run"
 all configured folders, drives and mailboxes.
@@ -91,6 +91,10 @@ question mark at the end or a whole sentence with "How", "When", "Which" …), "
 in the chat" appears below: one click asks the question in the chat right away. Questions from
 the search apply to the whole collection, not to a PDF that happens to be selected.
 
+**Move results together.** Under "Move…", choose "Selected results…" or "All search results…".
+Choose a destination and check the count and folder before confirming. The report lists
+files left behind because of name conflicts or locks.
+
 ## Mails and their attachments
 
 Mails appear in the result list of the "Search" tab as well. A mail that lies in the scan folder
@@ -135,8 +139,17 @@ sources are clickable: the preview on the right jumps to the passage.
   models that use tool calls.
 - The chat can use a different model than sorting.
 
-**Continue in an AI assistant.** You can use Claude or Hermes for tasks such as
-filling in a form. The button below the chat reply copies your request, chat
+- Press `↑` in the empty input field to recall your last question. Below the answer, check
+  elapsed time, AI calls and the number of documents with excerpts. "Details" breaks down the times.
+- Select PDF sources and choose "Move PDFs…" to file them together. Right-click the preview
+  and choose "Show in Sort" to open the displayed PDF in "Sort".
+- Try “Wie viel habe ich für Strom bezahlt?” (How much did I pay for electricity?). For simple
+  German questions without a date range, PDFSM can add unambiguous euro invoice totals locally
+  from the search index. Check sources and watch for subtotals. Invoices do not prove payment.
+
+**Continue in an AI assistant.** To continue in Claude, ChatGPT or Hermes, choose
+"Send directly to another AI …" for a draft or "Cancel and switch …" during a request.
+"↗ Continue in another AI app …" below the reply also copies your request, chat
 history and file paths to the clipboard. Review the content before pasting it into the
 assistant and submitting it. PDFSM does not send an email when you click the button.
 
@@ -173,6 +186,12 @@ Each computer builds its own search index. Keep the database and training data o
 that computer. Syncing the document folder leaves learned assignments and the file
 naming pattern separate on each computer.
 
+### Search and share mappings across computers
+
+In **Settings → Search → Network folder…**, enter the full path of a Windows share, a mounted Linux directory such as /mnt/Archive or a local Nextcloud folder. Keep synchronized files available offline. Enable search, save and run a full index. An unreachable share is skipped. Old results may remain visible until the next successful run.
+
+Maintain a local index per computer. Do not synchronize databases or profile folders. Under **Advanced → Share learned mappings between computers**, review the details and export to a new JSON file. Once synchronized, import on the second computer. Only folder names and keywords are shared, excluding document text and credentials. Import immediately adds suggestions for matching destination folder names. Keep names unique. Use separate files for simultaneous exports. Transfer is manual.
+
 ## Browser interface
 
 Optionally the same search is available in the browser at `http://localhost:18425`. It can only
@@ -190,15 +209,6 @@ the next steps. Check the connection with a search and restart the assistant if 
 read-only; none of them moves or changes anything. With a result, the assistant also sees the
 note you gave the document.
 
-Next: [AI providers](06-ki.md)
-
-
-### Search and share mappings across computers
-
-In **Settings → Search → Network folder…**, enter the full path of a Windows share, a mounted Linux directory such as /mnt/Archive or a local Nextcloud folder. Keep synchronized files available offline. Enable search, save and run a full index. An unreachable share is skipped. Old results may remain visible until the next successful run.
-
-Maintain a local index per computer. Do not synchronize databases or profile folders. Under **Advanced → Share learned mappings between computers**, review the details and export to a new JSON file. Once synchronized, import on the second computer. Only folder names and keywords are shared, excluding document text and credentials. Import immediately adds suggestions for matching destination folder names. Keep names unique. Use separate files for simultaneous exports. Transfer is manual.
-
 ## One address, many folders
 
 Search for `"Lindenstraße 8"` in quotes to match the phrase across indexed folders. Our sample archive returns 24 documents, including three unsorted scans. Your results depend on the files you index.
@@ -208,3 +218,5 @@ Try this request with an assistant connected through MCP.
 > Search PDFSM for “Lindenstraße 8”. Group the results by year and topic. Cite the file and page for each item. Flag possible duplicates and uncertain matches. Do not move files.
 
 Check the sources in the preview. Cloud assistants may send results and document text to their provider.
+
+Next: [AI providers](06-ki.md)

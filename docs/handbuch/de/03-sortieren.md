@@ -38,6 +38,13 @@ das Bild bleibt erhalten.
   übersprungen, fehlgeschlagen oder nicht bearbeitet sind. Word-, Excel- und Bilddateien
   bleiben, wie sie sind.
 
+### PDF-Namen in einem Ordner prüfen
+
+Wähle **Bearbeiten › Verzeichnis umbenennen…** und den Ordner. PDFSM liest die PDFs direkt
+in diesem Ordner lokal ein. Wähle je Zeile Kategorie und Korrespondent oder korrigiere
+„Neuer Dateiname“ direkt. Lass nur die gewünschten PDFs angehakt. Klicke auf „Umbenennen“
+und bestätige die Anzahl. `Strg+Z` nimmt die Umbenennungen gemeinsam zurück.
+
 ## Verschieben
 
 - Prüfe bei einer einzelnen PDF das Feld „Neuer Dateiname“ und klicke auf den Zielordner.
@@ -78,6 +85,11 @@ vorgeschlagen wird. Gibt es keinen solchen Vorschlag, ist der Knopf grau.
 Ein einziges `Strg+Z` holt alle zurück. Was liegen bleibt, ist danach gelb umrandet: Dort
 entscheidest du selbst.
 
+**Nur eine Auswahl ablegen.** Markiere mindestens zwei PDFs. Klicke mit der rechten
+Maustaste auf eine markierte Kachel und wähle „PDFs umbenennen und nach Vorschlag
+ablegen (N)…“. Prüfe Ziele, Namenskonflikte und Dubletten in der Vorschau. Unsichere
+Ziele bestätigst du einzeln.
+
 ## Metadaten am Dokument
 
 Unter dem Dateinamen stehen in der Mitte die Felder Datum, Steuerjahr, Kategorie, Korrespondent,
@@ -116,6 +128,19 @@ Angaben nur im Suchindex.
   Zuordnungen als Liste: Einheit, Zähler / Vertragskonto, Ordner und wie oft dorthin abgelegt
   wurde. Stimmt eine Zeile nicht, entfernt „Löschen“ sie nach einer Rückfrage; der Ordner wird
   für diese Einheit dann nicht mehr vorgeschlagen. Dokumente und Ordner bleiben unverändert.
+
+Auch bei einem neuen Archiv bietet PDFSM lokale Themen als Schlagwörter an. Erst ein
+Klick fügt einen Vorschlag ins Feld ein.
+
+### Wiedervorlage
+
+Trage bei „Wiedervorlage“ ein Datum ein, etwa `2027-01-15`, und bei Bedarf eine Notiz.
+Eine erkannte Frist kann als Vorschlag erscheinen. Klicke auf „Metadaten speichern“.
+Um die Wiedervorlage samt Notiz zu entfernen, leere das Datum und speichere erneut.
+
+Aktiviere in der Suche „Wiedervorlage fällig bis“ und wähle den Stichtag. Auch frühere
+Termine sind enthalten. Beim Start weist die Statusleiste auf fällige Wiedervorlagen
+im aktiven Suchindex hin.
 
 ## Ein Feld für viele Dokumente setzen
 

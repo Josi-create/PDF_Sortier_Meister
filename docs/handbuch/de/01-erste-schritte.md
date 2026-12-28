@@ -43,6 +43,9 @@ Beim ersten Start führt ein Assistent durch die Einrichtung:
 
 Den Assistenten kannst du jederzeit über **Extras › Einrichtungs-Assistent...** erneut aufrufen.
 
+Bei einem Cloud-Anbieter fragt der Assistent nach deiner Einwilligung. Mit „Link kopieren“
+kannst du die Adresse des Anbieters in einem Browser deiner Wahl öffnen.
+
 ## Das Hauptfenster
 
 Oben stehen drei Reiter: **„Sortieren“**, **„Suche“** (die Volltextsuche) und **„Chat“**
