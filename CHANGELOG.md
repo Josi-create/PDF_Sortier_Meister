@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #716 OpenAI nutzt für GPT-6 beim Verbindungstest und bei Dokumentanfragen das passende Tokenlimit.
+
 ### Neu
 
 - #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.

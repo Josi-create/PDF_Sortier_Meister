@@ -296,11 +296,14 @@ class OpenAIProvider(OpenAIWerkzeugMixin, LLMProvider):
             return {"reasoning_effort": "minimal"}
         return {}
 
-    def _werkzeug_body_anpassen(self, body: dict) -> dict:
-        """Reasoning-Modelle (o1/o3/o4-mini, gpt-5) im urllib-Pfad: ``max_completion_tokens``
-        statt ``max_tokens``, keine ``temperature`` (die API lehnt beides mit 400 ab;
-        Review-Befund, gilt fuer answer_with_context und chat_mit_werkzeugen)."""
-        if not self._REASONING_MODEL_RE.match(str(body.get("model") or "")):
+    @classmethod
+    def _werkzeug_body_anpassen(cls, body: dict) -> dict:
+        """Direkte Anfragen mit Reasoning-Modellen über SDK und HTTP: ``max_completion_tokens``
+        statt ``max_tokens``, keine ``temperature`` (sonst HTTP 400)."""
+        model = str(body.get("model") or "")
+        if not (cls._REASONING_MODEL_RE.match(model) or (
+            cls.API_NAME == "OpenAI" and re.match(r"^gpt-(?:[6-9]|[1-9]\d+)(?:[.-]|$)", model, re.I)
+        )):
             return body
         angepasst = dict(body)
         if "max_tokens" in angepasst:
@@ -318,6 +321,7 @@ class OpenAIProvider(OpenAIWerkzeugMixin, LLMProvider):
         Lehnt das Modell einen Zusatzparameter ab (HTTP 400), wird der Aufruf
         ohne die Extras wiederholt und die Ablehnung gemerkt.
         """
+        kwargs = self._werkzeug_body_anpassen(kwargs)
         extras = {} if self._extras_rejected else self._extra_request_kwargs()
         if not extras:
             return self._client.chat.completions.create(**kwargs)
@@ -423,7 +427,7 @@ class OpenAIProvider(OpenAIWerkzeugMixin, LLMProvider):
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.config.api_key}",
         }
-        data, error = self._http_post_json(self.CHAT_COMPLETIONS_URL, body, headers, timeout=300)
+        data, error = self._http_post_json(self.CHAT_COMPLETIONS_URL, self._werkzeug_body_anpassen(body), headers, timeout=300)
         if error or not data:
             raise RuntimeError(error or tr("Leere Antwort von {API_NAME}.").format(API_NAME=self.API_NAME))
         choices = data.get("choices") or []
