@@ -23,6 +23,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -110,6 +111,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Behoben
 
 - Der Chat addiert bei direkten Fragen wie „Wie viel habe ich insgesamt für Kfz-Versicherung bezahlt?“ eindeutige Euro-Rechnungsbeträge lokal auf den Cent. Er zeigt Quellen, ausgelassene Belege, Kopien und Teilsummen an (#696).
+
+
+### Neu
+
+- Im Scaneingang können Sie nach Korrespondent oder Kategorie in beiden Richtungen sortieren. Dokumente ohne Zuordnung stehen am Ende. Die Auswahl bleibt erhalten (#698).
+- Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
 
 
 ## [0.36.1] - 2026-12-19
