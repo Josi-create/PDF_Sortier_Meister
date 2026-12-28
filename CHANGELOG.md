@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #631 README und Handbuch zeigen die ordnerübergreifende Suche mit einem geprüften MCP-Beispiel.
+
 - #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
 
 - #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.

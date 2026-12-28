@@ -203,3 +203,13 @@ Weiter: [KI-Anbieter](06-ki.md)
 Unter **Einstellungen → Suche → Netzordner…** den vollständigen Pfad zur Freigabe eingeben. Unter Windows geht etwa `\\NAS\Archiv`, unter Linux ein bereits eingebundener Ordner wie `/mnt/Archiv`. Für Nextcloud auf jedem Rechner den lokalen synchronisierten Ordner auswählen und Dateien offline verfügbar machen. Suche einschalten, speichern und **Kompletten Lauf starten**. Eine fehlende Freigabe wird übersprungen. Alte Treffer können noch sichtbar sein. Erst nach erneutem Verbinden und Indizieren sind sie wieder aktuell.
 
 Jeder Rechner führt seinen eigenen lokalen Suchindex. Die Datenbanken und den Profilordner nicht synchronisieren. Unter **Erweitert → Zuordnungen zwischen Rechnern austauschen** auf dem ersten Rechner die Details prüfen und in eine neue JSON-Datei exportieren. Nach vollständiger Synchronisation auf dem zweiten Rechner importieren. Die Vorschau zeigt Ordnernamen und Stichwörter. Keine Dokumenttexte oder Zugangsdaten werden exportiert. Der Import ergänzt sofort die Vorschläge für gleichnamige Zielordner. Ordnernamen eindeutig halten. Für parallele Exporte unterschiedliche Dateinamen wählen. Der Austausch läuft auf Anforderung.
+
+## Ein Haus, viele Ordner
+
+Suche nach `"Lindenstraße 8"` mit Anführungszeichen. So findest du die Wortfolge auch quer durch die indizierten Ordner. In unserer Musterablage liefert die Anfrage 24 Dokumente, darunter drei noch unsortierte Scans. Die Trefferzahl hängt von deiner Ablage ab.
+
+Für einen über MCP angebundenen Assistenten eignet sich diese Frage.
+
+> Suche in PDFSM nach „Lindenstraße 8“. Gruppiere die Treffer nach Jahr und Thema. Nenne zu jedem Eintrag Datei und Seite. Kennzeichne mögliche Dubletten und unklare Zuordnungen. Verschiebe keine Dateien.
+
+Prüfe die Quellen in der Vorschau. Bei Cloud-Assistenten können Treffer und gelesene Texte an den Anbieter gehen.

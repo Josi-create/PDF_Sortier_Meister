@@ -2,9 +2,11 @@
 
 *English: [README.en.md](README.en.md)*
 
-**Gescannte PDFs sortieren, umbenennen und wiederfinden — auf dem eigenen PC (Windows & macOS), ohne Server, mit lokaler KI.**
+**Gescannte PDFs sortieren, umbenennen und wiederfinden — auf dem eigenen PC (Windows, macOS & Linux), ohne Server, mit lokaler KI.**
 
 Ordnung wie mit einem Dokumentenmanagement, aber Ihre Ordner bleiben Ihre Ordner.
+
+**Ein Haus, viele Ordner.** Die integrierte [Dokumentensuche](docs/handbuch/de/05-suche-chat.md) findet eine Adresse in Rechnungen, Bescheiden und per OCR erfassten Scans. Über MCP kann ein KI-Assistent die Treffer nach Jahr und Thema ordnen und die Fundstellen nennen.
 
 [![Release](https://img.shields.io/github/v/release/Josi-create/PDF_Sortier_Meister?label=Download&color=brightgreen)](https://github.com/Josi-create/PDF_Sortier_Meister/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Josi-create/PDF_Sortier_Meister/total)](https://github.com/Josi-create/PDF_Sortier_Meister/releases)

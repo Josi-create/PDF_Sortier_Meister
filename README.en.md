@@ -5,9 +5,11 @@
 *PDF Sortmeister is the English name of “PDF Sortier Meister”. The installer, the program folder
 and this repository carry the German name.*
 
-**Sort, rename and find scanned PDFs — on your own PC (Windows & macOS), without a server, with local AI.**
+**Sort, rename and find scanned PDFs — on your own PC (Windows, macOS & Linux), without a server, with local AI.**
 
 The order of a document management system, but your folders stay your folders.
+
+**One address, many folders.** Built-in [document search](docs/handbuch/en/05-suche-chat.md) finds an address in bills, notices and OCR scans. An AI assistant connected through MCP can group the results by year and topic and cite its sources.
 
 [![Release](https://img.shields.io/github/v/release/Josi-create/PDF_Sortier_Meister?label=Download&color=brightgreen)](https://github.com/Josi-create/PDF_Sortier_Meister/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?logo=windows)
