@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtGui import QFont, QFontDatabase
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QAction, QFont, QFontDatabase
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QComboBox, QPushButton, QStyle, QStyleOptionComboBox, QWidget
 
@@ -107,14 +107,28 @@ def test_zurueck_steht_in_der_elternzeile_und_ist_anfangs_grau(main_window, tmp_
     assert all(t.zurueck_btn is None for t in win.folder_tiles if not t.is_parent)
 
 
-def test_zurueck_fuehrt_in_den_vorherigen_ordner(main_window, fresh_singletons, tmp_path):  # noqa: F811
+@pytest.mark.parametrize("aktion", ["klick", "Alt+Left", "aufwaerts"])
+def test_ordnernavigation(main_window, fresh_singletons, tmp_path, aktion):  # noqa: F811
     scan = _scan(tmp_path)
     win = _zeige(main_window, scan, schmal=False)
-    win._navigate_to_folder(scan / "Belege")
-    knopf = _elternzeile(win).zurueck_btn
+    ziel = tmp_path / "Archiv"
+    ziel.mkdir()
+    win._navigate_to_folder(ziel)
+    _setzen_lassen(win)
+    zeile = _elternzeile(win)
+    knopf = zeile.zurueck_btn
     assert knopf.isEnabled()
     assert knopf.toolTip() == f"Zurück zu: {ORDNER} (Alt+Left)"
-    knopf.click()
+    assert str(ziel.parent) in zeile.toolTip()
+    assert knopf.text() == "⬅"
+    if aktion == "aufwaerts":
+        QTest.mouseClick(zeile, Qt.MouseButton.LeftButton, pos=zeile.icon_label.geometry().center())
+        assert fresh_singletons["config"].get_scan_folder() == ziel.parent
+        return
+    if aktion == "Alt+Left":
+        next(a for a in win.findChildren(QAction) if a.shortcut().toString() == aktion).trigger()
+    else:
+        QTest.mouseClick(knopf, Qt.MouseButton.LeftButton)
     assert fresh_singletons["config"].get_scan_folder() == scan
     # zurück am Anfang des Verlaufs: der Knopf der neu gebauten Zeile ist wieder grau
     assert not _elternzeile(win).zurueck_btn.isEnabled()
@@ -128,7 +142,7 @@ def test_klick_auf_grauen_zurueck_knopf_wechselt_nicht_nach_oben(main_window, fr
     QTest.mouseClick(zeile, Qt.MouseButton.LeftButton, pos=zeile.zurueck_btn.geometry().center())
     assert fresh_singletons["config"].get_scan_folder() == scan
     # daneben wirkt die Zeile weiter als "nach oben"
-    QTest.mouseClick(zeile, Qt.MouseButton.LeftButton, pos=QPoint(20, zeile.height() // 2))
+    QTest.mouseClick(zeile, Qt.MouseButton.LeftButton, pos=zeile.icon_label.geometry().center())
     assert fresh_singletons["config"].get_scan_folder() == scan.parent
 
 
@@ -142,8 +156,9 @@ def test_tastenkuerzel_bleiben(main_window):
 def test_elternzeile_passt_mit_knopf_in_die_schmale_spalte(windows_schrift, main_window, tmp_path):
     win = _zeige(main_window, _scan(tmp_path), schmal=True)
     zeile = _elternzeile(win)
-    assert zeile.count_label.geometry().right() < zeile.zurueck_btn.geometry().left()
-    assert zeile.zurueck_btn.geometry().right() <= zeile.width()
+    assert zeile.zurueck_btn.geometry().right() < zeile.icon_label.geometry().left()
+    assert zeile.icon_label.geometry().right() < zeile.count_label.geometry().left()
+    assert zeile.count_label.geometry().right() < zeile.width()
     # "übergeordneter Ordner" steht ungekürzt da
     assert zeile.count_label.width() >= zeile.count_label.fontMetrics().horizontalAdvance(zeile.count_label.text())
 
