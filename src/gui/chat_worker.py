@@ -15,6 +15,7 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
+from src.core.chat_messung import Messung
 from src.core.llm_activity import KIND_CHAT, get_llm_activity
 from src.i18n import tr
 
@@ -52,6 +53,7 @@ class ChatWorker(QObject):
                 ``ask()`` durchgereicht.
         """
         super().__init__()
+        self.messung = Messung()
         self.controller = controller
         self.question = question
         self.bezug = bezug
@@ -86,10 +88,10 @@ class ChatWorker(QObject):
             ok = False
             try:
                 extra = self._ask_argumente()
-                if self.bezug is None:
+                if self.bezug is not None:
+                    extra["bezug"] = self.bezug
+                with self.messung.aktiv():
                     response = self.controller.ask(self.question, **extra)
-                else:
-                    response = self.controller.ask(self.question, bezug=self.bezug, **extra)
                 ok = True
             finally:
                 activity.end(token, success=ok)

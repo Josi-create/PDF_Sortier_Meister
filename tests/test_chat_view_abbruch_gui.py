@@ -64,4 +64,6 @@ def test_abbrechen_waehrend_laufendem_aufruf_gibt_thread_spaeter_frei(qtbot):
     qtbot.waitUntil(lambda: sip.isdeleted(thread), timeout=5000)  # erst nach dem Ende freigegeben
     # Kein Ergebnis gerendert, Eingabe wieder frei
     assert view.input_edit.isEnabled()
-    assert view.history_layout.count() == 2  # Nutzer-Bubble + Stretch
+    from src.gui.chat_laufzeit import LaufzeitZeile
+    assert view.history_layout.count() == 3  # Nutzer-Bubble + Laufzeit + Stretch
+    assert "Abgebrochen" in view.findChild(LaufzeitZeile).kurz.text()
