@@ -804,7 +804,7 @@ class DetailPanel(QWidget):
         jahr = bezugsjahr(extracted_text or "")
         self._bezugsjahr = str(jahr) if jahr else ""
         self._kein_text_zeigen(pdf_path, self._text)
-        self.mail_anhaenge_zeigen(pdf_path)
+        self.mail_anhaenge_widget.hide()
 
         self._vorschau_laden(pdf_path)
         # Header: Name und Ordner der ausgewaehlten PDF (nach der Vorschau)
@@ -935,11 +935,10 @@ class DetailPanel(QWidget):
         self.kein_text_btn.setVisible(bild)
         self.kein_text_widget.show()
 
-    def mail_anhaenge_zeigen(self, pdf_path: Optional[Path]) -> None:
-        """Knopf "PDF-Anhänge in den Scan-Ordner legen", nur bei einer Mail mit PDF-Anhaengen (Issue #642)."""
-        from src.core import eml_ansicht
-
-        anzahl = eml_ansicht.pdf_anhang_anzahl(pdf_path) if pdf_path is not None and eml_ansicht.ist_mail(pdf_path) else 0
+    def mail_anhaenge_zeigen(self, pdf_path: Path, anzahl: int) -> None:
+        """Spaete Antworten nach einem Wechsel der Kachel verwerfen."""
+        if pdf_path != self._current_pdf:
+            return
         if not anzahl:
             self.mail_anhaenge_widget.hide()
             return

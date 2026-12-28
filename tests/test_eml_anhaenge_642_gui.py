@@ -59,7 +59,7 @@ def test_mail_ohne_pdf_anhang_hat_keinen_menuepunkt(main_window, fresh_singleton
     assert _aktion(_kachel(main_window, scan / "Erinnerung Handwerker.eml")) is None
 
 
-def test_knopf_in_der_ansicht_nur_bei_pdf_anhang(main_window, fresh_singletons):  # noqa: F811
+def test_knopf_in_der_ansicht_nur_bei_pdf_anhang(qtbot, main_window, fresh_singletons):  # noqa: F811
     tmp = fresh_singletons["tmp_path"]
     scan = _scan(tmp)
     (scan / "ohne.eml").write_bytes(mail_bytes(anhang=False))
@@ -70,13 +70,14 @@ def test_knopf_in_der_ansicht_nur_bei_pdf_anhang(main_window, fresh_singletons):
     for pfad in (eml, scan / "ohne.eml", scan / "a.pdf"):
         _prime_text(main_window, pfad, text="Rückfrage zur Rechnung")
     main_window.on_pdf_clicked(eml)
-    assert not panel.mail_anhaenge_widget.isHidden()
+    qtbot.waitUntil(lambda: not panel.mail_anhaenge_widget.isHidden())
     assert panel.mail_anhaenge_label.text() == "📎 1 PDF-Anhang"
     main_window.on_pdf_clicked(scan / "ohne.eml")
     assert panel.mail_anhaenge_widget.isHidden()
     main_window.on_pdf_clicked(scan / "a.pdf")
     assert panel.mail_anhaenge_widget.isHidden()
     main_window.on_pdf_clicked(eml)
+    qtbot.waitUntil(lambda: not panel.mail_anhaenge_widget.isHidden())
     panel.mail_anhaenge_btn.click()
     neu = scan / "Rechnung März.pdf"
     assert neu.exists()

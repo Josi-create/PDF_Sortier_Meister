@@ -11,6 +11,7 @@ from pathlib import Path
 from PyQt6.QtCore import QThread, pyqtSignal
 
 # Modulweit importieren (siehe ocr_neu_worker: keine Lazy-Imports im Thread)
+from src.core import eml_ansicht
 from src.core.office_convert import umwandeln
 from src.core.office_vorschau import vorschau_pdf
 
@@ -46,6 +47,7 @@ class OfficeVorschauWorker(QThread):
 
     # (Quelle, Vorschau-PDF oder None, Fehlertext oder None)
     fertig = pyqtSignal(Path, object, object)
+    mail_anhaenge = pyqtSignal(Path, int)
 
     def __init__(self, path: Path, parent=None):
         super().__init__(parent)
@@ -53,6 +55,8 @@ class OfficeVorschauWorker(QThread):
 
     def run(self):
         try:
+            if eml_ansicht.ist_mail(self.path):
+                self.mail_anhaenge.emit(self.path, eml_ansicht.pdf_anhang_anzahl(self.path))
             self.fertig.emit(self.path, vorschau_pdf(self.path), None)
         except Exception as e:  # noqa: BLE001 - als Hinweis in der Vorschau anzeigen
             self.fertig.emit(self.path, None, str(e))

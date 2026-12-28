@@ -207,7 +207,7 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
     _MAIL_TOOLTIP = (
         tr("E-Mail (.eml). Anklicken zeigt Absender, Betreff, Text und die Liste der Anhänge.\n"
         "Ziehen verschiebt sie per Drag & Drop in einen Zielordner.\n"
-        "Doppelklick öffnet sie im Mailprogramm. Anhänge werden nie von selbst geöffnet.\n"
+        "Doppelklick öffnet sie im Mailprogramm. Anhänge werden nicht ausgeführt.\n"
         "Rechtsklick: Ansicht als PDF speichern (die Mail-Datei bleibt erhalten).")
     )
 
@@ -216,7 +216,7 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
         if ist_bild_datei(self.pdf_path):
             return self._BILD_TOOLTIP
         if self.pdf_path.suffix.lower() in MAIL_ENDUNGEN:
-            return self._MAIL_TOOLTIP
+            return self._MAIL_TOOLTIP.replace(".eml", self.pdf_path.suffix.lower())
         if self.pdf_path.suffix.lower() in XRECHNUNG_ENDUNGEN:
             return self._XRECHNUNG_TOOLTIP
         return self._TEXT_TOOLTIP if self.pdf_path.suffix.lower() in TEXT_ENDUNGEN else self._OFFICE_TOOLTIP

@@ -240,6 +240,8 @@ def dokument_speichern(con, basis: dict, fmt: str, res: dict) -> tuple[int, dict
         dok = {**basis, "seiten": 1, "textstatus": res["status"], "fehler": res["fehler"],
                "mail_von": res["von"], "mail_an": res["an"], "mail_datum": res["datum_iso"],
                "mail_betreff": res["betreff"], "mail_anhaenge": res["anhaenge"], "titel": res["betreff"]}
+        if fmt in ("eml", "msg"):
+            dok.update(mail_id=res.get("mail_id", ""), mail_abdruck=res.get("mail_abdruck", ""))
         if fmt == "emlx" and res.get("datum_ts"):
             # Apple Mail schreibt die Datei bei jeder Markierung (gelesen, Fahne) neu: das Datum
             # der Mail zaehlt, nicht das der Datei (wie bei den Thunderbird-Postfaechern)
@@ -720,7 +722,10 @@ class Indexer:
             _k(r["pfad"]): [r["id"], r["groesse"], r["mtime_ns"], r["textstatus"], r["prioritaet"],
                                 r["metadaten_quelle"]]
             for r in self.con.execute(
-                "SELECT id, pfad, groesse, mtime_ns, textstatus, prioritaet, metadaten_quelle "
+                # Alte Einzelmails beim naechsten Lauf einmal neu lesen, ohne Zusatzabfrage je Datei.
+                "SELECT id, pfad, groesse, CASE WHEN format IN ('eml','msg') AND textstatus = 'text' "
+                "AND mail_abdruck IS NULL THEN NULL ELSE mtime_ns END AS mtime_ns, "
+                "textstatus, prioritaet, metadaten_quelle "
                 "FROM dokumente WHERE format != 'mbox'")
         }
         # Signatur (Groesse, Aenderungszeit) -> Pfade: erkennt verschobene, umbenannte und kopierte

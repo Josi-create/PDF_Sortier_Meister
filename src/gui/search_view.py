@@ -911,7 +911,7 @@ class SearchView(QWidget):
         self.aktionen_layout = aktionen
         self.open_button = QPushButton(tr("Öffnen"))
         self.open_button.setToolTip(tr("PDFs wie in den Einstellungen gewählt, andere Dateien mit dem "
-                                    "Standardprogramm, Mails als .eml mit dem Mailprogramm"))
+                                    "Standardprogramm, Mails mit dem Mailprogramm"))
         self.open_button.clicked.connect(lambda: self._mit_aktuellem(self._oeffnen))
         aktionen.addWidget(self.open_button)
         # Issue #387: wie im Rechtsklick-Menue, gleich hinter "Oeffnen"
@@ -1615,6 +1615,7 @@ class SearchView(QWidget):
         self.show_button.setEnabled(not mbox)
         self.copy_button.setEnabled(True)
         self.eml_button.setVisible(mail)
+        self.eml_button.setText(tr("Als .msg speichern…") if d.get("format") == "msg" else tr("Als .eml speichern…"))
         # Issue #384: Anhangszeile bei jeder Mail mit Anhang, der Knopf nur bei PDF-Anhaengen
         pdf_anhang = Suchindex.hat_pdf_anhaenge(d)
         self.anhang_label.setText(anhang_zeile(d))
@@ -1645,7 +1646,8 @@ class SearchView(QWidget):
             menue.addAction(tr("Im {0} zeigen").format(file_manager_name()), lambda: self._im_dateimanager_zeigen(d))
         menue.addAction(tr("Pfad kopieren"), lambda: self._pfad_kopieren(d))
         if d.get("typ") == "mail":
-            menue.addAction(tr("Als .eml speichern…"), lambda: self._eml_speichern(d))
+            speichern = tr("Als .msg speichern…") if d.get("format") == "msg" else tr("Als .eml speichern…")
+            menue.addAction(speichern, lambda: self._eml_speichern(d))
         if Suchindex.hat_pdf_anhaenge(d):
             menue.addAction(tr("PDF-Anhänge in den Scan-Ordner legen"), lambda: self._anhaenge_in_scan_ordner(d))
         # Issue #602: ein Feld fuer alle markierten Treffer setzen
@@ -1674,7 +1676,7 @@ class SearchView(QWidget):
         self._aktionen_menue(karte.dok).exec(pos)
 
     def _oeffnen(self, d: dict) -> None:
-        """PDFs nach Einstellung (Hauptfenster), sonst Standardprogramm; Mails als .eml."""
+        """PDFs nach Einstellung (Hauptfenster), sonst Standardprogramm; Mails im Originalformat."""
         if d.get("typ") == "mail":
             try:
                 pfad = self.index.mail_als_eml(d)
