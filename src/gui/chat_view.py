@@ -724,7 +724,9 @@ class ChatView(QWidget):
             self._fortfuehren_knopf([agent_uebergabe.Schritt(self._handbuch_frage, text)], [])
             return
 
-        if getattr(response, "used_llm", False):
+        if getattr(response, "lokal_berechnet", False):
+            self._add_bubble(response.answer_text, "assistant", citations=response.citations)
+        elif getattr(response, "used_llm", False):
             self._add_bubble(
                 response.answer_text,
                 "assistant",
