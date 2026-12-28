@@ -1,8 +1,9 @@
 # Erste Schritte
 
 PDF Sortier Meister (kurz PDFSM) sortiert gescannte PDFs in deine eigenen Ordner, benennt sie
-sinnvoll um und findet sie später wieder. Alles läuft auf deinem Rechner; die Dateien bleiben
-ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
+sinnvoll um und findet sie später wieder. Deine PDFs bleiben in normalen Ordnern, auch in OneDrive.
+Wenn du eine Cloud-KI nutzt, können Textauszüge an den Anbieter gehen. Was übertragen wird,
+erfährst du im [Kapitel zur KI](06-ki.md).
 
 ## Installation
 
@@ -13,7 +14,10 @@ ganz normale PDFs in ganz normalen Ordnern (auch in OneDrive).
   Minute dauern (siehe [Häufige Fragen](09-fragen.md)).
 - **macOS:** Die passende DMG laden (Apple Silicon oder Intel), öffnen und „PDF Sortier Meister“
   auf „Applications“ ziehen.
-- Die Texterkennung (OCR, Tesseract) ist in beiden Fassungen enthalten.
+- **Linux (x86-64, noch wenig erprobt):** Lade `PDF_Sortier_Meister-x86_64.AppImage` herunter.
+  Erlaube in den Dateieigenschaften das Ausführen als Programm und starte die Datei.
+  Für die Texterkennung installierst du Tesseract und die Sprachpakete deiner Dokumente über
+  die Paketverwaltung. Unter Windows und macOS ist Tesseract bereits enthalten.
 - **Update:** Die neue Version einfach über die alte installieren. Einstellungen und Lerndaten
   bleiben erhalten. **Hilfe › Nach Updates suchen...** prüft, ob es eine neuere Version gibt.
 - **Was ist neu:** Beim ersten Start nach einem Update steht unten in der Statusleiste einmal
@@ -49,7 +53,7 @@ Oben stehen drei Reiter: **„Sortieren“**, **„Suche“** (die Volltextsuche
   **„Korrespondenten“**.
 - **In der Mitte** die gewählte PDF: oben ihr Name und der Ordner, in dem sie liegt, dazu der
   vorgeschlagene Dateiname, die Metadaten und die Vorschau.
-- **Rechts** die Zielordner: oben „Vorgeschlagene Ziele“ als grüne Kacheln, darunter der
+- **Rechts** die Zielordner: oben „Vorgeschlagene Ziele“ als Kacheln, darunter der
   Ordnerbaum.
 
 **Hilfe › Erste Schritte** zeigt die Kurzanleitung zu diesem Ablauf noch einmal. **Hilfe ›

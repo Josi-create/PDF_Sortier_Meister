@@ -15,6 +15,7 @@ import pytest
 from PyQt6.QtWidgets import QMessageBox
 
 from src.ml import ollama_launcher
+from src.ml.ollama_launcher import ollama_lage as echte_lage
 from tests.test_ollama_meldungen_356_gui import _dialog, _ollama_mit_modell, fresh_config  # noqa: F401
 
 
@@ -133,3 +134,43 @@ def test_erfolg_meldet_dem_hauptfenster(qtbot, fresh_config, installiert, monkey
     monkeypatch.setattr(ollama_launcher, "ensure_running", lambda url, max_wait=None: (True, "ok"))
     d.ollama_start_button.click()
     qtbot.waitUntil(lambda: haupt.ergebnisse == [True], timeout=3000)
+
+
+def test_aktualisieren_unterscheidet_server_und_leere_liste(qtbot, fresh_config, installiert, monkeypatch):
+    _ollama_mit_modell(fresh_config, "gemma4:latest")
+    d = _dialog(qtbot)
+    d.refresh_models_button.click()
+    assert not d.ollama_start_button.isHidden()
+    assert "ollama pull" not in d.ollama_status_label.text()
+    d.base_url_input.setText("http://server.invalid:11434")
+    assert d.ollama_start_button.isHidden()
+    d.refresh_models_button.click()
+    assert d.ollama_start_button.isHidden() and not d._ollama_starten()
+    assert "Server-URL" in d.ollama_status_label.text()
+    assert "ollama pull" not in d.ollama_status_label.text()
+    monkeypatch.setattr(ollama_launcher, "ollama_lage", lambda url: (True, []))
+    d.refresh_models_button.click()
+    assert "ollama pull" in d.ollama_status_label.text()
+    assert d.ollama_start_button.isHidden()
+
+
+def test_aktualisieren_ohne_installation(qtbot, fresh_config, nicht_installiert):
+    _ollama_mit_modell(fresh_config, "gemma4:latest")
+    d = _dialog(qtbot)
+    d.refresh_models_button.click()
+    assert "ollama.com" in d.ollama_status_label.text()
+    assert "ollama pull" not in d.ollama_status_label.text()
+    assert d.ollama_start_button.isHidden()
+
+
+@pytest.mark.parametrize("antwort,erwartet", [
+    (b'{"models":[]}', (True, [])),
+    (b'{"models":[{"name":"test"}]}', (True, ["test"])),
+    (b'{"error":"offline"}', (False, [])),
+    (b'not json', (False, [])),
+])
+def test_modellliste_fehler_ist_keine_leere_liste(monkeypatch, antwort, erwartet):
+    from io import BytesIO
+
+    monkeypatch.setattr("urllib.request.urlopen", lambda url, timeout: BytesIO(antwort))
+    assert echte_lage("http://server.invalid") == erwartet

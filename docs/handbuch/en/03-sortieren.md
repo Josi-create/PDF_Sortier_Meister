@@ -24,8 +24,8 @@ an image shows "No text found – convert to PDF (with text recognition)?" with 
   extension itself.
 - You set your own **file name pattern** with placeholders such as
   `{datum}_{kontakt}_{betreff}` (date, contact, subject) under **Settings › File names**; "Edit
-  patterns…" next to the unfolded suggestions takes you there. The AI suggests names following
-  this pattern. More in the chapter [Settings](07-einstellungen.md).
+  patterns…" next to the expanded suggestions previews the name for the selected PDF.
+  Drag fields into the pattern and check the preview for missing information. More in the chapter [Settings](07-einstellungen.md).
 - **Let the AI name several PDFs:** select at least two PDFs, right-click one of them ›
   "Auto-rename selected (N) (LLM)" and confirm. An AI provider must be set up for this. PDFSM
   takes the suggestions it has already fetched in the background and only asks the AI for the
@@ -36,12 +36,13 @@ an image shows "No text found – convert to PDF (with text recognition)?" with 
 
 ## Moving
 
-- **One click** on a target folder moves the PDF, renames it and keeps the metadata with the
-  document. PDFSM asks first and shows the old and the new name.
-- **Folder numbers in the name:** If the blocks "Folder numbers" or "Folder path" are in the
-  file name pattern, moving puts numbers or names of the target folder into the file name in
-  their place. If they are not, moving does not change the name. You set the pattern in
-  [Settings](07-einstellungen.md).
+- For a single PDF, check the "New file name" field and click the target folder.
+  If the name has changed, the confirmation dialog shows both names. Confirm to move
+  the PDF and save its metadata.
+- **Folder numbers in the name** are added when you move the file. To use them, add
+  the "Folder numbers" or "Folder path" block to your file name pattern in
+  [Settings](07-einstellungen.md). Even without these blocks, PDFSM uses the name
+  from the "New file name" field when moving the PDF.
 - If **several files** are selected, a confirmation shows the new names first. "Move and rename"
   gives each file its name and keeps the metadata with the document. With "Move only" the names
   stay as they are and nothing is kept with the document; tax year, amount and category still go
@@ -183,8 +184,8 @@ the bottom left.
 - **Search:** The "Search" tab also finds e-invoices by invoice number, recipient, IBAN and
   line items.
 
-E-invoices must be kept exactly as they were received. So always pass on this file, for example
-to your tax adviser, and not a printout: only the file contains the invoice data.
+Keep the file you received. Sending the file to your tax adviser preserves the embedded
+invoice data. A printout does not contain the XML data.
 
 ### XRechnung as an XML file
 

@@ -127,8 +127,16 @@ class _ChatInput(QTextEdit):
     """
 
     submit = pyqtSignal()
+    letzte_frage = ""
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 (Qt-API)
+        if (event.key() == Qt.Key.Key_Up and not event.modifiers()
+                and self.document().isEmpty() and self.letzte_frage):
+            from PyQt6.QtGui import QTextCursor
+            self.setPlainText(self.letzte_frage)
+            self.moveCursor(QTextCursor.MoveOperation.End)
+            event.accept()
+            return
         is_return = event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
         shift_held = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         if is_return and not shift_held:
@@ -166,6 +174,7 @@ class ChatView(QWidget):
     termin_speichern_requested = pyqtSignal(dict)
     # „Im Ordner anzeigen“ fuer eine Quelle - wie im Reiter Suche
     im_ordner_anzeigen_requested = pyqtSignal(Path)
+    quellen_verschieben = pyqtSignal(list)
     # Issue #297: die Quelle, auf die sich die Antwort hauptsaechlich stuetzt
     # (Pfad, Seite 1-basiert oder 0) - das MainWindow zeigt sie in der Vorschau
     beste_quelle = pyqtSignal(str, int)
@@ -225,6 +234,7 @@ class ChatView(QWidget):
         # Einstellungen zeigen“. Ohne Quelle gibt es den Verweis nicht.
         self.einstellungs_orte: Optional[Callable[[], list]] = None
         self._handbuch_frage = ""
+        self._laufend_handbuch = False
         # Issue #634: Gespraech fuer die Uebergabe an einen KI-Agenten (Claude, Hermes)
         self._letzte_frage = ""
         self._uebergabe_verlauf: list[agent_uebergabe.Schritt] = []
@@ -257,9 +267,8 @@ class ChatView(QWidget):
         self.banner.setVisible(False)
         layout.addWidget(self.banner)
 
-        # Oben: Name und Ordner des Dokuments, das die Vorschau in der Mitte gerade zeigt
-        # (Auswahl oder Quelle einer Chat-Antwort). Wie links in "Sortieren" soll man auch
-        # hier sehen, wo das Dokument liegt.
+        # Im Hauptreiter setzt ChatSeite diese Leiste direkt ueber die rechte Vorschau.
+        # Bei separat verwendeter ChatView bleibt sie ueber dem Verlauf.
         self.angezeigt_leiste = QFrame()
         self.angezeigt_leiste.setObjectName("angezeigtLeiste")
         stil(self.angezeigt_leiste,
@@ -328,10 +337,23 @@ class ChatView(QWidget):
         self.toggle_sources_btn.clicked.connect(self._toggle_sources)
         sources_header.addWidget(self.sources_title)
         sources_header.addStretch(1)
+        if self.kompakt:
+            self.alle_quellen = QPushButton(tr("Alle markieren"))
+            self.alle_quellen.clicked.connect(self._alle_quellen)
+            sources_header.addWidget(self.alle_quellen)
+            self.quellen_aktion = QPushButton(tr("PDFs verschieben…"))
+            self.quellen_aktion.setEnabled(False)
+            self.quellen_aktion.clicked.connect(self._markierte_verschieben)
+            sources_header.addWidget(self.quellen_aktion)
         sources_header.addWidget(self.toggle_sources_btn)
         sources_layout.addLayout(sources_header)
 
         self.sources_list = QListWidget()
+        self.sources_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        if self.kompakt:
+            self.sources_list.itemSelectionChanged.connect(
+                lambda: self.quellen_aktion.setEnabled(bool(self.sources_list.selectedItems()))
+            )
         self.sources_list.itemClicked.connect(self._on_source_clicked)
         self.sources_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sources_list.customContextMenuRequested.connect(self._quellen_menue_zeigen)
@@ -444,6 +466,11 @@ class ChatView(QWidget):
         self.reset_btn = QPushButton(tr("Zurücksetzen"))
         self.reset_btn.clicked.connect(self._on_reset)
         button_col.addWidget(self.send_btn)
+        self.direkt_btn = QPushButton()
+        self.direkt_btn.clicked.connect(self._direkt_uebergeben)
+        self.input_edit.textChanged.connect(self._direkt_status)
+        self._direkt_status()
+        button_col.addWidget(self.direkt_btn)
         button_col.addWidget(self.reset_btn)
         input_row.addLayout(button_col)
         layout.addLayout(input_row)
@@ -594,11 +621,14 @@ class ChatView(QWidget):
         question = self.input_edit.toPlainText().strip()
         if not question:
             return
+        self._request_started = time.monotonic()
+        self.input_edit.letzte_frage = question
         self.input_edit.clear()
 
         self._add_bubble(question, "user")
 
         handbuch = self._handbuch_modus
+        self._laufend_handbuch = handbuch
         if handbuch:
             self._handbuch_frage = question
             # Issue #365: eigener Controller je Frage (kein Verlauf), der Dokumenten-Chat
@@ -620,7 +650,6 @@ class ChatView(QWidget):
         self.send_btn.setText(tr("Abbrechen"))
         self.reset_btn.setEnabled(False)
         self._status_base = tr("Suche läuft…")
-        self._request_started = time.monotonic()
         self._tick_status()
         self._status_timer.start()
 
@@ -631,6 +660,7 @@ class ChatView(QWidget):
         self._chat_worker = ChatWorker(
             controller, question, bezug=None if handbuch else self._bezug_fuer_frage()
         )
+        self._chat_worker.messung.start = self._request_started
         self._chat_worker.moveToThread(self._chat_thread)
 
         self._chat_thread.started.connect(self._chat_worker.run)
@@ -638,6 +668,7 @@ class ChatView(QWidget):
         self._chat_worker.finished.connect(self._on_worker_finished)
         self._chat_worker.failed.connect(self._on_worker_failed)
 
+        self._direkt_status()
         self._chat_thread.start()
 
     def _on_worker_progress(self, message: str) -> None:
@@ -658,7 +689,7 @@ class ChatView(QWidget):
             return
         from src.core.llm_activity import KIND_CHAT, format_elapsed, get_llm_activity
         elapsed = time.monotonic() - self._request_started
-        text = f"{self._status_base} seit {format_elapsed(elapsed)}"
+        text = tr("{schritt} seit {zeit}").format(schritt=self._status_base, zeit=format_elapsed(elapsed))
         # Issue #343: beim ersten Aufruf eines lokalen Modells der Lade-Hinweis
         estimate = get_llm_activity().schaetzung_text(KIND_CHAT)
         if estimate:
@@ -673,9 +704,18 @@ class ChatView(QWidget):
         # ueberschreiben.
         if self._chat_worker is None or self.sender() is not self._chat_worker:
             return
+        messung = self._chat_worker.messung
         self._teardown_thread()
         self._reset_input_state()
         self._zeige_antwort(response)
+        self._laufzeit_anzeigen(messung.bilanz())
+
+    def _laufzeit_anzeigen(self, werte, status=""):
+        from src.gui.chat_laufzeit import LaufzeitZeile
+
+        zeile = LaufzeitZeile(werte, status)
+        self.history_layout.insertWidget(self.history_layout.count() - 1, zeile)
+        self._scroll_to_bottom()
 
     def _zeige_antwort(self, response) -> None:
         """Rendert eine ``RAGResponse``: Arbeitsschritte, Antwort-Bubble(s), Quellen.
@@ -701,9 +741,15 @@ class ChatView(QWidget):
 
         if isinstance(response, HandbuchAntwort):
             self._zeige_handbuch_antwort(response)
+            text = response.answer_text
+            if not response.used_llm and response.stellen:
+                text = response.stellen[0].text
+            self._fortfuehren_knopf([agent_uebergabe.Schritt(self._handbuch_frage, text)], [])
             return
 
-        if getattr(response, "used_llm", False):
+        if getattr(response, "lokal_berechnet", False):
+            self._add_bubble(response.answer_text, "assistant", citations=response.citations)
+        elif getattr(response, "used_llm", False):
             self._add_bubble(
                 response.answer_text,
                 "assistant",
@@ -716,7 +762,6 @@ class ChatView(QWidget):
                     "system",
                 ).setProperty("ohne_suche", True)
             self._zeige_vorschlaege(response)
-            self._uebergabe_anbieten(response)
             self._beste_quelle_melden(response)
             if getattr(response, "has_hallucinated_citations", False):
                 self._add_bubble(
@@ -753,6 +798,7 @@ class ChatView(QWidget):
                 for doc in docs:
                     self._add_doc_bubble(doc)
 
+        self._uebergabe_anbieten(response)
         self._populate_sources(response.retrieved_docs or [])
 
     # ------------------------------------------------------------------ #
@@ -1014,9 +1060,11 @@ class ChatView(QWidget):
         # Signal-Safety (M3-Hardening): Stale-Signal-Schutz (siehe finished).
         if self._chat_worker is None or self.sender() is not self._chat_worker:
             return
+        messung = self._chat_worker.messung
         self._teardown_thread()
         self._reset_input_state()
         self._add_bubble(tr("Fehler: {error}").format(error=error), "error")
+        self._laufzeit_anzeigen(messung.bilanz(), tr("Fehler"))
 
     def _cancel_current(self) -> None:
         """Bricht den laufenden Aufruf ab (verwirft das Ergebnis).
@@ -1037,6 +1085,7 @@ class ChatView(QWidget):
         """
         if self._chat_worker is not None:
             self._chat_worker.cancel()
+            self._laufzeit_anzeigen(self._chat_worker.messung.bilanz(), tr("Abgebrochen"))
         self.status_label.setText(tr("Abgebrochen."))
         # Cancel-Button sofort deaktivieren (Cooldown startet)
         self.send_btn.setEnabled(False)
@@ -1047,7 +1096,7 @@ class ChatView(QWidget):
         self.send_btn.setText(tr("Senden"))
         self.reset_btn.setEnabled(True)
         self._schnellfragen_freigeben(True)
-        self._teardown_thread()
+        self._teardown_thread(abbruch=True)
         # Cooldown: nach 500ms den Button wieder aktivieren
         QTimer.singleShot(500, self._re_enable_send_btn)
 
@@ -1055,7 +1104,7 @@ class ChatView(QWidget):
         """Weckt den send_btn nach dem Cancel-Cooldown wieder auf."""
         self.send_btn.setEnabled(True)
 
-    def _teardown_thread(self) -> None:
+    def _teardown_thread(self, abbruch: bool = False) -> None:
         """Stoppt den QThread und gibt die Referenzen frei."""
         self._status_timer.stop()
         self._request_started = None
@@ -1063,6 +1112,17 @@ class ChatView(QWidget):
         worker = self._chat_worker
         self._chat_thread = None
         self._chat_worker = None
+        self._direkt_status()
+        if abbruch and thread is not None and thread.isRunning():
+            # Beim Wechsel nicht auf den HTTP-Aufruf warten. Vor quit verbinden,
+            # damit auch ein sofortiges Ende die Referenzen wieder freigibt.
+            self._alte_threads.append((thread, worker))
+            thread.finished.connect(
+                lambda: self._alten_thread_freigeben(thread, worker),
+                Qt.ConnectionType.QueuedConnection,
+            )
+            thread.quit()
+            return
         if thread is not None:
             thread.quit()
             if not thread.wait(2000):
@@ -1338,10 +1398,36 @@ class ChatView(QWidget):
     # Uebergabe an einen KI-Agenten (Issue #634)                         #
     # ------------------------------------------------------------------ #
 
+    def _direkt_status(self) -> None:
+        laeuft = self._chat_worker is not None
+        self.direkt_btn.setText(tr("Abbrechen und wechseln …") if laeuft else tr("Direkt an andere KI …"))
+        self.direkt_btn.setEnabled(laeuft or bool(self.input_edit.toPlainText().strip()))
+
+    def _direkt_uebergeben(self) -> None:
+        """Entwurf ohne Modellaufruf oder die gerade laufende Frage uebergeben."""
+        worker = self._chat_worker
+        if worker is not None:
+            frage = worker.question
+            handbuch = self._laufend_handbuch
+            bezug = worker.bezug.pfad if worker.bezug else None
+            self._cancel_current()
+            self.input_edit.setPlainText(frage)
+        else:
+            frage = self.input_edit.toPlainText().strip()
+            handbuch = self._handbuch_modus
+            bezug = self._bezug
+        if not frage:
+            return
+        # Fragen zum Programm sind vom privaten Dokumentverlauf getrennt.
+        verlauf = [] if handbuch else self._uebergabe_verlauf.copy()
+        pfade = [] if handbuch else self._uebergabe_dokumente.copy()
+        if bezug and not handbuch:
+            pfade.append(str(bezug))
+        verlauf.append(agent_uebergabe.Schritt(frage, ""))
+        self._uebergabe_kopieren(agent_uebergabe.uebergabe_prompt(verlauf, pfade))
+
     def _uebergabe_anbieten(self, response) -> None:
-        """Merkt sich die Runde fuer die Uebergabe; geht die Bitte ueber den Chat hinaus
-        (abschicken, ausfuellen, ...), stehen darunter Hinweis und „Weiter in Claude“ /
-        „Weiter in Hermes“ (ohne eingerichteten Agenten: „Für einen KI-Agenten kopieren“)."""
+        """Merkt sich die Dokumentrunde und bietet die Uebergabe immer an."""
         antwort = str(getattr(response, "answer_text", "") or "")
         frage = self._letzte_frage
         self._uebergabe_verlauf.append(agent_uebergabe.Schritt(frage, antwort))
@@ -1353,60 +1439,38 @@ class ChatView(QWidget):
         for pfad in pfade:
             if pfad and pfad not in self._uebergabe_dokumente:
                 self._uebergabe_dokumente.append(pfad)
-        if not agent_uebergabe.braucht_agent(frage, antwort):
-            return
-        prompt = agent_uebergabe.uebergabe_prompt(self._uebergabe_verlauf, self._uebergabe_dokumente)
-        self._add_bubble(
-            tr("Das geht über die Möglichkeiten des Chats hinaus: Er kann nichts abschicken, "
-               "keine Formulare ausfüllen und keine Angaben außerhalb Ihrer Dokumente einsetzen. "
-               "Ein KI-Agent wie Claude oder Hermes kann die Aufgabe zu Ende bringen."),
-            "system",
-        ).setProperty("agent_hinweis", True)
-        agenten = agent_uebergabe.agenten()
-        knoepfe: list[QPushButton] = []
-        for agent in agenten or [""]:
-            if agent:
-                name = agent_uebergabe.agent_name(agent)
-                knopf = QPushButton(tr("➜ Weiter in {agent}").format(agent=name))
-                knopf.setToolTip(tr("Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die "
-                                    "Zwischenablage. In {agent} nur noch einfügen.").format(agent=name))
-            else:
-                knopf = QPushButton(tr("➜ Für einen KI-Agenten kopieren"))
-                knopf.setToolTip(tr("Legt den Auftrag samt Chatverlauf und Bezugsdokumenten in die "
-                                    "Zwischenablage, zum Einfügen in Claude, Hermes oder einen "
-                                    "anderen Agenten mit der PDF-Suche."))
-            knopf.setStyleSheet("QPushButton { padding: 4px 10px; }")
-            knopf.setProperty("agent_uebergabe", agent or "andere")
-            knopf.setProperty("uebergabe_prompt", prompt)
-            knopf.clicked.connect(lambda _checked=False, k=knopf: self._uebergabe_kopieren(k))
-            knoepfe.append(knopf)
-        row = QHBoxLayout()
-        row.setContentsMargins(0, 0, 0, 0)
-        for knopf in knoepfe:
-            row.addWidget(knopf)
-        row.addStretch(1)
-        wrapper = QWidget()
-        wrapper.setProperty("agent_uebergabe", True)
-        wrapper.setLayout(row)
-        self.history_layout.insertWidget(self.history_layout.count() - 1, wrapper)
+        self._fortfuehren_knopf(self._uebergabe_verlauf, self._uebergabe_dokumente)
+
+    def _fortfuehren_knopf(self, verlauf: list[agent_uebergabe.Schritt], pfade: list[str]) -> None:
+        # Nur die Grenzen merken. Erst beim Klick den Text bis zu dieser Antwort bauen.
+        runden, dokumente = len(verlauf), len(pfade)
+        knopf = QPushButton(tr("↗ In anderer KI fortführen …"))
+        stil(knopf,
+             "QPushButton { background-color: $knopf_gruen; color: $weiss_schrift; "
+             "font-weight: bold; padding: 7px 14px; border: 2px solid transparent; border-radius: 5px; }"
+             "QPushButton:hover { background-color: $knopf_gruen_hover; }"
+             "QPushButton:focus { border-color: $gruen_rand; }"
+             "QPushButton:pressed { background-color: $knopf_gruen; border-color: $weiss_schrift; }")
+        knopf.setProperty("agent_uebergabe", True)
+        knopf.clicked.connect(lambda: self._uebergabe_kopieren(
+            agent_uebergabe.uebergabe_prompt(verlauf[:runden], pfade[:dokumente])))
+        self.history_layout.insertWidget(self.history_layout.count() - 1, knopf, 0, Qt.AlignmentFlag.AlignLeft)
         self._scroll_to_bottom()
 
     def uebergabe_knoepfe(self) -> list[QPushButton]:
-        """Alle Knoepfe „Weiter in …“ im Verlauf (fuer Tests)."""
-        return [k for k in self.findChildren(QPushButton) if k.property("agent_uebergabe")]
+        """Alle Uebergabeknoepfe im Verlauf (fuer Tests)."""
+        return [k for i in range(self.history_layout.count())
+                if (k := self.history_layout.itemAt(i).widget()) is not None and k.property("agent_uebergabe")]
 
-    def _uebergabe_kopieren(self, knopf: QPushButton) -> None:
-        """Klick auf „Weiter in …“: Prompt in die Zwischenablage, Hinweis in der Statuszeile."""
+    def _uebergabe_kopieren(self, prompt: str) -> None:
         from PyQt6.QtWidgets import QApplication
+        from src.gui.agent_dialog import AgentDialog
 
-        QApplication.clipboard().setText(str(knopf.property("uebergabe_prompt") or ""))
-        agent = str(knopf.property("agent_uebergabe") or "")
-        if agent in (agent_uebergabe.CLAUDE, agent_uebergabe.HERMES):
-            text = tr("Auftrag kopiert. In {agent} einfügen und abschicken.").format(
-                agent=agent_uebergabe.agent_name(agent))
-        else:
-            text = tr("Auftrag kopiert. Im KI-Agenten einfügen und abschicken.")
-        self.status_label.setText(text)
+        QApplication.clipboard().setText(prompt)
+        self.status_label.setText(tr("Auftrag kopiert. Im KI-Agenten einfügen und abschicken."))
+        dialog = AgentDialog(self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.open()
 
     def _ist_bezug(self, pfad) -> bool:
         from src.rag.bezug import gleicher_pfad
@@ -1607,7 +1671,7 @@ class ChatView(QWidget):
         label = f"D{doc.index}: {doc.filename}"
         seite = int(getattr(doc, "seite", 0) or 0)
         if seite > 0:
-            label += f"  (S. {seite})"
+            label += "  (" + tr("S. {0}").format(seite) + ")"
         if meta_parts:
             label += f"  ({' | '.join(meta_parts)})"
         # Phase 3 (Issue #25): gekuerzte pdf_id im Label, sofern vorhanden.
@@ -1656,7 +1720,12 @@ class ChatView(QWidget):
         return menue
 
     def _quellen_menue_zeigen(self, pos) -> None:
-        menue = self.quellen_menue(self.sources_list.itemAt(pos))
+        item = self.sources_list.itemAt(pos)
+        menue = self.quellen_menue(item)
+        if menue:
+            menue.addAction(tr("Alle markieren"), self._alle_quellen)
+        if menue and item.isSelected():
+            menue.addAction(tr("PDFs verschieben…"), self._markierte_verschieben)
         if menue is not None:
             menue.exec(self.sources_list.viewport().mapToGlobal(pos))
 
@@ -1739,6 +1808,28 @@ class ChatView(QWidget):
                 pass
         return file_path or ""
 
+    def _alle_quellen(self):
+        if self.sources_list.isHidden():
+            self._toggle_sources()
+        self.sources_list.selectAll()
+
+    def _markierte_verschieben(self):
+        from PyQt6.QtWidgets import QMessageBox
+        pfade = []
+        for item in self.sources_list.selectedItems():
+            if item.data(_ROLLE_KOPFZEILE):
+                continue
+            pfad = Path(self._resolve_file_path(item.data(Qt.ItemDataRole.UserRole) or "",
+                                                item.data(Qt.ItemDataRole.UserRole + 1) or ""))
+            if not (pfad.is_absolute() and pfad.suffix.lower() == ".pdf"
+                    and pfad.is_file() and not pfad.is_symlink()):
+                continue
+            pfade.append(pfad)
+        if not pfade:
+            QMessageBox.information(self, tr("Quellen"), tr("Keine verfügbaren PDF-Dateien markiert."))
+            return
+        self.quellen_verschieben.emit(list(dict.fromkeys(pfade)))
+
     def _toggle_sources(self) -> None:
         """Blendet die Quellen-Liste ein/aus (collapsible)."""
         visible = self.sources_list.isVisible()
@@ -1766,6 +1857,7 @@ class ChatView(QWidget):
 
     def _on_reset(self) -> None:
         """Loescht Historie + Quellen und setzt die Session zurueck."""
+        self.input_edit.letzte_frage = ""
         # Alle Bubbles entfernen (der abschliessende Stretch bleibt)
         while self.history_layout.count() > 1:
             item = self.history_layout.takeAt(0)

@@ -154,3 +154,22 @@ def test_vorschlagskachel_pfad_kopieren(qtbot, tmp_path, vorschlag):
     QApplication.clipboard().clear()
     _aktion(menu, "Pfad kopieren").trigger()
     assert QApplication.clipboard().text() == str(Path(tmp_path))
+
+
+def test_linux_dateimanager_fehler(qtbot, monkeypatch, tmp_path):
+    import subprocess
+    import sys
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    meldungen = []
+    def fehlt(args, **kw):
+        if args[0] == "xdg-open":
+            raise FileNotFoundError()
+        raise subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(subprocess, "run", fehlt)
+    monkeypatch.setattr(pfad_aktionen.QMessageBox, "warning", lambda w, t, m: meldungen.append(m))
+    tile = FolderTileWidget(tmp_path, pdf_count=0)
+    qtbot.addWidget(tile)
+    _aktion(tile._build_context_menu(), pfad_aktionen.oeffnen_text()).trigger()
+    assert len(meldungen) == 1 and str(tmp_path) in meldungen[0]

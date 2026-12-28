@@ -51,6 +51,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from src.core import chat_messung as messung
 from src.ml.llm_provider import Werkzeug, WerkzeugAufruf
 from src.rag.bezug import Bezug, gleicher_pfad
 from src.rag.daten import ChatDaten
@@ -635,6 +636,7 @@ class Werkzeugkasten:
                 zeilen.append(hinweis)
                 break
             doc = self.registriere(self.retrieval._to_retrieved_doc(raw, nummer))
+            messung.dokument(doc.file_path, raw.get("text_snippet"))
             nummern.append(doc.index)
             zeilen.append(zeile)
             laenge += len(zeile) + 1
@@ -741,6 +743,7 @@ class Werkzeugkasten:
         max_zeichen = _zahl(argumente, "max_zeichen", LESEN_ZEICHEN_STANDARD, 1, LESEN_ZEICHEN_MAX)
         doc = self._dokument_aus_kennung(kennung)
         text = self._dokument_text(doc, seiten, max_zeichen)
+        messung.dokument(doc.file_path, text)
         self.markiere(doc.index, "gelesen")
         zusammenfassung = f"D{doc.index} gelesen" + (f" (Seiten {seiten})" if seiten else "") + f", {len(text)} Zeichen"
         return f"[D{doc.index}]\n{text}", zusammenfassung, [doc.index]

@@ -455,12 +455,26 @@ def leerlauf_sekunden() -> float | None:
     Windows: ``GetLastInputInfo`` (die Aufgabenplanung prueft Leerlauf selbst,
     der Wert dient dem Lauf mit ``--nur-leerlauf``). macOS: ``HIDIdleTime`` aus
     ``ioreg`` (Nanosekunden); ein LaunchAgent kennt keine Leerlaufbedingung,
-    deshalb pausiert der Indexer dort selbst. Linux: None.
+    deshalb pausiert der Indexer dort selbst. Linux: Mutter, KDE oder xprintidle.
     """
     if sys.platform == "win32":
         return _leerlauf_windows()
     if sys.platform == "darwin":
         return _leerlauf_macos()
+    if sys.platform.startswith("linux"):
+        for args, faktor in (
+            (["busctl", "--user", "call", "org.gnome.Mutter.IdleMonitor",
+              "/org/gnome/Mutter/IdleMonitor/Core", "org.gnome.Mutter.IdleMonitor", "GetIdletime"], 1000),
+            (["busctl", "--user", "call", "org.freedesktop.ScreenSaver",
+              "/ScreenSaver", "org.freedesktop.ScreenSaver", "GetSessionIdleTime"], 1),
+            (["xprintidle"], 1000),
+        ):
+            try:
+                r = subprocess.run(args, capture_output=True, text=True, timeout=3)
+                if not r.returncode and re.fullmatch(r"(?:[tu] )?\d+", r.stdout.strip()):
+                    return int(r.stdout.split()[-1]) / faktor
+            except (OSError, subprocess.SubprocessError):
+                continue
     return None
 
 

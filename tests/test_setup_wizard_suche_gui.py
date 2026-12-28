@@ -46,7 +46,7 @@ def _texte(page):
     return [page.folders_list.item(i).text() for i in range(page.folders_list.count())]
 
 
-def test_seite_vorbelegt_mit_scan_und_zielordner(qtbot, fresh_config, tmp_path):
+def test_seite_vorbelegt_mit_scan_und_zielordner(qtbot, fresh_config, tmp_path, zeitplan_speicher):
     w, page = _zur_suchseite(qtbot)
     docs = tmp_path / "Documents"
     # Issue #545: beim ersten Einrichten ist die Suche an, nur Scan- und Zielordner mit Haken
@@ -174,3 +174,11 @@ def test_textebene_im_assistenten_vorausgewaehlt_und_abwaehlbar(qtbot, fresh_con
     assert page.get_search_config().textebene == "neue_scans"
     page.textlayer_check.setChecked(False)
     assert page.get_search_config().textebene == "aus"
+
+
+def test_ohne_backend_keine_scheinplanung(qtbot, fresh_config, monkeypatch):
+    monkeypatch.setattr("src.search.zeitplan.backend", lambda: None)
+    w, page = _zur_suchseite(qtbot)
+    assert not page.background_check.isEnabled()
+    assert not page.background_check.isChecked()
+    assert not page.get_search_config().hintergrund_aktiv

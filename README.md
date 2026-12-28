@@ -2,9 +2,11 @@
 
 *English: [README.en.md](README.en.md)*
 
-**Gescannte PDFs sortieren, umbenennen und wiederfinden — auf dem eigenen PC (Windows & macOS), ohne Server, mit lokaler KI.**
+**Gescannte PDFs sortieren, umbenennen und wiederfinden — auf dem eigenen PC (Windows, macOS & Linux), ohne Server, mit lokaler KI.**
 
 Ordnung wie mit einem Dokumentenmanagement, aber Ihre Ordner bleiben Ihre Ordner.
+
+**Ein Haus, viele Ordner.** Die integrierte [Dokumentensuche](docs/handbuch/de/05-suche-chat.md) findet eine Adresse in Rechnungen, Bescheiden und per OCR erfassten Scans. Über MCP kann ein KI-Assistent die Treffer nach Jahr und Thema ordnen und die Fundstellen nennen.
 
 [![Release](https://img.shields.io/github/v/release/Josi-create/PDF_Sortier_Meister?label=Download&color=brightgreen)](https://github.com/Josi-create/PDF_Sortier_Meister/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Josi-create/PDF_Sortier_Meister/total)](https://github.com/Josi-create/PDF_Sortier_Meister/releases)
@@ -249,6 +251,11 @@ Was ein Cloud-Anbieter bekommt, hängt davon ab, was du nutzt:
   Korrespondenten, deine Schlagwörter, bekannte Wohnungen mit Zähler- oder Vertragsnummer sowie Name,
   Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ab Werk lädt das Programm die
   Vorschläge für alle PDFs im geöffneten Ordner von selbst vor (abschaltbar).
+- **Extras → Ordner zum Suchindex hinzufügen...** Für „KI-Metadaten generieren“ gehen die
+  unter „Vorschläge“ genannten Angaben für jede PDF mit lesbarem Text an den Anbieter.
+  Unterordner sind standardmäßig eingeschlossen. Bei Cloud-Anbietern ist die Option für
+  KI-Metadaten aus. Schaltest du sie ein, fragt PDFSM vor dem Start nach und nennt die
+  PDF-Anzahl, den Anbieter und mögliche Kosten. Ohne KI-Metadaten läuft der Suchindex lokal.
 - **Chat:** deine Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, Ablageort und
   Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der Chat dazu liest — auch
   deutlich längere Texte als oben und auch aus Office-Dateien und Mails im Suchindex.

@@ -140,13 +140,17 @@ Rechtsklick machst du daraus eine PDF; sie entsteht neben der Datei.
 - **Mehrere Bilder markiert:** „Einzeln in PDFs umwandeln (… Bilder)“ macht aus jedem Bild eine
   eigene PDF, „Zu einem PDF zusammenfügen (… Bilder)“ eine gemeinsame, in der Reihenfolge der
   Ansicht. Das Entzerren steht dann im Untermenü „Fotos entzerren (… Bilder)“.
+- **Ergebnis prüfen:** Prüfe bei Buchseiten auch den Falz. PDFSM zeigt die fertige PDF,
+  bevor es die Bilder wegräumt. Fehlt die Vorschau, bleiben die Bilder erhalten.
+  Nach dem Wegräumen holt `Strg+Z` die Bilder zurück. Ein zweites `Strg+Z` nimmt die
+  Umwandlung zurück. Nachträglich bearbeitete PDFs bleiben erhalten.
 - **Word, Excel und Textdateien:** „In PDF umwandeln“; bei Word und Excel gibt es außerdem „In
   PDF/A umwandeln (Langzeitarchiv)“.
 - Danach fragt PDFSM, ob das Original in den Papierkorb soll. Die Antwort lässt sich merken wie
   beim Trennen.
 - **XRechnung als XML-Datei:** Hier heißt der Eintrag „Ansicht als PDF speichern“. Die XML-Datei
   bleibt als Original liegen, ohne Frage (siehe [Sortieren und Benennen](03-sortieren.md)).
-- **Mails (`.eml`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
+- **Mails (`.eml`, `.msg`):** Auch hier heißt der Eintrag „Ansicht als PDF speichern“, und die Mail-Datei
   bleibt ohne Frage liegen (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
 Weiter: [Suche, Mails und Chat](05-suche-chat.md)

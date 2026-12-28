@@ -21,12 +21,13 @@ from html import escape
 from pathlib import Path
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
+from PyQt6.QtCore import QDate, QEvent, QPoint, Qt, QThread, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
+    QDateEdit,
     QDoubleSpinBox,
     QFileDialog,
     QFrame,
@@ -53,9 +54,10 @@ from src.gui.farben import css, farbe, stil
 from src.gui.pdf_preview_widget import PdfPreviewWidget
 from src.gui.umbruch_layout import UmbruchLayout
 from src.gui.search_worker import DokumentLaden, StatusAbfrage, SuchAbfrage
+from src.gui.treffer_verschieben import treffer_verschieben
 from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
-from src.search.plattform import im_dateimanager_zeigen
+from src.gui.pfad_aktionen import im_dateimanager_zeigen
 from src.search.suchindex import Suchindex, anhaenge_ablegen
 from src.utils.netzpfad import erreichbar, existiert, ist_ordner
 from src.utils.platform_paths import adresse_oeffnen, file_manager_name, open_with_default_app
@@ -239,6 +241,9 @@ def metadaten_zeile(d: dict) -> str:
     frist = fristen.anzeige(d.get("frist"), d.get("frist_text") or "")
     if frist:  # Issue #393
         teile.append(tr("Frist {frist}").format(frist=frist))
+    termin = fristen.anzeige(d.get("wiedervorlage"), d.get("wiedervorlage_notiz") or "")
+    if termin:
+        teile.append(tr("Wiedervorlage {termin}").format(termin=termin))
     if d.get("standort"):  # Issue #593: wo das Papier-Original liegt
         teile.append(tr("Original: {standort}").format(standort=d["standort"]))
     return " · ".join(str(x) for x in teile if x)
@@ -246,7 +251,7 @@ def metadaten_zeile(d: dict) -> str:
 
 def stellen_beschriftung(d: dict, seite) -> str:
     if d.get("typ") == "pdf":
-        return f"S. {seite}"
+        return tr("S. {0}").format(seite)
     if ist_tabelle(d):
         return tr("Blatt {seite}").format(seite=seite)
     return ""
@@ -329,6 +334,8 @@ def status_zeile(st: dict, jetzt: datetime | None = None, start: datetime | None
     if st.get("fehler"):
         return tr("Indexstand nicht lesbar: {fehler}").format(fehler=st['fehler'])
     if not st.get("vorhanden"):
+        if st.get("laeuft"):
+            return _lauf_aktiv_text(st, jetzt, start)
         return (tr("Noch kein Index vorhanden – „Jetzt indizieren“ liest die Vorrang-Ordner ein, "
                 "„Kompletten Lauf starten“ alle Ordner."))
     pro_typ = dict(st.get("pro_typ") or {})
@@ -560,6 +567,7 @@ class SearchView(QWidget):
     im_ordner_anzeigen_requested = pyqtSignal(Path)
     einrichten_requested = pyqtSignal()
     suche_fertig = pyqtSignal(object)
+    treffer_verschoben = pyqtSignal(list)
     status_aktualisiert = pyqtSignal(object)
     vorschau_fertig = pyqtSignal(int)
     chat_requested = pyqtSignal(str, bool)  # Issue #351: (Text, sofort fragen)
@@ -677,6 +685,7 @@ class SearchView(QWidget):
                                          "läuft im Hintergrund"))
         self.index_all_button.clicked.connect(lambda: self._lauf_starten(False))
         status.addWidget(self.index_all_button)
+        self._start_tipps = {b: b.toolTip() for b in (self.index_button, self.index_all_button)}
         self.web_button = QPushButton(tr("Im Browser öffnen"))
         self.web_button.setToolTip(tr("Browser-Oberfläche der Suche öffnen (nur auf diesem Rechner erreichbar); "
                                    "läuft sie noch nicht, wird sie gestartet"))
@@ -833,12 +842,38 @@ class SearchView(QWidget):
         filter4.addWidget(combo, 1)
         filter4.addStretch(1)
         lay.addLayout(filter4)
+
+        termine = QHBoxLayout()
+        self.wiedervorlage_check = QCheckBox(tr("Wiedervorlage fällig bis"))
+        self.wiedervorlage_bis = QDateEdit(QDate.currentDate())
+        self.wiedervorlage_bis.setCalendarPopup(True)
+        self.wiedervorlage_bis.setDisplayFormat("dd.MM.yyyy")
+        self.wiedervorlage_bis.setEnabled(False)
+        self.wiedervorlage_check.toggled.connect(self.wiedervorlage_bis.setEnabled)
+        self.wiedervorlage_check.toggled.connect(lambda _: self._filter_geaendert())
+        self.wiedervorlage_bis.dateChanged.connect(lambda _: self._filter_geaendert())
+        termine.addWidget(self.wiedervorlage_check)
+        termine.addWidget(self.wiedervorlage_bis)
+        termine.addStretch()
+        lay.addLayout(termine)
         self._standort_zeigen()
 
         self.count_label = QLabel("")
         stil(self.count_label, "color: $grau_66;")
         self.count_label.setWordWrap(True)
-        lay.addWidget(self.count_label)
+        zeile = QHBoxLayout()
+        zeile.addWidget(self.count_label, 1)
+        self.verschieben_button = QPushButton(tr("Verschieben…"))
+        self.verschieben_button.setToolTip(tr("Mit Strg oder Umschalt mehrere Treffer markieren."))
+        menue = QMenu(self.verschieben_button)
+        auswahl = menue.addAction(tr("Markierte Treffer…"), self._markierte_verschieben)
+        alle = menue.addAction(tr("Alle Treffer der Suche…"), self._alle_verschieben)
+        menue.aboutToShow.connect(lambda: auswahl.setEnabled(bool(self.markierte_karten())))
+        alle.setToolTip(tr("Auch Treffer auf weiteren Seiten berücksichtigen."))
+        self.verschieben_button.setMenu(menue)
+        self.verschieben_button.hide()
+        zeile.addWidget(self.verschieben_button)
+        lay.addLayout(zeile)
 
         self.treffer_scroll = QScrollArea()
         self.treffer_scroll.setWidgetResizable(True)
@@ -911,7 +946,7 @@ class SearchView(QWidget):
         self.aktionen_layout = aktionen
         self.open_button = QPushButton(tr("Öffnen"))
         self.open_button.setToolTip(tr("PDFs wie in den Einstellungen gewählt, andere Dateien mit dem "
-                                    "Standardprogramm, Mails als .eml mit dem Mailprogramm"))
+                                    "Standardprogramm, Mails mit dem Mailprogramm"))
         self.open_button.clicked.connect(lambda: self._mit_aktuellem(self._oeffnen))
         aktionen.addWidget(self.open_button)
         # Issue #387: wie im Rechtsklick-Menue, gleich hinter "Oeffnen"
@@ -1008,8 +1043,15 @@ class SearchView(QWidget):
         aktiv = bool(self.konfig.aktiv)
         self.hinweis.setVisible(not aktiv)
         self.suchbereich.setEnabled(aktiv)
-        for b in (self.index_button, self.index_all_button, self.refresh_button):
-            b.setEnabled(aktiv)
+        self.refresh_button.setEnabled(aktiv)
+        for button, tipp in self._start_tipps.items():
+            button.setEnabled(aktiv)
+            button.setToolTip(tipp if aktiv else tr("Dokumentensuche ausgeschaltet (Einstellungen > Suche)."))
+            button.setStyleSheet("" if aktiv else "QPushButton:disabled { color: palette(mid); }")
+        self.anhalten_button.hide()
+        self._nachlauf_timer.stop()
+        self._lauf_geklickt = None
+        self.status = {}
         self.web_button.setVisible(aktiv and bool(self.konfig.web_aktiv))
         if not fristen.aktiv(self.config) and self.frist_check.isChecked():
             self.frist_check.blockSignals(True)
@@ -1054,6 +1096,16 @@ class SearchView(QWidget):
         self._threads = []
 
     # ------------------------------------------------------------------ Threads
+
+    def wiedervorlagen_pruefen(self, fertig):
+        """Beim Start nur die Anzahl aus dem aktiven Index abfragen."""
+        if self.index is not None and self.konfig.aktiv:
+            thread = SuchAbfrage(self.index, 0, "", {
+                "wiedervorlage_bis": QDate.currentDate().toString(Qt.DateFormat.ISODate),
+                "anzahl": 0,
+            }, self)
+            thread.fertig.connect(fertig)
+            self._thread_starten(thread)
 
     def _thread_starten(self, thread: QThread) -> None:
         thread.finished.connect(thread.deleteLater)
@@ -1112,6 +1164,8 @@ class SearchView(QWidget):
             args["betrag_von"] = self.betrag_von_spin.value()
         if self.betrag_bis_spin.value() > 0:
             args["betrag_bis"] = self.betrag_bis_spin.value()
+        if self.wiedervorlage_check.isChecked():
+            args["wiedervorlage_bis"] = self.wiedervorlage_bis.date().toString(Qt.DateFormat.ISODate)
         if self.frist_check.isChecked():
             args["frist_tage"] = fristen.FILTER_TAGE  # Issue #393
         return args
@@ -1162,7 +1216,8 @@ class SearchView(QWidget):
         """Suchfeld, Filter und Trefferliste zuruecksetzen (Werkzeugleiste „Suche leeren“)."""
         self._tipp_timer.stop()
         felder = (self.search_edit, self.ordner_edit, self.zeitraum_edit, self.betrag_von_spin,
-                  self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
+                  self.betrag_bis_spin, self.frist_check, self.wiedervorlage_check,
+                  self.wiedervorlage_bis, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1174,6 +1229,7 @@ class SearchView(QWidget):
             for spin in (self.betrag_von_spin, self.betrag_bis_spin):
                 spin.setValue(0.0)
             self.frist_check.setChecked(False)
+            self._wiedervorlage_setzen(None)
             self._zeitraum_zuruecksetzen()
         finally:
             for w in felder:
@@ -1193,6 +1249,12 @@ class SearchView(QWidget):
             zustand["text"] = text
         return zustand
 
+    def _wiedervorlage_setzen(self, wert):
+        tag = QDate.fromString(str(wert or ""), Qt.DateFormat.ISODate)
+        self.wiedervorlage_check.setChecked(tag.isValid())
+        self.wiedervorlage_bis.setEnabled(tag.isValid())
+        self.wiedervorlage_bis.setDate(tag if tag.isValid() else QDate.currentDate())
+
     def suchzustand_setzen(self, zustand: dict) -> None:
         """Suchtext und alle Filter aus einem gespeicherten Zustand setzen (ohne zu suchen).
 
@@ -1200,7 +1262,8 @@ class SearchView(QWidget):
         Konfiguration) werden uebergangen.
         """
         felder = (self.search_edit, self.sort_combo, self.ordner_edit, self.zeitraum_edit,
-                  self.betrag_von_spin, self.betrag_bis_spin, self.frist_check, *self.meta_combos.values())
+                  self.betrag_von_spin, self.betrag_bis_spin, self.frist_check, self.wiedervorlage_check,
+                  self.wiedervorlage_bis, *self.meta_combos.values())
         for w in felder:
             w.blockSignals(True)
         try:
@@ -1222,6 +1285,7 @@ class SearchView(QWidget):
                     spin.setValue(0.0)
             # Issue #393: ohne eingeschaltete Erkennung bleibt der (dann unsichtbare) Filter aus
             self.frist_check.setChecked(bool(zustand.get("frist_tage")) and fristen.aktiv(self.config))
+            self._wiedervorlage_setzen(zustand.get("wiedervorlage_bis"))
         finally:
             for w in felder:
                 w.blockSignals(False)
@@ -1363,6 +1427,7 @@ class SearchView(QWidget):
         self._thread_starten(thread)
         self.count_label.setText(tr("Suche …") if not start else tr("Lade weitere Treffer …"))
         self.mehr_button.setEnabled(False)
+        self.verschieben_button.hide()
 
     def _mehr_laden(self) -> None:
         if self._ergebnis is not None:
@@ -1389,6 +1454,7 @@ class SearchView(QWidget):
             self.count_label.setText(tr("Keine Dokumente mit diesen Filtern"))
         geladen = start + len(ergebnis.get("treffer") or [])
         self.mehr_button.setVisible(geladen < gesamt)
+        self.verschieben_button.setVisible(bool(self._karten))
         self.mehr_button.setEnabled(True)
         # Bleibt das zuvor gewaehlte Dokument in der Liste, bleibt auch die Vorschau stehen
         if start == 0:
@@ -1419,6 +1485,7 @@ class SearchView(QWidget):
         self._ergebnis = None
         self._start = 0
         self.hilfe_label.setVisible(hilfe)
+        self.verschieben_button.hide()
         self.mehr_button.setVisible(False)
         if hilfe:
             self._vorschau_leeren()
@@ -1482,6 +1549,46 @@ class SearchView(QWidget):
             return []
         dabei = {id(self._aktuelle), *(id(k) for k in self._markiert)}
         return [k for k in self._karten if id(k) in dabei]
+
+    def _markierte_verschieben(self) -> None:
+        treffer_verschieben(self, [k.dok for k in self.markierte_karten()])
+
+    def _alle_verschieben(self) -> None:
+        # Gleiche Filter, aber alle Seiten ohne tausende zusätzliche Karten.
+        if self._ergebnis and self._ergebnis.get("mehr"):
+            self._meldung(tr("Zu viele Treffer. Bitte die Suche eingrenzen."))
+            return
+        if (not self._ergebnis or self._tipp_timer.isActive()
+                or self.angezeigte_abfrage != self.search_edit.text().strip()):
+            self._meldung(tr("Bitte die Suche erneut ausführen."))
+            return
+        gesamt = self._ergebnis["gesamt"]
+        if len(self._karten) == gesamt:
+            treffer_verschieben(self, [k.dok for k in self._karten])
+            return
+        args = self._filter_argumente()
+        thread = SuchAbfrage(self.index, self._generation, self.angezeigte_abfrage,
+                             dict(args, anzahl=gesamt), self)
+        thread.fertig.connect(self._alle_geladen)
+        thread.fehler.connect(self._alle_fehler)
+        self.verschieben_button.hide()
+        self._thread_starten(thread)
+
+    def _alle_fehler(self, generation: int, text: str) -> None:
+        if generation == self._generation:
+            self.verschieben_button.show()
+            self._meldung(tr("Suche fehlgeschlagen: {text}").format(text=text))
+
+    def _alle_geladen(self, generation: int, ergebnis: dict) -> None:
+        if generation != self._generation:
+            return
+        self.verschieben_button.show()
+        if (not self._ergebnis or self._tipp_timer.isActive() or ergebnis.get("mehr")
+                or len(ergebnis["treffer"]) != ergebnis["gesamt"]
+                or ergebnis["gesamt"] != self._ergebnis["gesamt"]):
+            self._meldung(tr("Bitte die Suche erneut ausführen."))
+            return
+        treffer_verschieben(self, ergebnis["treffer"])
 
     def metadaten_aktualisieren(self, pfad, felder: dict) -> None:
         """Neue Metadaten einer Datei in ihre Trefferkarte uebernehmen (nach „Feld für alle setzen“)."""
@@ -1615,6 +1722,7 @@ class SearchView(QWidget):
         self.show_button.setEnabled(not mbox)
         self.copy_button.setEnabled(True)
         self.eml_button.setVisible(mail)
+        self.eml_button.setText(tr("Als .msg speichern…") if d.get("format") == "msg" else tr("Als .eml speichern…"))
         # Issue #384: Anhangszeile bei jeder Mail mit Anhang, der Knopf nur bei PDF-Anhaengen
         pdf_anhang = Suchindex.hat_pdf_anhaenge(d)
         self.anhang_label.setText(anhang_zeile(d))
@@ -1645,7 +1753,8 @@ class SearchView(QWidget):
             menue.addAction(tr("Im {0} zeigen").format(file_manager_name()), lambda: self._im_dateimanager_zeigen(d))
         menue.addAction(tr("Pfad kopieren"), lambda: self._pfad_kopieren(d))
         if d.get("typ") == "mail":
-            menue.addAction(tr("Als .eml speichern…"), lambda: self._eml_speichern(d))
+            speichern = tr("Als .msg speichern…") if d.get("format") == "msg" else tr("Als .eml speichern…")
+            menue.addAction(speichern, lambda: self._eml_speichern(d))
         if Suchindex.hat_pdf_anhaenge(d):
             menue.addAction(tr("PDF-Anhänge in den Scan-Ordner legen"), lambda: self._anhaenge_in_scan_ordner(d))
         # Issue #602: ein Feld fuer alle markierten Treffer setzen
@@ -1674,7 +1783,7 @@ class SearchView(QWidget):
         self._aktionen_menue(karte.dok).exec(pos)
 
     def _oeffnen(self, d: dict) -> None:
-        """PDFs nach Einstellung (Hauptfenster), sonst Standardprogramm; Mails als .eml."""
+        """PDFs nach Einstellung (Hauptfenster), sonst Standardprogramm; Mails im Originalformat."""
         if d.get("typ") == "mail":
             try:
                 pfad = self.index.mail_als_eml(d)
@@ -1762,6 +1871,14 @@ class SearchView(QWidget):
 
     def _status_da(self, st: dict) -> None:
         self._status_laeuft = False
+        # Beim Wechsel der Einstellungen kann die alte Abfrage noch unterwegs sein.
+        if not self.konfig.aktiv:
+            return
+        if isinstance(self.sender(), StatusAbfrage) and self.sender().index is not self.index:
+            self.refresh_status()
+            return
+        if self._nachlauf_timer.isActive() and not (st or {}).get("laeuft"):
+            return  # Startmeldung bis zur ersten Abfrage nach dem Anlaufen behalten
         self.status = dict(st or {})
         self._werte_fuellen(self.status.get("werte"))
         laeuft = bool(self.status.get("laeuft"))
@@ -1793,12 +1910,13 @@ class SearchView(QWidget):
 
     def _lauf_starten(self, nur_prioritaet: bool) -> None:
         """Indexlauf als eigenen Prozess starten (``pdfsm-dienst index --hintergrund``)."""
-        if self.index is None:
+        if self.index is None or not self.konfig.aktiv:
+            self.status_label.setText(tr("Dokumentensuche ausgeschaltet (Einstellungen > Suche)."))
             return
         try:
             prozess = self.index.lauf_starten(nur_prioritaet=nur_prioritaet)
         except OSError as e:
-            self._meldung(tr("Der Indexlauf konnte nicht gestartet werden: {e}").format(e=e))
+            self.status_label.setText(tr("Der Indexlauf konnte nicht gestartet werden: {e}").format(e=e))
             return
         if prozess is None:
             self.status_label.setText(tr("Ein Indexlauf läuft bereits."))

@@ -15,6 +15,9 @@ einen Dateimanager.
   steht von selbst ganz vorne. Änderst du ihn, ersetzt der neue den alten Eintrag; selbst
   gemerkte oder umbenannte Favoriten bleiben. Entfernst du ihn, kommt er erst nach der nächsten
   Änderung dieses Ordners wieder.
+- **Direkt zum Ordner:** Klicke in die Pfadzeile und gib etwa `F:\Scans` oder
+  `~/Dokumente` ein. Mit `Enter` öffnest du den Ordner. Ist der Pfad ungültig, bleibt
+  der bisherige Ordner offen. Das Ordnersymbol rechts im Feld öffnet die Ordnerauswahl.
 - **Ordner suchen:** Ein Klick auf die Lupe rechts in der Pfadzeile oder auf deren freie Fläche
   öffnet ein Suchfeld. Tippe einen Teil des Ordnernamens; gesucht wird unter dem geöffneten Ordner
   und den Zielordnern. Ein Klick auf einen Treffer öffnet den Ordner links, `Esc` schließt das
@@ -52,6 +55,7 @@ Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
   wieder löscht. Was du wegsortierst, liegt danach im Zielordner und ist in der ZIP-Datei
   trotzdem weiter enthalten. Beendest du das Programm, während eine ZIP-Datei offen ist, beginnt
   der nächste Start im Ordner der ZIP-Datei.
+- **Bilder umwandeln:** Aus Bildern im ZIP erstellte PDFs liegen neben der ZIP-Datei.
 - **Alles entpacken:** Rechtsklick auf die Zeile › „Alles entpacken nach …“ legt neben der
   ZIP-Datei einen Ordner mit ihrem Namen an (gibt es den schon, mit „(1)“ dahinter), entpackt
   alles hinein und öffnet ihn.
@@ -59,23 +63,37 @@ Dateien“. Die ZIP-Datei selbst verändert PDFSM nie.
   große oder auffällig stark gepackte Inhalte brechen das Entpacken mit einer Meldung ab. Dauert
   das Entpacken länger, zeigt ein Fenster den Fortschritt; dort lässt es sich abbrechen.
 
-## Mails im Scan-Ordner
+## E-Mails mit PDF Sortier Meister archivieren
 
-Ziehst du eine Mail aus Thunderbird oder einem anderen Mailprogramm als `.eml`-Datei in den
-Scan-Ordner, etwa als Erinnerung, bekommt sie eine eigene Kachel mit dem Zeichen „✉ E-Mail“. Das
-Kachelbild zeigt Absender, Betreff, Datum und den Anfang des Textes.
+1. **Nachricht ablegen.** Ziehe eine Mail aus Outlook oder Thunderbird in einen lokalen Ordner
+   oder speichere sie dort als `.eml` oder `.msg`. PDFSM braucht keinen Zugriff auf dein Postfach.
+   In einem synchronisierten Ordner wie `Archiv/00_Eingang` sollten die Dateien vollständig
+   heruntergeladen sein. Scans, Mails und Downloads können im selben Eingang liegen.
+2. **Eingang öffnen.** Wähle diesen Ordner als Scan-Ordner. Für getrennte Eingänge öffnest du
+   „Scanner-Eingang“ und „E-Mail-Eingang“ nacheinander und wählst jeweils **„★ Als Favorit merken“**.
+   Über die Favoritenleiste wechselst du zwischen den Ordnern.
+3. **Vorschlag prüfen.** Klicke auf die Kachel „✉ E-Mail“. Die Vorschau zeigt Absender,
+   Empfänger, Datum, Betreff, Text und Anhänge. Ein Doppelklick öffnet das Mailprogramm.
+   Prüfe den Dateinamen und den Zielordner. Korrigiere sie bei Bedarf oder lege einen neuen
+   Ordner an. Mit der bestätigten Ablage lernt PDFSM aus deiner Auswahl.
+4. **Wiederfinden.** Nimm den Archivordner in den Suchbereich auf. Nach dem Indexlauf findest
+   du die Nachricht über Wörter aus ihrem Text in der [Suche und im Chat](05-suche-chat.md).
 
-- **Lesen:** Ein Klick zeigt in der Vorschau die ganze Mail mit der Liste der Anhänge (Name, Typ,
-  Größe). Ein Doppelklick oder Rechtsklick › „Im Mailprogramm öffnen“ öffnet sie im
-  Mailprogramm.
-- **Sortieren:** Die Mail lässt sich umbenennen, ablegen und löschen wie andere Dateien. Betreff,
-  Absender und Datum der Mail fließen in die Vorschläge für Ordner und Namen ein.
-- **Ansicht als PDF:** Rechtsklick › „Ansicht als PDF speichern“ legt daneben eine PDF mit
-  demselben Namen an, mit Kopf, Text und der Liste der Anhänge. Die Anhänge selbst sind nicht
-  darin. Die Mail-Datei bleibt das Original; PDFSM bietet nicht an, sie danach wegzuräumen.
-- **Sicherheit:** PDFSM liest Mails nur als Text. HTML-Mails werden in Text umgewandelt, Bilder
-  aus dem Netz nicht geladen und Anhänge nie geöffnet. Die `.eml`-Datei selbst wird nie
-  verändert.
+Für lokale KI wählst du in den [KI-Einstellungen](06-ki.md) **Ollama** mit einem lokalen Modell
+auf deinem Rechner. Für Vorschläge nutzt PDFSM auch die Anhangsnamen und, soweit lesbar,
+bis zu 1.500 Zeichen der ersten Seite der ersten drei PDF-Anhänge bis jeweils 10 MB.
+Dabei gibt es keine Texterkennung für reine Bildscans. Bei einem Cloud-Anbieter können auch
+diese Auszüge an den gewählten Dienst gehen.
+
+**Original und Anhänge.** Beim Ablegen bleibt die Mail mit allen Anhängen unverändert.
+Über Rechtsklick › **„PDF-Anhänge in den Scan-Ordner legen“** erhältst du zusätzliche Dateien
+neben der Mail. Bei gleichen Namen hängt PDFSM eine Nummer an. **„Ansicht als PDF speichern“**
+speichert Kopf, Text und Anhangsliste, ohne die Anhänge einzubetten. HTML wird als Text angezeigt.
+
+**Doppelte Mails.** Bei eingeschalteten Dublettenhinweisen kennzeichnet PDFSM identische Dateien.
+„Mögliche Mailkopie“ weist auf ähnliche Exporte hin, etwa EML und MSG derselben Nachricht.
+Fahre mit der Maus über den Hinweis, um die Pfade zu sehen. Prüfe vor dem Löschen beide
+Nachrichten und ihre Anhänge. Der Hinweis allein löscht keine Datei.
 
 ## Jetzt scannen
 
@@ -97,7 +115,7 @@ auf einen Ordner verschiebt die gewählte PDF dorthin.
 - **Hinzufügen:** **Datei › Zielordner hinzufügen...**, der Knopf „+ Zielordner“ in der
   Werkzeugleiste oder „+ Hinzufügen“ über dem Ordnerbaum.
 - **Vorschläge:** PDFSM liest den Inhalt der PDF und zeigt passende Ordner über dem Ordnerbaum
-  unter „Vorgeschlagene Ziele“ als grüne Kacheln. Ein Klick auf eine Kachel verschiebt die PDF
+  unter „Vorgeschlagene Ziele“ als Kacheln. Vorhandene Ordner sind grün umrandet, neue blau gestrichelt. Ein Klick auf eine Kachel verschiebt die PDF
   dorthin. PDFSM lernt aus jeder deiner Entscheidungen. Erkennt es ein Jahr im Dokument, bietet
   es neben z. B. `Steuer 2025/Belege` auch `Steuer 2026/Belege` an. Gibt es diesen Ordner noch
   nicht, steht er als „➕ neu:“ da und wird erst nach einer Rückfrage angelegt (abschaltbar mit
@@ -158,7 +176,9 @@ gelb auf, wenn er sich ändert.
 - **Ziehen und Ablegen:** PDFs lassen sich auf einen Zielordner ziehen.
 - **Löschen:** `Entf` legt die markierten Dateien in den Papierkorb.
 - **Rechtsklick auf eine PDF-Kachel:** Das Menü hat fünf Gruppen, durch Linien getrennt. Oben
-  das Ansehen („PDF öffnen“, „Im Explorer anzeigen“, „Pfad kopieren“), dann die Datei
+  stehen „PDF öffnen“, der Ablageort und „Pfad kopieren“. Der Eintrag für den Ablageort
+  heißt unter Windows „Im Explorer anzeigen“, unter macOS „Im Finder zeigen“ und unter
+  Linux „Im Dateimanager anzeigen“. Dann folgen die Aktionen für die Datei
   („Umbenennen...“, „Verschieben nach...“, „Kopie erstellen“), dann alles, was die Seiten ändert
   (Zusammenfügen, Trennen, „Seiten bearbeiten…“, „PDF bearbeiten (LibreOffice)…“, „Drehen“;
   siehe [Stapeln, Trennen und
@@ -188,8 +208,8 @@ PDFSM erkennt Dateien mit genau demselben Inhalt, auch wenn sie anders heißen.
 - **Aufräumen:** **Extras › Doppelte Dateien suchen …** findet gleiche Dateien im geöffneten
   Ordner und seinen Unterordnern.
 - **In der ganzen Ablage:** **Extras › Doppelte in der ganzen Ablage suchen …** findet gleiche
-  Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Mails
-  zählen nicht mit, und ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
+  Dateien in allen Ordnern des Suchindex, z. B. Kopien in zwei verschiedenen Zielordnern. Einzelne
+  EML- und MSG-Dateien zählen mit. Postfächer bleiben außen vor. Ohne Dokumentensuche ist der Eintrag grau. Dateien, die seit dem letzten
   Indexlauf geändert wurden, fehlen in der Liste. Die Prüfsummen, mit denen die Liste
   vergleicht, ergänzt jeder volle Indexlauf im Schritt „Prüfsummen ergänzen“; ein älterer Index
   findet deshalb erst nach einem vollen Lauf alle doppelten PDFs. Dateien, die nur online in der

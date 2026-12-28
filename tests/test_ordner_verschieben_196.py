@@ -183,7 +183,7 @@ def test_laufwerksgrenze_faellt_auf_kopieren_und_loeschen_zurueck(tmp_path, monk
 def test_dateisperre_wird_wiederholt(tmp_path, monkeypatch, papierkorb):
     quelle = tmp_path / "Q" / "Ordner"
     _datei(quelle / "a.pdf", b"a")
-    echt = shutil.move
+    echt = FileManager._move_once
     versuche = []
 
     def zickig(src, dst, *a, **k):
@@ -193,7 +193,7 @@ def test_dateisperre_wird_wiederholt(tmp_path, monkeypatch, papierkorb):
         return echt(src, dst, *a, **k)
 
     monkeypatch.setattr(FileManager, "MOVE_RETRY_DELAYS", (0, 0, 0))
-    monkeypatch.setattr(shutil, "move", zickig)
+    monkeypatch.setattr(FileManager, "_move_once", staticmethod(zickig))
     erg = ov.uebertrage(quelle, tmp_path / "Z", papierkorb=papierkorb)
     assert len(versuche) == 3 and not erg.fehler
     assert (tmp_path / "Z" / "Ordner" / "a.pdf").exists()

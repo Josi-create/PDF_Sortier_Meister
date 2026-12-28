@@ -19,8 +19,11 @@ from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
+    QBoxLayout,
+    QStyle,
     QLabel,
     QLineEdit,
+    QStyle,
     QPushButton,
     QListWidget,
     QListWidgetItem,
@@ -243,6 +246,32 @@ class _AbsetzbarCombo(QComboBox):
         pass  # leer bedeutet "nicht angegeben"
 
 
+class _MetadatenAktion(QPushButton):
+    """Kompakte Darstellung, vollständiger Text für Screenreader und Status."""
+
+    def kompakt(self, symbol):
+        self.setFixedSize(44, 32)
+        if isinstance(symbol, str):
+            self._kurz = symbol
+        else:
+            self.setIcon(self.style().standardIcon(symbol))
+        self._hilfe = self.toolTip()
+        self.setText(self.text())
+
+    def setText(self, text):
+        super().setText(text)
+        if hasattr(self, "_hilfe"):
+            self.setAccessibleName(text)
+            self.setToolTip(text + "\n" + self._hilfe)
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        if hasattr(self, "_kurz"):
+            option.text = self._kurz
+        elif not self.icon().isNull():
+            option.text = ""
+
+
 class DetailPanel(QWidget):
     """Mittleres Panel: Zeigt Rename-Vorschläge + Metadaten für ausgewählte PDF."""
 
@@ -324,6 +353,7 @@ class DetailPanel(QWidget):
         # das Panel bis dahin nicht selbst (der GUI-Thread wartete sonst bis zu 40 s).
         self._vorab_ausstehend = False
         self._top_kategorien: Optional[list[str]] = None
+        self.korrespondenten: list[str] = []
 
         # Feste Größenpolitik: Panel ändert seine Größe nicht beim Befüllen
         from PyQt6.QtWidgets import QSizePolicy
@@ -462,7 +492,7 @@ class DetailPanel(QWidget):
         # textEdited feuert nur bei Nutzereingaben, nicht bei setText()
         self.name_input.textEdited.connect(self._on_name_typed)
         font = QFont()
-        font.setPointSize(11)
+        font.setPixelSize(12)
         self.name_input.setFont(font)
         name_layout.addWidget(self.name_input)
 
@@ -519,6 +549,8 @@ class DetailPanel(QWidget):
             ("einheit", tr("Einheit")),  # Issue #257
             ("steuerlich_absetzbar", tr("Absetzbar")),  # Issue #511
             ("standort", tr("Original")),  # Issue #593: wo das Papier-Original liegt
+            ("wiedervorlage", tr("Wiedervorlage")),
+            ("wiedervorlage_notiz", tr("Anlass")),
             ("frist", tr("Frist")),  # Issue #393: eigene Zeile mit Text und Knopf, nur bei eingeschaltetem Schalter
             ("schlagwoerter", tr("Schlagwörter")),  # Issue #231
             ("description", tr("Zusammenfassung")),
@@ -612,7 +644,18 @@ class DetailPanel(QWidget):
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
                 row_idx = block_row  # unter den Paaren und der Frist
                 grid.addWidget(label, row_idx, 0)
-                grid.addWidget(input_field, row_idx, 1, 1, 3)
+                zeile = QHBoxLayout()
+                zeile.addWidget(input_field, 1)
+                self._themen = []
+                self.themen_btn = QToolButton()
+                self.themen_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+                self.themen_btn.setToolTip(tr("Lokale Vorschläge – zum Übernehmen auswählen"))
+                self.themen_btn.hide()
+                self.themen_btn.setMenu(QMenu(self.themen_btn))
+                self.themen_btn.menu().aboutToShow.connect(self._themen_menue)
+                input_field.textChanged.connect(self._themen_anzeigen)
+                zeile.addWidget(self.themen_btn)
+                grid.addLayout(zeile, row_idx, 1, 1, 3)
             else:
                 if field_key == "subject":
                     input_field = _CategoryCombo()  # Aufklappliste (Issue #110)
@@ -625,6 +668,11 @@ class DetailPanel(QWidget):
                     input_field = QLineEdit()
                 input_field.setPlaceholderText(f"{field_label}...")
                 input_field.setStyleSheet("font-size: 10px; padding: 2px;")
+                if field_key == "wiedervorlage":
+                    input_field.setPlaceholderText(tr("TT.MM.JJJJ"))
+                    input_field.setToolTip(tr("Am Dokument speichern und unter Suche nach Fälligkeit filtern."))
+                if field_key == "wiedervorlage_notiz":
+                    input_field.setPlaceholderText(tr("Optionale Notiz zur Wiedervorlage"))
                 if field_key == "standort":
                     input_field.setPlaceholderText(tr("z. B. Ordner 7, Keller"))
                     self._standort_completer = QCompleter([], input_field)
@@ -667,18 +715,31 @@ class DetailPanel(QWidget):
             if field_key == "korrespondent":
                 input_field.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
                 input_field.customContextMenuRequested.connect(self._korrespondent_menue_zeigen)
+                self._kontakte = QCompleter([], input_field)
+                self._kontakte.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+                input_field.setCompleter(self._kontakte)
+                pfeil = input_field.style().standardIcon(QStyle.StandardPixmap.SP_ArrowDown)
+                self._kontaktliste = input_field.addAction(pfeil, QLineEdit.ActionPosition.TrailingPosition)
+                self._kontaktliste.setToolTip(tr("Korrespondent"))
+                self._kontaktliste.triggered.connect(self._kontakte_zeigen)
+                self._kontaktliste.setVisible(False)
             elif field_key == "notiz":
                 input_field.installEventFilter(self)  # Feld verlassen: Notiz speichern (Issue #382)
 
-        metadata_layout.addLayout(grid)
+        anlass = self._metadata_inputs["wiedervorlage_notiz"]
+        anlass.setEnabled(False)
+        self._metadata_inputs["wiedervorlage"].textChanged.connect(
+            lambda text: anlass.setEnabled(bool(_datum_iso(text))))
+        self._felder = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._felder.addLayout(grid, 1)
+        metadata_layout.addLayout(self._felder)
         self._load_standort_choices()
         self._frist_zeigen(fristen.aktiv())
 
         # Buttons: KI + Speichern
-        btn_row = QHBoxLayout()
-        btn_row.addStretch()
+        btn_row = self._aktionen = QBoxLayout(QBoxLayout.Direction.TopToBottom)
 
-        self.save_metadata_btn = QPushButton(tr("Metadaten speichern"))
+        self.save_metadata_btn = _MetadatenAktion(tr("Metadaten speichern"))
         self.save_metadata_btn.setToolTip(
             tr("Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
@@ -691,7 +752,7 @@ class DetailPanel(QWidget):
         self.save_metadata_btn.clicked.connect(self.save_metadata_requested)
         btn_row.addWidget(self.save_metadata_btn)
 
-        self.rename_and_save_btn = QPushButton(tr("Umbenennen + Metadaten speichern"))
+        self.rename_and_save_btn = _MetadatenAktion(tr("Umbenennen + Metadaten speichern"))
         self.rename_and_save_btn.setToolTip(
             tr("Dateinamen aktualisieren UND Angaben am Dokument notieren, ohne die Datei zu verschieben")
         )
@@ -704,7 +765,7 @@ class DetailPanel(QWidget):
         self.rename_and_save_btn.clicked.connect(self.rename_and_save_metadata_requested)
         btn_row.addWidget(self.rename_and_save_btn)
 
-        self.llm_btn = QPushButton(tr("KI-Metadaten neu generieren"))
+        self.llm_btn = _MetadatenAktion(tr("KI-Metadaten neu generieren"))
         self.llm_btn.setToolTip(
             tr("Metadaten und Dateinamen per KI erneut aus dem PDF-Text vorschlagen lassen")
         )
@@ -716,7 +777,17 @@ class DetailPanel(QWidget):
         )
         self.llm_btn.clicked.connect(self._request_llm_metadata)
         btn_row.addWidget(self.llm_btn)
-        metadata_layout.addLayout(btn_row)
+        self.save_metadata_btn.kompakt(QStyle.StandardPixmap.SP_DialogSaveButton)
+        self.rename_and_save_btn.kompakt("A✓")
+        self.llm_btn.kompakt(tr("KI"))
+        btn_row.addStretch()
+        self._felder.addLayout(btn_row)
+        self._detail_viewport = scroll.viewport()
+        self._detail_viewport.installEventFilter(self)
+        self.ki_fortschritt = QLabel()
+        self.ki_fortschritt.setWordWrap(True)
+        self.ki_fortschritt.hide()
+        metadata_layout.addWidget(self.ki_fortschritt)
 
         detail_layout.addWidget(self.metadata_group)
 
@@ -774,7 +845,7 @@ class DetailPanel(QWidget):
         self.splitter.setStretchFactor(0, 1)
         self.splitter.setStretchFactor(1, 1)
         self.splitter.setCollapsible(0, False)
-        self.splitter.setSizes([440, 400])
+        self.splitter.setSizes([410, 430])
 
         outer_layout = QVBoxLayout(self)
         outer_layout.setContentsMargins(0, 0, 0, 0)
@@ -799,12 +870,14 @@ class DetailPanel(QWidget):
         self._current_pdf = pdf_path
         self._suggestions = suggestions or []
         self._text = extracted_text or ""
+        self._themen = schlagwort_regeln.lokale_vorschlaege(self._text, keywords)
+        self._themen_anzeigen()
         self._detected_date = detected_date
         self._has_learned_overrides = False
         jahr = bezugsjahr(extracted_text or "")
         self._bezugsjahr = str(jahr) if jahr else ""
         self._kein_text_zeigen(pdf_path, self._text)
-        self.mail_anhaenge_zeigen(pdf_path)
+        self.mail_anhaenge_widget.hide()
 
         self._vorschau_laden(pdf_path)
         # Header: Name und Ordner der ausgewaehlten PDF (nach der Vorschau)
@@ -837,6 +910,8 @@ class DetailPanel(QWidget):
             for s in self._suggestions:
                 if s.metadata:
                     self._metadata.update(s.metadata)
+                    if self._frist_aktiv and fristen.als_datum(s.metadata.get("frist")):
+                        self._metadata["wiedervorlage"] = s.metadata["frist"]
                     ki_beteiligt = _von_ki(s)
                     break
 
@@ -935,11 +1010,10 @@ class DetailPanel(QWidget):
         self.kein_text_btn.setVisible(bild)
         self.kein_text_widget.show()
 
-    def mail_anhaenge_zeigen(self, pdf_path: Optional[Path]) -> None:
-        """Knopf "PDF-Anhänge in den Scan-Ordner legen", nur bei einer Mail mit PDF-Anhaengen (Issue #642)."""
-        from src.core import eml_ansicht
-
-        anzahl = eml_ansicht.pdf_anhang_anzahl(pdf_path) if pdf_path is not None and eml_ansicht.ist_mail(pdf_path) else 0
+    def mail_anhaenge_zeigen(self, pdf_path: Path, anzahl: int) -> None:
+        """Spaete Antworten nach einem Wechsel der Kachel verwerfen."""
+        if pdf_path != self._current_pdf:
+            return
         if not anzahl:
             self.mail_anhaenge_widget.hide()
             return
@@ -1059,6 +1133,8 @@ class DetailPanel(QWidget):
         self.notiz_sichern()  # Issue #382
         self._current_pdf = None
         self._text = ""
+        self._themen = []
+        self._themen_anzeigen()
         self._suggestions = []
         self._metadata = {}
         self._metadata_source = None
@@ -1107,7 +1183,7 @@ class DetailPanel(QWidget):
                 value = input_field.text().strip()
             if field_key in ("frist", "frist_text") and not self._frist_aktiv:
                 continue  # Issue #393: ausgeschaltet - die Frist der Datei bleibt unberuehrt
-            if field_key in ("buchungsdatum", "frist"):
+            if field_key in ("buchungsdatum", "frist", "wiedervorlage"):
                 # Nur ein lesbares Datum wird gespeichert - als JJJJ-MM-TT
                 value = _datum_iso(value) or ""
             elif field_key == "frist_text":
@@ -1121,6 +1197,8 @@ class DetailPanel(QWidget):
                     behalten=self._saved_metadata_snapshot.get("schlagwoerter")))
             if value:
                 metadata[field_key] = value
+        if "wiedervorlage" not in metadata:
+            metadata.pop("wiedervorlage_notiz", None)
         if "frist" not in metadata:
             metadata.pop("frist_text", None)  # ohne Frist kein Text zur Frist
         return metadata
@@ -1235,6 +1313,11 @@ class DetailPanel(QWidget):
         """Metadaten zum Speichern: eine geleerte Frist bzw. ihr geleerter Text als ``""`` (= entfernen),
         ebenso ein geleerter Standort des Originals (Issue #593)."""
         metadata = dict(metadata or {})
+        # Bei unlesbarer Eingabe den bisherigen Termin keinesfalls entfernen.
+        if not self._metadata_inputs["wiedervorlage"].text().strip() or "wiedervorlage" in metadata:
+            for feld in ("wiedervorlage", "wiedervorlage_notiz"):
+                if not metadata.get(feld) and self._saved_metadata_snapshot.get(feld):
+                    metadata[feld] = ""
         if "standort" not in metadata and self._saved_metadata_snapshot.get("standort"):
             metadata["standort"] = ""
         if not self._frist_aktiv:
@@ -1406,6 +1489,8 @@ class DetailPanel(QWidget):
             "description": pdf_meta.description,
             "schlagwoerter": pdf_meta.schlagwoerter,
             "notiz": pdf_meta.notiz,  # Issue #298
+            "wiedervorlage": pdf_meta.wiedervorlage,
+            "wiedervorlage_notiz": pdf_meta.wiedervorlage_notiz,
             "standort": pdf_meta.standort,  # Issue #593
         }
         if self._frist_aktiv:  # Issue #393
@@ -1452,6 +1537,12 @@ class DetailPanel(QWidget):
         """Markiert den aktuellen Zustand als gespeichert (nach erfolgreichem Schreiben)."""
         self._metadata_source = "pdf"
         self._saved_metadata_snapshot = self.get_metadata()
+        if "wiedervorlage" not in self._saved_metadata_snapshot:
+            # Beim Bearbeiten bleibt der Anlass stehen, bis der Termin wirklich entfernt wurde.
+            anlass = self._metadata_inputs["wiedervorlage_notiz"]
+            vorher = anlass.blockSignals(True)
+            anlass.clear()
+            anlass.blockSignals(vorher)
         self._pdf_field_keys = set(self._saved_metadata_snapshot.keys())
         self._show_saved_schlagwoerter()
         self._remember_category()
@@ -1650,6 +1741,12 @@ class DetailPanel(QWidget):
             self.metadata_status_label.show()
         else:
             self.metadata_status_label.hide()
+        if (self._metadata_inputs["wiedervorlage"].text().strip()
+                and "wiedervorlage" not in current):
+            self.metadata_status_label.setText(tr("Wiedervorlage: Bitte ein gültiges Datum eingeben."))
+            self.metadata_status_label.show()
+            self.save_metadata_btn.setEnabled(False)
+            self.rename_and_save_btn.setEnabled(False)
         self._highlight_new_fields()
 
     # Pastellgruen wie die Kacheln mit KI-Vorschlag (PDFThumbnailWidget.AI_BACKGROUND)
@@ -1819,6 +1916,28 @@ class DetailPanel(QWidget):
         if isinstance(widget, _CategoryCombo):
             widget.set_choices(category_choices(recent, top))
 
+    def _offene_themen(self):
+        feld = self._metadata_inputs["schlagwoerter"]
+        vorhanden = {s.casefold() for s in schlagwort_regeln.aus_eingabe(feld.text())}
+        return [s for s in self._themen if s.casefold() not in vorhanden]
+
+    def _themen_anzeigen(self):
+        offen = self._offene_themen()
+        self.themen_btn.setVisible(bool(offen))
+        if offen:
+            self.themen_btn.setText("+ " + offen[0])
+
+    def _themen_menue(self):
+        menu = self.themen_btn.menu()
+        menu.clear()
+        for thema in schlagwort_regeln.angleichen(self._offene_themen(), self._schlagwort_wahl or []):
+            menu.addAction(thema, lambda checked=False, wort=thema: self._thema_uebernehmen(wort))
+
+    def _thema_uebernehmen(self, wort):
+        feld = self._metadata_inputs["schlagwoerter"]
+        if wort.casefold() in {s.casefold() for s in self._offene_themen()}:
+            feld.setText(schlagwort_regeln.als_text(schlagwort_regeln.aus_eingabe(feld.text()) + [wort]))
+
     def _load_schlagwort_choices(self):
         """Vorschlagsliste der Schlagwoerter: die schon benutzten (einmal je Sitzung geladen)."""
         widget = self._metadata_inputs.get("schlagwoerter")
@@ -1847,6 +1966,10 @@ class DetailPanel(QWidget):
                 if wort not in bekannt:
                     bekannt.append(wort)
             self._schlagwort_wahl = sorted(bekannt, key=str.casefold)
+        if "korrespondenten" in listen:
+            self.korrespondenten = list(listen["korrespondenten"])
+            self._kontakte.model().setStringList(self.korrespondenten)
+            self._kontaktliste.setVisible(bool(self.korrespondenten))
         kategorien = listen.get("kategorien")
         if kategorien is not None:
             self._top_kategorien = list(kategorien)
@@ -1953,6 +2076,11 @@ class DetailPanel(QWidget):
             return get_database().kanonischer_korrespondent(name) or name
         except Exception:  # noqa: BLE001 - ohne Datenbank bleibt der Name
             return name
+
+    def _kontakte_zeigen(self):
+        self._metadata_inputs["korrespondent"].setFocus()
+        self._kontakte.setCompletionPrefix("")
+        self._kontakte.complete()
 
     def korrespondent_menue(self) -> QMenu:
         """Kontextmenue des Felds Korrespondent: Standardaktionen und "Alle Dokumente von … anzeigen" (#160)."""
@@ -2161,6 +2289,11 @@ class DetailPanel(QWidget):
         return next((v.name for v in self._suggestions if _von_ki(v) and v.name), "")
 
     def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Resize and obj is getattr(self, "_detail_viewport", None):
+            breit = event.size().width() >= max(540, self._felder.itemAt(0).minimumSize().width() + 85)
+            richtung = QBoxLayout.Direction
+            self._felder.setDirection(richtung.LeftToRight if breit else richtung.TopToBottom)
+            self._aktionen.setDirection(richtung.TopToBottom if breit else richtung.LeftToRight)
         # Feld "Notiz" verlassen: Notiz speichern, nicht beim Kontextmenue des Feldes selbst (Issue #382)
         if (event.type() == QEvent.Type.FocusOut
                 and obj is getattr(self, "_metadata_inputs", {}).get("notiz")
@@ -2376,6 +2509,8 @@ class DetailPanel(QWidget):
         if estimate:
             text += f" ({estimate})"
         self.llm_btn.setText(text)
+        self.ki_fortschritt.setText(text)
+        self.ki_fortschritt.show()
 
     def _couple_name_to_llm(self, filename: str):
         """KI-Name gilt als automatisch gesetzt und folgt Feld-Aenderungen (#113)."""
@@ -2391,6 +2526,7 @@ class DetailPanel(QWidget):
         self._llm_worker = None
         self.llm_btn.setEnabled(True)
         self.llm_btn.setText(self.LLM_BTN_TEXT)
+        self.ki_fortschritt.hide()
 
         if error:
             print(f"LLM-Metadaten Fehler: {error}")
@@ -2420,6 +2556,10 @@ class DetailPanel(QWidget):
                             else:
                                 widget.setText(str(value))
 
+                    tag = self._metadata_inputs["wiedervorlage"]
+                    if (self._frist_aktiv and fristen.als_datum(s.metadata.get("frist"))
+                            and not tag.text().strip() and not tag.isModified()):
+                        tag.setText(s.metadata["frist"])
                     # Gelernte Korrekturen anwenden
                     korr = s.metadata.get("korrespondent", "")
                     if korr:

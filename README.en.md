@@ -5,9 +5,11 @@
 *PDF Sortmeister is the English name of “PDF Sortier Meister”. The installer, the program folder
 and this repository carry the German name.*
 
-**Sort, rename and find scanned PDFs — on your own PC (Windows & macOS), without a server, with local AI.**
+**Sort, rename and find scanned PDFs — on your own PC (Windows, macOS & Linux), without a server, with local AI.**
 
 The order of a document management system, but your folders stay your folders.
+
+**One address, many folders.** Built-in [document search](docs/handbuch/en/05-suche-chat.md) finds an address in bills, notices and OCR scans. An AI assistant connected through MCP can group the results by year and topic and cite its sources.
 
 [![Release](https://img.shields.io/github/v/release/Josi-create/PDF_Sortier_Meister?label=Download&color=brightgreen)](https://github.com/Josi-create/PDF_Sortier_Meister/releases/latest)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?logo=windows)
@@ -134,6 +136,11 @@ What a cloud provider receives depends on what you use:
   your tags, known flats with their meter or contract number, and your name, name variants, company
   and email addresses from "Personal data". By default the program preloads the suggestions for all
   PDFs in the open folder by itself (can be turned off).
+- **Tools → Add folder to search index...** With “Generate AI metadata” enabled, the provider
+  receives the details listed under “Suggestions” for each PDF with readable text.
+  Subfolders are included by default. For cloud providers, AI metadata is off by default.
+  If you enable it, PDFSM shows the PDF count, provider and a warning about potential costs
+  before asking for confirmation. Without AI metadata, indexing runs locally.
 - **Chat:** your questions, the last messages of the conversation, search results with name, location
   and details such as sender or amount, and the text of the documents the chat reads to answer —
   including much longer texts than above, and also from Office files and emails in the search index.

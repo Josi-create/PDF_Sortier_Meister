@@ -179,3 +179,24 @@ def benutzte(haeufigste: int | None = None) -> list[str]:
         return list(_quelle(haeufigste) or [])
     except Exception:
         return []
+
+
+def lokale_vorschlaege(text: str, keywords=()) -> list[str]:
+    """Optionale Themen für das Eingabefeld, getrennt von der KI-Liste (#231)."""
+    from src.core.pdf_analyzer import keywords_in_text
+
+    anfang = (text or "")[:6000].casefold()
+    themen = []
+    for wort, muster in (
+        ("Strom", r"\b(?:strom(?:rechnung|verbrauch|lieferung)?|elektrizität)\b"),
+        ("Internet", r"\b(?:internet(?:rechnung|anschluss)?|dsl|glasfaser)\b"),
+        ("Mobilfunk", r"\b(?:mobilfunk(?:rechnung|vertrag)?|handyrechnung)\b"),
+        ("Auto", r"\b(?:kfz|fahrzeugmiete|mietwagen|autovermietung|autoversicherung)\b"),
+    ):
+        if re.search(muster, anfang):
+            themen.append(wort)
+    # IBAN, Netto und Brutto kommen auch auf Rechnungen vor. Sie sind für
+    # sich genommen kein Hinweis auf Kontoauszüge oder Gehaltsabrechnungen.
+    auto = aufteilen(keywords)[0] + keywords_in_text(anfang)
+    themen.extend(k for k in auto if k not in ("bank", "gehalt"))
+    return aus_eingabe(themen)[:5]

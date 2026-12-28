@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Optional
 
 from src.ml.llm_provider import WerkzeugAntwort
+from src.core import chat_messung as messung
 from src.rag.bezug import (
     BEZUG_FELDER,
     BEZUG_MAX_ZEICHEN,
@@ -61,6 +62,7 @@ from src.rag.prompts import (
     build_system_prompt_werkzeuge,
     build_user_prompt,
 )
+from src.rag.rechnungssumme import rechne, summenfrage
 from src.rag.retrieval import RetrievedDoc, RetrievalService
 from src.rag.werkzeug_kern import gleicher_ort
 from src.rag.werkzeuge import Werkzeugkasten
@@ -152,6 +154,7 @@ class RAGResponse:
     ki_hinweis: str = ""
     ki_fehler_roh: str = ""
     ohne_suche: bool = False
+    lokal_berechnet: bool = False
 
 
 class RAGController:
@@ -235,6 +238,7 @@ class RAGController:
         if cache_key in self._cache:
             # LRU: ans Ende schieben
             self._cache.move_to_end(cache_key)
+            messung.zaehle("cache")
             return self._cache[cache_key]
 
         # 2) Datenbank-Leerlauf pruefen (M3-Hardening).
@@ -249,14 +253,34 @@ class RAGController:
                 used_llm=False,
             )
 
+        # Bei einer Summenfrage reicht der begrenzte Modellkontext nicht aus.
+        thema = summenfrage(question) if bezug is None else ""
+        if thema and getattr(self.db, "suchindex", None) is not None:
+            try:
+                ergebnis = rechne(self.db.suchindex, thema, abbruch)
+            except Exception as e:
+                return RAGResponse(answer_text=tr("Suche fehlgeschlagen: {e}").format(e=e),
+                                   lokal_berechnet=True)
+            if ergebnis is None or _abgebrochen(abbruch):
+                return RAGResponse(answer_text=ABGEBROCHEN_TEXT, werkzeuge_benutzt=True)
+            antwort, docs = ergebnis
+            response = RAGResponse(
+                answer_text=antwort, retrieved_docs=docs, lokal_berechnet=True,
+                citations=[Citation(index=d.index, filename=d.filename, file_path=d.file_path,
+                                    pdf_id=d.pdf_id, valid=True) for d in docs],
+            )
+            # Bei jeder Frage frisch rechnen, auch nach Aenderungen am Index.
+            self._protokolliere(question, response)
+            return response
+
         # 3) Retrieval (immer, auch ohne LLM fuer Offline-Fallback)
         k = getattr(self.chat_config, "max_context_docs", 8) or 8
-        bezug_doc = self._bezug_dokument(bezug) if bezug is not None else None
+        bezug_doc = messung.gemessen("suche", self._bezug_dokument, bezug) if bezug is not None else None
         try:
             if bezug_doc is None:
-                retrieved = self.retrieval.retrieve(question, k=k) or []
+                retrieved = messung.gemessen("suche", self.retrieval.retrieve, question, k=k) or []
             else:
-                retrieved = self._treffer_zum_bezug(question, bezug, bezug_doc, k)
+                retrieved = messung.gemessen("suche", self._treffer_zum_bezug, question, bezug, bezug_doc, k)
         except Exception as e:
             return RAGResponse(
                 answer_text=tr("Suche fehlgeschlagen: {e}").format(e=e),
@@ -289,6 +313,8 @@ class RAGController:
                     question, bezug, kontext_docs, abbruch=abbruch, fortschritt=fortschritt,
                 )
             else:
+                if _abgebrochen(abbruch):
+                    return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=kontext_docs)
                 response = self._ask_llm(question, kontext_docs)
         elif not retrieved:
             # Offline-Modus UND keine Quellen gefunden: ehrliche
@@ -311,6 +337,12 @@ class RAGController:
                 hinweis=hinweis,
             )
 
+        # Beim Wechsel in eine andere KI darf eine spaete Antwort weder Verlauf
+        # noch Cache der naechsten PDFSM-Anfrage veraendern.
+        if _abgebrochen(abbruch):
+            return RAGResponse(answer_text=ABGEBROCHEN_TEXT, retrieved_docs=response.retrieved_docs,
+                               schritte=response.schritte, werkzeuge_benutzt=response.werkzeuge_benutzt)
+
         # 4b) Phase 3 / Baustein 2: Zielordner aus dem Verschiebe-Vorschlag des
         # Modells, sonst aus den zitierten Belegen (fuer "Nach … verschieben")
         self._ordner_vorschlag_setzen(response, bezug)
@@ -321,13 +353,23 @@ class RAGController:
         abgebrochen = (not response.used_llm) and response.answer_text == ABGEBROCHEN_TEXT
         if abgebrochen:
             return response
+        self._protokolliere(question, response)
+
+        # 6) LRU-Cache schreiben - nicht bei Abbruch oder Werkzeugfehler
+        # (Issue #166/#167): die naechste gleiche Frage soll es neu versuchen
+        # Issue #356: auch nicht nach einem KI-Fehler (Rueckfall ohne Suche)
+        if (response.used_llm or not response.werkzeuge_benutzt) and not response.ki_hinweis:
+            self._cache_put(cache_key, response)
+        return response
+
+    def _protokolliere(self, question: str, response: RAGResponse) -> None:
         self.chat_session.add_turn(ChatTurn(
             role="user",
             content=question,
             citations=[],
             timestamp=datetime.now(),
         ))
-        if response.used_llm:
+        if response.used_llm or response.lokal_berechnet:
             self.chat_session.add_turn(ChatTurn(
                 role="assistant",
                 content=response.answer_text,
@@ -346,13 +388,6 @@ class RAGController:
                 ],
                 timestamp=datetime.now(),
             ))
-
-        # 6) LRU-Cache schreiben - nicht bei Abbruch oder Werkzeugfehler
-        # (Issue #166/#167): die naechste gleiche Frage soll es neu versuchen
-        # Issue #356: auch nicht nach einem KI-Fehler (Rueckfall ohne Suche)
-        if (response.used_llm or not response.werkzeuge_benutzt) and not response.ki_hinweis:
-            self._cache_put(cache_key, response)
-        return response
 
     def reset(self) -> None:
         """Leert Konversationshistorie UND LRU-Cache."""
@@ -448,11 +483,12 @@ class RAGController:
         max_tokens = getattr(self.chat_config, "max_tokens_answer", ANTWORT_TOKENS) or ANTWORT_TOKENS
 
         try:
-            raw_answer = self.llm_provider.answer_with_context(
+            docs = [self._doc_to_prompt_dict(d) for d in retrieved]
+            messung.kontext(docs)
+            raw_answer = messung.gemessen(
+                "ki", self.llm_provider.answer_with_context,
                 system_prompt=SYSTEM_PROMPT,
-                context_docs=[
-                    self._doc_to_prompt_dict(d) for d in retrieved
-                ],
+                context_docs=docs,
                 user_question=question,
                 max_tokens=max_tokens,
             )
@@ -584,7 +620,11 @@ class RAGController:
                 # Letzter Schritt: keine Werkzeuge mehr und eine klare Aufforderung
                 # zu antworten - ohne sie rufen Modelle wie gpt-oss weiter auf
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_HINWEIS})
+            if schritt == 1:
+                messung.kontext(docs_for_prompt)
             antwort = self._werkzeug_schritt(nachrichten, [] if letzter else werkzeuge, max_tokens)
+            if _abgebrochen(abbruch):
+                return self._antwort_abgebrochen(kasten)
 
             fehler = str(getattr(antwort, "fehler", "") or "")
             aufrufe = list(getattr(antwort, "aufrufe", None) or [])
@@ -598,7 +638,10 @@ class RAGController:
                 # bleibt er leer, gibt es den Zwischenstand statt eines Fehlers
                 _melde(fortschritt, tr("KI formuliert die Antwort …"))
                 nachrichten.append({"role": "user", "content": LETZTER_SCHRITT_NACHDRUCK})
+                messung.zaehle("wiederholt")
                 antwort = self._werkzeug_schritt(nachrichten, [], max_tokens)
+                if _abgebrochen(abbruch):
+                    return self._antwort_abgebrochen(kasten)
                 fehler = str(getattr(antwort, "fehler", "") or "")
                 text = str(getattr(antwort, "text", "") or "")
                 if not fehler and not text.strip():
@@ -610,6 +653,7 @@ class RAGController:
                     # Issue #356: Der Grund kommt als eigene Zeile in den Verlauf;
                     # die Statuszeile sagt nur noch, was jetzt passiert
                     _melde(fortschritt, tr("KI kann nicht selbst suchen – Antwort ohne Suche …"))
+                    messung.zaehle("rueckfall")
                     response = self._ask_llm(question, kontext_docs)
                     if not response.ki_hinweis:
                         response.ki_hinweis = self._ki_hinweis_text(fehler)
@@ -640,6 +684,7 @@ class RAGController:
                     # Am Token-Limit abgebrochen (Denkmodelle verbrauchen einen Teil des
                     # Budgets, bevor sie schreiben): einmal mit mehr Platz wiederholen
                     _melde(fortschritt, tr("Antwort war abgeschnitten - noch einmal mit mehr Platz …"))
+                    messung.zaehle("wiederholt")
                     neu = self._werkzeug_schritt(nachrichten, [], max_tokens * ANTWORT_TOKENS_FAKTOR)
                     neu_text = str(getattr(neu, "text", "") or "")
                     if not getattr(neu, "fehler", "") and len(neu_text.strip()) > len(text.strip()):
@@ -663,7 +708,7 @@ class RAGController:
                 if _abgebrochen(abbruch):
                     return self._antwort_abgebrochen(kasten)
                 _melde(fortschritt, _aufruf_beschreibung(aufruf))
-                ergebnis = kasten.ausfuehren(aufruf)
+                ergebnis = messung.gemessen("werkzeuge", kasten.ausfuehren, aufruf)
                 if kasten.protokoll:
                     _melde(fortschritt, kasten.protokoll[-1].zusammenfassung)
                 nachrichten.append({
@@ -713,7 +758,8 @@ class RAGController:
     def _werkzeug_schritt(self, nachrichten: list[dict], werkzeuge: list, max_tokens: int) -> WerkzeugAntwort:
         """Ein Modellaufruf der Schleife; Exceptions und None werden zu ``fehler``."""
         try:
-            antwort = self.llm_provider.chat_mit_werkzeugen(
+            antwort = messung.gemessen(
+                "ki", self.llm_provider.chat_mit_werkzeugen,
                 nachrichten=nachrichten, werkzeuge=werkzeuge, max_tokens=max_tokens,
             )
         except Exception as e:  # noqa: BLE001 - Provider sollen nicht werfen, zur Sicherheit

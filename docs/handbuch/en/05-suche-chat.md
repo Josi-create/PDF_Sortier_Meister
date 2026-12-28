@@ -1,5 +1,7 @@
 # Search, mails and chat
 
+On Linux, systemd schedules indexing for your user account. PDFSM checks idle time on GNOME and KDE and also supports xprintidle on X11. Without idle information, indexing starts at the scheduled time. Keep the AppImage in place. Without systemd, start indexing manually.
+
 ## Turning on document search
 
 In the setup wizard, full-text search is already switched on at the first setup, for the scan
@@ -9,8 +11,9 @@ adds further folders.
 
 Searched are:
 
-- PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
-  recognised only once, even if the file is later moved or renamed.
+- PDFs, including scans. Document search can recognise text on image pages in the background.
+  It reuses the text when you move or rename the file. If text is missing from a long scan,
+  check the [text recognition settings](09-fragen.md).
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
 - XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
   as type "Office".
@@ -91,10 +94,10 @@ the search apply to the whole collection, not to a PDF that happens to be select
 ## Mails and their attachments
 
 Mails appear in the result list of the "Search" tab as well. A mail that lies in the scan folder
-as an `.eml` file is shown there as a tile (see [Scan folder and target folders](02-ordner.md)).
+as an `.eml` or `.msg` file is shown there as a tile (see [Scan folder and target folders](02-ordner.md)).
 
-- **"Open mail"** opens the mail in your mail program. **"Save as .eml…"** stores it as a file,
-  e.g. with your receipts.
+- **"Open mail"** opens the mail in your mail program. Depending on the format, choose
+  **"Save as .eml…"** or **"Save as .msg…"** to keep a copy with your receipts.
 - If a mail has a PDF attachment, it carries the sign **"📎 PDF"** in the result list.
 - Below the view of the mail there is a line with the number and names of all attachments.
 - **"Put PDF attachments into the scan folder":** If the mail has PDF attachments, this button is
@@ -117,6 +120,10 @@ sources are clickable: the preview on the right jumps to the passage.
 - The top of the chat says which document the preview is showing and which folder it is in.
 - If an answer points to a target folder, "Move to …" moves the PDF there in one click.
 - Models with tool calls search and read the collection themselves and show their steps.
+- To search the entire collection again, click ✕ next to the reference document.
+- Check which file a suggestion below the answer refers to. "Rename to …" changes the file
+  name immediately. "Apply metadata" writes the details shown into the PDF. You can undo
+  the rename with Ctrl+Z.
 - **Appointments to the calendar:** If you ask about a deadline, an appointment or a reminder
   from a letter, there is one button "📅 Add to calendar: <date> <title>" per appointment below
   the answer. One click opens the appointment in the computer's calendar app, with a reminder the
@@ -127,6 +134,11 @@ sources are clickable: the preview on the right jumps to the passage.
   place of your choice. No appointment is created without a click. Such buttons only appear with
   models that use tool calls.
 - The chat can use a different model than sorting.
+
+**Continue in an AI assistant.** You can use Claude or Hermes for tasks such as
+filling in a form. The button below the chat reply copies your request, chat
+history and file paths to the clipboard. Review the content before pasting it into the
+assistant and submitting it. PDFSM does not send an email when you click the button.
 
 ## Question about the program
 
@@ -148,6 +160,19 @@ answer is then based on this manual and not on your documents.
 - Each question stands on its own; here the chat does not refer to earlier questions.
 - The selected PDF plays no part in this. It is the reference again once you have ended with ✕.
 
+## Searching one archive on several computers
+
+1. Sync your archive folder to each computer with Nextcloud. Make sure the files you
+   want to search have been downloaded in full.
+2. On each computer, select the local archive folder under **Settings › Search**.
+   Wait for indexing to finish and search for a distinctive word from a document.
+3. After moving documents, let them sync before editing them on another computer.
+   Search results may differ until the next indexing run.
+
+Each computer builds its own search index. Keep the database and training data on
+that computer. Syncing the document folder leaves learned assignments and the file
+naming pattern separate on each computer.
+
 ## Browser interface
 
 Optionally the same search is available in the browser at `http://localhost:18425`. It can only
@@ -157,12 +182,29 @@ be reached from this computer and can start at sign-in.
 
 Programs such as Claude Code, Claude Desktop or Hermes Agent can search the index directly. Set it
 up under **Settings › Search › AI assistants (MCP)**: for Claude Code, Claude Desktop and Hermes
-Agent it shows whether they are installed and set up, with a button to set them up. For any other
-assistant that supports MCP (e.g. OpenClaw), "Copy setup prompt" at "Other assistants:" copies a
-ready-made text to the clipboard. Paste it into the assistant; it then adds the service itself
-and checks it with a search. The text only contains the start command on this computer, no
-personal details and no keys. Restart the assistant afterwards. All tools are
+Agent it shows whether they are installed and set up, with a button to set them up.
+“Copy setup prompt – ChatGPT and other AI apps” copies the same instructions for all
+assistants, including the local service path. Paste the text into a chat with your chosen
+assistant and send it. If the client cannot configure the service itself, it should explain
+the next steps. Check the connection with a search and restart the assistant if needed. All tools are
 read-only; none of them moves or changes anything. With a result, the assistant also sees the
 note you gave the document.
 
 Next: [AI providers](06-ki.md)
+
+
+### Search and share mappings across computers
+
+In **Settings → Search → Network folder…**, enter the full path of a Windows share, a mounted Linux directory such as /mnt/Archive or a local Nextcloud folder. Keep synchronized files available offline. Enable search, save and run a full index. An unreachable share is skipped. Old results may remain visible until the next successful run.
+
+Maintain a local index per computer. Do not synchronize databases or profile folders. Under **Advanced → Share learned mappings between computers**, review the details and export to a new JSON file. Once synchronized, import on the second computer. Only folder names and keywords are shared, excluding document text and credentials. Import immediately adds suggestions for matching destination folder names. Keep names unique. Use separate files for simultaneous exports. Transfer is manual.
+
+## One address, many folders
+
+Search for `"Lindenstraße 8"` in quotes to match the phrase across indexed folders. Our sample archive returns 24 documents, including three unsorted scans. Your results depend on the files you index.
+
+Try this request with an assistant connected through MCP.
+
+> Search PDFSM for “Lindenstraße 8”. Group the results by year and topic. Cite the file and page for each item. Flag possible duplicates and uncertain matches. Do not move files.
+
+Check the sources in the preview. Cloud assistants may send results and document text to their provider.

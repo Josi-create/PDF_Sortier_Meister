@@ -31,6 +31,9 @@ class ChatSeite(QWidget):
         self.splitter.setChildrenCollapsible(False)
         self.splitter.addWidget(chat_view)
         self.vorschau = PdfPreviewWidget(self, compact=False)
+        # Qt verschiebt die bestehende Leiste samt Ordnermenue aus der Chatspalte.
+        self.vorschau.layout().insertWidget(0, chat_view.angezeigt_leiste)
+        self.vorschau.sortieren_aktion = chat_view.im_ordner_anzeigen_requested.emit
         self.vorschau.document_loaded.connect(self._geladen)
         self.vorschau.open_external_requested.connect(self.open_external_requested)
         self.splitter.addWidget(self.vorschau)

@@ -320,6 +320,57 @@ def selbe_datei(a: Path | str, b: Path | str) -> bool:
         return os.path.normcase(str(a)) == os.path.normcase(str(b))
 
 
+def moegliche_mailkopien(pfade: Iterable[Path], index: Optional[Callable] = None,
+                         abbrechen: Optional[Callable[[], bool]] = None) -> dict[Path, set[Path]]:
+    """Nur informieren. Abweichende Exporte nie als bytegleiche Dateien behandeln."""
+    from src.core.eml_ansicht import MAX_BYTES, ist_mail
+    from src.search.extract import eml_text, msg_text
+
+    hinweise: dict[Path, set[Path]] = {}
+    eingang: dict[str, list[tuple[Path, str]]] = {}
+    for pfad in pfade:
+        if abbrechen and abbrechen():
+            break
+        if not ist_mail(pfad):
+            continue
+        try:
+            st = pfad.stat()
+            if not _vergleichbar(st) or st.st_size > MAX_BYTES:
+                continue
+            daten = (msg_text if pfad.suffix.lower() == ".msg" else eml_text)(str(pfad))
+            kennung = daten.get("mail_id", "")
+            abdruck = daten.get("mail_abdruck", "")
+            if not abdruck:
+                continue
+            gruppe = eingang.setdefault(abdruck, [])
+            for anderer, andere_id in gruppe:
+                if kennung and andere_id and kennung != andere_id:
+                    continue
+                hinweise.setdefault(pfad, set()).add(anderer)
+                hinweise.setdefault(anderer, set()).add(pfad)
+            gruppe.append((pfad, kennung))
+            if index is None:
+                continue
+            for treffer in index(kennung, abdruck):
+                if abbrechen and abbrechen():
+                    return hinweise
+                if treffer["mail_abdruck"] != abdruck:
+                    continue
+                if kennung and treffer["mail_id"] and kennung != treffer["mail_id"]:
+                    continue
+                anderer = Path(treffer["pfad"])
+                try:
+                    stand = anderer.stat()
+                except OSError:
+                    continue
+                if (_vergleichbar(stand) and not selbe_datei(pfad, anderer)
+                        and stand.st_size == treffer["groesse"] and stand.st_mtime_ns == treffer["mtime_ns"]):
+                    hinweise.setdefault(pfad, set()).add(anderer)
+        except OSError:
+            continue
+    return hinweise
+
+
 def gleiche_im_ordner(pfade: Iterable[Path | str],
                       speicher: Optional[Pruefsummen] = None,
                       abbrechen: Optional[Callable[[], bool]] = None,

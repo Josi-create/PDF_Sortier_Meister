@@ -26,6 +26,7 @@ from src.core.similar_documents import (
     _YEAR_RE, normalize_relative, relative_folder, resolve_relative_folder, vorschlag_jahr,
 )
 from src.core.systemordner import ist_system_eintrag
+from src.core.platzhalter import ist_platzhalter
 from src.i18n import tr
 
 QUELLE_JAHR = "jahr"
@@ -35,6 +36,7 @@ CONFIG_KEY = "suggest_new_folders"
 
 # Ordnerliste im Prompt: lokale Modelle haben oft nur 4096 Tokens Kontext,
 # der Dokumenttext ist standardmaessig 1500 Zeichen lang.
+WENIGE_UNTERORDNER = 5
 PROMPT_MAX_ORDNER = 120
 PROMPT_MAX_ZEICHEN = 3000
 PROMPT_MAX_TIEFE = 4
@@ -129,6 +131,41 @@ def neuer_pfad_unter_zielordner(rel: str, root_folders: Sequence[Path]) -> Optio
     return candidate
 
 
+def themenordner(metadata: dict, roots: Sequence[Path]):
+    """Auch für alte KI-Antworten ohne konkreten Pfad in kleinen Archiven (#685)."""
+    if len(roots) != 1:
+        return None
+    root = Path(roots[0])
+    ziel = str(metadata.get("zielordner") or "").strip()
+    if ziel and not ist_platzhalter(ziel) and ziel.casefold() != root.name.casefold():
+        return None
+    text = " ".join(str(metadata.get(k) or "") for k in ("description", "korrespondent"))
+    thema = str(metadata.get("subject") or "").strip()
+    if re.search(r"\b(kfz|auto(s|mobil)?|fahrzeug|werkstatt|pkw)\b", text, re.I):
+        thema = "Auto"
+    elif re.search(r"\b(telekom|mobilfunk|festnetz|dsl|internetanschluss)\b", text, re.I):
+        thema = "Telekom"
+    elif re.search(r"\b(hausrat|haftpflicht|\w*versicherung)\b", text, re.I):
+        thema = "Versicherung"
+    elif thema not in {"Steuer", "Versicherung", "Bank", "Gehalt", "Arzt", "Energie",
+                       "Tax", "Insurance", "Salary", "Medical", "Energy"}:
+        return None
+    if root.name.casefold() == thema.casefold():
+        return None
+    pfade = ordner_relativ(roots)
+    if not pfade or len(pfade) > 1 + WENIGE_UNTERORDNER:
+        return None
+    rel = f"{root.name}/{thema}"
+    rel = next((p for p in pfade if p.casefold() == rel.casefold()), rel)
+    from src.core.similar_documents import folder_suggestion_from_metadata
+    meta = {"zielordner": rel}
+    vorschlag = folder_suggestion_from_metadata(meta, roots, None) or ki_neuer_ordner(meta, roots)
+    if vorschlag:
+        vorschlag.confidence = 0.7
+        vorschlag.reason = tr("Thema aus den KI-Metadaten")
+    return vorschlag
+
+
 def ki_neuer_ordner(metadata: Optional[dict], root_folders: Sequence[Path]):
     """Neuer-Ordner-Vorschlag aus dem "zielordner" der KI (oder None).
 
@@ -138,7 +175,7 @@ def ki_neuer_ordner(metadata: Optional[dict], root_folders: Sequence[Path]):
     if not isinstance(metadata, dict):
         return None
     rel = str(metadata.get("zielordner") or "").strip()
-    if not rel or resolve_relative_folder(rel, root_folders) is not None:
+    if not rel or ist_platzhalter(rel) or resolve_relative_folder(rel, root_folders) is not None:
         return None
     path = neuer_pfad_unter_zielordner(rel, root_folders)
     if path is None or path.exists():
@@ -298,6 +335,11 @@ def ordnerliste_fuer_prompt(root_folders: Sequence[Path], max_zeichen: int = PRO
         "",
         f"{ORDNERLISTE_KOPF} (relativ, der erste Teil ist der Zielordner):",
         *zeilen,
+        *(["Das Archiv ist noch klein. Bevorzuge einen passenden vorhandenen Themenordner. "
+           "Fehlt er, schlage direkt unter dem passenden Zielordner einen kurzen Themenordner vor "
+           "(z.B. Versicherung für Hausrat, Telekom für Mobilfunk, Auto für Kfz). "
+           "Vermeide den bloßen Sammelordner, wenn das Thema eindeutig ist."]
+          if len(pfade) <= len(root_folders) + WENIGE_UNTERORDNER else []),
         'Nenne unter "zielordner" möglichst einen dieser Ordner in genau dieser Schreibweise. '
         "Passt keiner, darfst du einen NEUEN Ordner vorschlagen: Der Pfad beginnt mit einem "
         "Zielordner aus der Liste und folgt dem Aufbau der vorhandenen Ordner (z.B. "

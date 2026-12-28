@@ -115,7 +115,6 @@ class Config:
         "owner_name": "",           # z.B. "Max Mustermann"
         "owner_name_variants": "",  # Weitere Namensvarianten, kommagetrennt
         "owner_company": "",        # Eigene Firma (falls vorhanden)
-        "owner_address": "",        # Adresse (für Erkennung auf Dokumenten)
         "owner_emails": "",         # Eigene E-Mail-Adressen (kommagetrennt)
         "owner_initials": "",       # z.B. "MM" - fuer {initialen} in Dateinamen
         # Benutzerdefiniertes Dateinamen-Muster (leer = LLM-Default).
@@ -243,6 +242,10 @@ class Config:
 
     def _migrate(self, changed: bool = False) -> None:
         """Hebt veraltete Werte aus aelteren Versionen an (``changed``: ohnehin speichern)."""
+
+        if "owner_address" in self._config:
+            del self._config["owner_address"]
+            changed = True
 
         llm = self._config.get("llm")
         if isinstance(llm, dict) and llm.get("max_tokens") == self.LEGACY_MAX_TOKENS:

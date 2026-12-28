@@ -263,3 +263,33 @@ def test_accept_rename_returns_sanitized_name(qtbot, pdf_path):
     dlg.accept_rename()
     assert dlg.get_new_name() == "Ueberweisung an_Max.pdf"
     assert dlg.result() == QDialog.DialogCode.Accepted
+
+
+@pytest.mark.parametrize("height", [500, 1050])
+def test_rename_fields_and_actions_remain_accessible(
+    qtbot, fresh_config, pdf_path, one_suggestion, height
+):
+    """#712: Auch im kleinen Fenster bleiben Eingabe und Aktionen nutzbar."""
+    from PyQt6.QtWidgets import QScrollArea, QApplication
+
+    dialog = RenameDialog(pdf_path, one_suggestion, keywords=["Rechnung"])
+    qtbot.addWidget(dialog)
+    dialog.resize(600, height)
+    dialog.show()
+    QApplication.processEvents()
+    scroll = dialog.findChild(QScrollArea)
+    if height == 500:
+        assert scroll.verticalScrollBar().maximum() > 0
+    field = dialog.name_input
+    assert field.height() >= field.minimumSizeHint().height()
+    assert field.visibleRegion().boundingRect().height() == field.height()
+    field.selectAll()
+    qtbot.keyClicks(field, "Eigener_Name")
+    assert "Eigener_Name" in dialog.preview_label.text()
+    last = dialog._metadata_inputs["description"]
+    scroll.ensureWidgetVisible(last)
+    assert not last.visibleRegion().isEmpty()
+    for button in (dialog.cancel_button, dialog.rename_button):
+        assert button.visibleRegion().boundingRect() == button.rect()
+    qtbot.mouseClick(dialog.rename_button, Qt.MouseButton.LeftButton)
+    assert dialog.new_name == "Eigener_Name.pdf"

@@ -1,6 +1,18 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand: 18. Dezember 2026 (PDFSM v0.35.0 und `main` 33b722a; ORDNA 0.53.4 vom 17.12.2026)**
+**Stand 24. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.54.1 vom 24.12.2026**
+
+Mit [0.54.1 vom 24.12.](https://zuentec.de/changelog.html#v0-54-1) hat ORDNA laut Hersteller die Ablage bei gesperrten Dateien und vollem Datenträger korrigiert. Eine E-Mail wandert erst in den Papierkorb, wenn alle Anhänge im Archiv sind. Fehlt ein früher archiviertes Dokument inzwischen, kann man es wieder einlesen. Manuelle Korrekturen bleiben beim Aktualisieren erhalten.
+
+Bei der Word-Konvertierung entfernt ORDNA externe Verknüpfungen aus DOCX-Dateien. Alte DOC-Dateien und DOCX mit eingebettetem HTML oder RTF bleiben im Quellordner. Für Anwender mit gemischten Eingängen lohnt sich deshalb nach dem Lauf ein Blick in diesen Ordner.
+
+Laut [Änderungsverlauf vom 23.12.](https://zuentec.de/changelog.html) nimmt ORDNA jetzt auch einzelne Dateien per Drag-and-drop an. Das Original bleibt am bisherigen Ort. Eine bereits identisch archivierte Datei meldet ORDNA, ohne eine weitere Kopie anzulegen. Fortschritt, Ergebnis und Abbruch für Ordner, Postfach und einzelne Dateien sind auf einer gemeinsamen Statuskarte zu finden.
+
+Ollama kann auf einem zweiten Rechner laufen. Dann sendet ORDNA laut Hersteller bis zu 3.500 Zeichen vom Anfang jedes erkannten Texts an diesen Rechner. Öffentliche Zieladressen sind gesperrt. Die Verbindung zu Ollama selbst nutzt unverschlüsseltes HTTP. Bei Grafikkartenproblemen kann die CPU übernehmen. Bricht das Modell bei drei Dokumenten in Folge ab, stoppt der Lauf und nennt die Zahl der noch ausstehenden Dokumente. Auch das Installationsprogramm und die Programmdateien sind jetzt signiert.
+
+Diese Angaben stammen aus dem Änderungsprotokoll. Die Praxistabellen beziehen sich weiterhin auf 0.53.2.
+
+In PDFSM v0.36.1 lassen sich PDF-Anhänge direkt neben der EML-Datei ablegen (#642). Mit v0.36.1 kann man am geöffneten Dokument sehen, wie sich das Namensmuster auswirkt (#662), und Fotos vor der PDF-Erstellung entzerren und prüfen (#663). Quelle ist das [Änderungsprotokoll](CHANGELOG.md). Der frühere Praxistest wurde nicht wiederholt.
 
 Am 18.12.2026 geprüft: Der Änderungsverlauf von ORDNA nennt jetzt **0.53.4 vom 17.12.2026** (0.53.3 ist nicht erschienen). Nur Fehlerbehebungen: Die Abschlusszeile eines Laufs nennt den Grund, wenn Dateien nicht fertig wurden, und zählt alle Dateien mit; ein gescheiterter Download des Erkennungsmodells wird begründet; Mails, deren Anhänge sich nicht umwandeln lassen, bleiben im Postfach; Umlaute in Meldungen der Texterkennung stimmen. Weiter kein Preis und kein Datum für 1.0.0. An den Tabellen ändert das nichts; die Spalte „ORDNA 0.53.2“ bleibt, weil das die ausprobierte Fassung ist. Bei PDFSM seit gestern Mittag nichts Neues auf `main`.
 
@@ -36,34 +48,34 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.53.4 (17.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.54.1 (24.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
 Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sich auf PDFSM.
 
-| Funktion | PDFSM v0.35.0 | ORDNA 0.53.2 |
+| Funktion | PDFSM v0.36.1 | ORDNA 0.53.2 (Praxistest) |
 |---|---|---|
 | Vorschau und Bestätigung vor dem Ablegen | ✅ Kachel mit Vorschau, grüner Zielordner-Vorschlag | ❌ legt ab, Berichtigen danach, ohne Vorschau im Dialog |
-| Ganzen Ordner in einem Rutsch einsortieren | ◐ auf `main` (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
-| Eigene Ordnerstruktur lernen | ✅; auf `main` (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
+| Ganzen Ordner in einem Rutsch einsortieren | ◐ (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
+| Eigene Ordnerstruktur lernen | ✅; (#611) auch Steuerjahr, Korrespondent oder Kategorie aus den Ordnernamen übernehmen | ❌ feste Dokumentarten; die Namen der Unterordner lassen sich als Standort der Papieroriginale mitnehmen |
 | Stapel-Scans an Dokumentgrenzen trennen | ✅ mit KI | ❌ im Test wurden vier Schriftstücke zu einem Dokument |
-| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; auf `main` (#599) ein Muster mit farbigen, verschiebbaren Bausteinen; das Muster allein entscheidet, auch beim Ablegen (#638) | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
-| Kontoauszüge nach Monat und Kontoendung | ✅ auf `main` (#597): Schalter „Kontoauszüge so benennen“ (bei Neuinstallation an, bei bestehender Einrichtung aus, #638), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
+| Dateiname aus Muster | ✅ Platzhalter, Stil-Beispiele; Muster mit verschiebbaren Bausteinen und Vorschau am geöffneten Dokument (#599, #662); das Muster allein entscheidet, auch beim Ablegen (#638) | ✅ Bausteine, bei Rechnungen bis zu zwei eigene Kennzeichen |
+| Kontoauszüge nach Monat und Kontoendung | ✅ (#597): Schalter „Kontoauszüge so benennen“ (bei Neuinstallation an, bei bestehender Einrichtung aus, #638), z. B. `2026-11_Bank_Konto-1234.pdf`, Quartals- und Jahresauszüge `2026-Q4` bzw. `2026`; Monat und Kontoendung liest das Programm selbst aus dem Text, sonst bleibt der übliche Name | ✅ |
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
-| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ auf `main` (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
+| Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
 | Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
-| Standort des Papier-Originals | ✅ auf `main` (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
+| Standort des Papier-Originals | ✅ (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
-| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ auf `main` (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ◐ PDFs mit eingebetteter Rechnung bleiben seit 0.45.1 unverändert; eine reine XRechnung als XML-Datei verarbeitet ORDNA laut eigener Seite nicht |
+| E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ◐ PDFs mit eingebetteter Rechnung bleiben seit 0.45.1 unverändert; eine reine XRechnung als XML-Datei verarbeitet ORDNA laut eigener Seite nicht |
 | Mail-Postfach per IMAP abrufen | ◐ lokale Mails durchsuchen, Anhang in den Scan-Ordner (#327); IMAP: Vorschlag #595 | ✅ auch zeitgesteuert |
 | Duplikate | ✅ Hinweis, Liste aller Doppelten, fast gleiche Scans | ✅ in eigenen Ordner „Duplikate“ |
 | Prüfsumme je Datei | ✅ des Originals (#307, #531) | ✅ mit „Archiv prüfen“ auf leere, unlesbare, veränderte Dateien |
 | Eingangsfilter („nicht archivieren“) | ❌ bewusst: der Mensch entscheidet je Kachel | ✅ Regeln, nichts wird gelöscht |
 | Steuer- und Rechnungsübersicht | ✅ Steuerauswertung brutto/netto, CSV | ◐ Excel-Mappe je Dokumentart; ohne Excel nicht zu öffnen |
 | Datensicherung | ◐ Programmdaten (Verlauf, Lernmodell, Einstellungen) als ZIP (#98) und Backup-Erinnerung (#14); die Dokumente liegen ohnehin in den eigenen (Cloud-)Ordnern | ✅ geplante Sicherung des Archivs auf ein anderes Laufwerk (0.53.0) |
-| Hinweis „KI ohne Grafikkarte langsam“ | ✅ auf `main` (#596): gelbes Band beim ersten Analysieren mit Wechsel zu einem anderen Anbieter | ✅ |
+| Hinweis „KI ohne Grafikkarte langsam“ | ✅ (#596): gelbes Band beim ersten Analysieren mit Wechsel zu einem anderen Anbieter | ✅ |
 | Seiten bearbeiten, PDFs zusammenfügen, Rückgängig | ✅ | ❌ |
 
 ## 3. Was PDFSM übernehmen kann
@@ -95,7 +107,6 @@ Bewusst **nicht** übernommen:
 
 ## 5. Beobachten
 
-ORDNA erscheint in kurzen Abständen (0.41 bis 0.53 in neun Wochen, seit 0.53.0 vom 04.11. nur noch
-Fehlerbehebungen, zuletzt 0.53.4 vom 17.12.2026). Bei jedem Lauf der Produkt-Abteilung den Änderungsverlauf prüfen. Wichtig wird der
+Bei neuen Versionen den Änderungsverlauf prüfen. Wichtig wird der
 Übergang zu 1.0.0, weil ORDNA dann kostenpflichtig wird; dann steht „kostenlos und quelloffen“ als
 Unterschied für PDFSM.

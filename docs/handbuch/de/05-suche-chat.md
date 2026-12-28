@@ -1,5 +1,7 @@
 # Suche, Mails und Chat
 
+Unter Linux übernimmt systemd im Benutzerkonto den Zeitplan. Bei GNOME und KDE wird die Leerlaufzeit abgefragt, unter X11 hilft auch xprintidle. Meldet der Desktop keinen Wert, beginnt der Lauf zur geplanten Zeit. Das AppImage muss am selben Ort bleiben. Ohne systemd bitte manuell indizieren.
+
 ## Dokumentensuche einschalten
 
 Im Einrichtungs-Assistenten ist die Volltextsuche beim ersten Einrichten schon eingeschaltet,
@@ -9,8 +11,9 @@ Suche**. Dort wählst du auch die Ordner und Laufwerke aus, die durchsucht werde
 
 Durchsucht werden:
 
-- PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
-  einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
+- PDFs, auch gescannte. Die Dokumentensuche kann Bildseiten im Hintergrund lesen.
+  Bereits erkannten Text verwendet sie weiter, wenn du die Datei verschiebst oder umbenennst.
+  Fehlt Text in einem langen Scan? Prüfe die [Einstellungen zur Texterkennung](09-fragen.md).
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
 - XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
   Sie zählen zum Typ „Office“.
@@ -91,11 +94,11 @@ gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
 ## Mails und ihre Anhänge
 
-Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`-Datei im
+Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`- oder `.msg`-Datei im
 Scan-Ordner liegt, zeigt PDFSM dort als Kachel (siehe [Scan-Ordner und Zielordner](02-ordner.md)).
 
-- **„Mail öffnen“** öffnet die Mail im Mailprogramm. **„Als .eml speichern…“** legt sie als
-  Datei ab, z. B. zu den Belegen.
+- **„Mail öffnen“** öffnet die Mail im Mailprogramm. Je nach Format speicherst du sie mit
+  **„Als .eml speichern…“** oder **„Als .msg speichern…“** bei deinen Belegen.
 - Hat eine Mail einen PDF-Anhang, trägt sie in der Trefferliste das Zeichen **„📎 PDF“**.
 - Unter der Ansicht der Mail steht eine Zeile mit Anzahl und Namen aller Anhänge.
 - **„PDF-Anhänge in den Scan-Ordner legen“:** Hat die Mail PDF-Anhänge, steht dieser Knopf in
@@ -119,6 +122,10 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
 - Belegt eine Antwort einen Zielordner, verschiebt „Nach … verschieben“ die PDF mit einem Klick.
 - Modelle mit Werkzeugaufrufen suchen und lesen selbst in der Sammlung und zeigen ihre
   Arbeitsschritte.
+- Möchtest du wieder die ganze Sammlung durchsuchen? Klicke neben dem Bezugsdokument auf ✕.
+- Prüfe unter der Antwort, auf welche Datei sich ein Vorschlag bezieht. „Umbenennen in …“
+  ändert den Dateinamen sofort. Mit „Metadaten übernehmen“ schreibst du die angezeigten
+  Angaben in die PDF. Mit Strg+Z kannst du die Umbenennung rückgängig machen.
 - **Termine in den Kalender:** Fragst du nach einer Frist, einem Termin oder einer Erinnerung aus
   einem Schreiben, steht unter der Antwort je Termin ein Knopf „📅 In den Kalender: <Datum>
   <Titel>“. Ein Klick öffnet den Termin im Kalenderprogramm des Rechners, mit Erinnerung am
@@ -129,6 +136,11 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
   `.ics`-Datei an einem Ort deiner Wahl ab. Ohne Klick entsteht kein Termin. Solche Knöpfe gibt
   es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
+
+**In einem KI-Assistenten weiterarbeiten.** Für Aufgaben wie das Ausfüllen eines Formulars
+kannst du etwa Claude oder Hermes nutzen. Der Knopf unter der Chatantwort kopiert
+den Auftrag mit Gesprächsverlauf und Dateipfaden in die Zwischenablage. Prüfe den Inhalt,
+bevor du ihn beim Assistenten einfügst und abschickst. PDFSM versendet dabei keine Mail.
 
 ## Frage zum Programm
 
@@ -152,6 +164,19 @@ stützt sich dann auf dieses Handbuch und nicht auf deine Dokumente.
 - Die gewählte PDF spielt dabei keine Rolle. Sie gilt wieder als Bezug, sobald du mit ✕ beendet
   hast.
 
+## Ein Archiv auf mehreren Rechnern durchsuchen
+
+1. Synchronisiere den Archivordner mit Nextcloud auf jeden Rechner. Stelle sicher, dass
+   die gewünschten Dateien dort vollständig heruntergeladen sind.
+2. Wähle auf jedem Rechner unter **Einstellungen › Suche** den lokalen Archivordner aus.
+   Warte den Indexlauf ab und suche nach einem eindeutigen Wort aus einem Dokument.
+3. Wenn du Dokumente verschiebst, warte auf die Synchronisierung, bevor du sie am
+   anderen Rechner bearbeitest. Die Treffer können bis zum nächsten Indexlauf abweichen.
+
+Jeder Rechner führt seinen eigenen Suchindex. Lass die Datenbank und die Lerndaten auf
+dem jeweiligen Rechner. Wenn du den Dokumentordner synchronisierst, bleiben gelernte
+Zuordnungen und das Muster für Dateinamen auf jedem Rechner getrennt.
+
 ## Browser-Oberfläche
 
 Auf Wunsch gibt es dieselbe Suche im Browser unter `http://localhost:18425`. Sie ist nur auf
@@ -162,12 +187,29 @@ diesem Rechner erreichbar und startet auf Wunsch bei der Anmeldung.
 Programme wie Claude Code, Claude Desktop oder Hermes Agent können den Suchindex direkt
 durchsuchen. Eingerichtet wird das unter **Einstellungen › Suche › KI-Assistenten (MCP)**: Für
 Claude Code, Claude Desktop und Hermes Agent steht dort, ob sie installiert und eingerichtet
-sind, mit einem Knopf zum Einrichten. Für jeden anderen MCP-fähigen Assistenten (z. B. OpenClaw)
-kopiert „Einrichtungs-Prompt kopieren“ bei „Andere Assistenten:“ einen fertigen Text in die
-Zwischenablage. Füge ihn in den Assistenten ein; er trägt den Dienst dann selbst ein und prüft
-ihn mit einer Suche. Der Text enthält nur den Startbefehl auf diesem Rechner, keine
-persönlichen Angaben und keine Schlüssel. Danach den Assistenten neu starten. Alle Werkzeuge
+sind, mit einem Knopf zum Einrichten. Mit „Einrichtungs-Prompt kopieren – ChatGPT und andere KI-Apps“
+erhältst du für alle Assistenten denselben Text mit dem lokalen Dienstpfad.
+Füge ihn in einen Chat beim gewünschten Assistenten ein und sende ihn ab. Kann der Client
+den Dienst nicht selbst einrichten, soll er dir die nächsten Schritte erklären. Prüfe die
+Verbindung mit einer Suche und starte den Assistenten bei Bedarf neu. Alle Werkzeuge
 lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Assistent auch die
 Notiz, die du dem Dokument gegeben hast.
 
 Weiter: [KI-Anbieter](06-ki.md)
+
+
+### Auf mehreren Rechnern suchen und lernen
+
+Unter **Einstellungen → Suche → Netzordner…** den vollständigen Pfad zur Freigabe eingeben. Unter Windows geht etwa `\\NAS\Archiv`, unter Linux ein bereits eingebundener Ordner wie `/mnt/Archiv`. Für Nextcloud auf jedem Rechner den lokalen synchronisierten Ordner auswählen und Dateien offline verfügbar machen. Suche einschalten, speichern und **Kompletten Lauf starten**. Eine fehlende Freigabe wird übersprungen. Alte Treffer können noch sichtbar sein. Erst nach erneutem Verbinden und Indizieren sind sie wieder aktuell.
+
+Jeder Rechner führt seinen eigenen lokalen Suchindex. Die Datenbanken und den Profilordner nicht synchronisieren. Unter **Erweitert → Zuordnungen zwischen Rechnern austauschen** auf dem ersten Rechner die Details prüfen und in eine neue JSON-Datei exportieren. Nach vollständiger Synchronisation auf dem zweiten Rechner importieren. Die Vorschau zeigt Ordnernamen und Stichwörter. Keine Dokumenttexte oder Zugangsdaten werden exportiert. Der Import ergänzt sofort die Vorschläge für gleichnamige Zielordner. Ordnernamen eindeutig halten. Für parallele Exporte unterschiedliche Dateinamen wählen. Der Austausch läuft auf Anforderung.
+
+## Ein Haus, viele Ordner
+
+Suche nach `"Lindenstraße 8"` mit Anführungszeichen. So findest du die Wortfolge auch quer durch die indizierten Ordner. In unserer Musterablage liefert die Anfrage 24 Dokumente, darunter drei noch unsortierte Scans. Die Trefferzahl hängt von deiner Ablage ab.
+
+Für einen über MCP angebundenen Assistenten eignet sich diese Frage.
+
+> Suche in PDFSM nach „Lindenstraße 8“. Gruppiere die Treffer nach Jahr und Thema. Nenne zu jedem Eintrag Datei und Seite. Kennzeichne mögliche Dubletten und unklare Zuordnungen. Verschiebe keine Dateien.
+
+Prüfe die Quellen in der Vorschau. Bei Cloud-Assistenten können Treffer und gelesene Texte an den Anbieter gehen.

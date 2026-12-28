@@ -14,22 +14,23 @@ faster. The hint only appears on Windows.
 
 ## A scan has no text
 
-Scanned PDFs often contain only an image. PDFSM recognises the text itself (OCR). When you click a
-scan, the first five pages are read immediately, the rest in the background by the document
-search.
+When you click a scan, PDFSM reads up to five pages that still lack text. Document search
+can process the remaining image pages in the background. In Settings, check that text
+recognition is enabled and look at "Max. image pages per PDF:". If the number of remaining
+image pages exceeds that limit, automatic text recognition skips the document. The default
+is 1,000. Set it to 0 to remove the limit.
 
 Text recognition on clicking has a time limit of three minutes per file. If it takes longer,
 PDFSM carries on with the text recognised so far, and the middle column says e.g. "Text
 recognition took too long, suggestions without pages 3 to 5". Waiting for the AI's answer does
 not count towards this limit.
 
-## The first analysis with Ollama takes long
+## The first analysis with Ollama takes a long time
 
-On the first call after start, Ollama loads the model into memory. This takes one to two minutes,
-afterwards it is faster. After five minutes without a request Ollama removes the model from
-memory again; the next call then takes that long once more. Without a suitable graphics card,
-each document takes half a minute to several minutes; a yellow bar at the top says so on the
-first analysis. See [AI providers](06-ki.md).
+PDFSM shows "Loading model, 1–2 min" while Ollama loads the model.
+If Ollama unloads it after a period of inactivity,
+it needs to load it again for the next request. Without a suitable graphics card, processing
+each document can also take longer. See [AI providers](06-ki.md).
 
 ## The model is missing or Ollama is not running
 
@@ -58,7 +59,9 @@ gladly add it.
 
 Configuration, learning history, search index and logs are stored on Windows in
 `%APPDATA%\PDF_Sortier_Meister`, on macOS in
-`~/Library/Application Support/PDF_Sortier_Meister`. They are deliberately kept when you
+`~/Library/Application Support/PDF_Sortier_Meister`. On Linux, the default is
+`~/.local/share/PDF_Sortier_Meister`. If you set `XDG_DATA_HOME`, look for the
+`PDF_Sortier_Meister` folder there. They are deliberately kept when you
 uninstall; to remove everything, delete this folder afterwards.
 
 ## Reporting a problem

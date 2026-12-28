@@ -31,6 +31,9 @@ def test_chat_ist_eigener_hauptreiter_mit_vorschau(main_window):
     assert tabs.widget(2) is main_window.chat_seite
     assert main_window.chat_seite.splitter.widget(0) is main_window.chat_view
     assert main_window.chat_seite.splitter.widget(1) is main_window.chat_seite.vorschau
+    leiste = main_window.chat_view.angezeigt_leiste
+    assert main_window.chat_seite.vorschau.layout().itemAt(0).widget() is leiste
+    assert main_window.chat_view.layout().indexOf(leiste) == -1
     left = main_window.left_tabs
     assert [left.tabText(i) for i in range(left.count())] == ["PDFs", "Korrespondenten"]
     assert main_window.chat_view.kompakt is True

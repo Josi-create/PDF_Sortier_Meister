@@ -52,3 +52,22 @@ def test_full_pdf_metadata_is_marked_saved(qtbot, tmp_path, monkeypatch):
     panel._metadata_inputs["steuerjahr"].setText("2025")
     assert "#e6f4e6" in panel._metadata_inputs["steuerjahr"].styleSheet()
     assert "#e6f4e6" not in panel._metadata_inputs["subject"].styleSheet()
+
+
+def test_aktionen_wechseln_mit_der_breite(qtbot):
+    from PyQt6.QtWidgets import QBoxLayout
+    from src.gui.detail_panel import DetailPanel
+    panel = DetailPanel()
+    qtbot.addWidget(panel)
+    panel.detail_container.show()
+    panel.resize(900, 850)
+    panel.show()
+    qtbot.waitUntil(lambda: panel._aktionen.direction() == QBoxLayout.Direction.TopToBottom)
+    for btn in (panel.save_metadata_btn, panel.rename_and_save_btn, panel.llm_btn):
+        assert btn.accessibleName() == btn.text()
+        assert btn.text() in btn.toolTip()
+        assert not btn.icon().isNull() or btn._kurz
+    panel.vorschau_bereich.hide()  # eigene Mindestbreite der Vorschauleiste
+    qtbot.wait(10)
+    panel.resize(440, 800)
+    qtbot.waitUntil(lambda: panel._aktionen.direction() == QBoxLayout.Direction.LeftToRight)

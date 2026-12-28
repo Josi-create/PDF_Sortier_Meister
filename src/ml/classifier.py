@@ -459,6 +459,15 @@ class PDFClassifier:
                 if not any(s.folder_path == suggestion.folder_path for s in suggestions):
                     suggestions.append(suggestion)
 
+            from src.core.lerntransfer import KEY
+            gesucht = {k.casefold() for k in keywords}
+            for name, woerter in self.config.get(KEY, {}).items():
+                if gesucht.intersection(woerter):
+                    pfad = self._find_folder_by_name(name)
+                    if pfad and not any(s.folder_path == pfad for s in suggestions):
+                        suggestions.append(Suggestion(folder_path=pfad, folder_name=pfad.name, confidence=0.45,
+                                                      reason=tr("Importierte Zuordnung")))
+
         # 3. Häufig verwendete Ordner als Fallback
         if len(suggestions) < max_suggestions:
             frequent_suggestions = self._suggest_by_frequency(

@@ -450,6 +450,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Issue #540: Termine aus dem Chat wie der Knopf „In den Kalender“ (#393)
         self.chat_view.termin_requested.connect(self._on_frist_in_kalender)
         self.chat_view.termin_speichern_requested.connect(self._termin_speichern_unter)
+        self.chat_view.quellen_verschieben.connect(self._chat_quellen_verschieben)
         self.chat_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         # Issue #297/#548: beste Quelle einer Antwort in der Vorschau des Reiters „Chat“
         self.chat_view.beste_quelle.connect(self._on_chat_beste_quelle)
@@ -534,6 +535,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.search_view.open_pdf_external_requested.connect(self.open_pdf_external)
         self.search_view.im_ordner_anzeigen_requested.connect(self.zeige_datei_im_ordner)
         self.search_view.einrichten_requested.connect(lambda: self._open_settings_dialog(tab=tr("Suche")))
+        self.search_view.treffer_verschoben.connect(self._treffer_verschoben)
         self.search_view.suche_fertig.connect(self._on_search_view_result)
         self.search_view.chat_requested.connect(self._on_suche_zum_chat)  # Issue #351
         self.search_view.feld_fuer_alle_requested.connect(  # Issue #602
@@ -617,6 +619,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._end_analysis_wait()
         self.selected_pdfs = pfade if len(pfade) > 1 else []
         self.selected_pdf = pfade[-1]  # wie unter "PDFs": die letzte ist die "aktive"
+        self.datei_werkzeuge.aktualisieren()
         self._auswahl_anzeigen()
         if len(pfade) > 1:
             self.statusbar.showMessage(tr("{anzahl} Dokumente ausgewählt").format(anzahl=len(pfade)))
@@ -643,6 +646,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._end_analysis_wait()
         self.selected_pdf = None
         self.selected_pdfs = []
+        self.datei_werkzeuge.aktualisieren()
         self.selected_pdf_text = None
         self.selected_pdf_keywords = None
         self.selected_pdf_dates = None
@@ -659,6 +663,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.korrespondenten_view.auswahl_aufheben()
         self.selected_pdf = Path(pdf) if pdf is not None and existiert(pdf) else None
         self.selected_pdfs = [Path(p) for p in pdfs if existiert(p)]
+        self.datei_werkzeuge.aktualisieren()
         self._detail_panel_zuruecksetzen()
 
     def _korr_auswahl_verwerfen(self) -> None:
@@ -680,6 +685,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._auswahl_anzeigen()
         else:
             self.selected_pdf = None
+            self.datei_werkzeuge.aktualisieren()
             self.selected_pdf_text = None
             self.selected_pdf_keywords = None
             self.clear_suggestions()
@@ -742,6 +748,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
     # Felder eines Metadaten-Vorschlags (src.rag.werkzeug_kern.METADATEN_FELDER) -> Felder des Detail-Panels
     _CHAT_METADATEN = {"korrespondent": "korrespondent", "kategorie": "subject", "steuerjahr": "steuerjahr",
                        "betrag": "betrag_brutto", "datum": "buchungsdatum"}
+
+    def _chat_quellen_verschieben(self, pfade: list[Path]) -> None:
+        ziel = QFileDialog.getExistingDirectory(self, tr("Zielordner auswählen"), str(pfade[0].parent))
+        if not ziel:
+            return
+        ordner = Path(ziel)
+        if any(p.parent.resolve() == ordner.resolve() for p in pfade):
+            QMessageBox.information(self, tr("Quellen"), tr("Bitte wählen Sie einen anderen Zielordner."))
+            return
+        self.move_multiple_pdfs_to_folder(pfade, ordner, auswahl_behalten=True)
+        for pfad in pfade:
+            if not existiert(pfad):
+                self.chat_view.vorschlag_erledigt("verschieben", str(pfad))
+                if self.chat_view.bezug and Path(self.chat_view.bezug) == pfad:
+                    self.chat_view.set_bezug(None)
 
     def _chat_datei_verschieben(self, pfad: Path, ziel: Path) -> None:
         """Vorschlag „Nach … verschieben“ fuer ein anderes Dokument als den Bezug (Baustein 2).
@@ -1372,6 +1393,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._laden_wartet = False
         self.initial_load()
         self._erste_kachel_auswaehlen()
+        self.search_view.wiedervorlagen_pruefen(self._wiedervorlagen_hinweis)
+
+    def _wiedervorlagen_hinweis(self, _generation, ergebnis):
+        anzahl = ergebnis.get("gesamt", 0)
+        if anzahl:
+            self.statusbar.showMessage(
+                tr("Zur Wiedervorlage fällig: {anzahl} – siehe Suche").format(anzahl=anzahl), 15000)
 
     def _erste_kachel_auswaehlen(self):
         """Waehlt die erste Kachel im Scan-Bereich aus, wenn noch nichts ausgewaehlt ist.
@@ -1397,7 +1425,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # load_pdfs zeigt dann den Hinweis, statt auf die Freigabe zu warten
         if scan_folder and (existiert(scan_folder) or not erreichbar(scan_folder)):
             self.file_manager.set_scan_folder(scan_folder)
-            self.load_pdfs()
+            self._lade_scan_in_portionen()
 
         # Zielordner laden
         target_folders = self.config.get_target_folders()
@@ -1460,12 +1488,26 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         staende, self._aufbau_staende = self._aufbau_staende, None
         self._add_office_widgets(office_files, len(self.pdf_widgets))
         self._sortiere_kacheln(staende)
+        self._sicher_zaehlen_spaeter()
         self._schedule_pre_caching(pdf_files)
         self._doppelte_im_ordner.neu_geladen()
         # Die gemerkte Datei des Ordners stand nicht in der ersten Portion (Issue #340);
         # hat der Nutzer inzwischen selbst etwas ausgewaehlt, bleibt es dabei
         if ordner is not None and self.selected_pdf is None and not self.selected_pdfs:
             self._auswahl_nach_ordnerwechsel(ordner)
+
+    def _dateizahlen_anzeigen(self):
+        """Beide Zaehler aus demselben Stand, auch waehrend des Kachelaufbaus."""
+        count = len(self.pdf_widgets) + len(self._kacheln_offen) + len(self._office_offen)
+        pdfs = count - len(self.office_widgets) - len(self._office_offen)
+        ordner = sum(not k.is_parent for k in self.folder_tiles)
+        text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
+        if ordner:
+            text += f" · {ordner} Ordner"
+        if self.zip_zeilen:
+            text += f" · {len(self.zip_zeilen)} ZIP"
+        self.pdf_folder_count_label.setText(text)
+        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=pdfs))
 
     def load_pdfs(self):
         """Lädt die PDFs aus dem Scan-Ordner.
@@ -1474,6 +1516,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Ordnerwechsel (``_laden_in_portionen``, Issue #435): In einem grossen Ordner entstehen
         dann nur die ersten Kacheln sofort, die uebrigen nach und nach (:meth:`_kacheln_portion`).
         """
+        self._sicher_abbrechen()
+        self._sicher_anzeigen(0)
         in_portionen = self._laden_in_portionen
         self._kachel_aufbau_abbrechen()
         # Alte Widgets aus beiden Rastern entfernen (Ordnerzeilen, PDFs)
@@ -1537,14 +1581,6 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         ordnername = self.file_manager.scan_folder.name
         self.pdf_header.setze_ordner(tr("PDFs in: {name}").format(name=ordnername), ordnername)
         self.pdf_header.setToolTip(str(self.file_manager.scan_folder))
-        count = len(pdf_files) + len(office_files)
-        count_text = (tr("{anzahl} Datei") if count == 1 else tr("{anzahl} Dateien")).format(anzahl=count)
-        if subfolders:
-            count_text += f" · {len(subfolders)} {'Ordner' if len(subfolders) == 1 else 'Ordner'}"
-        if zip_dateien:
-            count_text += f" · {len(zip_dateien)} ZIP"
-        self.pdf_folder_count_label.setText(count_text)
-
         # Ordnerzeilen zuerst (".." und Unterordner, Issue #147), darunter die PDFs
         self._grid_cols = self._pdf_grid_columns()
         self._folder_cols = self._folder_grid_columns()
@@ -1563,7 +1599,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         if not pdf_files:
             self._add_office_widgets(office_files, 0)
-            self.pdf_count_label.setText(tr("PDFs: 0"))
+            self._dateizahlen_anzeigen()
             self._pending_thumbnails = 0
             self._thumbnails_signal_emitted = True
             self.thumbnails_loaded.emit()
@@ -1585,7 +1621,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 }
             except OSError:
                 self._aufbau_staende = None
-            pdf_files = sortiere_pfade(pdf_files, self._sortierung, self._aufbau_staende)
+            pdf_files = self._kachel_reihenfolge(pdf_files, self._aufbau_staende)
             spaeter = pdf_files[self.KACHELN_SOFORT:]
 
         # Widgets erstellen
@@ -1600,7 +1636,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._kacheln_offen = spaeter
             self._office_offen = list(office_files)
             self._aufbau_pdfs = list(pdf_files)
-            self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(pdf_files)))
+            self._dateizahlen_anzeigen()
             self.statusbar.showMessage(tr("{anzahl} PDFs geladen").format(anzahl=len(pdf_files)), 3000)
             self._kachel_aufbau_timer.start()
             return
@@ -1615,7 +1651,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._sortiere_kacheln()
 
         # Statusleiste aktualisieren
-        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(pdf_files)))
+        self._dateizahlen_anzeigen()
         self.statusbar.showMessage(tr("{anzahl} PDFs geladen").format(anzahl=len(pdf_files)), 3000)
 
         # Pre-Caching starten: PDFs im Hintergrund analysieren
@@ -1657,6 +1693,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         widget.move_requested.connect(self.on_pdf_move)
         widget.copy_requested.connect(self.on_pdf_copy)
         widget.batch_rename_requested.connect(self.on_batch_rename)
+        widget.auswahl_ablegen_requested.connect(self.auswahl_nach_vorschlag_ablegen)
         widget.feld_fuer_alle_requested.connect(  # Issue #602
             lambda: feld_fuer_alle_gui.ausfuehren(self, list(self.selected_pdfs)))
         widget.split_requested.connect(self.on_pdf_split)
@@ -1724,6 +1761,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             return
         worker = OfficeVorschauWorker(self._office_preview_pfad, self)
         worker.fertig.connect(self._on_office_vorschau)
+        worker.mail_anhaenge.connect(self.detail_panel.mail_anhaenge_zeigen)
         self._office_vorschau_worker = worker
         worker.start()
 
@@ -1770,7 +1808,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._office_umwandeln([pfad], pdfa)
 
     def on_mail_anhaenge_herauslegen(self, pfad: Path):
-        """PDF-Anhaenge einer .eml neben die Mail legen; sie erscheinen als neue Kacheln (Issue #642)."""
+        """PDF-Anhaenge einer Mail neben das Original legen; sie erscheinen als neue Kacheln (Issue #642)."""
         from src.core import eml_ansicht
 
         try:
@@ -1802,9 +1840,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if pfade and all(ist_bild_datei(p) for p in pfade):
             self.bilder_einzeln_umwandeln(pfade)
         elif pfade:
-            self._office_umwandeln([p for p in pfade if not ist_bild_datei(p)], pdfa)
+            office = [p for p in pfade if not ist_bild_datei(p)]
+            bilder = [p for p in pfade if ist_bild_datei(p)]
+            if bilder:
+                self._office_umwandeln(office, pdfa, danach_bilder=bilder)
+            else:
+                self._office_umwandeln(office, pdfa)
 
-    def _office_umwandeln(self, pfade: list[Path], pdfa: bool):
+    def _office_umwandeln(self, pfade: list[Path], pdfa: bool, danach_bilder=None):
         if self._office_worker is not None or self._bild_beschaeftigt():
             self.statusbar.showMessage(tr("Eine Umwandlung läuft noch - bitte warten."), 4000)
             return
@@ -1815,6 +1858,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             worker.fortschritt.connect(
                 lambda i, n, p: self.statusbar.showMessage(tr("Wandle in PDF um ({i}/{n}): {name}…").format(i=i, n=n, name=p.name)))
         worker.fertig.connect(self._on_office_converted)
+        if danach_bilder:
+            # Erst nach der Office-Verarbeitung ist die Fortschrittsanzeige wieder frei.
+            worker.fertig.connect(lambda _: self.bilder_einzeln_umwandeln(danach_bilder))
         self._office_worker = worker
         worker.start()
 
@@ -1965,6 +2011,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self._update_cache_status()
         self._mark_thumbnail_ai_suggestion(pdf_path)
         self._refresh_detail_panel_after_llm(pdf_path)
+        if self._sortierung.startswith(("korrespondent_", "kategorie_")):
+            # Neue Zuordnungen gebündelt zeigen, ohne die Kacheln neu anzulegen.
+            if not hasattr(self, "_sortier_timer"):
+                self._sortier_timer = QTimer(self)
+                self._sortier_timer.setSingleShot(True)
+                self._sortier_timer.timeout.connect(self._sortiere_kacheln)
+            self._sortier_timer.start(500)
 
     def _mark_thumbnail_ai_suggestion(self, pdf_path: Path):
         """Hinterlegt die Kachel der PDF gruen, sobald ein KI-Vorschlag da ist (Issue #81)."""
@@ -1999,7 +2052,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         Returns:
             True, wenn das Panel aktualisiert wurde.
         """
-        if self.selected_pdf != pdf_path or self.selected_pdfs:
+        if self.selected_pdf != pdf_path or len(self.selected_pdfs) > 1:
             return False
         panel = getattr(self, "detail_panel", None)
         if panel is None or panel.get_current_pdf() != pdf_path:
@@ -2101,10 +2154,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             year = neuer_ordner.dokument_jahr(
                 detected_date, metas[0] if metas else None, self._vorschlag_text(pdf_path))
             neu = neuer_ordner.jahres_neuer_ordner(suggestions, year, roots)
+            # Ein sicherer bestehender Unterordner hat Vorrang vor einem
+            # neuen KI-Pfad. Die Jahresregel bleibt davon unberührt.
+            if neu is None and any(s.folder_path not in roots and s.confidence >= 0.85
+                                   for s in suggestions):
+                return list(suggestions)
             for meta in metas:
                 if neu is not None:
                     break
                 neu = neuer_ordner.ki_neuer_ordner(meta, roots)
+            if neu is None and metas:
+                neu = neuer_ordner.themenordner(metas[0], roots)
+                if neu and not neuer_ordner.ist_neu(neu):
+                    if any(s.folder_path == neu.folder_path for s in suggestions):
+                        return list(suggestions)
+                    return [neu, *(s for s in suggestions if s.folder_path not in roots)]
             if neu is None:
                 return list(suggestions)
             return neuer_ordner.hoechstens_einer_vorne([neu, *suggestions])
@@ -2233,13 +2297,13 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         elif health == "bereit":
             llm_state = tr("bereit ({provider})").format(provider=provider)
         else:
-            llm_state = "aus"
-        precache = "an" if self.config.get("llm_precache_enabled", True) else "aus"
+            llm_state = tr("aus")
+        precache = tr("an") if self.config.get("llm_precache_enabled", True) else tr("aus")
         lines = [
             tr("PDFs im Ordner: {total}").format(total=total),
             tr("Analysiert (Text/Datum): {analyzed}/{total}").format(analyzed=analyzed, total=total),
             tr("KI-Vorschläge vorhanden: {llm_done}/{total}").format(llm_done=llm_done, total=total),
-            f"KI-Assistent: {llm_state}",
+            tr("KI-Assistent: {llm_state}").format(llm_state=llm_state),
             tr("KI-Vorabfrage im Hintergrund: {precache}").format(precache=precache),
         ]
         if ollama is not None:
@@ -2462,6 +2526,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 widget.cleanup() if hasattr(widget, 'cleanup') else None
                 widget.deleteLater()
                 self.pdf_widgets.remove(widget)
+                if pdf_path in self._aufbau_pdfs:
+                    self._aufbau_pdfs.remove(pdf_path)
                 break
 
         # Luecke im Raster schliessen: nachfolgende Kacheln ruecken auf
@@ -2470,7 +2536,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self._doppelte_im_ordner.datei_betroffen(pdf_path)  # Issue #245: Hinweis der Zwillingsdatei
 
         # PDF-Zähler aktualisieren
-        self.pdf_count_label.setText(tr("PDFs: {anzahl}").format(anzahl=len(self.pdf_widgets)))
+        self._dateizahlen_anzeigen()
         self._sicher_zaehlen_spaeter()  # Issue #591
 
         # Falls es die ausgewählte PDF war, Auswahl zurücksetzen
@@ -2482,6 +2548,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         # Aus Mehrfachauswahl entfernen
         if pdf_path in self.selected_pdfs:
             self.selected_pdfs.remove(pdf_path)
+        self.datei_werkzeuge.aktualisieren()
 
         # War die PDF der Bezug des Chats (Phase 3, Issue #166): Bezug loeschen -
         # gleich, ob aus dem Chat, per Klick auf Zielordner oder Vorschlag verschoben wurde
@@ -2558,6 +2625,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             except Exception as e:  # noqa: BLE001
                 logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Kategorien nicht vorgeladen: {e}")
             timer.step("kategorien")
+            try:
+                listen["korrespondenten"] = [k["name"] for k in self.db.list_korrespondenten()]
+            except Exception as e:
+                logging.getLogger(f"pdf_sortier_meister.{__name__}").debug(f"Korrespondenten nicht vorgeladen: {e}")
             timer.done()
             try:
                 self._vorab_listen_geladen.emit(listen)
@@ -2847,6 +2918,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         rename_action.triggered.connect(self._rename_selected_pdf)
         edit_menu.addAction(rename_action)
 
+        from src.gui.verzeichnis_umbenennen import verzeichnis_umbenennen
+        edit_menu.addAction(tr("Verzeichnis umbenennen…")).triggered.connect(
+            lambda: verzeichnis_umbenennen(self))
+
         # Entf legt die markierten Kacheln in den Papierkorb (Issue #272). Das Kuerzel gilt nur,
         # solange der Fokus in der Kachelansicht liegt; in Textfeldern loescht Entf weiter Zeichen
         self.papierkorb_action = QAction(tr("In den Papierkorb"), self)
@@ -2859,6 +2934,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.papierkorb_action.triggered.connect(self.auswahl_loeschen)
         self.pdf_scroll_area.addAction(self.papierkorb_action)
         edit_menu.addAction(self.papierkorb_action)
+        from src.gui.papierkorb_verlauf import PapierkorbVerlauf
+        verlauf = edit_menu.addAction(tr("Papierkorb-Verlauf"))
+        verlauf.triggered.connect(lambda: PapierkorbVerlauf(self).exec())
 
         edit_menu.addSeparator()
 
@@ -3092,6 +3170,10 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         toolbar.addSeparator()
 
+        from src.gui.datei_werkzeuge import DateiWerkzeuge
+        self.datei_werkzeuge = DateiWerkzeuge(self, toolbar)
+        toolbar.addSeparator()
+
         # Issue #591: alle sicheren Vorschlaege auf einmal ablegen (Zahl folgt nach der Analyse)
         self.sicher_action = QAction(tr("Sichere Vorschläge ablegen ({anzahl})").format(anzahl=0), self)
         self.sicher_action.setToolTip(tr(
@@ -3302,6 +3384,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if self._umbenennen_lauf is not None:
             self._umbenennen_lauf.verwerfen()  # Issue #579
         self._ocr_schwer_lesbar.abbrechen()
+        self._sicher_abbrechen()
         self._ordner_beobachtung.stoppen()
         self._doppelte_im_ordner.stoppen()
         if self._office_worker is not None:
@@ -3448,6 +3531,27 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             combo.setCurrentIndex(combo.findData(view.id))
             combo.blockSignals(False)
 
+    def _kachel_reihenfolge(self, pfade, staende):
+        feld = self._sortierung.split("_", 1)[0]
+        if feld not in ("korrespondent", "kategorie"):
+            return sortiere_pfade(pfade, self._sortierung, staende)
+        try:
+            index = self.db.suchindex.sortierfelder(pfade)
+        except Exception as ex:
+            logging.getLogger(f"pdf_sortier_meister.{__name__}").debug("Sortierung ohne Suchindex: %s", ex)
+            index = {}
+        gruppen = {}
+        for pfad in pfade:
+            # Gespeicherte Angaben haben Vorrang. Keine neue Analyse oder KI-Anfrage.
+            wert = _bezug_metadaten(index.get(pfad, {})).get(feld)
+            if not wert:
+                for v in self.pdf_cache.get_llm_suggestions(pfad) or []:
+                    wert = _bezug_metadaten(v.metadata or {}).get(feld)
+                    if wert:
+                        break
+            gruppen[pfad] = wert or ""
+        return sortiere_pfade(pfade, self._sortierung, staende, gruppen)
+
     def _sortiere_kacheln(self, staende=None):
         """Ordnet die vorhandenen Kacheln nach ``self._sortierung`` um (Issue #33).
 
@@ -3464,7 +3568,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             [self.office_widgets] if hasattr(self, "office_widgets") else []
         ):
             nach_pfad = {w.pdf_path: w for w in liste}
-            neu = [nach_pfad[p] for p in sortiere_pfade(nach_pfad, self._sortierung, staende)]
+            neu = [nach_pfad[p] for p in self._kachel_reihenfolge(nach_pfad, staende)]
             if neu != liste:
                 liste[:] = neu
                 geaendert = True
@@ -3514,6 +3618,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         # Neue Auswahl setzen
         self.selected_pdf = pdf_path
+        self.datei_werkzeuge.aktualisieren()
         for widget in self.pdf_widgets:
             if widget.pdf_path == pdf_path:
                 widget.selected = True
@@ -3669,6 +3774,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.statusbar.showMessage(tr("{count} PDFs ausgewählt (Shift/Ctrl+Klick für weitere)").format(count=count))
             # Vorschläge für die letzte ausgewählte PDF anzeigen
             self.update_suggestions_for_pdf(self.selected_pdf)
+        self.datei_werkzeuge.aktualisieren()
 
     def _clear_selection(self):
         """Hebt die aktuelle Auswahl vollständig auf."""
@@ -3682,6 +3788,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             # Auswahl-Listen zurücksetzen
             self.selected_pdf = None
             self.selected_pdfs = []
+            self.datei_werkzeuge.aktualisieren()
             self.selected_pdf_text = None
             self.selected_pdf_keywords = None
 
@@ -3784,6 +3891,17 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         if widget is not None and not isinstance(widget, OfficeThumbnailWidget):
             widget.ocr_schlecht = self.pdf_cache.ocr_schlecht(pdf_path)  # Issue #47
 
+        # Auch eine erneute Hintergrundanalyse ohne Klick-Callback kann
+        # neue Vorschläge liefern. Niemals eine weitere Analyse anfordern.
+        if self.selected_pdf != pdf_path or len(self.selected_pdfs) > 1:
+            return
+        panel = self.detail_panel
+        if panel.get_current_pdf() != pdf_path or panel.has_user_edits():
+            return
+        result = self.pdf_cache.get(pdf_path)
+        if result is not None and result is not getattr(self, "_angezeigte_analyse", None):
+            self._apply_analysis_result(pdf_path, result)
+
     def _apply_analysis_result(self, pdf_path: Path, result: PDFAnalysisResult):
         """Wendet ein Analyse-Ergebnis an und zeigt Vorschläge."""
         if not self.classifier.is_model_ready():
@@ -3824,6 +3942,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
             # Detail-Panel befüllen (3-Spalten-Layout)
             self._populate_detail_panel(pdf_path, result, detected_date)
+            # Der Cache meldet dasselbe Ergebnis nach dem Klick-Callback noch per Signal.
+            self._angezeigte_analyse = result
             timer.step("detail")
 
             if suggestions:
@@ -4040,6 +4160,21 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.folder_manager.add_folder(oben)
         self.load_folders()
 
+    def _kopie_bei_sperre(self, fehler: Exception, quelle: Path, ziel: Path) -> bool:
+        if getattr(fehler, "winerror", None) != 32 or not quelle.is_file():
+            return False
+        antwort = QMessageBox.question(
+            self, tr("Datei in Verwendung"),
+            tr("Die Datei bleibt hier: {quelle}\nBitte schließen Sie sie im anderen Programm "
+               "und versuchen Sie es erneut.\n\nStattdessen nur nach {ziel} kopieren?")
+            .format(quelle=quelle, ziel=ziel),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if antwort == QMessageBox.StandardButton.Yes:
+            self._kopiere_dateien([quelle], ziel)
+        return True
+
     def _move_rename_and_learn(self, pdf_path: Path, folder_path: Path, create_folder: bool = False):
         """Verschiebt eine PDF mit optionaler Umbenennung und Metadaten (3-Spalten-Workflow).
 
@@ -4184,7 +4319,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 from src.core import neuer_ordner
                 neuer_ordner.leere_wegraeumen(created_dirs)
                 self._invalidate_folder_caches()
-            QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
+            if not self._kopie_bei_sperre(e, pdf_path, folder_path):
+                QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
 
     def move_pdf_to_folder_and_learn(self, pdf_path: Path, folder_path: Path):
         """Verschiebt eine PDF und lernt aus der Entscheidung."""
@@ -4260,7 +4396,8 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 self._auto_collect_korrespondenten()
 
             except Exception as e:
-                QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
+                if not self._kopie_bei_sperre(e, pdf_path, folder_path):
+                    QMessageBox.critical(self, tr("Fehler"), tr("Verschieben fehlgeschlagen:\n{e}").format(e=e))
 
     def move_multiple_pdfs_to_folder(self, pdf_paths: list[Path], folder_path: Path,
                                      auswahl_behalten: bool = False):
@@ -4343,6 +4480,9 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                     metadata.frist = str(dialog_metadata["frist"] or "").strip()
                 if "frist_text" in dialog_metadata:
                     metadata.frist_text = str(dialog_metadata["frist_text"] or "").strip()
+                if "wiedervorlage" in dialog_metadata:
+                    metadata.wiedervorlage = dialog_metadata["wiedervorlage"]
+                    metadata.wiedervorlage_notiz = dialog_metadata.get("wiedervorlage_notiz", "")
                 # Issue #593: Standort des Papier-Originals ebenso
                 if "standort" in dialog_metadata:
                     metadata.standort = " ".join(str(dialog_metadata["standort"] or "").split())
@@ -4409,11 +4549,14 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
                 "notiz": metadata.notiz,
                 "frist": metadata.frist,
                 "frist_text": metadata.frist_text,
+                "wiedervorlage": metadata.wiedervorlage,
+                "wiedervorlage_notiz": metadata.wiedervorlage_notiz,
                 "standort": metadata.standort,  # Issue #593
             }
             # Geleerte Schlagwoerter (Issue #231), eine entfernte Notiz (Issue #298) und eine
             # entfernte Frist (Issue #393) muessen auch im Index verschwinden
-            geleert = {k for k in ("frist", "frist_text", "standort") if getattr(metadata, k) == ""}
+            geleert = {k for k in ("frist", "frist_text", "standort", "wiedervorlage",
+                                  "wiedervorlage_notiz") if getattr(metadata, k) == ""}
             if metadata.schlagwoerter is not None and not metadata.keywords:
                 geleert.add("schlagwoerter")
             if metadata.notiz is not None and not metadata.notiz:
@@ -5137,6 +5280,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         try:
             merged_path = self.file_manager.merge_pdfs(pdfs_to_merge, target_folder, new_name)
             self.selected_pdfs = []
+            self.datei_werkzeuge.aktualisieren()
             entfernt = self.originale_nach_zusammenfuegen(pdfs_to_merge, merged_path)
             self.load_pdfs()
             # Das neue PDF vor allen wartenden auswerten (wie beim Stapeln per Ziehen)
@@ -6285,6 +6429,7 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
         self.selected_pdf_text = None
         self.selected_pdf_keywords = None
         self.selected_pdfs = []
+        self.datei_werkzeuge.aktualisieren()
         if self._korr_aktiv:
             self._korr_auswahl_leeren()  # Dokumente aus dem Reiter "Korrespondenten" sind abgelegt
 
@@ -6649,6 +6794,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             self.search_input.setText(text)
             self.search_input.blockSignals(False)
 
+    def _treffer_verschoben(self, paare: list) -> None:
+        self.db.dateipfade_umziehen(paare)
+        self.pdf_cache.pfade_umziehen(paare)
+        self._refresh_after_move(paare[0][1].parent, *{alt.parent for alt, _ in paare})
+        self.load_pdfs()
+
     def _on_search_view_result(self, ergebnis: dict) -> None:
         """Trefferzahl des Reiters „Suche“ in der Werkzeugleiste anzeigen."""
         # Auch Text, der ohne Signal gesetzt wurde (gespeicherte Suche), oben zeigen (#349)
@@ -6745,9 +6896,12 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
 
         use_llm = QCheckBox(tr("KI-Metadaten generieren (Zusammenfassung, Kategorie, ...)"))
         llm_available = bool(self.hybrid_classifier.is_llm_available())
-        use_llm.setChecked(llm_available)
+        from src.ml.llm_provider import is_cloud_provider
+        provider = (self.config.get("llm", {}) or {}).get("provider", "none")
+        cloud = is_cloud_provider(provider)
+        use_llm.setChecked(llm_available and not cloud)
         use_llm.setEnabled(llm_available)
-        if not self.hybrid_classifier.is_llm_available():
+        if not llm_available:
             use_llm.setToolTip(tr("Kein LLM konfiguriert - nur Textextraktion"))
         form.addRow(use_llm)
 
@@ -6778,6 +6932,22 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             # Metadaten aus den PDFs - die Oberflaeche bleibt frei
             self._index_folder_im_dienst(folder_path, len(pdf_files))
             return
+
+        if cloud:
+            name = self.hybrid_classifier.get_llm_provider_name() or provider
+            antwort = QMessageBox.question(
+                self, tr("Ordner zum Suchindex hinzufügen"),
+                tr(
+                    "{anzahl} PDFs gefunden.\n\n"
+                    "Für jede PDF mit lesbarem Text gehen ein Textauszug und die unter "
+                    "„Datenschutz“ bei „Vorschläge“ genannten Angaben an {name}. "
+                    "Das kann je nach Tarif Kosten verursachen.\n\nJetzt starten?"
+                ).format(anzahl=len(pdf_files), name=name),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if antwort != QMessageBox.StandardButton.Yes:
+                return
 
         # Batch-Indexierung starten
         self._index_pdfs_batch(pdf_files, use_llm=True)
@@ -6918,12 +7088,19 @@ class MainWindow(BildAktionenMixin, HierhinKopierenMixin, OrdnerVerschiebenMixin
             tr("{msg}\n\nGesamt im Suchindex: {total_indexed} Dokumente").format(msg=msg, total_indexed=total_indexed)
         )
 
+    def _lade_scan_in_portionen(self):
+        self._laden_in_portionen = True
+        try:
+            self.load_pdfs()
+        finally:
+            self._laden_in_portionen = False
+
     def refresh_view(self):
         """Aktualisiert die Ansicht."""
         self.statusbar.showMessage(tr("Aktualisiere..."))
         QApplication.processEvents()
 
-        self.load_pdfs()
+        self._lade_scan_in_portionen()
         self.load_folders()
 
         self.statusbar.showMessage(tr("Ansicht aktualisiert"), 3000)

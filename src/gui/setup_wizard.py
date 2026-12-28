@@ -548,7 +548,12 @@ class ApiKeyPage(QWizardPage):
         self._link_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         stil(self._link_btn, "color: $verweis; text-align: left;")
         self._link_btn.clicked.connect(self._open_link)
-        layout.addWidget(self._link_btn)
+        links = QHBoxLayout()
+        links.addWidget(self._link_btn, 1)
+        self._copy_link = QPushButton(tr("Link kopieren"))
+        self._copy_link.clicked.connect(self._copy_url)
+        links.addWidget(self._copy_link)
+        layout.addLayout(links)
 
         key_layout = QHBoxLayout()
         self.key_edit = QLineEdit()
@@ -564,6 +569,11 @@ class ApiKeyPage(QWizardPage):
         self._hint_label = QLabel()
         stil(self._hint_label, "color: $grau_hinweis; font-size: 10px;")
         layout.addWidget(self._hint_label)
+        self.cloud_info = QLabel(tr("Für KI-Vorschläge und Chat können Dokumenttexte, Suchtreffer, Fragen und persönliche Angaben an den Cloud-Anbieter gehen. Bei Hintergrundvorschlägen betrifft das alle PDFs im geöffneten Ordner."))
+        self.cloud_info.setWordWrap(True)
+        self.consent = QCheckBox(tr("Ich willige in diese Übertragung ein."))
+        layout.addWidget(self.cloud_info)
+        layout.addWidget(self.consent)
 
         # --- Ollama-Bereich (nur bei lokalem Ollama sichtbar) ---------------
         self._ollama_box = QWidget()
@@ -635,13 +645,21 @@ class ApiKeyPage(QWizardPage):
         """Wird aufgerufen wenn die Seite betreten wird."""
         wizard = self.wizard()
         provider_page = wizard.page(PAGE_PROVIDER)
+        from src.ml.llm_provider import is_cloud_provider
+        vorher = self._provider_id
         self._provider_id = provider_page.get_provider_id()
+        cloud = is_cloud_provider(self._provider_id)
+        self.cloud_info.setVisible(cloud)
+        self.consent.setVisible(cloud)
         detection = provider_page.get_detection() or {}
         recommendation = provider_page.get_recommendation()
 
         # Vorhandenen Wert aus Config laden (Key bei Cloud-Providern, URL bei Ollama)
         config = get_config()
         llm_cfg = config.get_llm_config()
+        if vorher != self._provider_id:
+            self.consent.setChecked(bool(cloud and llm_cfg.get("provider") == self._provider_id
+                                         and llm_cfg.get("cloud_consent")))
         existing_value = ""
         if llm_cfg.get("provider") == self._provider_id:
             if self._provider_id == "ollama":
@@ -700,6 +718,7 @@ class ApiKeyPage(QWizardPage):
             self._show_btn.setChecked(False)
 
         url = _PROVIDER_URLS.get(self._provider_id, "")
+        self._copy_link.setVisible(bool(url))
         if url:
             link_text = (
                 tr("  Hier klicken um Ollama herunterzuladen: {url}").format(url=url)
@@ -949,8 +968,15 @@ class ApiKeyPage(QWizardPage):
 
     def _open_link(self):
         url = _PROVIDER_URLS.get(self._provider_id, "")
+        if url and not adresse_oeffnen(url):
+            from PyQt6.QtWidgets import QMessageBox
+            QMessageBox.information(self, tr("Browser"), tr("Bitte kopieren Sie den Link und öffnen Sie ihn im Browser."))
+
+    def _copy_url(self):
+        from PyQt6.QtWidgets import QApplication
+        url = _PROVIDER_URLS.get(self._provider_id)
         if url:
-            adresse_oeffnen(url)
+            QApplication.clipboard().setText(url)
 
     def _toggle_visibility(self, checked: bool):
         if checked:
@@ -1035,6 +1061,10 @@ class SearchPage(QWizardPage):
         self.background_check = QCheckBox(
             tr("Einmal täglich im Hintergrund indizieren, sobald der Rechner nicht benutzt wird")
         )
+        from src.search import zeitplan
+        self._planbar = zeitplan.backend() is not None
+        if not self._planbar:
+            self.background_check.setText(tr("Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."))
         layout.addWidget(self.background_check)
 
         privacy = QLabel(
@@ -1094,7 +1124,7 @@ class SearchPage(QWizardPage):
             # haben einen Haken). Wer sie schon eingerichtet oder ausgeschaltet hat, behaelt das.
             einschalten = cfg.aktiv or not suche_eingerichtet(config)
             self.enable_check.setChecked(einschalten)
-            self.background_check.setChecked(cfg.hintergrund_aktiv if cfg.aktiv else True)
+            self.background_check.setChecked(self._planbar and (cfg.hintergrund_aktiv if cfg.aktiv else True))
 
         self._mails_moeglich, quellen = plattform.mail_quellen_hinweis()
         self.mails_check.setChecked(cfg.mails_aktiv and self._mails_moeglich)
@@ -1162,8 +1192,9 @@ class SearchPage(QWizardPage):
             self._add_folder(folder, True)
 
     def _update_enabled(self, on: bool) -> None:
-        for w in (self.folders_label, self.folders_list, self.add_folder_button, self.background_check):
+        for w in (self.folders_label, self.folders_list, self.add_folder_button,):
             w.setEnabled(on)
+        self.background_check.setEnabled(on and self._planbar)
         self.mails_check.setEnabled(on and self._mails_moeglich)
         self.ocr_check.setEnabled(on and self._ocr_moeglich)
         self.textlayer_check.setEnabled(on and self._ocr_moeglich)
@@ -1189,7 +1220,9 @@ class SearchPage(QWizardPage):
         cfg.mails_aktiv = self.mails_check.isChecked() and self._mails_moeglich
         if self._ocr_moeglich:
             cfg.ocr_aktiv = self.ocr_check.isChecked()
-        cfg.hintergrund_aktiv = self.background_check.isChecked()
+        cfg.hintergrund_aktiv = self._planbar and self.background_check.isChecked()
+        if not self._planbar:
+            cfg.web_bei_anmeldung = False
         if not self.textlayer_check.isChecked():
             cfg.textebene = "aus"
         elif cfg.textebene == "aus":
@@ -1354,6 +1387,14 @@ class SetupWizard(QWizard):
 
         # Provider und API-Key bzw. Server-URL speichern
         provider_id = self._provider_page.get_provider_id()
+        from src.ml.llm_provider import is_cloud_provider
+        if is_cloud_provider(provider_id):
+            llm_cfg = config.get_llm_config()
+            if accepted and self._api_key_page._provider_id == provider_id:
+                llm_cfg["cloud_consent"] = self._api_key_page.consent.isChecked()
+            elif llm_cfg.get("provider") != provider_id:
+                llm_cfg["cloud_consent"] = False
+            config.set("llm", llm_cfg)
         config.set_llm_provider(provider_id)
 
         if provider_id == "ollama":

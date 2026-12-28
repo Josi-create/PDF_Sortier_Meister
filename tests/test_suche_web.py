@@ -53,3 +53,10 @@ def test_dokument_status_und_datei(client, monkeypatch):
     monkeypatch.setattr(web, "_im_dateimanager_zeigen", lambda pfad: gezeigt.append(pfad))
     r = client.post(f"/api/ordner/{dok_id}", headers={"Host": "127.0.0.1", "X-PDFsuche": "1"})
     assert r.get_json() == {"ok": True} and gezeigt and gezeigt[0].endswith("Rechnung.md")
+
+    def fehlstart(pfad):
+        raise OSError("xdg-open")
+
+    monkeypatch.setattr(web, "_im_dateimanager_zeigen", fehlstart)
+    r = client.post(f"/api/ordner/{dok_id}", headers={"Host": "127.0.0.1", "X-PDFsuche": "1"})
+    assert r.status_code == 500 and "Rechnung.md" in r.get_json()["fehler"]

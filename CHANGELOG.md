@@ -7,6 +7,62 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-28
+
+### Neu
+
+- #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
+- #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.
+- #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.
+- #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.
+- #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
+- #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
+- #672: Unter jeder Chatantwort stehen Dauer, KI-Aufrufe und die Zahl der Dokumente mit Textauszügen. „Details“ zeigt die Zeiten für Suche, Werkzeuge und KI sowie Wiederholungen und Rückfälle.
+- Vier Symbole in der Werkzeugleiste drehen die Auswahl nach links oder rechts, wandeln Dateien in PDFs um oder entzerren Fotos vor dem Umwandeln (#668).
+- PDFs in der Vorschau mit Strg+P (Mac Cmd+P) oder per Rechtsklick drucken. Auch mehrere markierte Dateien lassen sich über das Kachelmenü drucken. Andere Formate werden nach Rückfrage an das System übergeben (#667).
+- Unter Bearbeiten zeigt der Papierkorb-Verlauf, welche Dateien PDFSM wann und aus welchem Ordner entfernt hat. Sie können 1 bis 365 Tage oder alle Einträge anzeigen. Bei fehlender Systemauskunft bleibt der Status unbekannt (#694).
+- In der Suche lassen sich markierte Dateien oder alle Treffer gemeinsam in einen Ordner verschieben. Die Bestätigung zeigt Anzahl und Ziel. Bei belegten Namen und gesperrten Dateien zeigt der Bericht, was noch aussteht (#695).
+- Im Scaneingang können Sie nach Korrespondent oder Kategorie in beiden Richtungen sortieren. Dokumente ohne Zuordnung stehen am Ende. Die Auswahl bleibt erhalten (#698).
+- Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
+- #700: Unter Einstellungen → Dateinamen → Austausch lässt sich eine gespeicherte Vorlage als JSON teilen. Die Vorschau zeigt das Muster vor der Übernahme. Bei Namenskonflikten kann man umbenennen, ersetzen oder abbrechen.
+- #600: Unter „Bearbeiten → Verzeichnis umbenennen“ die PDF-Namen eines Ordners in einer Tabelle prüfen, Kategorie und Korrespondent auswählen oder Namen direkt korrigieren. Strg+Z macht die Umbenennungen gemeinsam rückgängig. Das Detailfeld für Korrespondenten bietet bekannte Namen zur Auswahl.
+- Wiedervorlage am Dokument mit Datum und optionaler Notiz. Die Suche findet alle bis zu einem gewählten Tag fälligen Dokumente. Beim Start weist die Statusleiste auf fällige Wiedervorlagen im aktiven Suchindex hin (#592).
+
+### Geändert
+
+- #631 README und Handbuch zeigen die ordnerübergreifende Suche mit einem geprüften MCP-Beispiel.
+- #723 Die drei Metadatenaktionen stehen neben den Feldern, bei wenig Breite darunter. Die Vorschau erhält mehr Platz.
+- #421 Ohne unterstützten Zeitplan verweist die Suche auf den manuellen Indexlauf.
+- #718 Die Ersteinrichtung fragt vor Cloud-Nutzung ausdrücklich nach der Einwilligung.
+- #671: In den Sucheinstellungen finden Sie den gemeinsamen Einrichtungs-Prompt für ChatGPT und andere KI-Assistenten direkt oben im Abschnitt „KI-Assistenten (MCP)“.
+- Nach dem Verschieben stimmen Dateizahl im Kopf und PDF-Zahl in der Statusleiste wieder überein. Office-Dateien zählen nur im Kopf mit (#682).
+- Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
+- Die OpenAI-Modellauswahl lädt beim Öffnen für Sortierung und Chat auch neuere Modellreihen und behält bei Ausfällen die bisherige Liste (#684).
+- Bei wenigen Ordnern schlägt die KI passende Themenordner vor. Bereits analysierte Dokumente können dafür ihre KI-Metadaten nutzen. Neue Ordner entstehen erst nach Bestätigung (#685).
+- Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
+- Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
+- #691: Die Pfeile für „Zurück“ und „Übergeordneter Ordner“ stehen links nebeneinander. Die Beschriftung folgt direkt auf den Aufwärtspfeil und „..“.
+
+### Behoben
+
+- #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
+- #717 Der Assistent öffnet Anbieterlinks unter Linux mit Systembibliotheken und bietet „Link kopieren“ an.
+- #716 OpenAI nutzt für GPT-6 beim Verbindungstest und bei Dokumentanfragen das passende Tokenlimit.
+- #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
+- Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
+- In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
+- Neue Vorschläge für die ausgewählte PDF erscheinen auch nach einer Hintergrundanalyse und nach dem Abwählen weiterer Dateien ohne erneuten Klick. (#678)
+- Wird dieselbe PDF gleichzeitig erfasst, behält sie eine einzige Kennung. Bei einem fehlgeschlagenen Verschieben bleiben getrennte Einträge für noch vorhandene Dateien erhalten. (#677)
+
+- E-Mails aus Outlook und anderen Mailprogrammen als MSG oder EML zusammen mit Scans ablegen.
+  PDFSM berücksichtigt für seine Vorschläge auch Text aus PDF-Anhängen. Das Original bleibt
+  mit allen Anhängen erhalten. Mögliche weitere Exporte derselben Mail erhalten einen Hinweis (#658).
+- #692: „Modelle aktualisieren“ bietet bei gestopptem lokalem Ollama den Start an. Ein Installationshinweis für Modelle erscheint nur bei einer leeren Modellliste.
+- #690: Bei ausgeschalteter Suche zeigen beide Startknöpfe den Weg zur Einrichtung. Start und Fehler eines Indexlaufs sind direkt im Reiter sichtbar.
+- #693: Ist eine Datei unter Windows noch geöffnet, hinterlässt der Verschiebeversuch keine unbeabsichtigte Kopie. Bei der Einzelablage lässt sich stattdessen ausdrücklich eine Kopie anlegen.
+- Der Chat addiert bei direkten Fragen wie „Wie viel habe ich insgesamt für Kfz-Versicherung bezahlt?“ eindeutige Euro-Rechnungsbeträge lokal auf den Cent. Er zeigt Quellen, ausgelassene Belege, Kopien und Teilsummen an (#696).
+- Beim Umbenennen mit F2 bleiben die Eingabefelder auf kleinen Bildschirmen lesbar. Der Inhalt lässt sich scrollen, während „Abbrechen“ und „Umbenennen“ sichtbar bleiben (#712).
+
 ## [0.36.1] - 2026-12-19
 
 ### Geändert
@@ -2628,7 +2684,6 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
   damit ein Update der LLM-Empfehlungen an einer Stelle passiert (Issue #63).
 - Poe.com ist wieder als KI-Anbieter waehlbar (poe.com vergibt wieder API-Keys;
   in 0.19.0 entfernt).
-
 
 ## [0.19.0] - 2026-08-28
 

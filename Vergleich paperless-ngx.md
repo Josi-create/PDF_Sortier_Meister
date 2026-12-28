@@ -1,8 +1,10 @@
 # PDF Sortier Meister vs. paperless-ngx
 
-**Stand 19. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.2**
+**Stand 28. Dezember 2026 · PDFSM v0.38.0 · paperless-ngx v3.6.3**
 
-Neu bei PDFSM sind die Dateinamenvorschau am geöffneten Dokument und die Bildkonvertierung mit Vorschau.
+[Version 3.6.3 vom 21.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.3) verlangt bei Suchbegriffen mit Trennzeichen alle Bestandteile. Sie behebt außerdem Probleme mit Sonderzeichen im Mailbetreff, fehlenden Mail-Kennungen und doppeltem Abschicken in Dialogen. Für den Vergleich bleibt die Ordnerablage unverändert. Geprüft wurde der Änderungsverlauf.
+
+Am 20.12.2026 verwies die [aktuelle Veröffentlichung von paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/releases/latest) weiter auf [v3.6.2 vom 17.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.2). In [PDFSM v0.36.1 vom 19.12.2026](CHANGELOG.md) lassen sich das Namensmuster am geöffneten Dokument prüfen (#662) und Fotos vor der PDF-Erstellung entzerren (#663). Strg+Z holt zuerst weggeräumte Bilder zurück und nimmt im zweiten Schritt die PDF-Erstellung zurück (#664).
 
 **Frühere Prüfungen**
 
@@ -28,6 +30,8 @@ Am 18.12.2026 geprüft (GitHub-Release-Listen): paperless-ngx weiter **v3.6.2** 
 ---
 
 ## 2. Was sich seit März 2026 geändert hat
+
+Mit [v0.38.0](CHANGELOG.md) lassen sich PDF-Suchergebnisse und Chatquellen stapelweise ablegen. Wiedervorlagen sind nach Fälligkeit filterbar. Unter Linux kann systemd tägliche Indexläufe im Benutzerkonto starten.
 
 **PDF Sortier Meister** (v0.12 → v0.23): RAG-Chat mit Quellen (v0.12.0), Korrespondenten-Verwaltung und WENN-DANN-Regeln (v0.13.0), OpenRouter/Ollama Cloud, Windows-Installer mit gebündeltem Tesseract, macOS-Build, integrierte PDF-Vorschau, Update-Prüfung, Dateinamen-Muster mit Platzhaltern, Backup/Restore, Text aus der Vorschau in Metadaten übernehmen (siehe CHANGELOG.md).
 
@@ -63,6 +67,8 @@ Am 18.12.2026 geprüft (GitHub-Release-Listen): paperless-ngx weiter **v3.6.2** 
 ---
 
 ## 3. Feature-Vergleich
+
+PDFSM v0.38.0 durchsucht eingebundene Netzordner mit einem lokalen Index je Rechner. Dateinamenvorlagen und gelernte Zuordnungen lassen sich per JSON übertragen. Eine gemeinsam beschreibbare Indexdatenbank ist dafür nicht erforderlich.
 
 Legende: ✅ vorhanden · ◐ teilweise · ❌ nicht vorhanden. „Beleg“ nennt die Stelle im PDFSM-Code oder die CHANGELOG-Version.
 

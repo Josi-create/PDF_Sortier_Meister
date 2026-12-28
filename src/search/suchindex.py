@@ -115,7 +115,7 @@ class Suchindex:
 
     FILTER = ("typ", "ordner", "von", "bis", "steuerjahr", "kategorie", "korrespondent", "betrag_von", "betrag_bis",
               "pdf_id", "steuerjahr_von", "steuerjahr_bis", "schlagwort", "frist_tage",
-              "standort")
+              "standort", "wiedervorlage_bis")
 
     def suche(self, abfrage: str, **argumente) -> dict:
         """Volltextsuche; Argumente wie ``db.suche`` (typ, ordner, von, bis, sortierung, anzahl, start,
@@ -292,6 +292,28 @@ class Suchindex:
         finally:
             con.close()
 
+    def sortierfelder(self, pfade) -> dict[Path, dict]:
+        """Nur Korrespondent und Kategorie der sichtbaren Dateien, eine Leseverbindung."""
+        namen = [norm_pfad(p) for p in pfade]
+        if not namen:
+            return {}
+        con = self._lesen()
+        if con is None:
+            return {}
+        try:
+            ergebnis = {}
+            for start in range(0, len(namen), 500):
+                teil = namen[start:start + 500]
+                parameter = ",".join("?" for _ in teil)
+                for zeile in con.execute(
+                    "SELECT pfad, korrespondent, kategorie FROM dokumente "
+                    f"WHERE pfad IN ({parameter})", teil
+                ):
+                    ergebnis[Path(zeile["pfad"])] = dict(zeile)
+            return ergebnis
+        finally:
+            con.close()
+
     def dokument_nach_pfad(self, pfad: str) -> dict | None:
         con = self._lesen()
         if con is None:
@@ -357,6 +379,21 @@ class Suchindex:
             return []
         try:
             return db.gleiche_groesse(con, groesse)
+        finally:
+            con.close()
+
+    def mail_kandidaten(self, kennung: str, abdruck: str) -> list[dict]:
+        """Nur Hinweise, keine Freigabe zum Loeschen. Alte Indexe liefern keine Treffer."""
+        con = self._lesen()
+        if con is None:
+            return []
+        try:
+            return [dict(r) for r in con.execute(
+                "SELECT pfad, groesse, mtime_ns, mail_id, mail_abdruck FROM dokumente "
+                "WHERE format IN ('eml','msg') AND (mail_id = ? OR mail_abdruck = ?)",
+                (kennung or None, abdruck or None))]
+        except sqlite3.OperationalError:
+            return []
         finally:
             con.close()
 
@@ -739,6 +776,8 @@ class Suchindex:
         Windows ``pythonw.exe``, sonst oeffnete jeder Lauf ein Konsolenfenster.
         """
         if getattr(sys, "frozen", False):
+            if zeitplan and sys.platform.startswith("linux") and os.environ.get("APPIMAGE"):
+                return [os.environ["APPIMAGE"], "--pdfsm-dienst"]
             name = "pdfsm-dienstw.exe" if sys.platform == "win32" else "pdfsm-dienst"
             return [str(Path(sys.executable).with_name(name))]
         python = sys.executable

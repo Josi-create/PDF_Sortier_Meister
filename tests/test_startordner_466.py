@@ -70,7 +70,10 @@ def test_standardprogramm_startet_im_benutzerordner(programmordner, monkeypatch)
     platform_paths.open_with_default_app("/tmp/Mail.eml")
     monkeypatch.setattr(sys, "platform", "linux")
     platform_paths.open_with_default_app("/tmp/Mail.eml")
-    assert laeufe == [("open", {"cwd": str(benutzer)}), ("xdg-open", {"cwd": str(benutzer)})]
+    assert laeufe == [
+        ("open", {"cwd": str(benutzer)}),
+        ("xdg-open", {"cwd": str(benutzer), "env": os.environ.copy()}),
+    ]
 
 
 def test_standardprogramm_ohne_neutralen_ordner(monkeypatch):
@@ -214,3 +217,32 @@ def test_ordner_bleibt_frei_wenn_das_kind_woanders_startet(tmp_path, monkeypatch
             kind.kill()
             kind.wait(10)
             kind.stdout.close()
+
+
+@pytest.mark.parametrize("original", [None, "/opt/lib"])
+def test_linux_dateimanager_appimage(monkeypatch, tmp_path, original):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(sys, "_MEIPASS", "/bundle", raising=False)
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/bundle")
+    monkeypatch.delenv("LD_LIBRARY_PATH_ORIG", raising=False)
+    if original:
+        monkeypatch.setenv("LD_LIBRARY_PATH_ORIG", original)
+    monkeypatch.setenv("QT_PLUGIN_PATH", "/bundle/qt/plugins:/system")
+    monkeypatch.setenv("QML2_IMPORT_PATH", "/bundle/qml")
+    ziel = tmp_path / "Briefe für März"
+    ziel.mkdir()
+    aufrufe = []
+
+    def starten(args, *, cwd, env, check):
+        assert env.get("LD_LIBRARY_PATH") == original
+        assert env["QT_PLUGIN_PATH"] == "/system"
+        assert "QML2_IMPORT_PATH" not in env
+        assert check
+        aufrufe.append(args)
+        if args[0] == "xdg-open":
+            raise subprocess.CalledProcessError(4, args)
+
+    monkeypatch.setattr(subprocess, "run", starten)
+    platform_paths.open_with_default_app(ziel)
+    assert aufrufe == [["xdg-open", str(ziel)], ["gio", "open", str(ziel)]]
+    assert os.environ["LD_LIBRARY_PATH"] == "/bundle"

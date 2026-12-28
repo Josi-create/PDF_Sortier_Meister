@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import QEvent, QObject, QPoint, QSize, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QKeySequence, QShortcut
 
+import re
 import sys
 import threading
 from pathlib import Path
@@ -51,6 +52,19 @@ def _modellsuche_einrichten(combo: QComboBox) -> None:
     completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
     completer.setMaxVisibleItems(15)
     combo.setCompleter(completer)
+
+
+class _ModellAuswahl(QComboBox):
+    geoeffnet = pyqtSignal()
+    laedt = False
+    geladen = False
+
+    def verwerfen(self):
+        self.geladen = False
+
+    def showPopup(self):
+        super().showPopup()
+        self.geoeffnet.emit()
 
 
 class _Hintergrund(QObject):
@@ -384,7 +398,9 @@ class SettingsDialog(QDialog):
 
         # Modell-Auswahl mit Aktualisieren-Button
         model_row_layout = QHBoxLayout()
-        self.model_combo = QComboBox()
+        self._modellabruf = _Hintergrund(self)
+        self.model_combo = _ModellAuswahl()
+        self.model_combo.geoeffnet.connect(lambda: self._openai_laden(False))
         self.model_combo.setEditable(True)
         _modellsuche_einrichten(self.model_combo)
         model_row_layout.addWidget(self.model_combo, 1)
@@ -420,6 +436,7 @@ class SettingsDialog(QDialog):
         self.ollama_start_button.setToolTip(
             tr("Startet Ollama auf diesem Rechner und ruft danach die installierten Modelle ab."))
         self.ollama_start_button.clicked.connect(self._ollama_starten)
+        self.base_url_input.textChanged.connect(self._ollama_url_geaendert)
         self.ollama_start_button.setVisible(False)
         start_row_layout.addWidget(self.ollama_start_button)
         start_row_layout.addStretch()
@@ -450,6 +467,9 @@ class SettingsDialog(QDialog):
                "Namensvarianten, Firma und E-Mail-Adressen aus „Persönliche Daten“. Ist „LLM-Vorschläge "
                "im Hintergrund vorladen“ eingeschaltet, geschieht das für alle PDFs im geöffneten "
                "Ordner von selbst."),
+            tr("<b>Ordner zum Suchindex hinzufügen:</b> Für KI-Metadaten werden die Angaben "
+               "unter „Vorschläge“ für jede PDF mit lesbarem Text gesendet, auf Wunsch auch "
+               "aus Unterordnern. Bei Cloud-Anbietern nur nach Rückfrage."),
             tr("<b>Chat:</b> Ihre Fragen, die letzten Nachrichten des Gesprächs, Suchtreffer mit Namen, "
                "Ablageort und Angaben wie Absender oder Betrag sowie der Text der Dokumente, die der "
                "Chat dazu liest. Das können lange Texte sein, auch aus Office-Dateien und Mails im "
@@ -561,7 +581,12 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Provider:"), self.chat_provider_combo)
 
         model_row = QHBoxLayout()
-        self.chat_model_combo = QComboBox()
+        self.chat_model_combo = _ModellAuswahl()
+        self.chat_model_combo.geoeffnet.connect(lambda: self._openai_laden(True))
+        self.api_key_input.textChanged.connect(self.model_combo.verwerfen)
+        self.api_key_input.textChanged.connect(self.chat_model_combo.verwerfen)
+        self.provider_combo.currentIndexChanged.connect(self.model_combo.verwerfen)
+        self.chat_provider_combo.currentIndexChanged.connect(self.chat_model_combo.verwerfen)
         self.chat_model_combo.setEditable(True)
         _modellsuche_einrichten(self.chat_model_combo)
         model_row.addWidget(self.chat_model_combo, 1)
@@ -574,6 +599,7 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Modell:"), model_row)
 
         self.chat_api_key_input = QLineEdit()
+        self.chat_api_key_input.textChanged.connect(self.chat_model_combo.verwerfen)
         self.chat_api_key_input.setEchoMode(QLineEdit.EchoMode.Password)
         self.chat_api_key_label = QLabel(tr("API-Key:"))
         form.addRow(self.chat_api_key_label, self.chat_api_key_input)
@@ -710,6 +736,13 @@ class SettingsDialog(QDialog):
         self.pattern_delete_btn.setToolTip(tr("Das gewählte gespeicherte Muster aus der Liste entfernen."))
         self.pattern_delete_btn.clicked.connect(self._delete_custom_pattern)
         preset_row.addWidget(self.pattern_delete_btn)
+        menu = QMenu(self)
+        self.pattern_export = menu.addAction(tr("Vorlage exportieren…"))
+        self.pattern_export.triggered.connect(self._export_pattern)
+        menu.addAction(tr("Vorlage importieren…")).triggered.connect(self._import_pattern)
+        exchange = QPushButton(tr("Austausch"))
+        exchange.setMenu(menu)
+        preset_row.addWidget(exchange)
         form.addRow(tr("Vorlage:"), preset_row)
 
         # Issue #599: das Muster als farbige Bausteine - ziehen sortiert um, × entfernt.
@@ -918,7 +951,21 @@ class SettingsDialog(QDialog):
         text = self.pattern_input.text().strip()
         is_builtin = any(p == text for _n, p in PRESETS if p)
         self.pattern_save_btn.setEnabled(bool(text) and not is_builtin)
-        self.pattern_delete_btn.setEnabled(self._selected_custom_pattern() is not None)
+        selected = self._selected_custom_pattern() is not None
+        self.pattern_delete_btn.setEnabled(selected)
+        self.pattern_export.setEnabled(selected)
+
+    def _export_pattern(self):
+        from src.gui.vorlagentausch import export_template
+        export_template(self, self._selected_custom_pattern())
+
+    def _import_pattern(self):
+        from src.gui.vorlagentausch import import_template
+        patterns = import_template(self, self._custom_patterns())
+        if patterns is not None:
+            self._store_custom_patterns(patterns)
+            self._rebuild_pattern_presets()
+            self._sync_pattern_combo(self.pattern_input.text())
 
     def _save_custom_pattern(self):
         """"Muster speichern…": Namen erfragen, in die Config schreiben, Combo neu."""
@@ -1179,11 +1226,6 @@ class SettingsDialog(QDialog):
         self.owner_company_input.setToolTip(tr("Ihre eigene Firma (falls vorhanden)"))
         user_layout.addRow(tr("Eigene Firma:"), self.owner_company_input)
 
-        self.owner_address_input = QLineEdit()
-        self.owner_address_input.setPlaceholderText(tr("z.B. Musterstraße 12, 12345 Berlin (optional)"))
-        self.owner_address_input.setToolTip(tr("Ihre Adresse (hilft bei der Erkennung auf Briefen)"))
-        user_layout.addRow(tr("Adresse:"), self.owner_address_input)
-
         self.owner_emails_input = QLineEdit()
         self.owner_emails_input.setPlaceholderText(
             tr("z.B. ich@example.com, privat@example.com (kommagetrennt)")
@@ -1255,8 +1297,8 @@ class SettingsDialog(QDialog):
         display_layout.addRow(tr("Farbschema:"), self.farbschema_combo)
 
         tile_hint = QLabel(
-            tr("Die Größe der Kacheln (Klein / Mittel / Groß) stellen Sie direkt "
-            "über dem Scan-Bereich unter „Ansicht“ ein.")
+            tr("Die Größe der Kacheln stellen Sie im Auswahlfeld „Klein / Mittel / Groß“ "
+               "direkt über dem Scan-Bereich ein.")
         )
         stil(tile_hint, "color: $grau_hinweis;")
         tile_hint.setWordWrap(True)
@@ -1598,6 +1640,16 @@ class SettingsDialog(QDialog):
         debug_layout.addWidget(self.learning_stats_label)
         self._update_learning_stats()
 
+        tausch = QGroupBox(tr("Zuordnungen zwischen Rechnern austauschen"))
+        tausch_layout = QVBoxLayout(tausch)
+        hinweis = QLabel(tr("Ordnernamen und gelernte Stichwörter können persönliche Angaben enthalten. Nur in vertrauenswürdigen Ordnern austauschen."))
+        hinweis.setWordWrap(True)
+        tausch_layout.addWidget(hinweis)
+        for text, aus in ((tr("Zuordnungen exportieren…"), True), (tr("Zuordnungen importieren…"), False)):
+            knopf = QPushButton(text)
+            knopf.clicked.connect(lambda _, export=aus: self._lerntransfer(export))
+            tausch_layout.addWidget(knopf)
+        layout.addWidget(EinklappGruppe(tausch))
         layout.addWidget(EinklappGruppe(debug_group))
 
         layout.addStretch()
@@ -1651,6 +1703,9 @@ class SettingsDialog(QDialog):
             lambda: self._search_list_add_folder(self.search_roots_list, tr("Ordner oder Laufwerk hinzufügen"))
         )
         roots_buttons.addWidget(self.search_roots_add)
+        netz = QPushButton(tr("Netzordner…"))
+        netz.clicked.connect(self._netzordner)
+        roots_buttons.addWidget(netz)
         self.search_roots_suggest = QToolButton()
         self.search_roots_suggest.setText(tr("Vorschläge"))
         self.search_roots_suggest.setToolTip(tr("Scan- und Zielordner, Laufwerke bzw. Benutzerordner und Volumes"))
@@ -1798,8 +1853,16 @@ class SettingsDialog(QDialog):
             "Aufgabenplanung (Windows) bzw. einen LaunchAgent (macOS), Administratorrechte sind "
             "nicht nötig.")
         )
+        if sys.platform.startswith("linux"):
+            bg_hint.setText(tr("Unter Linux übernimmt systemd im Benutzerkonto den täglichen Lauf. Ohne Leerlaufmeldung des Desktops beginnt er zur geplanten Zeit."))
         stil(bg_hint, "color: $grau_hinweis;")
         bg_hint.setWordWrap(True)
+        from src.search import zeitplan
+        self._planbar = zeitplan.backend() is not None
+        if not self._planbar:
+            self.search_background_check.setEnabled(False)
+            self.search_background_time_edit.setEnabled(False)
+            bg_hint.setText(tr("Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."))
         bg_layout.addRow(bg_hint)
         layout.addWidget(bg_group)
 
@@ -1813,6 +1876,7 @@ class SettingsDialog(QDialog):
             tr("Legt eine Anmeldeaufgabe an. Manche Virenscanner, z. B. Microsoft Defender, melden das bei "
             "unsignierten Programmen als verdächtig und entfernen den Hintergrunddienst.")
         )
+        self.search_web_login_check.setEnabled(self._planbar)
         web_layout.addRow(self.search_web_login_check)
         self.search_web_port_spin = QSpinBox()
         self.search_web_port_spin.setRange(1024, 65535)
@@ -2098,6 +2162,22 @@ class SettingsDialog(QDialog):
         self.mcp_hint_label.setWordWrap(True)
         form.addRow(self.mcp_hint_label)
 
+        self.mcp_prompt_copy_button = QPushButton(tr("Einrichtungs-Prompt kopieren – ChatGPT und andere KI-Apps"))
+        self.mcp_prompt_copy_button.clicked.connect(self._mcp_prompt_kopieren)
+        form.addRow(self.mcp_prompt_copy_button)
+        self.mcp_prompt_hint_label = QLabel(
+            tr("Fügen Sie den Text in einen neuen Chat ein. Das funktioniert auch mit Claude und Hermes. "
+               "Er enthält den lokalen Dienstpfad. Die Einrichtung hängt vom verwendeten Client ab.")
+        )
+        self.mcp_prompt_hint_label.setWordWrap(True)
+        form.addRow(self.mcp_prompt_hint_label)
+        self.mcp_meldung_label = QLabel(
+            tr("Nach dem Einrichten und nach Änderungen an diesen Einstellungen den Assistenten neu starten.")
+        )
+        stil(self.mcp_meldung_label, "color: $grau_hinweis;")
+        self.mcp_meldung_label.setWordWrap(True)
+        form.addRow(self.mcp_meldung_label)
+
         aufruf = mcp_einrichtung.dienst_aufruf()
         dienst_row = QHBoxLayout()
         self.mcp_dienst_edit = QLineEdit(str(mcp_einrichtung.dienst_pfad()))
@@ -2174,31 +2254,7 @@ class SettingsDialog(QDialog):
         hermes_row.addWidget(self.mcp_hermes_button)
         form.addRow(tr("Hermes Agent:"), hermes_row)
 
-        # Jeder andere MCP-faehige Agent richtet sich mit diesem Text selbst ein (#462)
-        prompt_row = QHBoxLayout()
-        self.mcp_prompt_hint_label = QLabel(
-            tr("Text in den Assistenten einfügen; er trägt den Dienst dann selbst ein.")
-        )
-        self.mcp_prompt_hint_label.setWordWrap(True)
-        prompt_row.addWidget(self.mcp_prompt_hint_label, 1)
-        self.mcp_prompt_copy_button = QPushButton(tr("Einrichtungs-Prompt kopieren"))
-        self.mcp_prompt_copy_button.setToolTip(
-            tr("Kopiert einen fertigen Text in die Zwischenablage. In einen beliebigen "
-               "MCP-fähigen KI-Assistenten eingefügt (z. B. OpenClaw, Claude Desktop, Hermes), "
-               "richtet dieser die PDF-Suche selbst ein und prüft sie.\n"
-               "Der Text enthält den Startbefehl des Dienstes auf diesem Rechner, sonst keine "
-               "persönlichen Angaben und keine Schlüssel.")
-        )
-        self.mcp_prompt_copy_button.clicked.connect(self._mcp_prompt_kopieren)
-        prompt_row.addWidget(self.mcp_prompt_copy_button)
-        form.addRow(tr("Andere Assistenten:"), prompt_row)
 
-        self.mcp_meldung_label = QLabel(
-            tr("Nach dem Einrichten und nach Änderungen an diesen Einstellungen den Assistenten neu starten.")
-        )
-        stil(self.mcp_meldung_label, "color: $grau_hinweis;")
-        self.mcp_meldung_label.setWordWrap(True)
-        form.addRow(self.mcp_meldung_label)
 
         self._update_mcp_tools()
         return group
@@ -2339,8 +2395,8 @@ class SettingsDialog(QDialog):
             mcp_einrichtung.einrichtungs_prompt(sql_erlaubt=self.mcp_sql_check.isChecked())
         )
         self.mcp_meldung_label.setText(
-            tr("Einrichtungs-Prompt kopiert. In den KI-Assistenten einfügen und absenden; "
-               "er trägt den Dienst „pdfsuche“ ein und prüft ihn mit einer Suche.")
+            tr("Einrichtungs-Prompt kopiert. Fügen Sie ihn in einen Chat mit Ihrem Assistenten ein "
+               "und senden Sie ihn ab. Die Verbindung ist noch nicht geprüft.")
         )
 
     def _mcp_desktop_eintragen(self) -> None:
@@ -2363,6 +2419,58 @@ class SettingsDialog(QDialog):
         self._mcp_desktop_status_setzen(mcp_einrichtung.claude_desktop_status(status.pfad))
 
     # Listen-Helfer der Registerkarte „Suche“
+
+    def _netzordner(self):
+        from PyQt6.QtWidgets import QInputDialog
+
+        titel = tr("Netzordner…")
+        eingabe, ok = QInputDialog.getText(self, titel, tr(
+            "Absoluter Pfad zur Freigabe, zum eingebundenen Netzlaufwerk oder zum lokalen Nextcloud-Ordner. Der Index bleibt auf diesem Rechner."))
+        if not ok:
+            return
+        pfad = Path(eingabe.strip())
+        if not pfad.is_absolute() or "://" in eingabe:
+            QMessageBox.warning(self, titel, tr("Bitte einen absoluten Ordnerpfad statt einer Webadresse angeben."))
+            return
+        self._search_list_add(self.search_roots_list, str(pfad))
+
+    def _lerntransfer(self, export):
+        from PyQt6.QtWidgets import QFileDialog
+        from src.core import lerntransfer as lt
+        from src.utils.database import get_database
+
+        titel = tr("Zuordnungen zwischen Rechnern austauschen")
+        alt = self.config.get(lt.KEY, {})
+        try:
+            if export:
+                daten = lt.zusammen(alt, get_database().get_folder_name_to_keywords_mapping())
+                if not daten:
+                    QMessageBox.information(self, titel, tr("Noch keine gelernten Stichwörter vorhanden."))
+                    return
+            else:
+                datei, _ = QFileDialog.getOpenFileName(self, titel, "", "JSON (*.json)")
+                if not datei:
+                    return
+                daten = lt.importieren(datei)
+            frage = QMessageBox(self)
+            frage.setWindowTitle(titel)
+            frage.setText(tr("Diese Zuordnungen in eine neue Datei exportieren?") if export else
+                          tr("Diese Vorschläge sofort zu den lokalen Zuordnungen hinzufügen?"))
+            frage.setDetailedText("\n".join(f"{k} – {', '.join(v)}" for k, v in daten.items()))
+            frage.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            frage.setDefaultButton(QMessageBox.StandardButton.No)
+            if frage.exec() != QMessageBox.StandardButton.Yes:
+                return
+            if export:
+                datei, _ = QFileDialog.getSaveFileName(self, titel, "PDFSM.json", "JSON (*.json)")
+                if datei:
+                    lt.exportieren(datei, daten)
+            else:
+                self.config.set(lt.KEY, lt.zusammen(alt, daten))
+        except FileExistsError:
+            QMessageBox.warning(self, titel, tr("Datei bereits vorhanden. Bitte einen neuen Namen wählen."))
+        except (ValueError, OSError, RecursionError):
+            QMessageBox.warning(self, titel, tr("Zuordnungen konnten nicht übertragen werden. Datei und Format prüfen."))
 
     def _search_list_add_folder(self, liste, titel: str) -> None:
         from PyQt6.QtWidgets import QFileDialog
@@ -2483,11 +2591,11 @@ class SettingsDialog(QDialog):
 
         self.search_cloud_check.setChecked(cfg.cloud_herunterladen)
         self.search_max_size_spin.setValue(cfg.max_dateigroesse_mb)
-        self.search_background_check.setChecked(cfg.hintergrund_aktiv)
+        self.search_background_check.setChecked(self._planbar and cfg.hintergrund_aktiv)
         zeit = QTime.fromString(cfg.hintergrund_uhrzeit, "HH:mm")
         self.search_background_time_edit.setTime(zeit if zeit.isValid() else QTime(0, 0))
         self.search_web_check.setChecked(cfg.web_aktiv)
-        self.search_web_login_check.setChecked(cfg.web_bei_anmeldung)
+        self.search_web_login_check.setChecked(self._planbar and cfg.web_bei_anmeldung)
         self.search_web_port_spin.setValue(cfg.web_port)
         self.search_processes_spin.setValue(cfg.prozesse)
         self.search_textlayer_combo.blockSignals(True)
@@ -2671,6 +2779,9 @@ class SettingsDialog(QDialog):
                 session.query(TargetFolder).delete()
                 session.query(RenameHistory).delete()
                 session.commit()
+
+                from src.core.lerntransfer import KEY
+                self.config.set(KEY, {})
 
                 # Classifier-Modell auch löschen
                 from src.ml.classifier import get_classifier
@@ -2984,6 +3095,14 @@ class SettingsDialog(QDialog):
         "Die erste Analyse nach dem Start dauert ein bis zwei Minuten, weil Ollama das Modell "
         "erst in den Speicher lädt; danach geht es schneller.")
 
+    _OLLAMA_SERVER_FEHLER = tr("Ollama-Server nicht erreichbar. Bitte Server-URL und Verbindung prüfen.")
+    _OLLAMA_LEER = tr("Ollama läuft, aber es ist noch kein Modell installiert. Auf dem Server ein Modell installieren, z. B. mit ollama pull llama3.1.")
+
+    def _ollama_url_geaendert(self, _url: str) -> None:
+        if self._provider_id_at(self.provider_combo.currentIndex()) == "ollama":
+            self.ollama_start_button.hide()
+            self.ollama_status_label.setText(tr("Bitte „Modelle aktualisieren“ klicken, um den Server zu prüfen."))
+
     def _detect_ollama(self) -> list[str] | None:
         """Fragt Ollama nach den installierten Modellen (Issue #390).
 
@@ -2996,7 +3115,10 @@ class SettingsDialog(QDialog):
         """
         from src.ml import ollama_launcher
 
-        laeuft, modelle = ollama_launcher.ollama_lage(self._current_base_url("ollama"))
+        from src.ml.ollama_kontext import ist_lokal
+
+        url = self._current_base_url("ollama")
+        laeuft, modelle = ollama_launcher.ollama_lage(url)
         current = self.model_combo.currentText().strip()
         self.model_combo.clear()
         if laeuft and modelle:
@@ -3004,7 +3126,7 @@ class SettingsDialog(QDialog):
         else:
             self.model_combo.addItems(self._models_for_provider("ollama"))
         self._ollama_modelle = list(modelle) if laeuft else None
-        self._ollama_gefunden = not laeuft and bool(
+        self._ollama_gefunden = not laeuft and ist_lokal(url) and bool(
             ollama_launcher.find_ollama_app() or ollama_launcher.find_ollama_executable())
         if current:
             self.model_combo.setCurrentText(current)
@@ -3013,8 +3135,14 @@ class SettingsDialog(QDialog):
 
     def _ollama_status_zeigen(self, fehlt: str = "") -> None:
         """Statuszeile unter der Modellauswahl fuer Ollama (``fehlt``: gespeichertes Modell fehlt)."""
+        from src.ml.ollama_kontext import ist_lokal
+
+        lokal = ist_lokal(self._current_base_url("ollama"))
         modelle = self._ollama_modelle
-        if modelle is None and getattr(self, "_ollama_start_laeuft", False):
+        if modelle is None and not lokal:
+            text = self._OLLAMA_SERVER_FEHLER
+            color = "$rot_text_status"
+        elif modelle is None and getattr(self, "_ollama_start_laeuft", False):
             text = tr("Ollama wird gestartet … das kann bis zu einer halben Minute dauern.")
             color = "$orange_text"
         elif modelle is None and self._ollama_gefunden:
@@ -3034,12 +3162,12 @@ class SettingsDialog(QDialog):
             text = tr("Ollama läuft: {anzahl} Modell(e) installiert.").format(anzahl=len(modelle))
             color = "$gruen_status"
         else:
-            text = tr("Ollama läuft, aber es ist noch kein Modell installiert.")
+            text = self._OLLAMA_LEER
             color = "$orange_text"
         self.ollama_status_label.setText(f"{text}\n{self._OLLAMA_ERSTER_START}")
         stil(self.ollama_status_label, f"color: {color};")
         ist_ollama = self._provider_id_at(self.provider_combo.currentIndex()) == "ollama"
-        self.ollama_start_button.setVisible(ist_ollama and modelle is None and self._ollama_gefunden)
+        self.ollama_start_button.setVisible(ist_ollama and lokal and modelle is None and self._ollama_gefunden)
         self.ollama_start_button.setEnabled(not getattr(self, "_ollama_start_laeuft", False))
 
     def _ollama_starten(self) -> bool:
@@ -3055,7 +3183,11 @@ class SettingsDialog(QDialog):
             return False
         from src.ml import ollama_launcher
 
+        from src.ml.ollama_kontext import ist_lokal
+
         base_url = self._current_base_url("ollama")
+        if not ist_lokal(base_url):
+            return False
         self._ollama_start_laeuft = True
         self._ollama_status_zeigen()
         self._ollama_start_hintergrund.starten(
@@ -3380,7 +3512,6 @@ class SettingsDialog(QDialog):
         self.owner_name_input.setText(self.config.get("owner_name", ""))
         self.owner_variants_input.setText(self.config.get("owner_name_variants", ""))
         self.owner_company_input.setText(self.config.get("owner_company", ""))
-        self.owner_address_input.setText(self.config.get("owner_address", ""))
         self.owner_emails_input.setText(self.config.get("owner_emails", ""))
         self.owner_initials_input.setText(self.config.get("owner_initials", ""))
         self._on_owner_name_changed(self.owner_name_input.text())
@@ -3390,6 +3521,9 @@ class SettingsDialog(QDialog):
         self.pattern_input.setText(
             migrate_legacy_pattern(self.config.get("filename_pattern", "") or "")
         )
+
+        # Bei leerem Muster löst setText kein textChanged aus.
+        self._update_custom_pattern_buttons()
 
         self.kontoauszug_check.setChecked(bool(self.config.get("kontoauszug_namen", True)))
         self.kontoauszug_vorschau_label.setVisible(self.kontoauszug_check.isChecked())
@@ -3538,7 +3672,6 @@ class SettingsDialog(QDialog):
         self.config.set("owner_name", self.owner_name_input.text().strip())
         self.config.set("owner_name_variants", self.owner_variants_input.text().strip())
         self.config.set("owner_company", self.owner_company_input.text().strip())
-        self.config.set("owner_address", self.owner_address_input.text().strip())
         self.config.set("owner_emails", self.owner_emails_input.text().strip())
         self.config.set("owner_initials", self.owner_initials_input.text().strip().upper())
 
@@ -3792,8 +3925,7 @@ class SettingsDialog(QDialog):
             model_id = OpenAIProvider.MODELS.get(model, model)
 
             response = client.chat.completions.create(
-                model=model_id,
-                max_tokens=10,
+                **OpenAIProvider._werkzeug_body_anpassen({"model": model_id, "max_tokens": 64}),
                 messages=[
                     {"role": "user", "content": "Sage 'OK'"}
                 ]
@@ -4101,14 +4233,15 @@ class SettingsDialog(QDialog):
             self._detect_lmstudio()
         gewaehlt = self.model_combo.currentText().split(" ")[0]
         if provider_id == "ollama":
-            self._detect_ollama()  # Statuszeile: laeuft Ollama jetzt? (Issue #390)
+            modelle = self._detect_ollama()
+            if modelle:
+                self.config.set_cached_models("ollama", modelle)
+            self._ollama_modell_markieren(gewaehlt)
+            return
         self._refresh_models_into(
             provider_id, api_key, self._current_base_url(provider_id),
             self.model_combo, self.refresh_models_button,
         )
-        if provider_id == "ollama":
-            # Ein fehlendes Modell bleibt sichtbar gewaehlt statt still ersetzt
-            self._ollama_modell_markieren(gewaehlt)
 
     def _fetch_models_for(self, provider_id: str, api_key: str, base_url: str) -> list[str]:
         """Modell-Liste eines Anbieters abrufen (wirft bei Fehlern; leer = unbekannter Anbieter)."""
@@ -4151,6 +4284,49 @@ class SettingsDialog(QDialog):
             return OllamaCloudProvider(LLMConfig(api_key=api_key, model="")).list_models()
         return []
 
+    def _openai_laden(self, chat: bool, manuell: bool = False):
+        """Beim ersten Öffnen je Auswahl im Hintergrund laden, ohne Dokumentdaten."""
+        combo = self.chat_model_combo if chat else self.model_combo
+        button = self.chat_refresh_models_button if chat else self.refresh_models_button
+
+        def schluessel():
+            if chat:
+                if self._chat_provider_id_at(self.chat_provider_combo.currentIndex()) != "openai":
+                    return ""
+                return self.chat_api_key_input.text().strip() or self._main_api_key_for("openai")
+            if self._provider_id_at(self.provider_combo.currentIndex()) != "openai":
+                return ""
+            return self.api_key_input.text().strip()
+
+        key = schluessel()
+        if not key or combo.laedt:
+            return
+        if not manuell and combo.geladen:
+            return
+
+        def fertig(modelle):
+            combo.laedt = False
+            button.setText(tr("Modelle aktualisieren"))
+            button.setEnabled(not chat or self.chat_own_model_check.isChecked())
+            if key != schluessel():
+                return
+            if isinstance(modelle, Exception) or not modelle:
+                if manuell:
+                    QMessageBox.warning(self, tr("Fehler"), tr("Keine passenden Modelle verfügbar. Die bisherige Liste bleibt erhalten."))
+                return
+            aktuell = combo.currentText().split(" ")[0]
+            combo.clear()
+            combo.addItems(modelle)
+            if aktuell:
+                combo.setCurrentText(aktuell)
+            combo.geladen = True
+            self.config.set_cached_models("openai", modelle)
+
+        combo.laedt = True
+        button.setEnabled(False)
+        button.setText(tr("Lade..."))
+        self._modellabruf.starten(lambda: self._fetch_openai_models(key), fertig)
+
     def _refresh_models_into(self, provider_id: str, api_key: str, base_url: str,
                              combo: QComboBox, button: QPushButton):
         """„Modelle aktualisieren“ fuer Sortier- und Chat-Modell (Issue #166/#167).
@@ -4171,6 +4347,10 @@ class SettingsDialog(QDialog):
                 self, tr("Fehler"),
                 tr("Bitte geben Sie einen API-Key ein, um die Modelle abzurufen.")
             )
+            return
+
+        if provider_id == "openai":
+            self._openai_laden(combo is self.chat_model_combo, manuell=True)
             return
 
         # Aktuell gewähltes Modell merken
@@ -4228,19 +4408,15 @@ class SettingsDialog(QDialog):
     def _fetch_openai_models(self, api_key: str) -> list[str]:
         """Ruft verfügbare OpenAI-Modelle von der API ab."""
         import openai
-        client = openai.OpenAI(api_key=api_key)
-
-        models_response = client.models.list()
-        models = []
-        chat_prefixes = ("gpt-4", "gpt-3.5", "o1", "o3", "o4", "chatgpt")
-        for model in models_response.data:
-            model_id = model.id
-            if not any(model_id.startswith(p) for p in chat_prefixes):
-                continue
-            models.append(model_id)
-
-        models.sort(reverse=True)
-        return models
+        client = openai.OpenAI(api_key=api_key, timeout=10, max_retries=0)
+        # Keine feste Generationsliste. Spezialisierte Endpunkte aussparen.
+        spezial = {"audio", "realtime", "transcribe", "tts", "image", "embedding",
+                   "moderation", "search", "instruct", "codex", "research", "computer"}
+        return sorted({
+            m.id for m in client.models.list().data
+            if re.match(r"^(?:gpt-|chatgpt-|o[0-9])", m.id)
+            and not spezial.intersection(m.id.lower().split("-"))
+        }, reverse=True)
 
     def _fetch_poe_models(self, api_key: str) -> list[str]:
         """Ruft verfügbare Modelle von der Poe API ab."""
@@ -4272,21 +4448,11 @@ class SettingsDialog(QDialog):
 
     def _fetch_ollama_models(self, base_url: str) -> list[str]:
         """Ruft die lokal installierten Modelle vom Ollama-Server ab."""
-        from src.ml.ollama_provider import OllamaProvider
-        from src.ml.llm_provider import LLMConfig
+        from src.ml import ollama_launcher
 
-        provider = OllamaProvider(LLMConfig(
-            api_key="",
-            model="",
-            base_url=base_url,
-        ))
-        models = provider.list_models()
+        laeuft, models = ollama_launcher.ollama_lage(base_url)
+        if not laeuft:
+            raise RuntimeError(self._OLLAMA_SERVER_FEHLER)
         if not models:
-            raise RuntimeError(
-                tr(
-                    "Keine Modelle gefunden. Läuft Ollama unter {base_url}?\n"
-                    "Modelle installieren mit: ollama pull llama3.1"
-                ).format(base_url=base_url)
-            )
-        models.sort()
-        return models
+            raise RuntimeError(self._OLLAMA_LEER)
+        return sorted(models)

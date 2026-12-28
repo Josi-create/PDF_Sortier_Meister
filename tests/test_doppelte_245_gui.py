@@ -201,6 +201,8 @@ def test_ohne_gleiche_datei_im_ziel_keine_rueckfrage(fenster, monkeypatch):
     fenster._move_rename_and_learn(scan / "a.pdf", ziel)
 
     assert fenster.rueckfragen == []
+    assert fenster.pdf_folder_count_label.text() == "0 Dateien"
+    assert fenster.pdf_count_label.text() == "PDFs: 0"
     assert not (scan / "a.pdf").exists() and len(list(ziel.iterdir())) == 3  # abgelegt
 
 
