@@ -318,3 +318,16 @@ def test_pdf_liste_ohne_abfrage_je_datei(tmp_path):
     assert all(p.parent == ordner for p in fm.get_pdf_files())
     (ordner / ".versteckt").mkdir()
     assert [p.name for p in FolderManager().get_subfolders(ordner)] == ["Unterordner.pdf"]
+
+
+def test_aktualisieren_zaehlt_auch_noch_ausstehende_dateien(main_window, qtbot, tmp_path, monkeypatch):
+    win = main_window
+    monkeypatch.setattr(type(win), "KACHELN_SOFORT", 5)
+    win.file_manager.set_scan_folder(_ordner(tmp_path, 40))
+    win.refresh_view()
+    assert win.kacheln_im_aufbau()
+    win.remove_pdf_widget(win.pdf_widgets[0].pdf_path)
+    assert win.pdf_folder_count_label.text() == "40 Dateien"
+    assert win.pdf_count_label.text() == "PDFs: 39"
+    qtbot.waitUntil(lambda: not win.kacheln_im_aufbau(), timeout=20000)
+    assert len(win.pdf_widgets) == 40

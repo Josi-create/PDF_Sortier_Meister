@@ -10,6 +10,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -27,6 +28,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Behoben
 
 - Linux (#680) – „Im Dateimanager öffnen“ verwendet die Systembibliotheken für Dolphin und andere Dateimanager. Bei einem Fehler versucht PDFSM einen zweiten Startweg und zeigt bei Misserfolg den betroffenen Pfad an.
+
+
+### Geändert
+
+- Nach dem Verschieben stimmen Dateizahl im Kopf und PDF-Zahl in der Statusleiste wieder überein. Office-Dateien zählen nur im Kopf mit (#682).
+- Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
+- Die OpenAI-Modellauswahl lädt beim Öffnen für Sortierung und Chat auch neuere Modellreihen und behält bei Ausfällen die bisherige Liste (#684).
+- Bei wenigen Ordnern schlägt die KI passende Themenordner vor. Bereits analysierte Dokumente können dafür ihre KI-Metadaten nutzen. Neue Ordner entstehen erst nach Bestätigung (#685).
 
 
 ## [0.36.1] - 2026-12-19

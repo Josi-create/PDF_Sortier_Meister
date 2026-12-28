@@ -146,3 +146,25 @@ def test_uebersicht_dialog_abwaehlen(qtbot):
     dialog.ja_knopf.setEnabled(True)
     dialog.ja_knopf.click()
     assert dialog.gewaehlt == []
+
+
+def test_zaehlen_gibt_zwischen_kacheln_die_oberflaeche_frei(sicher, monkeypatch):
+    from types import SimpleNamespace
+    from src.gui import sichere_ablage
+
+    win = sicher["win"]
+    zeit = iter(range(20))
+    monkeypatch.setattr(sichere_ablage, "time", SimpleNamespace(monotonic=lambda: next(zeit)))
+    win._sicher_zaehlen_spaeter()
+    win._sicher_timer.stop()
+    win._sicher_start()
+    assert win._sicher_portion_timer.isActive()
+    assert win._sicher_summe <= 1
+    for _ in range(3):
+        win._sicher_portion_timer.stop()
+        win._sicher_portion()
+    assert win.sicher_action.text().endswith("(2)")
+    win._sicher_start()
+    win._sicher_abbrechen()
+    assert not win._sicher_portion_timer.isActive()
+    assert list(win._sicher_rest) == []
