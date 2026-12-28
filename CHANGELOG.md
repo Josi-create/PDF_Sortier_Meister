@@ -7,9 +7,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
+
+### Geändert
+
+- #671: In den Sucheinstellungen finden Sie den gemeinsamen Einrichtungs-Prompt für ChatGPT und andere KI-Assistenten direkt oben im Abschnitt „KI-Assistenten (MCP)“.
+
 
 ## [0.36.1] - 2026-12-19
 

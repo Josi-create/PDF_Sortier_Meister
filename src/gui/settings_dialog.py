@@ -2098,6 +2098,22 @@ class SettingsDialog(QDialog):
         self.mcp_hint_label.setWordWrap(True)
         form.addRow(self.mcp_hint_label)
 
+        self.mcp_prompt_copy_button = QPushButton(tr("Einrichtungs-Prompt kopieren – ChatGPT und andere KI-Apps"))
+        self.mcp_prompt_copy_button.clicked.connect(self._mcp_prompt_kopieren)
+        form.addRow(self.mcp_prompt_copy_button)
+        self.mcp_prompt_hint_label = QLabel(
+            tr("Fügen Sie den Text in einen neuen Chat ein. Das funktioniert auch mit Claude und Hermes. "
+               "Er enthält den lokalen Dienstpfad. Die Einrichtung hängt vom verwendeten Client ab.")
+        )
+        self.mcp_prompt_hint_label.setWordWrap(True)
+        form.addRow(self.mcp_prompt_hint_label)
+        self.mcp_meldung_label = QLabel(
+            tr("Nach dem Einrichten und nach Änderungen an diesen Einstellungen den Assistenten neu starten.")
+        )
+        stil(self.mcp_meldung_label, "color: $grau_hinweis;")
+        self.mcp_meldung_label.setWordWrap(True)
+        form.addRow(self.mcp_meldung_label)
+
         aufruf = mcp_einrichtung.dienst_aufruf()
         dienst_row = QHBoxLayout()
         self.mcp_dienst_edit = QLineEdit(str(mcp_einrichtung.dienst_pfad()))
@@ -2174,31 +2190,7 @@ class SettingsDialog(QDialog):
         hermes_row.addWidget(self.mcp_hermes_button)
         form.addRow(tr("Hermes Agent:"), hermes_row)
 
-        # Jeder andere MCP-faehige Agent richtet sich mit diesem Text selbst ein (#462)
-        prompt_row = QHBoxLayout()
-        self.mcp_prompt_hint_label = QLabel(
-            tr("Text in den Assistenten einfügen; er trägt den Dienst dann selbst ein.")
-        )
-        self.mcp_prompt_hint_label.setWordWrap(True)
-        prompt_row.addWidget(self.mcp_prompt_hint_label, 1)
-        self.mcp_prompt_copy_button = QPushButton(tr("Einrichtungs-Prompt kopieren"))
-        self.mcp_prompt_copy_button.setToolTip(
-            tr("Kopiert einen fertigen Text in die Zwischenablage. In einen beliebigen "
-               "MCP-fähigen KI-Assistenten eingefügt (z. B. OpenClaw, Claude Desktop, Hermes), "
-               "richtet dieser die PDF-Suche selbst ein und prüft sie.\n"
-               "Der Text enthält den Startbefehl des Dienstes auf diesem Rechner, sonst keine "
-               "persönlichen Angaben und keine Schlüssel.")
-        )
-        self.mcp_prompt_copy_button.clicked.connect(self._mcp_prompt_kopieren)
-        prompt_row.addWidget(self.mcp_prompt_copy_button)
-        form.addRow(tr("Andere Assistenten:"), prompt_row)
 
-        self.mcp_meldung_label = QLabel(
-            tr("Nach dem Einrichten und nach Änderungen an diesen Einstellungen den Assistenten neu starten.")
-        )
-        stil(self.mcp_meldung_label, "color: $grau_hinweis;")
-        self.mcp_meldung_label.setWordWrap(True)
-        form.addRow(self.mcp_meldung_label)
 
         self._update_mcp_tools()
         return group
@@ -2339,8 +2331,8 @@ class SettingsDialog(QDialog):
             mcp_einrichtung.einrichtungs_prompt(sql_erlaubt=self.mcp_sql_check.isChecked())
         )
         self.mcp_meldung_label.setText(
-            tr("Einrichtungs-Prompt kopiert. In den KI-Assistenten einfügen und absenden; "
-               "er trägt den Dienst „pdfsuche“ ein und prüft ihn mit einer Suche.")
+            tr("Einrichtungs-Prompt kopiert. Fügen Sie ihn in einen Chat mit Ihrem Assistenten ein "
+               "und senden Sie ihn ab. Die Verbindung ist noch nicht geprüft.")
         )
 
     def _mcp_desktop_eintragen(self) -> None:

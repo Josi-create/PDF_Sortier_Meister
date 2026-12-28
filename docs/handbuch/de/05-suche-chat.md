@@ -162,11 +162,11 @@ diesem Rechner erreichbar und startet auf Wunsch bei der Anmeldung.
 Programme wie Claude Code, Claude Desktop oder Hermes Agent können den Suchindex direkt
 durchsuchen. Eingerichtet wird das unter **Einstellungen › Suche › KI-Assistenten (MCP)**: Für
 Claude Code, Claude Desktop und Hermes Agent steht dort, ob sie installiert und eingerichtet
-sind, mit einem Knopf zum Einrichten. Für jeden anderen MCP-fähigen Assistenten (z. B. OpenClaw)
-kopiert „Einrichtungs-Prompt kopieren“ bei „Andere Assistenten:“ einen fertigen Text in die
-Zwischenablage. Füge ihn in den Assistenten ein; er trägt den Dienst dann selbst ein und prüft
-ihn mit einer Suche. Der Text enthält nur den Startbefehl auf diesem Rechner, keine
-persönlichen Angaben und keine Schlüssel. Danach den Assistenten neu starten. Alle Werkzeuge
+sind, mit einem Knopf zum Einrichten. Mit „Einrichtungs-Prompt kopieren – ChatGPT und andere KI-Apps“
+erhältst du für alle Assistenten denselben Text mit dem lokalen Dienstpfad.
+Füge ihn in einen Chat beim gewünschten Assistenten ein und sende ihn ab. Kann der Client
+den Dienst nicht selbst einrichten, soll er dir die nächsten Schritte erklären. Prüfe die
+Verbindung mit einer Suche und starte den Assistenten bei Bedarf neu. Alle Werkzeuge
 lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Assistent auch die
 Notiz, die du dem Dokument gegeben hast.
 
