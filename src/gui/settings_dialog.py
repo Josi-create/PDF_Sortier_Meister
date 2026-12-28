@@ -1842,6 +1842,12 @@ class SettingsDialog(QDialog):
         )
         stil(bg_hint, "color: $grau_hinweis;")
         bg_hint.setWordWrap(True)
+        from src.search import zeitplan
+        self._planbar = zeitplan.backend() is not None
+        if not self._planbar:
+            self.search_background_check.setEnabled(False)
+            self.search_background_time_edit.setEnabled(False)
+            bg_hint.setText(tr("Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."))
         bg_layout.addRow(bg_hint)
         layout.addWidget(bg_group)
 
@@ -1855,6 +1861,7 @@ class SettingsDialog(QDialog):
             tr("Legt eine Anmeldeaufgabe an. Manche Virenscanner, z. B. Microsoft Defender, melden das bei "
             "unsignierten Programmen als verdächtig und entfernen den Hintergrunddienst.")
         )
+        self.search_web_login_check.setEnabled(self._planbar)
         web_layout.addRow(self.search_web_login_check)
         self.search_web_port_spin = QSpinBox()
         self.search_web_port_spin.setRange(1024, 65535)
@@ -2517,11 +2524,11 @@ class SettingsDialog(QDialog):
 
         self.search_cloud_check.setChecked(cfg.cloud_herunterladen)
         self.search_max_size_spin.setValue(cfg.max_dateigroesse_mb)
-        self.search_background_check.setChecked(cfg.hintergrund_aktiv)
+        self.search_background_check.setChecked(self._planbar and cfg.hintergrund_aktiv)
         zeit = QTime.fromString(cfg.hintergrund_uhrzeit, "HH:mm")
         self.search_background_time_edit.setTime(zeit if zeit.isValid() else QTime(0, 0))
         self.search_web_check.setChecked(cfg.web_aktiv)
-        self.search_web_login_check.setChecked(cfg.web_bei_anmeldung)
+        self.search_web_login_check.setChecked(self._planbar and cfg.web_bei_anmeldung)
         self.search_web_port_spin.setValue(cfg.web_port)
         self.search_processes_spin.setValue(cfg.prozesse)
         self.search_textlayer_combo.blockSignals(True)

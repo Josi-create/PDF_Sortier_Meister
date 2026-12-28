@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #421 Ohne unterstützten Zeitplan verweist die Suche auf den manuellen Indexlauf.
+
+- #718 Die Ersteinrichtung fragt vor Cloud-Nutzung ausdrücklich nach der Einwilligung.
+
+- #717 Der Assistent öffnet Anbieterlinks unter Linux mit Systembibliotheken und bietet „Link kopieren“ an.
+
 - #716 OpenAI nutzt für GPT-6 beim Verbindungstest und bei Dokumentanfragen das passende Tokenlimit.
 
 ### Neu
