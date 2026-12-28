@@ -154,6 +154,19 @@ answer is then based on this manual and not on your documents.
 - Each question stands on its own; here the chat does not refer to earlier questions.
 - The selected PDF plays no part in this. It is the reference again once you have ended with ✕.
 
+## Searching one archive on several computers
+
+1. Sync your archive folder to each computer with Nextcloud. Make sure the files you
+   want to search have been downloaded in full.
+2. On each computer, select the local archive folder under **Settings › Search**.
+   Wait for indexing to finish and search for a distinctive word from a document.
+3. After moving documents, let them sync before editing them on another computer.
+   Search results may differ until the next indexing run.
+
+Each computer builds its own search index. Keep the database and training data on
+that computer. Syncing the document folder leaves learned assignments and the file
+naming pattern separate on each computer.
+
 ## Browser interface
 
 Optionally the same search is available in the browser at `http://localhost:18425`. It can only

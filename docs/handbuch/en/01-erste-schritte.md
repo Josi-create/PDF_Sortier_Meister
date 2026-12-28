@@ -1,8 +1,9 @@
 # Getting started
 
 PDF Sortmeister (PDFSM for short) sorts scanned PDFs into your own folders, gives them
-meaningful names and finds them again later. Everything runs on your computer; the files remain
-ordinary PDFs in ordinary folders (OneDrive included).
+meaningful names and finds them again later. Your PDFs stay in ordinary folders, including OneDrive.
+If you use cloud AI, the provider may receive excerpts from your documents. See the
+[AI chapter](06-ki.md) for details.
 
 ## Installation
 

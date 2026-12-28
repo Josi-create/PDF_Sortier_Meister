@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tests.test_pdf_drehen_150_gui import thumbnail  # noqa: F401 - Fixture
 
-ANSEHEN_ENDE = "Pfad kopieren"
+ANSEHEN_ENDE = "Drucken…"
 DATEI = ["Umbenennen...", "Verschieben nach...", "Kopie erstellen"]
 SEITEN = ["PDF trennen...", "KI-unterstütztes Trennen...", "Seiten bearbeiten…", "PDF bearbeiten (LibreOffice)…", "Drehen"]
 OCR = ["OCR neu durchführen", "OCR wiederholen mit …", "Handschrift mit KI entziffern (Bilderkennung)"]
@@ -38,7 +38,7 @@ def test_fuenf_gruppen_ohne_auswahl(thumbnail, monkeypatch):  # noqa: F811
     gruppen = _gruppen(thumbnail._build_context_menu())
     assert len(gruppen) == 5
     assert all(gruppen), "keine leere Gruppe (doppelte Trennlinie)"
-    assert gruppen[0][0] == "PDF öffnen" and gruppen[0][-1] == ANSEHEN_ENDE and len(gruppen[0]) == 3
+    assert gruppen[0][0] == "PDF öffnen" and gruppen[0][-1] == ANSEHEN_ENDE and len(gruppen[0]) == 4
     assert gruppen[1:] == [DATEI, SEITEN, OCR, ["Löschen"]]
 
 

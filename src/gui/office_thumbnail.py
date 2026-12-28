@@ -29,6 +29,7 @@ from src.gui.pfad_aktionen import (
 )
 from src.gui.tile_view import TileView
 from src.i18n import tr
+from src.gui.drucken import kachel_druckaktion
 
 WORD_FARBE = "#2b579a"
 EXCEL_FARBE = "#217346"
@@ -290,6 +291,7 @@ class OfficeThumbnailWidget(PDFThumbnailWidget):
         menu.addAction(oeffnen).triggered.connect(lambda: self.open_requested.emit(self.pdf_path))
         menu.addAction(zeigen_text()).triggered.connect(lambda: im_dateimanager_zeigen(self.pdf_path))
         menu.addAction(PFAD_KOPIEREN_TEXT).triggered.connect(lambda: pfad_kopieren(self.pdf_path))
+        kachel_druckaktion(self, menu)
         menu.addSeparator()
         menu.addAction(tr("Verschieben nach...")).triggered.connect(lambda: self.move_requested.emit(self.pdf_path))
         menu.addSeparator()
