@@ -127,8 +127,16 @@ class _ChatInput(QTextEdit):
     """
 
     submit = pyqtSignal()
+    letzte_frage = ""
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 (Qt-API)
+        if (event.key() == Qt.Key.Key_Up and not event.modifiers()
+                and self.document().isEmpty() and self.letzte_frage):
+            from PyQt6.QtGui import QTextCursor
+            self.setPlainText(self.letzte_frage)
+            self.moveCursor(QTextCursor.MoveOperation.End)
+            event.accept()
+            return
         is_return = event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
         shift_held = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
         if is_return and not shift_held:
@@ -166,6 +174,7 @@ class ChatView(QWidget):
     termin_speichern_requested = pyqtSignal(dict)
     # „Im Ordner anzeigen“ fuer eine Quelle - wie im Reiter Suche
     im_ordner_anzeigen_requested = pyqtSignal(Path)
+    quellen_verschieben = pyqtSignal(list)
     # Issue #297: die Quelle, auf die sich die Antwort hauptsaechlich stuetzt
     # (Pfad, Seite 1-basiert oder 0) - das MainWindow zeigt sie in der Vorschau
     beste_quelle = pyqtSignal(str, int)
@@ -328,10 +337,23 @@ class ChatView(QWidget):
         self.toggle_sources_btn.clicked.connect(self._toggle_sources)
         sources_header.addWidget(self.sources_title)
         sources_header.addStretch(1)
+        if self.kompakt:
+            self.alle_quellen = QPushButton(tr("Alle markieren"))
+            self.alle_quellen.clicked.connect(self._alle_quellen)
+            sources_header.addWidget(self.alle_quellen)
+            self.quellen_aktion = QPushButton(tr("PDFs verschieben…"))
+            self.quellen_aktion.setEnabled(False)
+            self.quellen_aktion.clicked.connect(self._markierte_verschieben)
+            sources_header.addWidget(self.quellen_aktion)
         sources_header.addWidget(self.toggle_sources_btn)
         sources_layout.addLayout(sources_header)
 
         self.sources_list = QListWidget()
+        self.sources_list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        if self.kompakt:
+            self.sources_list.itemSelectionChanged.connect(
+                lambda: self.quellen_aktion.setEnabled(bool(self.sources_list.selectedItems()))
+            )
         self.sources_list.itemClicked.connect(self._on_source_clicked)
         self.sources_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sources_list.customContextMenuRequested.connect(self._quellen_menue_zeigen)
@@ -600,6 +622,7 @@ class ChatView(QWidget):
         if not question:
             return
         self._request_started = time.monotonic()
+        self.input_edit.letzte_frage = question
         self.input_edit.clear()
 
         self._add_bubble(question, "user")
@@ -1697,7 +1720,12 @@ class ChatView(QWidget):
         return menue
 
     def _quellen_menue_zeigen(self, pos) -> None:
-        menue = self.quellen_menue(self.sources_list.itemAt(pos))
+        item = self.sources_list.itemAt(pos)
+        menue = self.quellen_menue(item)
+        if menue:
+            menue.addAction(tr("Alle markieren"), self._alle_quellen)
+        if menue and item.isSelected():
+            menue.addAction(tr("PDFs verschieben…"), self._markierte_verschieben)
         if menue is not None:
             menue.exec(self.sources_list.viewport().mapToGlobal(pos))
 
@@ -1780,6 +1808,28 @@ class ChatView(QWidget):
                 pass
         return file_path or ""
 
+    def _alle_quellen(self):
+        if self.sources_list.isHidden():
+            self._toggle_sources()
+        self.sources_list.selectAll()
+
+    def _markierte_verschieben(self):
+        from PyQt6.QtWidgets import QMessageBox
+        pfade = []
+        for item in self.sources_list.selectedItems():
+            if item.data(_ROLLE_KOPFZEILE):
+                continue
+            pfad = Path(self._resolve_file_path(item.data(Qt.ItemDataRole.UserRole) or "",
+                                                item.data(Qt.ItemDataRole.UserRole + 1) or ""))
+            if not (pfad.is_absolute() and pfad.suffix.lower() == ".pdf"
+                    and pfad.is_file() and not pfad.is_symlink()):
+                continue
+            pfade.append(pfad)
+        if not pfade:
+            QMessageBox.information(self, tr("Quellen"), tr("Keine verfügbaren PDF-Dateien markiert."))
+            return
+        self.quellen_verschieben.emit(list(dict.fromkeys(pfade)))
+
     def _toggle_sources(self) -> None:
         """Blendet die Quellen-Liste ein/aus (collapsible)."""
         visible = self.sources_list.isVisible()
@@ -1807,6 +1857,7 @@ class ChatView(QWidget):
 
     def _on_reset(self) -> None:
         """Loescht Historie + Quellen und setzt die Session zurueck."""
+        self.input_edit.letzte_frage = ""
         # Alle Bubbles entfernen (der abschliessende Stretch bleibt)
         while self.history_layout.count() > 1:
             item = self.history_layout.takeAt(0)

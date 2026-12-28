@@ -715,11 +715,16 @@ class PdfPreviewWidget(QWidget):
         if self.is_showing_document():
             drucken(self, [self._current_path], self._buffer.data())
 
+    sortieren_aktion = None
+
     def _build_selection_menu(self) -> QMenu:
         """Kontextmenue fuer den markierten Text (ohne exec, fuer Tests)."""
         text = self.selected_text()
         menu = QMenu(self)
         menu.addAction(tr("Drucken…"), self._drucken)
+        if self.sortieren_aktion and self.is_showing_document() and self.current_path:
+            pfad = Path(self.current_path)
+            menu.addAction(tr("In Sortieren anzeigen"), lambda: self.sortieren_aktion(pfad))
         if not text:
             return menu
         short = text if len(text) <= 40 else text[:37] + "…"

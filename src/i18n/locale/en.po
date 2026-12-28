@@ -1436,12 +1436,22 @@ msgid "📂 Im Ordner anzeigen"
 msgstr "📂 Show in folder"
 
 #: src/gui/chat_view.py
+#: src/gui/main_window.py
 msgid "Quellen"
 msgstr "Sources"
 
 #: src/gui/chat_view.py
 msgid "Quellen-Panel ein-/ausblenden"
 msgstr "Show/hide the sources panel"
+
+#: src/gui/chat_view.py
+#: src/gui/main_window.py
+msgid "Alle markieren"
+msgstr "Select all"
+
+#: src/gui/chat_view.py
+msgid "PDFs verschieben…"
+msgstr "Move PDFs…"
 
 #: src/gui/chat_view.py
 msgid "Bezug entfernen: Fragen gelten wieder der ganzen Sammlung"
@@ -1704,6 +1714,10 @@ msgstr "p. {0}"
 #: src/gui/search_view.py
 msgid "Öffnen"
 msgstr "Open"
+
+#: src/gui/chat_view.py
+msgid "Keine verfügbaren PDF-Dateien markiert."
+msgstr "No available PDFs selected."
 
 #: src/gui/chat_worker.py
 #: src/rag/handbuch_frage.py
@@ -3805,6 +3819,16 @@ msgid "{name} liegt nicht mehr im Scan-Ordner"
 msgstr "{name} is no longer in the scan folder"
 
 #: src/gui/main_window.py
+#: src/gui/setup_wizard.py
+#: src/gui/treffer_verschieben.py
+msgid "Zielordner auswählen"
+msgstr "Choose target folder"
+
+#: src/gui/main_window.py
+msgid "Bitte wählen Sie einen anderen Zielordner."
+msgstr "Please choose a different destination folder."
+
+#: src/gui/main_window.py
 msgid "„{name}“ gibt es nicht mehr unter {parent}"
 msgstr "“{name}” no longer exists in {parent}"
 
@@ -4299,10 +4323,6 @@ msgstr "Clear selection"
 #: src/gui/main_window.py
 msgid "Alle Selektionen aufheben (Escape)"
 msgstr "Clear all selections (Escape)"
-
-#: src/gui/main_window.py
-msgid "Alle markieren"
-msgstr "Select all"
 
 #: src/gui/main_window.py
 msgid "Alle Kacheln im Bereich PDFs markieren (Strg+A)"
@@ -4826,12 +4846,6 @@ msgstr "Deleted: {anzahl} files"
 #: src/gui/main_window.py
 msgid "Löschen: {anzahl} Dateien"
 msgstr "Delete: {anzahl} files"
-
-#: src/gui/main_window.py
-#: src/gui/setup_wizard.py
-#: src/gui/treffer_verschieben.py
-msgid "Zielordner auswählen"
-msgstr "Choose target folder"
 
 #: src/gui/main_window.py
 msgid "Verschoben nach: {name}"
@@ -6622,6 +6636,10 @@ msgstr "Unsupported encryption."
 #: src/gui/pdf_preview_widget.py
 msgid "Die PDF konnte nicht gelesen werden."
 msgstr "The PDF could not be read."
+
+#: src/gui/pdf_preview_widget.py
+msgid "In Sortieren anzeigen"
+msgstr "Show in Sort"
 
 #: src/gui/pdf_preview_widget.py
 #: src/gui/settings_dialog.py

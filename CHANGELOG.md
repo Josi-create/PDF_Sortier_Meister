@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.
+
+- #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
+
+- #719 Im Chat lassen sich markierte PDF-Quellen gemeinsam über die Stapelablage verschieben.
+
 - #421 Ohne unterstützten Zeitplan verweist die Suche auf den manuellen Indexlauf.
 
 - #718 Die Ersteinrichtung fragt vor Cloud-Nutzung ausdrücklich nach der Einwilligung.
