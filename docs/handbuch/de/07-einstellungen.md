@@ -43,9 +43,8 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
   darunter fügt den Baustein an der Stelle des Cursors ein, „+ Eigener Text“ ein festes Wort.
   Was ein Baustein bedeutet, zeigt der Tooltip seines Knopfs. `{datum}` ergibt überall
   `2024-03-12`, die kurze Form `20240312` heißt `{datum_kompakt}`.
-- **Vorschau:** zeigt sofort einen Beispielnamen nach dem Muster. „Mit aktueller PDF“ rechnet
-  ihn für die gerade ausgewählte PDF aus. Solange der Knopf gedrückt ist, folgt die Vorschau
-  jeder Änderung am Muster.
+- **Vorschau:** Beim Ändern des Musters siehst du sofort den Namen für die ausgewählte
+  PDF. Fehlende Angaben werden angezeigt. Ohne Auswahl verwendet PDFSM Beispieldaten.
 - **„Beim Ablegen in …“:** Steht „Ordnernummern“ oder „Ordnerpfad“ im Muster, zeigt eine zweite
   Zeile unter der Vorschau, wie die Datei nach dem Ablegen in einem Beispiel-Zielordner heißt.
   Diese Bausteine füllt PDFSM erst beim Ablegen; im Namensvorschlag davor fehlen sie noch.
@@ -71,6 +70,14 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
   mit anderen Bausteinen kombinieren: `{datum}_{text}` ergibt vorne das Datum und dahinter den
   Namen der KI.
 
+### Eine eigene Vorlage weitergeben
+
+Wähle eine selbst gespeicherte Vorlage und **Austausch › Vorlage exportieren…**.
+Speichere die JSON-Datei. Öffne sie am anderen Rechner unter **Einstellungen ›
+Dateinamen › Austausch › Vorlage importieren…**. Prüfe das Muster in der Vorschau.
+Bei gleichem Namen kannst du einen anderen wählen, die lokale Vorlage ersetzen oder
+abbrechen. Ein bereits vorhandenes Muster wird kein zweites Mal hinzugefügt.
+
 ## Allgemein
 
 - **Sprache / Language:** Automatisch (Sprache des Systems), Deutsch oder Englisch. Eine andere
@@ -92,6 +99,9 @@ Hier legst du fest, nach welchem Muster die KI Dateinamen vorschlägt.
 - **Original nach dem Umwandeln und Trennen:** je Aktion „Jedes Mal fragen“, „In den Papierkorb
   verschieben“ oder „Behalten“.
 
+Bei wenigen Ordnern kann die KI passende Themenordner vorschlagen. PDFSM legt sie erst
+nach deiner Bestätigung an.
+
 ## Suche
 
 Die Dokumentensuche: **Ordner und Laufwerke**, **Mails**, **Texterkennung (OCR)**,
@@ -110,6 +120,10 @@ Selten gebrauchte Einstellungen. Die Gruppen sind anfangs eingeklappt; ein Klick
   im Hintergrund vorgeladen werden; „Cache leeren“.
 - **Windows-Explorer-Integration** (nur Windows): der Eintrag „PDF Sortier Meister von hier
   öffnen“ im Rechtsklick-Menü des Explorers.
+- **Zuordnungen zwischen Rechnern austauschen** überträgt Ordnernamen und gelernte
+  Stichwörter per JSON. Nutze dafür einen vertrauenswürdigen Ordner.
+  Siehe [Suche, Mails und Chat](05-suche-chat.md).
+
 - **Updates:** beim Programmstart auf neue Versionen prüfen. Dabei wird nur die Versionsnummer
   abgerufen; heruntergeladen und installiert wird nichts von selbst.
 - **Backup-Erinnerung:** nach wie vielen Tagen PDFSM fragt, ob ein Backup gemacht wurde (0 =

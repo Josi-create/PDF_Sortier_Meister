@@ -43,6 +43,9 @@ On first start, a wizard guides you through the setup:
 
 You can run the wizard again at any time via **Tools › Setup wizard...**.
 
+For a cloud provider, the wizard asks for your consent. Use "Copy link" to open the
+provider’s address in the browser of your choice.
+
 ## The main window
 
 At the top there are three tabs: **"Sort"**, **"Search"** (full-text search) and **"Chat"**

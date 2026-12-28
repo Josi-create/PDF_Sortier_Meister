@@ -7,6 +7,7 @@ Auf dem Mac steht `Cmd` statt `Strg`.
 | `F1` | Handbuch öffnen |
 | `F2` | Umbenennen |
 | `F5` | Ansicht aktualisieren |
+| `Strg+P` | PDF in der Vorschau drucken |
 | `Strg+O` | Scan-Ordner öffnen |
 | `Strg+Z` | Rückgängig |
 | `Strg+A` | Alle markieren |

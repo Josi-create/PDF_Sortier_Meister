@@ -1,5 +1,12 @@
 # Stacking, splitting and pages
 
+Select files in "Sort". Depending on your selection, the toolbar lets you rotate left
+or right, convert to PDF or automatically straighten photos during conversion.
+
+To print a PDF in the preview, press `Ctrl+P` (Mac `Cmd+P`) or right-click and choose
+"Print…". Use the tile menu to print multiple selected files. PDFSM asks before handing
+other formats to the operating system.
+
 ## Stacking PDFs
 
 As in PaperPort: if you drag one PDF onto another, PDFSM puts it **in front**, like a sheet on a

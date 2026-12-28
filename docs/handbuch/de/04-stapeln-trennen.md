@@ -1,5 +1,12 @@
 # Stapeln, Trennen und Seiten
 
+Markiere die Dateien in „Sortieren“. Je nach Auswahl kannst du sie in der Werkzeugleiste
+nach links oder rechts drehen, in PDF umwandeln oder Fotos dabei automatisch entzerren.
+
+Zum Drucken einer PDF in der Vorschau drücke `Strg+P` (Mac `Cmd+P`) oder wähle per
+Rechtsklick „Drucken…“. Mehrere markierte Dateien druckst du über das Kachelmenü.
+Andere Formate übergibt PDFSM nach Rückfrage an das Betriebssystem.
+
 ## PDFs stapeln
 
 Wie in PaperPort: Ziehst du eine PDF auf eine andere, legt PDFSM sie **davor**, wie ein Blatt

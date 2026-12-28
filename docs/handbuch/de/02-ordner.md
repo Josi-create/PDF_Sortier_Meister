@@ -23,7 +23,7 @@ einen Dateimanager.
   und den Zielordnern. Ein Klick auf einen Treffer öffnet den Ordner links, `Esc` schließt das
   Feld.
 - **Unterordner** stehen als Zeilen über den Kacheln; ein Doppelklick öffnet sie. Die Zeile
-  „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Knopf ⬅ rechts in dieser
+  „.. übergeordneter Ordner“ führt eine Ebene nach oben (`Alt+↑`). Der Zurück-Pfeil links in dieser
   Zeile geht zum vorher geöffneten Ordner zurück (`Alt+←`); ohne vorherigen Ordner ist er grau.
 - **Leeren Unterordner löschen:** Rechtsklick auf die Zeile › „🗑️ Ordner löschen (in den
   Papierkorb)“, wie im Ordnerbaum rechts. Das geht nur bei Ordnern, in denen gar nichts liegt;
@@ -37,6 +37,9 @@ einen Dateimanager.
 - **Neue Scans** erscheinen von selbst als Kachel. `F5` aktualisiert die Ansicht von Hand.
 - **Aus dem Explorer starten (Windows):** Rechtsklick auf einen Ordner oder eine PDF ›
   „PDF Sortier Meister von hier öffnen“.
+
+Im Scaneingang kannst du nach Korrespondent oder Kategorie auf- und absteigend sortieren.
+Dateien ohne Zuordnung stehen jeweils am Ende. Die Auswahl bleibt erhalten.
 
 ## ZIP-Dateien öffnen
 
@@ -191,6 +194,10 @@ gelb auf, wenn er sich ändert.
   neben dem Original.
 - **Rückgängig:** `Strg+Z` nimmt die letzte Aktion zurück, z. B. Verschieben, Umbenennen oder
   Stapeln.
+
+**Bearbeiten › Papierkorb-Verlauf** zeigt, wann PDFSM welche Datei aus welchem Ordner
+entfernt hat. Wähle einen Zeitraum von 1 bis 365 Tagen oder alle Einträge. Kann das
+Betriebssystem keine Auskunft geben, bleibt der Status unbekannt.
 
 ## Doppelte Dateien
 

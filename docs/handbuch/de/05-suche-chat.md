@@ -20,8 +20,7 @@ Durchsucht werden:
 - **Mails:** Thunderbird, auf dem Mac auch Apple Mail, dazu gespeicherte `.eml`- und
   `.msg`-Dateien (z. B. aus Outlook).
 
-Der Index wird **einmal täglich im Hintergrund** aufgefrischt, sobald der Rechner nicht benutzt
-wird. War der Rechner zur eingestellten Zeit aus, holt PDFSM den Lauf später im Leerlauf nach.
+Mit aktivem Zeitplan wird der Index **einmal täglich im Hintergrund** aufgefrischt. War der Rechner zur eingestellten Zeit aus, holt PDFSM den Lauf später im Leerlauf nach.
 Im Reiter „Suche“ liest „Jetzt indizieren“ die Vorrang-Ordner (z. B. frisch gescannte PDFs)
 sofort ein, „Kompletten Lauf starten“ alle eingerichteten Ordner, Laufwerke und Postfächer.
 
@@ -92,6 +91,10 @@ den Chat und nimmt den Suchtext ins Eingabefeld mit. Sieht der Suchtext nach ein
 „Diese Frage im Chat stellen“: Ein Klick stellt die Frage gleich im Chat. Fragen aus der Suche
 gelten der ganzen Sammlung, nicht einer gerade ausgewählten PDF.
 
+**Treffer gemeinsam verschieben.** Wähle unter „Verschieben…“ entweder „Markierte Treffer…“
+oder „Alle Treffer der Suche…“. Wähle den Zielordner und prüfe Anzahl und Ziel vor der
+Bestätigung. Der Bericht nennt Dateien, die wegen belegter Namen oder Sperren übrig sind.
+
 ## Mails und ihre Anhänge
 
 Auch Mails stehen in der Trefferliste des Reiters „Suche“. Eine Mail, die als `.eml`- oder `.msg`-Datei im
@@ -137,8 +140,18 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
   es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
 
+- Mit `↑` im leeren Eingabefeld holst du die letzte Frage zurück. Unter der Antwort siehst du
+  Dauer, KI-Aufrufe und die Zahl der Dokumente mit Auszügen. „Details“ zeigt die einzelnen Zeiten.
+- Markiere PDF-Quellen und wähle „PDFs verschieben…“ zur gemeinsamen Ablage. Per Rechtsklick
+  in der Vorschau öffnet „In Sortieren anzeigen“ die angezeigte PDF in „Sortieren“.
+- Frage etwa „Wie viel habe ich für Strom bezahlt?“ Für einfache deutsche Summenfragen ohne
+  Zeitraum kann PDFSM eindeutige Euro-Rechnungsbeträge lokal aus dem Suchindex addieren.
+  Prüfe die Quellen und achte auf Teilsummen. Rechnungen belegen keine Zahlungen.
+
 **In einem KI-Assistenten weiterarbeiten.** Für Aufgaben wie das Ausfüllen eines Formulars
-kannst du etwa Claude oder Hermes nutzen. Der Knopf unter der Chatantwort kopiert
+kannst du etwa Claude, ChatGPT oder Hermes nutzen. Wähle „Direkt an andere KI …“ für einen
+Entwurf oder „Abbrechen und wechseln …“ während einer laufenden Anfrage.
+Auch „↗ In anderer KI fortführen …“ unter der Chatantwort kopiert
 den Auftrag mit Gesprächsverlauf und Dateipfaden in die Zwischenablage. Prüfe den Inhalt,
 bevor du ihn beim Assistenten einfügst und abschickst. PDFSM versendet dabei keine Mail.
 
@@ -177,6 +190,12 @@ Jeder Rechner führt seinen eigenen Suchindex. Lass die Datenbank und die Lernda
 dem jeweiligen Rechner. Wenn du den Dokumentordner synchronisierst, bleiben gelernte
 Zuordnungen und das Muster für Dateinamen auf jedem Rechner getrennt.
 
+### Auf mehreren Rechnern suchen und lernen
+
+Unter **Einstellungen → Suche → Netzordner…** den vollständigen Pfad zur Freigabe eingeben. Unter Windows geht etwa `\\NAS\Archiv`, unter Linux ein bereits eingebundener Ordner wie `/mnt/Archiv`. Für Nextcloud auf jedem Rechner den lokalen synchronisierten Ordner auswählen und Dateien offline verfügbar machen. Suche einschalten, speichern und **Kompletten Lauf starten**. Eine fehlende Freigabe wird übersprungen. Alte Treffer können noch sichtbar sein. Erst nach erneutem Verbinden und Indizieren sind sie wieder aktuell.
+
+Jeder Rechner führt seinen eigenen lokalen Suchindex. Die Datenbanken und den Profilordner nicht synchronisieren. Unter **Erweitert → Zuordnungen zwischen Rechnern austauschen** auf dem ersten Rechner die Details prüfen und in eine neue JSON-Datei exportieren. Nach vollständiger Synchronisation auf dem zweiten Rechner importieren. Die Vorschau zeigt Ordnernamen und Stichwörter. Keine Dokumenttexte oder Zugangsdaten werden exportiert. Der Import ergänzt sofort die Vorschläge für gleichnamige Zielordner. Ordnernamen eindeutig halten. Für parallele Exporte unterschiedliche Dateinamen wählen. Der Austausch läuft auf Anforderung.
+
 ## Browser-Oberfläche
 
 Auf Wunsch gibt es dieselbe Suche im Browser unter `http://localhost:18425`. Sie ist nur auf
@@ -195,15 +214,6 @@ Verbindung mit einer Suche und starte den Assistenten bei Bedarf neu. Alle Werkz
 lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Assistent auch die
 Notiz, die du dem Dokument gegeben hast.
 
-Weiter: [KI-Anbieter](06-ki.md)
-
-
-### Auf mehreren Rechnern suchen und lernen
-
-Unter **Einstellungen → Suche → Netzordner…** den vollständigen Pfad zur Freigabe eingeben. Unter Windows geht etwa `\\NAS\Archiv`, unter Linux ein bereits eingebundener Ordner wie `/mnt/Archiv`. Für Nextcloud auf jedem Rechner den lokalen synchronisierten Ordner auswählen und Dateien offline verfügbar machen. Suche einschalten, speichern und **Kompletten Lauf starten**. Eine fehlende Freigabe wird übersprungen. Alte Treffer können noch sichtbar sein. Erst nach erneutem Verbinden und Indizieren sind sie wieder aktuell.
-
-Jeder Rechner führt seinen eigenen lokalen Suchindex. Die Datenbanken und den Profilordner nicht synchronisieren. Unter **Erweitert → Zuordnungen zwischen Rechnern austauschen** auf dem ersten Rechner die Details prüfen und in eine neue JSON-Datei exportieren. Nach vollständiger Synchronisation auf dem zweiten Rechner importieren. Die Vorschau zeigt Ordnernamen und Stichwörter. Keine Dokumenttexte oder Zugangsdaten werden exportiert. Der Import ergänzt sofort die Vorschläge für gleichnamige Zielordner. Ordnernamen eindeutig halten. Für parallele Exporte unterschiedliche Dateinamen wählen. Der Austausch läuft auf Anforderung.
-
 ## Ein Haus, viele Ordner
 
 Suche nach `"Lindenstraße 8"` mit Anführungszeichen. So findest du die Wortfolge auch quer durch die indizierten Ordner. In unserer Musterablage liefert die Anfrage 24 Dokumente, darunter drei noch unsortierte Scans. Die Trefferzahl hängt von deiner Ablage ab.
@@ -213,3 +223,5 @@ Für einen über MCP angebundenen Assistenten eignet sich diese Frage.
 > Suche in PDFSM nach „Lindenstraße 8“. Gruppiere die Treffer nach Jahr und Thema. Nenne zu jedem Eintrag Datei und Seite. Kennzeichne mögliche Dubletten und unklare Zuordnungen. Verschiebe keine Dateien.
 
 Prüfe die Quellen in der Vorschau. Bei Cloud-Assistenten können Treffer und gelesene Texte an den Anbieter gehen.
+
+Weiter: [KI-Anbieter](06-ki.md)
