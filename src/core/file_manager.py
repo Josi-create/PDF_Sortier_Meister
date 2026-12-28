@@ -309,6 +309,8 @@ class FileManager:
                     tr("Papierkorb nicht verfügbar: {file_path}").format(file_path=file_path)
                 )
             papierkorb_pfad = Path(pfad) if pfad else None
+            from src.core.papierkorb_verlauf import vermerken
+            vermerken(file_path, papierkorb_pfad)
         index_melden("datei_geloescht", str(file_path))
         return papierkorb_pfad
 
