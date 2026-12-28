@@ -40,12 +40,13 @@ das Bild bleibt erhalten.
 
 ## Verschieben
 
-- **Ein Klick** auf einen Zielordner verschiebt die PDF, benennt sie um und notiert die
-  Metadaten am Dokument. Vorher fragt PDFSM nach und zeigt den alten und den neuen Namen.
-- **Ordnernummern im Namen:** Stehen die Bausteine „Ordnernummern“ oder „Ordnerpfad“ im
-  Dateinamen-Muster, kommen beim Verschieben an ihrer Stelle Nummern oder Namen des Zielordners
-  in den Dateinamen. Stehen sie nicht darin, ändert das Verschieben den Namen nicht. Das Muster
-  legst du unter [Einstellungen](07-einstellungen.md) fest.
+- Prüfe bei einer einzelnen PDF das Feld „Neuer Dateiname“ und klicke auf den Zielordner.
+  Weicht der Name vom bisherigen ab, zeigt dir die Rückfrage beide Namen. Bestätige, um
+  die PDF zu verschieben und die Metadaten zu speichern.
+- **Ordnernummern im Namen** ergänzen den gewählten Namen erst beim Verschieben. Dazu
+  fügst du unter [Einstellungen](07-einstellungen.md) den Baustein „Ordnernummern“ oder
+  „Ordnerpfad“ in dein Dateinamen-Muster ein. Auch ohne diese Bausteine übernimmt PDFSM
+  beim Verschieben den Namen aus dem Feld „Neuer Dateiname“.
 - Sind **mehrere Dateien** markiert, zeigt eine Rückfrage vorher die neuen Namen. Mit
   „Verschieben und umbenennen“ bekommt jede Datei ihren Namen und die Metadaten werden am
   Dokument notiert. Mit „Nur verschieben“ bleiben die Namen, wie sie sind, und am Dokument wird
@@ -194,9 +195,8 @@ unten links „E-Rechnung“.
 - **Suche:** Der Reiter „Suche“ findet E-Rechnungen auch über Rechnungsnummer, Empfänger, IBAN
   und die Positionen.
 
-E-Rechnungen müssen so aufbewahrt werden, wie sie angekommen sind. Gib deshalb auch immer diese
-Datei weiter, etwa an die Steuerberatung, und keinen Ausdruck: Nur sie enthält die
-Rechnungsdaten.
+Bewahre die empfangene Datei auf. Wenn du sie etwa an deine Steuerberatung weitergibst,
+bleiben die eingebetteten Rechnungsdaten erhalten. Ein Ausdruck enthält diese XML-Daten nicht.
 
 ### XRechnung als XML-Datei
 
