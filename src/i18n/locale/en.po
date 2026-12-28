@@ -8496,6 +8496,22 @@ msgid "Löscht alle gelernten Zuordnungen (Sortierhistorie, Ordnerstatistiken).\
 msgstr "Deletes all learned assignments (sorting history, folder statistics).\nAfterwards the program starts practically 'new', without anything learned."
 
 #: src/gui/settings_dialog.py
+msgid "Zuordnungen zwischen Rechnern austauschen"
+msgstr "Share learned mappings between computers"
+
+#: src/gui/settings_dialog.py
+msgid "Ordnernamen und gelernte Stichwörter können persönliche Angaben enthalten. Nur in vertrauenswürdigen Ordnern austauschen."
+msgstr "Folder names and learned keywords may contain personal details. Use trusted folders only."
+
+#: src/gui/settings_dialog.py
+msgid "Zuordnungen exportieren…"
+msgstr "Export mappings…"
+
+#: src/gui/settings_dialog.py
+msgid "Zuordnungen importieren…"
+msgstr "Import mappings…"
+
+#: src/gui/settings_dialog.py
 msgid "Dokumentensuche eingeschaltet (Volltextindex über die unten gewählten Ordner)"
 msgstr "Document search enabled (full-text index of the folders selected below)"
 
@@ -8522,6 +8538,10 @@ msgstr "Add folder…"
 #: src/gui/settings_dialog.py
 msgid "Ordner oder Laufwerk hinzufügen"
 msgstr "Add folder or drive"
+
+#: src/gui/settings_dialog.py
+msgid "Netzordner…"
+msgstr "Network folder…"
 
 #: src/gui/settings_dialog.py
 msgid "Scan- und Zielordner, Laufwerke bzw. Benutzerordner und Volumes"
@@ -8991,6 +9011,34 @@ msgstr "Set up Claude Desktop"
 #: src/gui/settings_dialog.py
 msgid "Claude Desktop"
 msgstr "Claude Desktop"
+
+#: src/gui/settings_dialog.py
+msgid "Absoluter Pfad zur Freigabe, zum eingebundenen Netzlaufwerk oder zum lokalen Nextcloud-Ordner. Der Index bleibt auf diesem Rechner."
+msgstr "Absolute path to a share, mounted network drive or local Nextcloud folder. The index stays on this computer."
+
+#: src/gui/settings_dialog.py
+msgid "Bitte einen absoluten Ordnerpfad statt einer Webadresse angeben."
+msgstr "Enter an absolute folder path instead of a web address."
+
+#: src/gui/settings_dialog.py
+msgid "Noch keine gelernten Stichwörter vorhanden."
+msgstr "No keywords learned yet."
+
+#: src/gui/settings_dialog.py
+msgid "Diese Zuordnungen in eine neue Datei exportieren?"
+msgstr "Export these mappings to a new file?"
+
+#: src/gui/settings_dialog.py
+msgid "Diese Vorschläge sofort zu den lokalen Zuordnungen hinzufügen?"
+msgstr "Add these suggestions to local mappings immediately?"
+
+#: src/gui/settings_dialog.py
+msgid "Datei bereits vorhanden. Bitte einen neuen Namen wählen."
+msgstr "File already exists. Choose a new name."
+
+#: src/gui/settings_dialog.py
+msgid "Zuordnungen konnten nicht übertragen werden. Datei und Format prüfen."
+msgstr "Could not transfer mappings. Check the file and format."
 
 #: src/gui/settings_dialog.py
 msgid "Mails aus anderen Programmen"
@@ -10809,6 +10857,10 @@ msgstr "{anzahl} moved files selected in “{name}”"
 #: src/main.py
 msgid "Erster Start: Windows prüft das Programm, das kann bis zu einer Minute dauern."
 msgstr "First start: Windows is checking the program. This can take up to a minute."
+
+#: src/ml/classifier.py
+msgid "Importierte Zuordnung"
+msgstr "Imported mapping"
 
 #: src/ml/classifier.py
 msgid "Ähnlicher Inhalt ({0}%)"

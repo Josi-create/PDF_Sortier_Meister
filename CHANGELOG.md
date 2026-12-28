@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #700 Netzordner direkt zur Suche hinzufügen und gelernte Ordnernamen mit Stichwörtern zwischen Rechnern austauschen.
+
 - #421 Linux richtet tägliche Indexläufe und den optionalen Webstart über systemd im Benutzerkonto ein.
 
 - #724 Auch ohne bisherige Schlagwörter bietet das Feld lokale Themen zur Auswahl an. Erst ein Klick ergänzt die Eingabe.

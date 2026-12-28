@@ -191,3 +191,10 @@ read-only; none of them moves or changes anything. With a result, the assistant 
 note you gave the document.
 
 Next: [AI providers](06-ki.md)
+
+
+### Search and share mappings across computers
+
+In **Settings → Search → Network folder…**, enter the full path of a Windows share, a mounted Linux directory such as /mnt/Archive or a local Nextcloud folder. Keep synchronized files available offline. Enable search, save and run a full index. An unreachable share is skipped. Old results may remain visible until the next successful run.
+
+Maintain a local index per computer. Do not synchronize databases or profile folders. Under **Advanced → Share learned mappings between computers**, review the details and export to a new JSON file. Once synchronized, import on the second computer. Only folder names and keywords are shared, excluding document text and credentials. Import immediately adds suggestions for matching destination folder names. Keep names unique. Use separate files for simultaneous exports. Transfer is manual.

@@ -148,3 +148,13 @@ def test_kein_zeitplan_ohne_backend(qtbot, monkeypatch, tmp_path):
         assert not feld.isEnabled()
         assert not feld.isChecked()
     assert not dlg.search_background_time_edit.isEnabled()
+
+def test_netzordner_ohne_zugriff_eintragen(qtbot, monkeypatch, tmp_path):
+    dlg, cfg = _dialog(qtbot, monkeypatch, tmp_path)
+    pfad = str(tmp_path / "Nextcloud" / "Archiv")
+    monkeypatch.setattr("PyQt6.QtWidgets.QInputDialog.getText", lambda *a: (pfad, True))
+    dlg._netzordner()
+    dlg._netzordner()
+    dlg._save_search_settings()
+    assert cfg.get_search_config().wurzeln.count(pfad) == 1
+    assert not cfg.get_search_config().db_pfad

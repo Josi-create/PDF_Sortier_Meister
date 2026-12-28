@@ -196,3 +196,10 @@ lesen nur; keines verschiebt oder ändert etwas. Bei einem Treffer sieht der Ass
 Notiz, die du dem Dokument gegeben hast.
 
 Weiter: [KI-Anbieter](06-ki.md)
+
+
+### Auf mehreren Rechnern suchen und lernen
+
+Unter **Einstellungen → Suche → Netzordner…** den vollständigen Pfad zur Freigabe eingeben. Unter Windows geht etwa `\\NAS\Archiv`, unter Linux ein bereits eingebundener Ordner wie `/mnt/Archiv`. Für Nextcloud auf jedem Rechner den lokalen synchronisierten Ordner auswählen und Dateien offline verfügbar machen. Suche einschalten, speichern und **Kompletten Lauf starten**. Eine fehlende Freigabe wird übersprungen. Alte Treffer können noch sichtbar sein. Erst nach erneutem Verbinden und Indizieren sind sie wieder aktuell.
+
+Jeder Rechner führt seinen eigenen lokalen Suchindex. Die Datenbanken und den Profilordner nicht synchronisieren. Unter **Erweitert → Zuordnungen zwischen Rechnern austauschen** auf dem ersten Rechner die Details prüfen und in eine neue JSON-Datei exportieren. Nach vollständiger Synchronisation auf dem zweiten Rechner importieren. Die Vorschau zeigt Ordnernamen und Stichwörter. Keine Dokumenttexte oder Zugangsdaten werden exportiert. Der Import ergänzt sofort die Vorschläge für gleichnamige Zielordner. Ordnernamen eindeutig halten. Für parallele Exporte unterschiedliche Dateinamen wählen. Der Austausch läuft auf Anforderung.
