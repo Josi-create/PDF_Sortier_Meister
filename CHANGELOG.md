@@ -16,6 +16,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -67,6 +68,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 - Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
 - Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
+
+
+### Behoben
+
+- #692: „Modelle aktualisieren“ bietet bei gestopptem lokalem Ollama den Start an. Ein Installationshinweis für Modelle erscheint nur bei einer leeren Modellliste.
+- #690: Bei ausgeschalteter Suche zeigen beide Startknöpfe den Weg zur Einrichtung. Start und Fehler eines Indexlaufs sind direkt im Reiter sichtbar.
 
 
 ## [0.36.1] - 2026-12-19

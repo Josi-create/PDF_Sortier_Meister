@@ -206,17 +206,26 @@ def test_stoppuhr_zaehlt_im_reiter_weiter(qtbot, view, monkeypatch):
 
 # --------------------------------------------------------------------------- Einrichtung
 
-def test_hinweis_wenn_nicht_eingerichtet(qtbot, tmp_path, index_konfig):
+def test_hinweis_wenn_nicht_eingerichtet(qtbot, tmp_path, index_konfig, monkeypatch):
     cfg = Config(config_path=tmp_path / "config.json")
     v = SearchView(cfg)
     qtbot.addWidget(v)
     assert v.hinweis.isVisibleTo(v) and not v.suchbereich.isEnabled() and not v.index_button.isEnabled()
+    monkeypatch.setattr(Suchindex, "lauf_starten", lambda *a, **kw: pytest.fail("Start trotz inaktiver Suche"))
+    v.tab_gezeigt()
+    for button in (v.index_button, v.index_all_button):
+        assert not button.isEnabled() and "ausgeschaltet" in button.toolTip()
+        button.click()
+    v._lauf_starten(False)
+    v._status_da({"laeuft": True})
+    assert "ausgeschaltet" in v.status_label.text() and v.anhalten_button.isHidden()
     with qtbot.waitSignal(v.einrichten_requested, timeout=1000):
         v.einrichten_button.click()
     # Nach der Einrichtung (Einstellungen > Suche) liest refresh_settings() die Konfiguration neu
     cfg.set_search_config(index_konfig)
     v.refresh_settings()
     assert not v.hinweis.isVisibleTo(v) and v.suchbereich.isEnabled() and v.index_button.isEnabled()
+    assert v.index_all_button.isEnabled() and "ausgeschaltet" not in v.index_all_button.toolTip()
     v.shutdown()
 
 
@@ -402,6 +411,8 @@ def test_status_und_jetzt_indizieren(qtbot, view, monkeypatch):
     view.index_button.click()
     assert aufrufe == [{"nur_prioritaet": True}]
     assert not view.index_button.isEnabled() and "Vorrang-Ordner" in view.status_label.text()
+    view._status_da({"laeuft": False})
+    assert "Vorrang-Ordner" in view.status_label.text() and not view.index_all_button.isEnabled()
     view._lauf_starten(False)
     assert aufrufe[-1] == {"nur_prioritaet": False}
 
@@ -427,3 +438,14 @@ def test_status_ohne_datenbank(qtbot, tmp_path):
     assert v.status_label.text().startswith("Noch kein Index") and v.index_button.isEnabled()
     assert _suchen(qtbot, v, "irgendwas") == [] and v.count_label.text().startswith("Keine Treffer")
     v.shutdown()
+
+
+def test_index_startfehler(view, monkeypatch):
+    def fehler(**kwargs):
+        raise OSError("Dienst fehlt")
+
+    monkeypatch.setattr(view.index, "lauf_starten", fehler)
+    view.index_all_button.click()
+    assert "Dienst fehlt" in view.status_label.text()
+    assert view.index_button.isEnabled() and view.index_all_button.isEnabled()
+    assert "Indexlauf aktiv" in status_zeile({"laeuft": True, "vorhanden": False})
