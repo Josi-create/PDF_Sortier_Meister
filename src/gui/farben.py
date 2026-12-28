@@ -19,8 +19,9 @@ GPL-3.0-or-later - Copyright (c) 2026
 """
 
 import re
+import sys
 
-from PyQt6.QtCore import QObject, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPalette
 
 from src.utils.logging_config import get_logger
@@ -346,6 +347,25 @@ def _system_geaendert(_schema=None) -> None:
     anwenden(SYSTEM, app)
 
 
+class _Dialogrand(QObject):
+    """Sichtbarer Rand auch bei KDE ohne Schatten. QWizard übermalt einen CSS-Rand."""
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QEvent.Type.Show, QEvent.Type.Resize):
+            from PyQt6.QtWidgets import QDialog, QFrame
+
+            if isinstance(obj, QDialog) and obj.isWindow():
+                rand = getattr(obj, "_pdfsm_rand", None)
+                if rand is None:
+                    rand = obj._pdfsm_rand = QFrame(obj)
+                    rand.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+                    stil(rand, "border: 2px solid $grau_66; background: transparent;")
+                rand.setGeometry(obj.rect())
+                rand.raise_()
+                rand.show()
+        return False
+
+
 def einrichten(app, config, app_stil=None) -> None:
     """Beim Programmstart: Fusion-Stil, Palette nach Einstellung, dem System im Betrieb folgen.
 
@@ -357,6 +377,9 @@ def einrichten(app, config, app_stil=None) -> None:
     # wird ausdruecklich gesetzt, damit ein dunkles System die Lesbarkeit nicht
     # zerschiesst (Issue #1).
     app.setStyle("Fusion")
+    if sys.platform.startswith("linux") and not hasattr(app, "_pdfsm_dialogrand"):
+        app._pdfsm_dialogrand = _Dialogrand(app)
+        app.installEventFilter(app._pdfsm_dialogrand)
     anwenden(schema(config.get(KONFIG_SCHLUESSEL, SYSTEM)), app)
     if not _verbunden:
         try:

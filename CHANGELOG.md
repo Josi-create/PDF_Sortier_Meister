@@ -7,6 +7,8 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+- #722 Unter Linux hebt eine kontrastierende Kontur Qt-Dialoge auch ohne Desktop-Schatten ab.
+
 - #721 Das Kontextmenü der Chat-Vorschau öffnet die angezeigte PDF in Sortieren.
 
 - #720 Pfeil hoch holt die letzte Frage in das leere Eingabefeld zurück.
