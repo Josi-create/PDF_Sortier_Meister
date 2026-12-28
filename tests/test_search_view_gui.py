@@ -559,4 +559,3 @@ def test_laufwerkswechsel_loeschsperre_raeumt_kopie_weg(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "unlink", unlink)
     verschiebe(alt, neu)
     assert not alt.exists() and neu.read_bytes() == b"test"
-
