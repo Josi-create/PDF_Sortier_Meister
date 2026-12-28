@@ -12,6 +12,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -42,6 +43,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Behoben
 
 - In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
+
+
+### Behoben
+
+- Neue Vorschläge für die ausgewählte PDF erscheinen auch nach einer Hintergrundanalyse und nach dem Abwählen weiterer Dateien ohne erneuten Klick. (#678)
 
 
 ## [0.36.1] - 2026-12-19
