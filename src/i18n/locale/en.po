@@ -412,6 +412,7 @@ msgstr "Document type"
 #: src/gui/detail_panel.py
 #: src/gui/ordner_angaben.py
 #: src/gui/rename_dialog.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "Korrespondent"
 msgstr "Correspondent"
 
@@ -1585,6 +1586,7 @@ msgstr "Error: {error}"
 #: src/gui/settings_dialog.py
 #: src/gui/stapel_ablage.py
 #: src/gui/steuerauswertung_dialog.py
+#: src/gui/verzeichnis_umbenennen.py
 #: src/search/static/index.html
 msgid "Fehler"
 msgstr "Error"
@@ -1819,6 +1821,7 @@ msgstr "Tax year"
 #: src/gui/ordner_angaben.py
 #: src/gui/rename_dialog.py
 #: src/gui/steuerauswertung_dialog.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "Kategorie"
 msgstr "Category"
 
@@ -2296,6 +2299,7 @@ msgstr "{anzahl} already existing files moved to the Recycle Bin"
 #: src/gui/ordner_verschieben_gui.py
 #: src/gui/sichere_ablage.py
 #: src/gui/stapel_ablage.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "Teilweise fehlgeschlagen"
 msgstr "Partially failed"
 
@@ -4242,6 +4246,10 @@ msgstr "Rename..."
 #: src/gui/main_window.py
 msgid "Ausgewählte PDF umbenennen (F2)"
 msgstr "Rename the selected PDF (F2)"
+
+#: src/gui/main_window.py
+msgid "Verzeichnis umbenennen…"
+msgstr "Rename files in folder…"
 
 #: src/gui/main_window.py
 msgid "In den Papierkorb"
@@ -6818,6 +6826,7 @@ msgid "Vorschläge (zum Auswählen klicken)"
 msgstr "Suggestions (click to select)"
 
 #: src/gui/rename_dialog.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "Neuer Dateiname"
 msgstr "New file name"
 
@@ -6842,6 +6851,7 @@ msgid "Schlüsselwörter: {keywords_text}"
 msgstr "Keywords: {keywords_text}"
 
 #: src/gui/rename_dialog.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "Umbenennen"
 msgstr "Rename"
 
@@ -10130,6 +10140,7 @@ msgid "{anzahl} Dateien umbenannt"
 msgstr "{anzahl} files renamed"
 
 #: src/gui/stapel_ablage.py
+#: src/gui/verzeichnis_umbenennen.py
 msgid "{anzahl} PDFs umbenannt"
 msgstr "{anzahl} PDFs renamed"
 
@@ -10479,6 +10490,42 @@ msgstr "Pending"
 #: src/gui/treffer_verschieben.py
 msgid "Index prüfen"
 msgstr "Check index"
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Verzeichnis umbenennen"
+msgstr "Rename files in folder"
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Keine PDFs gefunden."
+msgstr "No PDFs found."
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Nur angehakte PDFs werden umbenannt. Kategorie und Korrespondent ändern den Namensvorschlag. Die PDF-Inhalte bleiben unverändert."
+msgstr "Only checked PDFs will be renamed. Category and correspondent update the suggested name. PDF contents remain unchanged."
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Alter Name"
+msgstr "Original name"
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Analyse"
+msgstr "Analysis"
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Bitte einen Dateinamen eingeben."
+msgstr "Please enter a file name."
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Keine Änderungen."
+msgstr "No changes."
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Übernehmen? {anzahl} PDFs werden umbenannt."
+msgstr "Apply? {anzahl} PDFs will be renamed."
+
+#: src/gui/verzeichnis_umbenennen.py
+msgid "Die Datei hat sich seit der Analyse geändert."
+msgstr "The file has changed since analysis."
 
 #: src/gui/vorlagentausch.py
 msgid "Name: {name}\nMuster: {pattern}\nBeispiel: {example}"
