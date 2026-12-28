@@ -11,6 +11,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -36,6 +37,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - Große Scanordner laden auch beim Start und Aktualisieren in Portionen. Zwischen dem Zählen sicherer Vorschläge bleibt Zeit für Menüs und die Bestätigung beim Verschieben (#682, #683).
 - Die OpenAI-Modellauswahl lädt beim Öffnen für Sortierung und Chat auch neuere Modellreihen und behält bei Ausfällen die bisherige Liste (#684).
 - Bei wenigen Ordnern schlägt die KI passende Themenordner vor. Bereits analysierte Dokumente können dafür ihre KI-Metadaten nutzen. Neue Ordner entstehen erst nach Bestätigung (#685).
+
+
+### Behoben
+
+- In der englischen Oberfläche heißt der Ersatzname für PDFs jetzt „Document“. Suche und Chat zeigen Seitenzahlen mit „p.“ an (#679).
 
 
 ## [0.36.1] - 2026-12-19
