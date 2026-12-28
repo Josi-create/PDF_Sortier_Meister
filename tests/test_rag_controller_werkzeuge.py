@@ -342,6 +342,22 @@ def test_abbruch_vor_dem_ersten_modellaufruf(sammlung):
     assert nochmal.answer_text != ABGEBROCHEN_TEXT and len(llm.aufrufe) >= 1
 
 
+def test_wechsel_verhindert_wiederholung_und_verlauf(sammlung):
+    db, bezug = sammlung
+    abbruch = threading.Event()
+
+    def wechsel(nachrichten, werkzeuge):
+        abbruch.set()
+        return WerkzeugAntwort(text="Verspätet", abgeschnitten=True)
+
+    llm = _WerkzeugLLM([wechsel, WerkzeugAntwort(text="Neue Antwort")])
+    ctrl = RAGController(db, llm, ChatConfig())
+    assert ctrl.ask(FRAGE, bezug=bezug, abbruch=abbruch).answer_text == ABGEBROCHEN_TEXT
+    assert not ctrl.chat_session.get_recent(2)
+    assert len(llm.aufrufe) == 1
+    assert ctrl.ask(FRAGE, bezug=bezug).answer_text == "Neue Antwort"
+
+
 def test_abbruch_vor_dem_werkzeugaufruf(sammlung):
     db, bezug = sammlung
     abbruch = threading.Event()
