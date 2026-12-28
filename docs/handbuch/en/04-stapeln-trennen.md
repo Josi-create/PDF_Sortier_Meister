@@ -137,6 +137,10 @@ turns them into a PDF; it is created next to the file.
 - **Several images selected:** "Convert to separate PDFs (… images)" makes a PDF of its own from
   each image, "Merge into one PDF (… images)" a joint one, in the order of the view. Perspective
   correction is then in the submenu "Correct perspective of photos (… images)".
+- **Check the result:** For book pages, check the gutter too. PDFSM shows the PDF before
+  clearing away the images. If the preview fails, PDFSM keeps the images. After cleanup,
+  press `Ctrl+Z` once to restore the images and again to undo the conversion. PDFSM keeps
+  any PDFs you have edited since conversion.
 - **Word, Excel and text files:** "Convert to PDF"; for Word and Excel there is also "Convert to
   PDF/A (long-term archive)".
 - Afterwards PDFSM asks whether the original should go to the Recycle Bin. The answer can be

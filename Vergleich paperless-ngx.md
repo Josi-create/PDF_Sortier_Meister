@@ -1,8 +1,8 @@
 # PDF Sortier Meister vs. paperless-ngx
 
-**Stand 19. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.2**
+**Stand 20. Dezember 2026 · PDFSM v0.36.1 · paperless-ngx v3.6.2**
 
-Neu bei PDFSM sind die Dateinamenvorschau am geöffneten Dokument und die Bildkonvertierung mit Vorschau.
+Am 20.12.2026 verweist die [aktuelle Veröffentlichung von paperless-ngx](https://github.com/paperless-ngx/paperless-ngx/releases/latest) weiter auf [v3.6.2 vom 17.12.2026](https://github.com/paperless-ngx/paperless-ngx/releases/tag/v3.6.2). In [PDFSM v0.36.1 vom 19.12.2026](CHANGELOG.md) lassen sich das Namensmuster am geöffneten Dokument prüfen (#662) und Fotos vor der PDF-Erstellung entzerren (#663). Strg+Z holt zuerst weggeräumte Bilder zurück und nimmt im zweiten Schritt die PDF-Erstellung zurück (#664).
 
 **Frühere Prüfungen**
 

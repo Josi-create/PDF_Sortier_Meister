@@ -12,7 +12,7 @@ GPL-3.0-or-later - Copyright (c) 2026
 import sys
 from pathlib import Path
 
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from src.search.plattform import im_dateimanager_zeigen as _datei_markieren
 from src.utils.platform_paths import file_manager_name, open_with_default_app
@@ -41,7 +41,13 @@ def pfad_kopieren(path: Path | str) -> None:
 def im_dateimanager_zeigen(path: Path | str) -> None:
     """Datei im Explorer/Finder markieren, einen Ordner darin oeffnen."""
     p = Path(path)
-    if p.is_dir():
-        open_with_default_app(p)
-    else:
-        _datei_markieren(str(p))
+    try:
+        if p.is_dir():
+            open_with_default_app(p)
+        else:
+            _datei_markieren(str(p))
+    except OSError:
+        QMessageBox.warning(
+            QApplication.activeWindow(), file_manager_name(),
+            tr("Der Dateimanager konnte diesen Pfad nicht anzeigen.\n{pfad}").format(pfad=p),
+        )

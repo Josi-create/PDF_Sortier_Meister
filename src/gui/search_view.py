@@ -55,7 +55,7 @@ from src.gui.umbruch_layout import UmbruchLayout
 from src.gui.search_worker import DokumentLaden, StatusAbfrage, SuchAbfrage
 from src.gui.zeitraum_feld import ZeitraumFeld
 from src.search.ausgabe import datum as datum_text
-from src.search.plattform import im_dateimanager_zeigen
+from src.gui.pfad_aktionen import im_dateimanager_zeigen
 from src.search.suchindex import Suchindex, anhaenge_ablegen
 from src.utils.netzpfad import erreichbar, existiert, ist_ordner
 from src.utils.platform_paths import adresse_oeffnen, file_manager_name, open_with_default_app

@@ -75,6 +75,26 @@ def neutraler_startordner() -> str | None:
     return None
 
 
+def _desktop_umgebung() -> dict[str, str]:
+    """PyInstaller liefert eigenes Qt mit. Dolphin braucht die Systembibliotheken."""
+    env = os.environ.copy()
+    bundle = getattr(sys, "_MEIPASS", None)
+    if bundle:
+        original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original:
+            env["LD_LIBRARY_PATH"] = original
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+        for key in ("QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH", "QML2_IMPORT_PATH", "QML_IMPORT_PATH"):
+            if key in env:
+                pfade = [p for p in env[key].split(":") if p and not Path(p).is_relative_to(bundle)]
+                if pfade:
+                    env[key] = ":".join(pfade)
+                else:
+                    del env[key]
+    return env
+
+
 def open_with_default_app(path: Path | str) -> None:
     """Oeffnet eine Datei oder einen Ordner mit der Standard-Anwendung des Systems."""
     ordner = neutraler_startordner()
@@ -86,7 +106,17 @@ def open_with_default_app(path: Path | str) -> None:
     elif sys.platform == "darwin":
         subprocess.run(["open", str(path)], cwd=ordner)
     else:
-        subprocess.run(["xdg-open", str(path)], cwd=ordner)
+        env = _desktop_umgebung()
+        if not Path(path).is_dir():
+            subprocess.run(["xdg-open", str(path)], cwd=ordner, env=env)
+            return
+        try:
+            subprocess.run(["xdg-open", str(path)], cwd=ordner, env=env, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            try:
+                subprocess.run(["gio", "open", str(path)], cwd=ordner, env=env, check=True)
+            except subprocess.CalledProcessError as fehler:
+                raise OSError(str(fehler)) from fehler
 
 
 def adresse_oeffnen(url: str) -> bool:

@@ -13,7 +13,10 @@ ordinary PDFs in ordinary folders (OneDrive included).
   [Frequently asked questions](09-fragen.md)).
 - **macOS:** Download the matching DMG (Apple Silicon or Intel), open it and drag
   "PDF Sortier Meister" to "Applications".
-- Text recognition (OCR, Tesseract) is included in both versions.
+- **Linux (x86-64, experimental):** Download `PDF_Sortier_Meister-x86_64.AppImage`.
+  Allow the file to run as a program in its properties, then open it.
+  For text recognition, install Tesseract and the language packs for your documents
+  using your package manager. Windows and macOS packages already include Tesseract.
 - **Update:** Simply install the new version over the old one. Settings and learning data are
   kept. **Help › Check for updates...** tells you whether a newer version exists.
 - **What’s new:** On the first start after an update, the status bar at the bottom shows
@@ -49,7 +52,7 @@ three columns:
   **"Correspondents"**.
 - **Middle:** the selected PDF: at the top its name and the folder it is in, plus the suggested
   file name, the metadata and the preview.
-- **Right:** the target folders: "Suggested targets" as green tiles at the top, the folder tree
+- **Right:** the target folders: "Suggested targets" as tiles at the top, the folder tree
   below.
 
 **Help › Getting started** shows the short guide to this workflow again. **Help › Manual**

@@ -25,7 +25,8 @@ das Bild bleibt erhalten.
   Endung `.pdf` ergänzt PDFSM selbst.
 - Ein eigenes **Dateinamen-Muster** mit Platzhaltern wie `{datum}_{kontakt}_{betreff}` legst du
   unter **Einstellungen › Dateinamen** fest; „Muster bearbeiten…“ bei den aufgeklappten
-  Vorschlägen führt dorthin. Nach diesem Muster schlägt die KI die Namen vor. Mehr dazu im
+  Vorschlägen zeigt dir direkt den Namen für die ausgewählte PDF. Ziehe Bausteine aus
+  der Auswahl ins Muster und prüfe in der Vorschau, welche Angaben fehlen. Mehr dazu im
   Kapitel [Einstellungen](07-einstellungen.md).
 - **Mehrere PDFs von der KI benennen lassen:** mindestens zwei PDFs markieren, Rechtsklick auf
   eine davon › „Ausgewählte (N) auto-umbenennen (LLM)“ und die Rückfrage bestätigen. Dafür muss

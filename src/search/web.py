@@ -132,7 +132,12 @@ def erstelle_app(konfig: SearchConfig):
         d = _dok_oder_404(dok_id)
         if not os.path.exists(d["datei"]):
             return jsonify({"ok": False, "fehler": tr("Datei existiert nicht mehr")}), 404
-        fenster.ordner_zeigen(d["datei"], _im_dateimanager_zeigen)
+        try:
+            fenster.ordner_zeigen(d["datei"], _im_dateimanager_zeigen)
+        except OSError:
+            return jsonify({"ok": False, "fehler": tr(
+                "Der Dateimanager konnte diesen Pfad nicht anzeigen.\n{pfad}"
+            ).format(pfad=d["datei"])}), 500
         return jsonify({"ok": True})
 
     @app.post("/api/index-starten")

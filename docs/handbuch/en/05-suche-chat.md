@@ -9,8 +9,9 @@ adds further folders.
 
 Searched are:
 
-- PDFs, scanned ones too: text recognition reads all pages in the background. Each page is
-  recognised only once, even if the file is later moved or renamed.
+- PDFs, including scans. Document search can recognise text on image pages in the background.
+  It reuses the text when you move or rename the file. If text is missing from a long scan,
+  check the [text recognition settings](09-fragen.md).
 - Word, Excel and OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) and Markdown.
 - XRechnung XML files, once you have filed them with PDFSM or saved details for them. They count
   as type "Office".
@@ -127,6 +128,11 @@ sources are clickable: the preview on the right jumps to the passage.
   place of your choice. No appointment is created without a click. Such buttons only appear with
   models that use tool calls.
 - The chat can use a different model than sorting.
+
+**Continue in an AI assistant.** You can use Claude or Hermes for tasks such as
+filling in a form. The button below the chat reply copies your request, chat
+history and file paths to the clipboard. Review the content before pasting it into the
+assistant and submitting it. PDFSM does not send an email when you click the button.
 
 ## Question about the program
 

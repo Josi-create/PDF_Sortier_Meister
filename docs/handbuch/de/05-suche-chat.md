@@ -9,8 +9,9 @@ Suche**. Dort wählst du auch die Ordner und Laufwerke aus, die durchsucht werde
 
 Durchsucht werden:
 
-- PDFs, auch gescannte: Die Texterkennung liest im Hintergrund alle Seiten. Jede Seite wird nur
-  einmal erkannt, auch wenn die Datei später verschoben oder umbenannt wird.
+- PDFs, auch gescannte. Die Dokumentensuche kann Bildseiten im Hintergrund lesen.
+  Bereits erkannten Text verwendet sie weiter, wenn du die Datei verschiebst oder umbenennst.
+  Fehlt Text in einem langen Scan? Prüfe die [Einstellungen zur Texterkennung](09-fragen.md).
 - Word, Excel und OpenDocument (`doc`, `docx`, `xls`, `xlsx`, `odt`) und Markdown.
 - XRechnungen als XML-Datei, sobald du sie mit PDFSM abgelegt oder Angaben dazu gespeichert hast.
   Sie zählen zum Typ „Office“.
@@ -129,6 +130,11 @@ anklickbar: Die Vorschau rechts springt auf die Fundstelle.
   `.ics`-Datei an einem Ort deiner Wahl ab. Ohne Klick entsteht kein Termin. Solche Knöpfe gibt
   es nur bei Modellen mit Werkzeugaufrufen.
 - Für den Chat lässt sich ein anderes Modell wählen als für die Sortierung.
+
+**In einem KI-Assistenten weiterarbeiten.** Für Aufgaben wie das Ausfüllen eines Formulars
+kannst du etwa Claude oder Hermes nutzen. Der Knopf unter der Chatantwort kopiert
+den Auftrag mit Gesprächsverlauf und Dateipfaden in die Zwischenablage. Prüfe den Inhalt,
+bevor du ihn beim Assistenten einfügst und abschickst. PDFSM versendet dabei keine Mail.
 
 ## Frage zum Programm
 

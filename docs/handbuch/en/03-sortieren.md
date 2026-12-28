@@ -24,8 +24,8 @@ an image shows "No text found – convert to PDF (with text recognition)?" with 
   extension itself.
 - You set your own **file name pattern** with placeholders such as
   `{datum}_{kontakt}_{betreff}` (date, contact, subject) under **Settings › File names**; "Edit
-  patterns…" next to the unfolded suggestions takes you there. The AI suggests names following
-  this pattern. More in the chapter [Settings](07-einstellungen.md).
+  patterns…" next to the expanded suggestions previews the name for the selected PDF.
+  Drag fields into the pattern and check the preview for missing information. More in the chapter [Settings](07-einstellungen.md).
 - **Let the AI name several PDFs:** select at least two PDFs, right-click one of them ›
   "Auto-rename selected (N) (LLM)" and confirm. An AI provider must be set up for this. PDFSM
   takes the suggestions it has already fetched in the background and only asks the AI for the
