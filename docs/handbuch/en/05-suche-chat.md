@@ -1,5 +1,7 @@
 # Search, mails and chat
 
+On Linux, systemd schedules indexing for your user account. PDFSM checks idle time on GNOME and KDE and also supports xprintidle on X11. Without idle information, indexing starts at the scheduled time. Keep the AppImage in place. Without systemd, start indexing manually.
+
 ## Turning on document search
 
 In the setup wizard, full-text search is already switched on at the first setup, for the scan

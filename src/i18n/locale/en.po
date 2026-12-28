@@ -8647,6 +8647,10 @@ msgid "Der Lauf beginnt erst, wenn der Rechner 10 Minuten nicht benutzt wurde, u
 msgstr "The run only starts when the computer has not been used for 10 minutes, and pauses as soon as you continue working; it resumes at the next idle time. If the computer was off at the set time, the run is made up after it is switched on – again only when idle, not right after startup. It is set up on saving via Task Scheduler (Windows) or a LaunchAgent (macOS); administrator rights are not needed."
 
 #: src/gui/settings_dialog.py
+msgid "Unter Linux übernimmt systemd im Benutzerkonto den täglichen Lauf. Ohne Leerlaufmeldung des Desktops beginnt er zur geplanten Zeit."
+msgstr "On Linux the user systemd instance schedules the daily run. If the desktop does not report idle time, indexing starts at the scheduled time."
+
+#: src/gui/settings_dialog.py
 #: src/gui/setup_wizard.py
 msgid "Auf diesem System ist kein Zeitplan verfügbar. Bitte starten Sie die Indexierung manuell."
 msgstr "Scheduling is unavailable on this system. Please start indexing manually."

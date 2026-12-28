@@ -1840,6 +1840,8 @@ class SettingsDialog(QDialog):
             "Aufgabenplanung (Windows) bzw. einen LaunchAgent (macOS), Administratorrechte sind "
             "nicht nötig.")
         )
+        if sys.platform.startswith("linux"):
+            bg_hint.setText(tr("Unter Linux übernimmt systemd im Benutzerkonto den täglichen Lauf. Ohne Leerlaufmeldung des Desktops beginnt er zur geplanten Zeit."))
         stil(bg_hint, "color: $grau_hinweis;")
         bg_hint.setWordWrap(True)
         from src.search import zeitplan
