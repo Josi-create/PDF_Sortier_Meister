@@ -1,6 +1,8 @@
 # PDF Sortier Meister vs. ORDNA
 
-**Stand 24. Dezember 2026 · PDFSM v0.36.1 vom 19.12.2026 · ORDNA 0.54.1 vom 24.12.2026**
+**Stand 28. Dezember 2026 · PDFSM v0.38.0 vom 28.12.2026 · ORDNA 0.54.1 vom 24.12.2026**
+
+Mit [PDFSM v0.38.0](https://github.com/Josi-create/PDF_Sortier_Meister/releases/tag/v0.38.0) gibt es die Wiedervorlage aus dem Vergleich jetzt auch in PDFSM. Wer etwa am Freitag alle offenen Schreiben der Woche prüfen will, wählt in der Suche „Wiedervorlage fällig bis“ und setzt das Datum auf Freitag. Beim Start weist PDFSM auf fällige Wiedervorlagen im aktiven Suchindex hin. Der [Änderungsverlauf von ORDNA](https://zuentec.de/changelog.html) nennt am 28.12. weiter 0.54.1 als jüngste Version.
 
 Mit [0.54.1 vom 24.12.](https://zuentec.de/changelog.html#v0-54-1) hat ORDNA laut Hersteller die Ablage bei gesperrten Dateien und vollem Datenträger korrigiert. Eine E-Mail wandert erst in den Papierkorb, wenn alle Anhänge im Archiv sind. Fehlt ein früher archiviertes Dokument inzwischen, kann man es wieder einlesen. Manuelle Korrekturen bleiben beim Aktualisieren erhalten.
 
@@ -41,20 +43,20 @@ Muster-Scans. Für PDFSM: `CHANGELOG.md` und Code bis v0.35.0. Ein Test, ein Rec
 
 | | **PDF Sortier Meister** | **ORDNA** |
 |---|---|---|
-| Plattform | Windows, macOS (Linux in Arbeit, #421) | nur Windows |
+| Plattform | Windows, macOS, Linux (AppImage für x86_64) | nur Windows |
 | Lizenz, Preis | GPL-3.0, kostenlos, Quelltext öffentlich | kostenlos als öffentliche Beta; laut Änderungsverlauf wird „die erste verkaufte Version“ 1.0.0 heißen. Quelltext nicht öffentlich |
-| KI | wahlweise ohne KI (lernender Klassifikator), Ollama lokal, Ollama Cloud, LM Studio, Cloud-Anbieter | immer lokal über Ollama mit llama3.1 (4,6 GB); ohne Grafikkarte eine bis mehrere Minuten je Dokument |
+| KI | wahlweise ohne KI (lernender Klassifikator), Ollama lokal, Ollama Cloud, LM Studio, Cloud-Anbieter | im Praxistest lokal über Ollama mit llama3.1 (4,6 GB); ohne Grafikkarte eine bis mehrere Minuten je Dokument. Seit 0.54.0 kann Ollama auch auf einem zweiten Rechner laufen. |
 | Ablage | die eigenen Ordner, Dateien werden verschoben und umbenannt | Kopie in einem eigenen Archivordner mit 14 Dokumentarten-Ordnern (umbenennbar), Original bleibt liegen |
 | Angaben zum Dokument | in der PDF (XMP) und im lokalen Suchindex | in ORDNAs eigener Datenhaltung und in einer Excel-Mappe |
 | Installation | ohne Administratorrechte; Ollama separat, im Assistenten geführt | Setup bietet Ghostscript (mit Adminrechten, englischer Assistent), Ollama und Modell per Häkchen an |
 | Sprachen | Deutsch, Englisch | Deutsch, Englisch, Französisch, Spanisch |
-| Versionen seit Oktober | v0.24 bis v0.35 | 0.41 (Anfang Oktober) bis 0.54.1 (24.12.2026) |
+| Versionen seit Oktober | v0.24 bis v0.38 | 0.41 (Anfang Oktober) bis 0.54.1 (24.12.2026) |
 
 ## 2. Funktionen im Vergleich
 
 Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sich auf PDFSM.
 
-| Funktion | PDFSM v0.36.1 | ORDNA 0.53.2 (Praxistest) |
+| Funktion | PDFSM v0.38.0 | ORDNA 0.53.2 (Praxistest) |
 |---|---|---|
 | Vorschau und Bestätigung vor dem Ablegen | ✅ Kachel mit Vorschau, grüner Zielordner-Vorschlag | ❌ legt ab, Berichtigen danach, ohne Vorschau im Dialog |
 | Ganzen Ordner in einem Rutsch einsortieren | ◐ (#591): alle sicheren Vorschläge nach einer Übersicht mit einem Klick, der Rest bleibt zur eigenen Entscheidung | ✅ Kernablauf |
@@ -65,7 +67,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 | Volltextsuche | ✅ ganzer PC, auch Office, Mails, Markdown; Umlaute egal | ◐ nur das eigene Archiv; „Restmuell“ fand „Restmüll“ nicht |
 | Chat über die Dokumente, MCP für KI-Assistenten | ✅ | ❌ |
 | Stapelbearbeitung von Suchtreffern (ein Feld für alle) | ✅ (#602): Steuerjahr, Kategorie, Schlagwort hinzufügen, Standort; aus der Suche oder der Mehrfachauswahl, mit `Strg+Z`. Bei E-Rechnungen stehen die Werte nur im Suchindex, die Datei bleibt unverändert | ✅ |
-| Wiedervorlage je Dokument, Filter „fällig bis“ | ◐ Frist mit Kalender-Eintrag (#393, #540); Wiedervorlage: Vorschlag #592 | ✅ |
+| Wiedervorlage je Dokument, Filter „fällig bis“ | ✅ Datum und optionale Notiz (#592), unabhängig vom Kalendereintrag für Fristen | ✅ |
 | Standort des Papier-Originals | ✅ (#593): Feld „Original“, Suchfilter, für mehrere Dateien auf einmal | ✅ |
 | PDF/A beim Ablegen | ❌ Textebene ja, PDF/A nur beim Umwandeln von Office-Dateien (Vorschlag #594) | ✅ über Ghostscript |
 | E-Rechnungen (ZUGFeRD, XRechnung) erkennen und unverändert lassen | ✅ (#601, #606): PDFs mit eingebetteter Rechnung werden erkannt und nicht verändert, Absender, Datum, Beträge und IBAN kommen aus der Rechnung selbst, mit Cent-Abgleich; reine XRechnung-XML-Dateien (UBL und CII) bekommen eine lesbare Ansicht und werden nur umbenannt und verschoben | ◐ PDFs mit eingebetteter Rechnung bleiben seit 0.45.1 unverändert; eine reine XRechnung als XML-Datei verarbeitet ORDNA laut eigener Seite nicht |
@@ -80,7 +82,7 @@ Zeichen: ✅ vorhanden · ◐ teilweise · ❌ fehlt. Issue-Nummern beziehen sic
 
 ## 3. Was PDFSM übernehmen kann
 
-Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage), #593 (Standort, auf `main`),
+Schon als Issue: #591 (ganzer Ordner, auf `main`), #592 (Wiedervorlage, seit v0.38.0), #593 (Standort, auf `main`),
 #594 (PDF/A), #595 (IMAP), #596 (Hinweis ohne Grafikkarte, auf `main`), #597 (Kontoauszüge, auf `main`),
 #601 und #606 (E-Rechnungen, auf `main`), #602 (ein Feld für alle, auf `main`).
 
