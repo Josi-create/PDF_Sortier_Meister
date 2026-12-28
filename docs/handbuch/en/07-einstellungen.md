@@ -18,12 +18,11 @@ provider is selected again, even after a restart. More in the chapter
 
 ## Personal data
 
-Under "Your data" you enter who you are: Name, Initials, Name variants, Own company, Address and
+Under "Your data" you enter who you are: Name, Initials, Name variants, Own company and
 E-mail addresses. This keeps PDFSM from taking you for the correspondent of a letter; the
 correspondent is always the other party (company, authority, person).
 
 - **Name variants:** other spellings of your name, separated by commas, e.g. "J. Doe, Doe".
-- **Address:** this field is saved but currently not used.
 - **Initials:** two or three capital letters for the placeholder `{initialen}` in file names.
   If the field is empty, PDFSM derives them from the name.
 

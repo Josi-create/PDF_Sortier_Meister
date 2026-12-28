@@ -134,6 +134,11 @@ What a cloud provider receives depends on what you use:
   your tags, known flats with their meter or contract number, and your name, name variants, company
   and email addresses from "Personal data". By default the program preloads the suggestions for all
   PDFs in the open folder by itself (can be turned off).
+- **Tools → Add folder to search index...** With “Generate AI metadata” enabled, the provider
+  receives the details listed under “Suggestions” for each PDF with readable text.
+  Subfolders are included by default. For cloud providers, AI metadata is off by default.
+  If you enable it, PDFSM shows the PDF count, provider and a warning about potential costs
+  before asking for confirmation. Without AI metadata, indexing runs locally.
 - **Chat:** your questions, the last messages of the conversation, search results with name, location
   and details such as sender or amount, and the text of the documents the chat reads to answer —
   including much longer texts than above, and also from Office files and emails in the search index.

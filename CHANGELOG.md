@@ -15,6 +15,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -60,6 +61,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - E-Mails aus Outlook und anderen Mailprogrammen als MSG oder EML zusammen mit Scans ablegen.
   PDFSM berücksichtigt für seine Vorschläge auch Text aus PDF-Anhängen. Das Original bleibt
   mit allen Anhängen erhalten. Mögliche weitere Exporte derselben Mail erhalten einen Hinweis (#658).
+
+
+### Geändert
+
+- Beim Hinzufügen eines Ordners zum Suchindex sind KI-Metadaten für Cloud-Anbieter zunächst aus. Wer sie einschaltet, sieht vor dem Start die PDF-Anzahl, den Anbieter und einen Kostenhinweis (#655).
+- Das ungenutzte Adressfeld und gespeicherte Anschriften entfallen. Der Hinweis zur Kachelgröße zeigt das richtige Auswahlfeld, die englische Hintergrund-Analyse zeigt auch den KI-Status auf Englisch (#656).
 
 
 ## [0.36.1] - 2026-12-19
