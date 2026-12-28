@@ -20,6 +20,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 
 
+
 ### Behoben
 
 - #669: Im Chat lässt sich jede Antwort in einer anderen KI fortführen. Sie können eine Frage auch direkt übergeben oder eine laufende Anfrage abbrechen und wechseln. Der Dialog erklärt das Einfügen und öffnet auf Wunsch Claude, ChatGPT oder Hermes. Die Leiste mit Dateiname und Ordner steht im Chat direkt über der rechten Vorschau.
@@ -92,6 +93,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ### Neu
 
 - Unter Bearbeiten zeigt der Papierkorb-Verlauf, welche Dateien PDFSM wann und aus welchem Ordner entfernt hat. Sie können 1 bis 365 Tage oder alle Einträge anzeigen. Bei fehlender Systemauskunft bleibt der Status unbekannt (#694).
+
+
+### Behoben
+
+- #693: Ist eine Datei unter Windows noch geöffnet, hinterlässt der Verschiebeversuch keine unbeabsichtigte Kopie. Bei der Einzelablage lässt sich stattdessen ausdrücklich eine Kopie anlegen.
 
 
 ## [0.36.1] - 2026-12-19
