@@ -18,6 +18,7 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 - Markierte PDFs per Rechtsklick umbenennen und in ihre jeweiligen vorgeschlagenen Ordner legen. Die Vorschau zeigt Konflikte und Dubletten. Unsichere Ziele müssen Sie einzeln bestätigen (#697).
 - #700: Unter Einstellungen → Dateinamen → Austausch lässt sich eine gespeicherte Vorlage als JSON teilen. Die Vorschau zeigt das Muster vor der Übernahme. Bei Namenskonflikten kann man umbenennen, ersetzen oder abbrechen.
 - #600: Unter „Bearbeiten → Verzeichnis umbenennen“ die PDF-Namen eines Ordners in einer Tabelle prüfen, Kategorie und Korrespondent auswählen oder Namen direkt korrigieren. Strg+Z macht die Umbenennungen gemeinsam rückgängig. Das Detailfeld für Korrespondenten bietet bekannte Namen zur Auswahl.
+- Wiedervorlage am Dokument mit Datum und optionaler Notiz. Die Suche findet alle bis zu einem gewählten Tag fälligen Dokumente. Beim Start weist die Statusleiste auf fällige Wiedervorlagen im aktiven Suchindex hin (#592).
 
 ### Geändert
 

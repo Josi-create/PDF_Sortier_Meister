@@ -332,6 +332,8 @@ def pdf_metadaten(doc) -> dict:
     except Exception:
         xmp = ""
     if xmp:
+        from src.core.wiedervorlage import aus_xmp
+        erg.update(aus_xmp(xmp))
         m = _XMP_SUBJECT.search(xmp)
         if m:
             kategorie = html.unescape(_TAG.sub(" ", m.group(1))).strip()
